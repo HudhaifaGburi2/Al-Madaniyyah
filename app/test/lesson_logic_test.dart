@@ -83,7 +83,7 @@ void main() {
       expect(s.items.every((i) => i.names.containsKey('en') && i.names.containsKey('ar')), isTrue);
     });
 
-    test('letter strokes parse, and the bundled draft covers a few letters only', () {
+    test('letter strokes parse, and ب has one stroke and one dot inside the square', () {
       final strokes = LetterStrokes.parseFile(File('assets/content/strokes.json').readAsStringSync());
       expect(strokes.keys, containsAll(['ا', 'ب', 'ت']));
       final ba = strokes['ب']!;

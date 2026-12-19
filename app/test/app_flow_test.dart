@@ -129,10 +129,10 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      expect(seen.take(11), [
-        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'listen:ث', 'find:ث', 'trace', 'trace', 'trace',
+      expect(seen.take(12), [
+        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'listen:ث', 'find:ث', 'trace', 'trace', 'trace', 'trace',
       ]);
-      expect(seen.skip(11).toSet(), {'find:ا', 'find:ب', 'find:ت', 'find:ث'}, reason: 'a review round brings each letter back');
+      expect(seen.skip(12).toSet(), {'find:ا', 'find:ب', 'find:ت', 'find:ث'}, reason: 'a review round brings each letter back');
       expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 2, reason: '7 of 8 right first try');
       expect(progress.starsFor(content.levelsFor('sample-letters').first.id), 2);
 
