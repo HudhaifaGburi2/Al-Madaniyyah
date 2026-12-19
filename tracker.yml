@@ -399,11 +399,11 @@ phases:
       - id: P0-16
         title: "Progress saved on the phone"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-5, GOAL-6]
         needs: [P0-15]
         done_when: "Stars and finished levels survive closing the app, with no network."
-        evidence: ""
+        evidence: "lib/progress/progress_store.dart saves stars as JSON in the app support folder, written via a temporary file; a damaged file is kept aside and the child starts fresh. test/progress_test.dart: reopen, first launch, damaged file, no half-written file."
       - id: P0-17
         title: "Ear service: set up and test on the reciters' recordings"
         owner: Claude
