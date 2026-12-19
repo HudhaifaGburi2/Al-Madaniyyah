@@ -157,10 +157,13 @@ anyone with its address. Decide this with the backend (IN-12), before it is depl
   (or an API gateway in front) can call it, and that gateway checks that requests come
   from the real app (App Check on Android and iOS, or a token from the parent's
   account). The app never holds a key for this service.
-- **Cost of one check.** Measured on the review machine: about 0.37 s of CPU for a 3 s
-  clip in a 308-item section. Set Cloud Run's `--concurrency` to the instance's CPUs (a
-  check is CPU-bound), `--max-instances` to cap the bill, and `--timeout` to a few
-  seconds. A per-install rate limit belongs at the gateway; a child taps the mic a few
+- **Cost of one check.** A check compares the clip with every item of its section, so
+  it is CPU-bound and grows with the section's size and the clips' length. Measured on
+  2026-12-19 on an i7-8750H laptop, one core, with the synthetic references: about 0.01 s
+  of CPU for a 3 s clip in the 7-item test section, 0.1 s in a 308-item section (the
+  same references copied). Real recordings are longer than the synthetic ones: measure
+  again on them. Set Cloud Run's `--concurrency` to the instance's CPUs,
+  `--max-instances` to cap the bill, and `--timeout` to a few seconds. A per-install rate limit belongs at the gateway; a child taps the mic a few
   times a minute, not more.
 - **Slow uploads** get 408 after `clip.read_seconds`, and a body over the limit gets 413
   before parsing, so one connection holds at most one 128 KB buffer for 30 s.
@@ -173,7 +176,7 @@ check ends.
 | Guarantee | How the code does it | Test that proves it |
 |---|---|---|
 | The clip never touches disk | The raw body is read with `request.stream()` into one fixed `bytearray`, never via `UploadFile` (which spools to a temporary file). It is parsed by `ear/wav.py` from memory; no ffmpeg, no subprocess | An audit hook (`sys.addaudithook`) records every write-mode `open`, `os.remove/rename/mkdir`, `tempfile.mkstemp/mkdtemp`, `subprocess.Popen`, `os.system/exec/fork` and outbound `socket.connect/sendto` during requests; none may occur. `open`, `io.open`, `os.open`, `tempfile.*` and `pathlib` writes are patched and must never be called. `TMPDIR` and the working folder start empty and must stay empty (`tests/test_privacy.py`) |
-| The clip never reaches a log | uvicorn's access log is off (it would log the URL and the client's address). One line per request is logged by `PrivateRequestLog`: method, path, status, milliseconds. A catch-all logs only an exception's **type name**; tracebacks and messages are dropped by a filter on every log handler | Every test clip carries a marker byte pattern. All log records at DEBUG, stdout and stderr are searched for it as raw bytes, repr, hex and base64. This covers a good clip, malformed, truncated, wrong-format, oversized (declared and streamed), unknown-item and wrong-type requests, a scorer and a parser that put the clip into their exception message, and an exception escaping an endpoint |
+| The clip never reaches a log | uvicorn's access log is off (it would log the URL and the client's address). One line per request is logged by `PrivateRequestLog`: method, path, status, milliseconds. A catch-all logs only an exception's **type name**; tracebacks and messages are dropped by a filter on every log handler | Every test clip carries a marker byte pattern. All log records at DEBUG, stdout and stderr are searched for it as raw bytes, repr, hex and base64. This covers a good clip, malformed, truncated, wrong-format, oversized (declared and streamed), too slow (408), unknown-item and wrong-type requests, a scorer and a parser that put the clip into their exception message, and an exception escaping an endpoint |
 | Responses never echo it | Fixed JSON bodies only | The same search runs over every response |
 | It is wiped after the check | `check_buffer` zeroes the samples and the buffer in `finally`, on success and on failure. The endpoint zeroes the buffer again in its own `finally` | A spy scorer confirms that the buffer and the sample array are all zeros after the check, including when parsing fails. A weak reference shows no reference to the samples survives the request |
 | The same holds in the real server | `python -m ear` with its own logging config | `tests/test_server.py` starts the real server in a separate process with an audit hook, sends good, bad, oversized and non-HTTP traffic over a socket, then stops it. Its whole output must contain no marker and no audit violation, and its `TMPDIR` and working folder must still be empty |

@@ -3,7 +3,7 @@
 Every clip sent here carries MARKER, a byte pattern placed in its audio data, so any
 copy of the clip's bytes (raw, repr, hex or base64) can be searched for. The requests
 cover the success path and every failure path: a malformed clip, a clip in the wrong
-format, an oversized clip (declared and streamed), and failures that quote the clip in
+format, an oversized clip (declared and streamed), a too-slow upload, and failures that quote the clip in
 their exception message. The clips are SYNTHETIC (see synth.py).
 """
 
@@ -222,6 +222,33 @@ def test_an_error_escaping_an_endpoint_is_logged_by_type_only(engine, watched, c
     assert (r.status_code, r.json()) == (500, {"error": "internal"})
     assert "RuntimeError" in handler.text()
     assert_clean(handler.text() + "".join(capfd.readouterr()), "logs or output")
+
+
+def test_a_slow_upload_is_refused_and_leaks_nothing(engine, watched, capfd, monkeypatch):
+    # The 408 path: most of the marked clip, a pause past the deadline, then the rest.
+    import asyncio
+    import dataclasses
+
+    import httpx
+
+    handler, tmpdir, cwd = watched
+    monkeypatch.setattr(engine, "config", dataclasses.replace(
+        engine.config, clip=dataclasses.replace(engine.config.clip, read_seconds=0.2)))
+    clip = marked_clip()
+
+    async def slowly():
+        yield clip[:-100]  # the marker sits just past the middle: this part holds it
+        await asyncio.sleep(0.6)
+        yield clip[-100:]
+
+    async def send() -> httpx.Response:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(engine)), base_url="http://ear") as c:
+            return await c.post("/check?section=letters&item=ba", content=slowly(), headers={"Content-Type": "audio/wav"})
+
+    r = asyncio.run(send())
+    assert r.status_code == 408
+    assert_clean(handler.text() + r.text + "".join(capfd.readouterr()), "logs, output or response")
+    assert list(tmpdir.iterdir()) == [] and list(cwd.iterdir()) == []
 
 
 def test_the_buffer_and_the_samples_are_wiped_after_the_check(engine, monkeypatch):
