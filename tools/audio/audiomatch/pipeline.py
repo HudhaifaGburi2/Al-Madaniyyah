@@ -191,7 +191,9 @@ def _clip(src: Source, item_id: str, number: int, bounds: tuple[float, float], s
         clip, before, gain_db, norm_note = media.normalise(clip, settings.encode, RATE)
         media.encode_m4a(clip, clip_file, settings.encode, RATE)
         if places.ear_refs is not None:
-            media.encode_ear_wav(clip, places.ear_refs / section.id / item_id / f"{src.reciter}.wav", RATE)
+            ref_dir = places.ear_refs / section.id / item_id
+            media.encode_ear_wav(clip, ref_dir / f"{src.reciter}.wav", RATE)
+            (ref_dir / "text.txt").write_text(item.text, encoding="utf-8")
         extra = f"gain {gain_db:+.1f} dB" + (f"; {norm_note}" if norm_note else "")
         note = "; ".join(x for x in (note, extra) if x)
     row("clip", number, snd, item=item_id, page=item.page_id, text=item.text,

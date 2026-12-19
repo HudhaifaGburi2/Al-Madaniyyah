@@ -1,7 +1,7 @@
 """The reciters' reference clips, loaded once at start-up.
 
 `tools/audio --ear-refs DIR` writes them as DIR/<section>/<item>/<reciter>.wav,
-16 kHz mono 16-bit PCM. These are the reciters' recordings, not children's: they
+16 kHz mono 16-bit PCM, with the item's text in DIR/<section>/<item>/text.txt. These are the reciters' recordings, not children's: they
 are read from disk like any other asset.
 """
 
@@ -31,6 +31,8 @@ class RefClip:
 class References:
     clips: dict[ItemKey, list[RefClip]] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
+    texts: dict[ItemKey, str] = field(default_factory=dict)
+    """Each item's text, where text.txt gives it: items with the same text sound the same."""
 
     def __len__(self) -> int:
         return sum(len(v) for v in self.clips.values())
@@ -62,4 +64,10 @@ def load(root: Path | None, sample_rate: int) -> References:
             refs.skipped.append(f"{rel}: {e}")
             continue
         refs.clips.setdefault((section, item), []).append(RefClip(reciter, samples))
+    for key in refs.clips:
+        text_file = root / key[0] / key[1] / "text.txt"
+        if text_file.is_file():
+            text = text_file.read_text(encoding="utf-8").strip()
+            if text:
+                refs.texts[key] = text
     return refs

@@ -231,6 +231,9 @@ def test_ear_reference_copies_are_16k_mono_pcm_wav(small_section, app_dir, tmp_p
     with wave.open(str(refs / "mini" / "ba" / "reciter-1.wav")) as w:
         assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (16000, 1, 2)
         assert w.getnframes() / 16000 == pytest.approx(0.66, abs=0.08)
+    # The item's text goes beside its clips, so the ear knows two items with the same
+    # text are the same sound (services/ear/ear/refs.py).
+    assert (refs / "mini" / "ba" / "text.txt").read_text(encoding="utf-8") == "ب"
 
 
 def test_unmatched_files_get_a_mapping_template_and_compressed_inputs_decode(small_section, app_dir, tmp_path):

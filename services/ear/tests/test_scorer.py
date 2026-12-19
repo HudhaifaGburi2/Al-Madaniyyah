@@ -110,3 +110,41 @@ def test_reference_loader_skips_bad_files(tmp_path):
     refs = refs_mod.load(tmp_path, RATE)
     assert len(refs) == 0 and len(refs.skipped) == 2
     assert len(refs_mod.load(tmp_path / "missing", RATE)) == 0
+
+
+def _engine_for(root) -> Engine:
+    from ear import config as config_mod
+
+    return Engine(config_mod.load(), refs_mod.load(root, RATE))
+
+
+def test_an_item_with_nothing_to_compare_against_is_never_called_right(tmp_path):
+    # References for only part of a section: with no neighbour, nothing tells this
+    # item's sound from any other, so the ear must not say right (G-08).
+    from synth import write_refs
+
+    engine = _engine_for(write_refs(tmp_path, items=["ba"]))
+    results = Counter(engine.check(variant(said, seed), (S, "ba")).verdict.result
+                      for said in ITEMS for seed in range(3))
+    assert results[RIGHT] == 0
+
+
+def test_an_item_whose_text_repeats_in_the_section_can_still_be_right(tmp_path):
+    # The same letter on two pages is two items with the same sound; each must not
+    # count as the other's rival. tools/audio writes each item's text beside its clips.
+    import shutil
+
+    from synth import write_refs
+
+    root = write_refs(tmp_path)
+    shutil.copytree(root / S / "ba", root / S / "ba-again")
+    for item in ITEMS:
+        (root / S / item / "text.txt").write_text(f"text-of-{item}", encoding="utf-8")
+    (root / S / "ba-again" / "text.txt").write_text("text-of-ba", encoding="utf-8")
+    engine = _engine_for(root)
+    for asked in ("ba", "ba-again"):
+        results = Counter(engine.check(variant("ba", seed), (S, asked)).verdict.result for seed in range(6))
+        assert results[RIGHT] >= 5, (asked, results)
+    # ...and the other letters are still told apart from it.
+    others = Counter(engine.check(variant(said, 0), (S, "ba-again")).verdict.result for said in ITEMS if said != "ba")
+    assert others[RIGHT] == 0

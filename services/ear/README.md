@@ -36,7 +36,7 @@ EAR_REFS_DIR=refs .venv/bin/python -m ear     # serves on http://0.0.0.0:8080
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `EAR_REFS_DIR` | none (then every check gets 503) | Reference clips: `<dir>/<section>/<item>/<reciter>.wav` |
+| `EAR_REFS_DIR` | none (then every check gets 503) | Reference clips: `<dir>/<section>/<item>/<reciter>.wav`, and the item's text in `<dir>/<section>/<item>/text.txt` (items with the same text are not compared as rivals) |
 | `EAR_CONFIG` | `ear/default.toml` | A TOML file whose values override the defaults |
 | `PORT` | `8080` | Port to listen on (Cloud Run sets it) |
 | `HOST` | `0.0.0.0` | Address to bind |

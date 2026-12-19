@@ -53,6 +53,7 @@ class MfccDtwScorer:
             raise ValueError("scorer: bad_distance must be above good_distance")
         self.cfg = cfg
         self.rate = rate
+        self._texts = dict(refs.texts)
         self._feats: dict[ItemKey, list[tuple[str, np.ndarray]]] = {}
         for key, clips in refs.clips.items():
             feats = [(c.reciter, mfcc(trim(c.samples, rate), rate, cfg.cmn_coeffs)) for c in clips]
@@ -81,7 +82,11 @@ class MfccDtwScorer:
         if not np.isfinite(d_item):
             raise KeyError(key)  # no reference left after leaving a reciter out
 
-        others = [k for k in self._feats if k[0] == key[0] and k != key]
+        # Rivals: the other items of the section, except those with the same text (the
+        # same letter on another page sounds the same, so it is not a different answer).
+        text = self._texts.get(key)
+        others = [k for k in self._feats
+                  if k[0] == key[0] and k != key and (text is None or self._texts.get(k) != text)]
         if len(others) > self.cfg.cohort_size:  # pick the nearest few with a cheap coarse pass
             others.sort(key=lambda k: self._nearest(f, k, exclude_reciter, coarse=True))
             others = others[: self.cfg.cohort_size]
@@ -96,9 +101,11 @@ class MfccDtwScorer:
         def closeness(d: float) -> float:
             return float(np.clip((self.cfg.bad_distance - d) / span, 0.0, 1.0))
 
-        if not np.isfinite(d_other):  # an item with no neighbours to compare against
-            score = confidence = closeness(d_item)
-            margin = float("nan")
+        if not np.isfinite(d_other):
+            # No other item to compare against: nothing shows this is the item and not
+            # another sound, so the ear is not sure (G-08: uncertainty is never right).
+            return Scored(RawScore(closeness(d_item), 0.0),
+                          {"d_item": d_item, "reason": "no other item of the section to compare against"})
         else:
             margin = (d_other - d_item) / (d_other + d_item)
             favour = float(np.clip(0.5 + margin / (2 * self.cfg.full_margin), 0.0, 1.0))

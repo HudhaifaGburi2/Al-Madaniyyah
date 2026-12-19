@@ -44,8 +44,9 @@ cd tools/audio
   under `flutter: assets:` in `app/pubspec.yaml`. The tool reads the pubspec and says
   so when the folder is missing, but never edits it.
 - `--ear-refs DIR` also writes a 16 kHz mono PCM WAV of every clip to
-  `DIR/<section>/<item>/<reciter>.wav`, the reference set the ear service loads at
-  start-up (see `services/ear`).
+  `DIR/<section>/<item>/<reciter>.wav`, with the item's text in `text.txt` beside it,
+  the reference set the ear service loads at start-up (see `services/ear`). The text
+  lets the ear treat the same letter on two pages as one sound, not as rivals.
 - `--dry-run` finds and matches the cuts and writes only the review sheet: use it to
   tune the cutting settings before writing anything.
 - `--out-json` writes the updated section elsewhere; by default it is updated in place.
