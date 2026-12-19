@@ -10,11 +10,14 @@ import '../md_theme.dart';
 import '../tokens.dart';
 
 class TracePad extends StatefulWidget {
-  const TracePad({super.key, required this.letter, required this.semanticsLabel, required this.onComplete});
+  const TracePad({super.key, required this.letter, required this.semanticsLabel, required this.onComplete, this.onMiss});
 
   final LetterStrokes letter;
   final String semanticsLabel;
   final VoidCallback onComplete;
+
+  /// A stroke that did not follow the letter.
+  final VoidCallback? onMiss;
 
   @override
   State<TracePad> createState() => _TracePadState();
@@ -41,15 +44,18 @@ class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin
 
   void _end(TraceSession s) {
     final line = _line;
+    var missed = false;
     setState(() {
       _line = [];
       if (s.trace(line)) {
         _inked.add(line);
         _hint.reset();
-      } else if (s.showHint && !MdMotion.reduced(context)) {
-        _hint.forward(from: 0); // runs once per missed try, never loops
+      } else {
+        missed = !s.tracingDone;
+        if (s.showHint && !MdMotion.reduced(context)) _hint.forward(from: 0); // runs once per missed try, never loops
       }
     });
+    if (missed) widget.onMiss?.call();
     _maybeDone(s);
   }
 

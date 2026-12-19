@@ -1,0 +1,182 @@
+// Playing one level against the saved history (tracker P1-03, P0-20 items 1 and
+// 5, P1-08): answers are saved, a miss comes back in the review round, sounds
+// never overlap, instructions are spoken, and a child who cannot trace yet can
+// still move on.
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/content/library.dart';
+import 'package:madaniyyah/content/model.dart';
+import 'package:madaniyyah/content/strokes.dart';
+import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/screens/level_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app.dart';
+import 'helpers/audio.dart';
+
+const _src = ContentSource(kind: 'sample');
+
+Section _section(ItemKind kind, List<String> texts) => Section(
+      id: 'syl',
+      order: 1,
+      titleAr: 'syl',
+      sample: true,
+      source: _src,
+      pages: [BookPage(id: 'p1', number: 1, items: [for (final t in texts) Item(id: 'i-$t', text: t, kind: kind)])],
+    );
+
+void main() {
+  var now = DateTime(2026, 12, 19, 10);
+  late ProgressStore store;
+  late RecordingAudio audio;
+  setUp(() {
+    now = DateTime(2026, 12, 19, 10);
+    store = ProgressStore.memory(clock: () => now);
+    audio = RecordingAudio();
+  });
+
+  Future<void> open(WidgetTester tester, ContentLibrary content, {bool practice = false}) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final section = content.sections.single;
+    await tester.pumpWidget(mdApp(
+      LevelScreen(
+        level: content.levelsFor(section.id).first,
+        section: section,
+        content: content,
+        progress: store,
+        audio: audio,
+        random: Random(7),
+        practice: practice,
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapContinue(WidgetTester tester) async {
+    await tester.tap(find.text('Continue').last);
+    await tester.pumpAndSettle();
+  }
+
+  /// Answers the Find it on screen: the target is the last item the reciter said.
+  Future<void> find_(WidgetTester tester, {String? wrongFirst}) async {
+    final target = audio.items.last;
+    if (wrongFirst != null) {
+      await tester.tap(find.descendant(of: find.byType(ChoiceTile), matching: find.text(wrongFirst)));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.descendant(of: find.byType(ChoiceTile), matching: find.text(target)));
+    await tester.pumpAndSettle();
+    await tapContinue(tester);
+  }
+
+  final syllables = ContentLibrary(sections: [_section(ItemKind.syllable, ['بَ', 'بِ', 'بُ', 'تَ'])], strokes: const {});
+
+  testWidgets('a miss is saved with what it was mixed with, and comes back first in the review', (tester) async {
+    await open(tester, syllables);
+    final targets = <String>[];
+    // Listen and Find it for each of the 4 items; the first one is missed once.
+    for (var i = 0; i < 4; i++) {
+      await tapContinue(tester); // Listen
+      targets.add(audio.items.last);
+      await find_(tester, wrongFirst: i == 0 ? (targets.first == 'تَ' ? 'بَ' : 'تَ') : null);
+    }
+    expect(audio.prompts, contains('reviewTime'));
+    expect(audio.items.last, targets.first, reason: 'the missed item is the first review question');
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+      now = now.add(const Duration(seconds: 30));
+      await find_(tester);
+    }
+    expect(find.text('You did it!'), findsOneWidget);
+
+    final missed = store.active.items['syl/p1/i-${targets.first}']!;
+    expect(missed.missed, 1);
+    expect(missed.mixedWith, targets.first == 'تَ' ? 'بَ' : 'تَ');
+    expect(store.active.items['syl/p1/i-${targets[1]}']!.right, greaterThanOrEqualTo(1));
+    expect(store.starsFor(syllables.levelsFor('syl').first.id), 2);
+    expect(store.playedToday, greaterThan(Duration.zero), reason: 'level time counts toward the daily limit');
+  });
+
+  testWidgets('an item missed yesterday on another page comes back in today\'s review', (tester) async {
+    final twoPages = ContentLibrary(sections: [
+      Section(id: 'syl', order: 1, titleAr: 'syl', sample: true, source: _src, pages: [
+        BookPage(id: 'p1', number: 1, items: [for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
+        BookPage(id: 'p2', number: 2, items: [for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
+      ]),
+    ], strokes: const {});
+    now = DateTime(2026, 12, 18, 10);
+    store.recordAnswer('syl/p2/i-جِ', firstTry: false);
+    now = DateTime(2026, 12, 19, 10);
+    await open(tester, twoPages);
+    final asked = <String>[];
+    for (var i = 0; i < 4; i++) {
+      await tapContinue(tester);
+      await find_(tester);
+    }
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+      asked.add(audio.items.last);
+      await find_(tester);
+    }
+    expect(asked, contains('جِ'));
+    expect(store.active.items['syl/p2/i-جِ']!.right, 1, reason: 'saved under its own page');
+  });
+
+  testWidgets('a wrong tap plays the try-again sound, then the reciter, never both at once', (tester) async {
+    await open(tester, syllables);
+    await tapContinue(tester);
+    final target = audio.items.last;
+    final wrong = target == 'تَ' ? 'بَ' : 'تَ';
+    audio.log.clear();
+    await tester.tap(find.descendant(of: find.byType(ChoiceTile), matching: find.text(wrong)));
+    await tester.pumpAndSettle();
+    expect(audio.log, ['stop', 'effect:tryAgain', 'item:$target']);
+  });
+
+  testWidgets('each step stops what was playing and speaks its instruction', (tester) async {
+    await open(tester, syllables);
+    expect(audio.prompts.first, 'stepListen');
+    audio.log.clear();
+    await tapContinue(tester);
+    expect(audio.log.first, 'stop', reason: 'the last step\'s sound ends before the next one starts');
+    expect(audio.log, containsAllInOrder(['prompt:stepFindIt', 'item:${audio.items.last}']));
+  });
+
+  testWidgets('practising together saves answers but no level stars', (tester) async {
+    await open(tester, syllables, practice: true);
+    for (var i = 0; i < 4; i++) {
+      await tapContinue(tester);
+      await find_(tester);
+    }
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+      await find_(tester);
+    }
+    expect(store.active.levels, isEmpty);
+    expect(store.active.items, isNotEmpty);
+  });
+
+  testWidgets('after a few missed strokes, Continue lets the child move past Trace it', (tester) async {
+    final letters = ContentLibrary(
+      sections: [_section(ItemKind.letter, ['ب'])],
+      strokes: const {'ب': LetterStrokes(strokes: [[Offset(.8, .5), Offset(.2, .5)]], dots: [])},
+    );
+    await open(tester, letters);
+    await tapContinue(tester); // Listen
+    await find_(tester); // Find it
+    expect(find.byType(TracePad), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    final pad = tester.getRect(find.byType(TracePad));
+    for (var i = 0; i < 3; i++) {
+      // Up the side of the pad: nowhere near the stroke.
+      await tester.dragFrom(pad.bottomLeft + const Offset(12, -12), Offset(0, -pad.height + 24));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Continue'), findsOneWidget);
+    await tapContinue(tester);
+    expect(find.byType(TracePad), findsNothing);
+    expect(store.active.items['syl/p1/i-ب']!.traced, isFalse, reason: 'skipping is not tracing');
+  });
+}

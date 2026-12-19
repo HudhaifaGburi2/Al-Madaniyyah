@@ -1,6 +1,9 @@
 // The short steps inside one level: Listen and Find it for each item, Trace it for
 // letters that have strokes, then a review round of Find it so a level always has
 // at least 4 checked steps and one miss still earns 2 stars (tracker C-20).
+// The review round is planned when the child reaches it (tracker P1-03): what was
+// missed in this level first, then items due from earlier days, then this
+// level's own items, mixed with letters already known when the level is small.
 // Say it joins once the AI ear passes its gate (tracker G-09, C-12).
 import 'dart:math';
 
@@ -10,20 +13,27 @@ import 'levels.dart';
 
 const findChoices = 3;
 
+/// An item with the page and section it comes from, so its Find it choices are
+/// its own neighbours and its progress is saved under its own key.
+typedef PlacedItem = ({Section section, BookPage page, Item item});
+
 sealed class LessonStep {
-  const LessonStep(this.item);
+  const LessonStep(this.item, {required this.key});
   final Item item;
+
+  /// Where the item's progress is saved: `section/page/item`.
+  final String key;
 
   /// Steps that check the child's answer count toward stars.
   bool get isChecked => false;
 }
 
 class ListenStep extends LessonStep {
-  const ListenStep(super.item);
+  const ListenStep(super.item, {required super.key});
 }
 
 class FindStep extends LessonStep {
-  const FindStep(super.item, this.choices);
+  const FindStep(super.item, this.choices, {required super.key});
 
   /// The item and others to pick from, already shuffled.
   final List<Item> choices;
@@ -33,30 +43,26 @@ class FindStep extends LessonStep {
 }
 
 class TraceStep extends LessonStep {
-  const TraceStep(super.item, this.strokes);
+  const TraceStep(super.item, this.strokes, {required super.key});
   final LetterStrokes strokes;
 }
 
+String itemKey(String sectionId, String pageId, Item item) => '$sectionId/$pageId/${item.id}';
+
+/// Listen and Find it for each item, then Trace it for the letters. The review
+/// round comes after these, from [buildReview].
 List<LessonStep> buildSteps(LevelPlan level, Section section, Map<String, LetterStrokes> strokes, Random random) {
+  String key(Item i) => level.keyFor(i);
+  final page = _pageOf(section, level.pageId);
   final steps = <LessonStep>[];
   for (final item in level.items) {
     steps
-      ..add(ListenStep(item))
-      ..add(FindStep(item, _choicesFor(item, level, section, random)));
+      ..add(ListenStep(item, key: key(item)))
+      ..add(FindStep(item, _choicesFor(item, [level.items, page.items, section.items], random), key: key(item)));
   }
   for (final item in level.items) {
     final s = item.kind == ItemKind.letter ? strokes[item.text] : null;
-    if (s != null) steps.add(TraceStep(item, s));
-  }
-  // Review: every item once more in a new order, and round again until there are
-  // at least [minCheckedSteps] checked steps in all.
-  final n = level.items.length;
-  final reviews = max(minCheckedSteps - n, n);
-  var round = <Item>[];
-  for (var r = 0; r < reviews; r++) {
-    if (round.isEmpty) round = [...level.items]..shuffle(random);
-    final item = round.removeAt(0);
-    steps.add(FindStep(item, _choicesFor(item, level, section, random)));
+    if (s != null) steps.add(TraceStep(item, s, key: key(item)));
   }
   return steps;
 }
@@ -64,12 +70,66 @@ List<LessonStep> buildSteps(LevelPlan level, Section section, Map<String, Letter
 /// With 4 checked steps one miss is 75%, which the stars rule counts as 2.
 const minCheckedSteps = 4;
 
-/// The item plus others the child could confuse it with: first from this level,
-/// then from the same page, then from the rest of the section.
-List<Item> _choicesFor(Item target, LevelPlan level, Section section, Random random) {
-  final page = section.pages.firstWhere((p) => p.id == level.pageId);
+/// How many review questions a level ends with: enough for [minCheckedSteps]
+/// checked steps, at least one per item, plus [extra] for items due from earlier days.
+int reviewCount(LevelPlan level, {int extra = 0}) => max(minCheckedSteps - level.items.length, level.items.length) + extra;
+
+/// The review round, planned when the child reaches it.
+///
+/// - [missedHere]: items missed in this level, in the order missed; each comes back once, first.
+/// - [due]: items from elsewhere that smart review says are due today.
+/// - [known]: items from elsewhere the child has met, mixed in when the level has
+///   fewer than [minCheckedSteps] items so one letter is not asked again and again.
+List<FindStep> buildReview({
+  required LevelPlan level,
+  required Section section,
+  required List<Item> missedHere,
+  List<PlacedItem> due = const [],
+  List<PlacedItem> known = const [],
+  required int count,
+  required Random random,
+}) {
+  final page = _pageOf(section, level.pageId);
+  PlacedItem here(Item i) => (section: section, page: page, item: i);
+  bool same(PlacedItem a, PlacedItem b) => a.section.id == b.section.id && a.page.id == b.page.id && a.item.id == b.item.id;
+  final queue = <PlacedItem>[];
+
+  for (final i in missedHere) {
+    if (!queue.any((q) => same(q, here(i)))) queue.add(here(i));
+  }
+  for (final p in due) {
+    if (!queue.any((q) => same(q, p))) queue.add(p);
+  }
+
+  final pool = [
+    for (final i in level.items) here(i),
+    ...known.where((k) => !level.items.any((i) => same(k, here(i)))).take(max(0, minCheckedSteps - level.items.length)),
+  ];
+  // Everything not yet asked in this round comes first, so each item comes back
+  // once before any comes back twice.
+  var round = [...pool.where((p) => !queue.any((q) => same(q, p)))]..shuffle(random);
+  while (queue.length < count) {
+    if (round.isEmpty) round = [...pool]..shuffle(random);
+    queue.add(round.removeAt(0));
+  }
+
+  return [
+    for (final p in queue.take(count))
+      FindStep(
+        p.item,
+        _choicesFor(p.item, [if (p.section.id == section.id && p.page.id == page.id) level.items, p.page.items, p.section.items], random),
+        key: level.items.any((i) => same(p, here(i))) ? level.keyFor(p.item) : itemKey(p.section.id, p.page.id, p.item),
+      ),
+  ];
+}
+
+BookPage _pageOf(Section section, String pageId) => section.pages.firstWhere((p) => p.id == pageId);
+
+/// The item plus others the child could confuse it with, from the nearest pool
+/// first: the level, then the page, then the rest of the section.
+List<Item> _choicesFor(Item target, List<List<Item>> pools, Random random) {
   final picked = <Item>[target];
-  for (final pool in [level.items, page.items, section.items]) {
+  for (final pool in pools) {
     final candidates = pool.where((i) => picked.every((p) => p.text != i.text)).toList()..shuffle(random);
     for (final c in candidates) {
       if (picked.length == findChoices) break;

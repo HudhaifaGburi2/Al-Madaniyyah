@@ -128,18 +128,20 @@ void main() {
     test('Listen then Find it for each item, Trace it for letters with strokes, then a review round', () {
       final steps = buildSteps(level, section, strokes, Random(1));
       final names = steps.map((s) => '${s.runtimeType}:${s.item.id}').toList();
-      expect(names.take(9), [
+      expect(names, [
         'ListenStep:alif', 'FindStep:alif', 'ListenStep:ba', 'FindStep:ba', 'ListenStep:ta', 'FindStep:ta',
         'ListenStep:tha', 'FindStep:tha', 'TraceStep:alif',
       ]);
-      final review = steps.skip(9).toList();
-      expect(review.every((s) => s is FindStep), isTrue);
+      final review = buildReview(level: level, section: section, missedHere: const [], count: reviewCount(level), random: Random(1));
       expect(review.map((s) => s.item.id).toSet(), {'alif', 'ba', 'ta', 'tha'}, reason: 'every letter comes back once');
     });
 
     test('Find it offers the item and two others from the section, all different', () {
       for (final seed in [1, 2, 3, 4, 5]) {
-        final finds = buildSteps(level, section, strokes, Random(seed)).whereType<FindStep>();
+        final finds = [
+          ...buildSteps(level, section, strokes, Random(seed)).whereType<FindStep>(),
+          ...buildReview(level: level, section: section, missedHere: const [], count: reviewCount(level), random: Random(seed)),
+        ];
         for (final f in finds) {
           expect(f.choices, hasLength(3));
           expect(f.choices, contains(f.item));
@@ -152,7 +154,8 @@ void main() {
     for (final size in [1, 2, 3, 4]) {
       test('a level of $size: one miss still earns 2 stars, none earns 3', () {
         final s = Section.fromJson(_sectionJson(pages: [_letters.sublist(0, size), _letters.sublist(size)]));
-        final checked = buildSteps(buildLevels(s).first, s, strokes, Random(1)).where((x) => x.isChecked).length;
+        final l = buildLevels(s).first;
+        final checked = buildSteps(l, s, strokes, Random(1)).where((x) => x.isChecked).length + reviewCount(l);
         expect(starsFor(firstTryRight: checked, checked: checked), 3);
         expect(starsFor(firstTryRight: checked - 1, checked: checked), 2);
       });

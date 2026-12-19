@@ -402,6 +402,7 @@ class _Progress extends StatelessWidget {
                       sectionId: first.section.id,
                       pageId: first.page.id,
                       items: [for (final (_, f) in missed) f.item],
+                      itemKeys: [for (final (key, _) in missed) key],
                     ),
                     section: first.section,
                     content: content,

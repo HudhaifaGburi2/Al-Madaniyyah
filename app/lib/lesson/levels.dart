@@ -12,7 +12,7 @@ const maxItemsPerLevel = 4;
 
 @immutable
 class LevelPlan {
-  const LevelPlan({required this.id, required this.number, required this.sectionId, required this.pageId, required this.items});
+  const LevelPlan({required this.id, required this.number, required this.sectionId, required this.pageId, required this.items, this.itemKeys});
 
   /// Where progress is kept: `section/page/item+item+…`.
   final String id;
@@ -21,6 +21,17 @@ class LevelPlan {
   /// 1-based number within the section, shown on the map node.
   final int number;
   final List<Item> items;
+
+  /// Progress keys parallel to [items], for a level mixed from several pages
+  /// (Practise together). Null means every item is on [pageId].
+  final List<String>? itemKeys;
+
+  /// Where an item of this level saves its progress: `section/page/item`.
+  String keyFor(Item item) {
+    final keys = itemKeys;
+    final i = items.indexOf(item);
+    return keys != null && i >= 0 ? keys[i] : '$sectionId/$pageId/${item.id}';
+  }
 }
 
 List<LevelPlan> buildLevels(Section section) {
