@@ -185,6 +185,12 @@ decisions:
   - {id: D-07, by: Hg, date: 2026-12-19, text: "The app has levels, and the child can also see the pages."}
   - {id: D-08, by: Hg, date: 2026-12-19, text: "The three existing reciter recordings are used."}
   - {id: D-09, by: Hg, date: 2026-12-19, text: "AI tutoring and correcting, and gamification, are in."}
+  - {id: D-10, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "One default reciter voice, with a switch in the parent area to the other two."}
+  - {id: D-11, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "Keep the 20 launch languages. Arabic and English first; each other language ships only after a native speaker's review, with English until then."}
+  - {id: D-12, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "No background music and no illustrated faces in version 1. Short sound effects stay."}
+  - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
+  - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
+  - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing."}
 
 claude_calls:
   - id: C-01
@@ -198,7 +204,7 @@ claude_calls:
   - id: C-03
     text: "With three reciter voices: one default voice and a switch in the parent area."
     cost_if_wrong: "A small settings change."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-04
     text: "Stack from the plan, each piece swappable: Riverpod, go_router, Drift, just_audio, record, Supabase, FastAPI on Cloud Run for the ear, a small Claude model (Haiku) for the weekly summary."
     cost_if_wrong: "Swapping a package before it is widely used is cheap; later it is not."
@@ -206,7 +212,7 @@ claude_calls:
   - id: C-05
     text: "The proposed 20 launch languages (7 right-to-left, 13 left-to-right) from languages.md."
     cost_if_wrong: "One entry and one ARB file per language."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-06
     text: "Until the InDesign import exists, the app runs on a sample letters section typed by hand and marked as a sample."
     cost_if_wrong: "None for the book: the import replaces the sample (P0-12)."
@@ -250,7 +256,7 @@ claude_calls:
   - id: C-17
     text: "The parent gate asks a sum of two numbers from 2 to 9 written in words in the UI language; the number pad reads 1 2 3 left to right in every language, in locale digits; a wrong answer goes back to the 3-second hold (so each guess costs a hold); the hold is never shortened, even with reduced motion. No cool-down timer."
     cost_if_wrong: "Small changes in parent_gate.dart. A child guessing still has about 1 chance in 8 per hold (Q-08)."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-18
     text: "The palm does not sway at rest. The CompanionPlant README asks for a slight sway, but the design system's general rule is 'no looping background animation'; the general rule wins. It does grow in once when a stage is new."
     cost_if_wrong: "Add a slow sway in CompanionPlant (off under reduced motion)."
@@ -274,7 +280,7 @@ claude_calls:
   - id: C-23
     text: "Progress may be copied by the phone's own backup (Android allowBackup default, iOS Application Support). The app itself never sends it anywhere; it holds stars only, no name, voice or picture. Code comments say exactly that."
     cost_if_wrong: "Set android:allowBackup=false and exclude progress.json from iOS backup; a child then loses stars on a new phone (Q-09)."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-24
     text: "Rulings from the review's 'declined to judge' list: tracing stays forgiving in direction and shape until the teacher rules on it (Q-04); Find it may offer letters not yet heard in the level as other choices (C-15 stands: the child matches the heard one); a child who cannot trace needs a way past it (P0-20)."
     cost_if_wrong: "Stricter tracing rules in lib/lesson/tracing.dart; a different choice pool in steps.dart."
@@ -285,15 +291,63 @@ claude_calls:
     confirmed_by_hg: false
 
 open_questions:
-  - {id: Q-01, for: Hg, text: "Is the Arabic in the InDesign files live text in the KFGQPC font (you can click in it and edit it)?", blocks: [P0-10]}
-  - {id: Q-02, for: Hg, text: "Are the three recordings three different reciters? Is each cut per item, or one long file per page?", blocks: [P0-13]}
-  - {id: Q-03, for: Hg, text: "One default voice with a switch in the parent area: agree?", blocks: []}
-  - {id: Q-04, for: Hg, text: "Who is the qualified teacher who approves content and scores the ear test?", blocks: [P0-12, P0-19]}
-  - {id: Q-05, for: Hg, text: "Confirm or change the 20-language list.", blocks: [P2-05]}
-  - {id: Q-06, for: Hg, text: "Music and illustrated faces: in or out? Today they are out.", blocks: []}
-  - {id: Q-07, for: Hg, text: "Who builds the iPhone app? It needs a Mac and an Apple Developer account; this machine is Linux.", blocks: [P1-16]}
-  - {id: Q-08, for: Hg, text: "The parent gate: a child mashing keys still guesses a sum about 1 time in 8 per 3-second hold. Enough for version 1, or add a cool-down after a few misses?", blocks: []}
-  - {id: Q-09, for: Hg, text: "May the phone's own cloud backup copy the child's stars (so they survive a new phone), or should progress stay on this phone only?", blocks: []}
+  # Answered on 2026-12-19: Hg asked for Claude's recommended answers. Policy questions
+  # became decisions D-10 to D-15. Fact questions only Hg can answer keep a working
+  # assumption and stay open until Hg supplies the fact.
+  - id: Q-01
+    for: Hg
+    text: "Is the Arabic in the InDesign files live text in the KFGQPC font (you can click in it and edit it)?"
+    status: open
+    assumption: "Yes, live Unicode text. The importer checks every text frame and reports any page whose Arabic is outlines, a picture or an old non-Unicode font; those items are typed from the PDF and checked by the teacher (R-05). Either way the import works."
+    blocks: [P0-10]
+  - id: Q-02
+    for: Hg
+    text: "Are the three recordings three different reciters? Is each cut per item, or one long file per page?"
+    status: open
+    assumption: "Three different reciters, delivered as long files. The audio tool accepts both: per-item files are matched by name; long files are cut at silences and every cut is checked by the teacher (R-07)."
+    blocks: [P0-13]
+  - id: Q-03
+    for: Hg
+    text: "One default voice with a switch in the parent area: agree?"
+    status: answered
+    answer: "Yes (D-10)."
+    blocks: []
+  - id: Q-04
+    for: Hg
+    text: "Who is the qualified teacher who approves content and scores the ear test?"
+    status: open
+    assumption: "One teacher with an ijazah who teaches the Qaida to children aged 5 to 10 does both the content sign-off and the ear scoring, so one standard applies; a second teacher re-checks 1 item in 10. Only Hg can name them."
+    blocks: [P0-12, P0-19]
+  - id: Q-05
+    for: Hg
+    text: "Confirm or change the 20-language list."
+    status: answered
+    answer: "Keep the 20 (D-11). Arabic and English ship polished first; any other language shows only once a native speaker has reviewed it, English until then."
+    blocks: []
+  - id: Q-06
+    for: Hg
+    text: "Music and illustrated faces: in or out? Today they are out."
+    status: answered
+    answer: "Out for version 1 (D-12). Short sound effects stay; the reciter is never covered by other sound."
+    blocks: []
+  - id: Q-07
+    for: Hg
+    text: "Who builds the iPhone app? It needs a Mac and an Apple Developer account; this machine is Linux."
+    status: answered
+    answer: "A hosted Mac build service (Codemagic, or GitHub Actions macOS runners) builds and signs it, so no Mac is bought (D-13). Hg still enrolls the project in the Apple Developer Program as an organisation (IN-06)."
+    blocks: []
+  - id: Q-08
+    for: Hg
+    text: "The parent gate: a child mashing keys still guesses a sum about 1 time in 8 per 3-second hold. Enough for version 1, or add a cool-down after a few misses?"
+    status: answered
+    answer: "Enough for version 1 (D-14). Add a cool-down only if the beta shows children getting through."
+    blocks: []
+  - id: Q-09
+    for: Hg
+    text: "May the phone's own cloud backup copy the child's stars (so they survive a new phone), or should progress stay on this phone only?"
+    status: answered
+    answer: "Allow it (D-15): it holds stars only, in the parent's own backup, and the privacy policy says so."
+    blocks: []
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -558,7 +612,7 @@ risks:
   - {id: R-05, text: "The letters in InDesign are outlines, pictures or an old non-Unicode font.", mitigation: "Items are typed once by hand from the PDF, with the same teacher check.", watch: "P0-10"}
   - {id: R-06, text: "A harakah sits differently in the app than in the book.", mitigation: "The check page shows both side by side.", watch: "P0-11"}
   - {id: R-07, text: "The recordings are long files, not one clip per item.", mitigation: "Cut them per item by script, with a teacher's check of each cut.", watch: "P0-13"}
-  - {id: R-08, text: "iPhone builds need a Mac; the development machine is Linux.", mitigation: "A Mac or a hosted Mac build service, decided before P1-16.", watch: "P1-16"}
+  - {id: R-08, text: "iPhone builds need a Mac; the development machine is Linux.", mitigation: "A hosted Mac build service (D-13); Hg enrolls in the Apple Developer Program (IN-06).", watch: "P1-16"}
   - {id: R-09, text: "A word with marks both above and below (كِتَابٌ) is taller (1.71em) than the 1.6em Qaida line box, so its marks paint just outside the box.", mitigation: "Harmless while no parent clips Qaida text; if the word worlds show clipping, raise the design system qaida line height for words.", watch: "P1-01"}
 
 parking_lot: []   # ideas that serve no current goal: {idea, raised_by, date}
@@ -569,3 +623,4 @@ change_log:
   - {date: 2026-12-19, by: Hg, change: "This tracker was asked for, to keep the work on the goal."}
   - {date: 2026-12-19, by: Claude, change: "Components P0-06 done; rulings C-16 (Qaida text placement), C-17 (parent gate details), C-18 (no palm sway); risk R-09 (tall voweled words)."}
   - {date: 2026-12-19, by: Claude, change: "Whole-branch review: 8 important findings fixed with tests (back gesture, landscape tracing, reachable 2 stars, content-keyed progress, damaged progress file, map scroll, zoomed page pan, parent gate guessing), plus Find it tile order and glyph-sm line height; rulings C-19 to C-24; questions Q-08, Q-09; follow-ups P0-20."}
+  - {date: 2026-12-19, by: Hg, change: "Asked for Claude's recommended answers to the open questions: Q-03, Q-05 to Q-09 became decisions D-10 to D-15 (confirming C-03, C-05, C-17, C-23); Q-01, Q-02 and Q-04 keep working assumptions until Hg supplies the facts."}
