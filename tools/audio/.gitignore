@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+# Review sheets and recordings stay out of git: recordings come from Hg (IN-02).
+audio-review/
+recordings/
