@@ -220,3 +220,14 @@ def test_the_guard_looks_at_the_content_folder_too(tmp_path):
     _, written, _ = run_import(tmp_path, app=None, out=app / "assets" / "content" / "x", images=False)
     assert written["refused"] and "synthetic" in written["refused"]
     assert list((app / "assets" / "content").iterdir()) == []
+
+
+def test_reimport_over_an_earlier_file_that_cannot_be_read_is_refused(tmp_path):
+    # A hand-edit typo must not make the next import silently drop every name and recording.
+    _, _, opts = run_import(tmp_path)
+    path = opts.out / "synthetic-test.json"
+    path.write_text(path.read_text(encoding="utf-8").replace('"pages"', ',,"pages"', 1), encoding="utf-8")
+    before = path.read_bytes()
+    with pytest.raises(ImportError_, match="could not read the earlier synthetic-test.json"):
+        run_import(tmp_path)
+    assert path.read_bytes() == before

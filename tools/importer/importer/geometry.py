@@ -1,6 +1,8 @@
 """Affine transforms and rectangles, in points, y growing downwards (as in InDesign)."""
 from __future__ import annotations
 
+import statistics
+
 from dataclasses import dataclass
 
 
@@ -104,15 +106,24 @@ def union_all(rects: list[Rect]) -> Rect:
     return out
 
 
-def reading_order(rects: list[Rect], overlap: float = 0.5) -> list[int]:
+def reading_order(rects: list[Rect], overlap: float = 0.5, tall: float = 1.5) -> list[int]:
     """Indices of `rects` in Arabic reading order: rows top to bottom, each row right to left.
 
     Two boxes share a row when they overlap vertically by at least `overlap` of the
     shorter one's height, so a frame nudged a point up or down stays in its row.
+    A box more than `tall` times the median height (a side frame, a heading cell
+    spanning two rows) joins the row it starts in but does not widen it, so the
+    rows beside it are still read one at a time.
     """
+    median = statistics.median(r.height for r in rects) if rects else 0.0
+
+    def over_tall(r: Rect) -> bool:
+        return median > 0 and r.height > tall * median
+
     order = sorted(range(len(rects)), key=lambda i: (rects[i].top, -rects[i].right))
     rows: list[list[int]] = []
     row_top = row_bottom = 0.0
+    band_from_tall = False
     for i in order:
         r = rects[i]
         if rows:
@@ -120,10 +131,15 @@ def reading_order(rects: list[Rect], overlap: float = 0.5) -> list[int]:
             shorter = max(min(row_bottom - row_top, r.height), 1e-6)
             if shared >= overlap * shorter:
                 rows[-1].append(i)
-                row_top, row_bottom = min(row_top, r.top), max(row_bottom, r.bottom)
+                if not over_tall(r):
+                    if band_from_tall:  # the row began with a tall box: its band is this box's
+                        row_top, row_bottom, band_from_tall = r.top, r.bottom, False
+                    else:
+                        row_top, row_bottom = min(row_top, r.top), max(row_bottom, r.bottom)
                 continue
         rows.append([i])
         row_top, row_bottom = r.top, r.bottom
+        band_from_tall = over_tall(r)
     result: list[int] = []
     for row in rows:
         result.extend(sorted(row, key=lambda i: (-rects[i].right, rects[i].top)))

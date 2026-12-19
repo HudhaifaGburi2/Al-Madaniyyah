@@ -83,7 +83,7 @@ not bundle sub-folders by itself, so add that line by hand.
 | `--image-width`, `--image-quality` | Picture size, default 1600 px wide at WebP quality 80. |
 | `--names-from FILE` | Copy item names from another section where the text is identical (e.g. the sample's letter names). |
 | `--date` | Date for the source note, so a re-run gives identical files. |
-| `--strict` | Write nothing if anything was left out, any R-05 finding exists or a frame lacked PDF boxes. |
+| `--strict` | Write nothing if anything was left out, any R-05 finding exists or any box did not come from the PDF (no PDF, a PDF that could not be used, or a frame it did not match). |
 | `--dry-run` | Write only the report. |
 
 Exit codes: 0 written, 1 could not run, 2 refused (validation) or a wrong command line, 3 refused by `--strict`.

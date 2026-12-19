@@ -399,8 +399,10 @@ def _carry_over(section: dict, opts: Options) -> dict:
             try:
                 data = json.loads(prev.read_text(encoding="utf-8"))
                 old = {i["id"]: i for p in data.get("pages", []) for i in p.get("items", []) if isinstance(i, dict) and "id" in i}
-            except (ValueError, KeyError, TypeError, AttributeError):
-                info["warning"] = f"could not read the earlier {prev.name}; nothing carried over"
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                # Going on would overwrite it and lose every name and recording it holds.
+                raise ImportError_(f"could not read the earlier {prev.name} ({e}): fix it, or move it away to import "
+                                   "without its names and recordings") from e
     for it in new_items:
         o = old.get(it["id"])
         if o is not None and o.get("text") == it["text"]:
@@ -541,4 +543,9 @@ def _strict_problems(report: dict) -> str:
     pdf_misses = sum(1 for p in report["pages"] for n in p["notes"] if "PDF boxes not used" in n)
     if pdf_misses:
         problems.append(f"{pdf_misses} frame(s) without PDF boxes")
+    if report.get("pdf_notes"):
+        problems.append("PDF not used: " + "; ".join(report["pdf_notes"]))
+    not_from_pdf = sum(1 for p in report["pages"] for i in p["items"] if i.get("box_source") != "pdf")
+    if not_from_pdf:
+        problems.append(f"{not_from_pdf} item box(es) not from the PDF")
     return ", ".join(problems)

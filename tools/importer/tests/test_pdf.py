@@ -154,3 +154,22 @@ def test_pdf_pages_in_another_order_are_noticed(tmp_path):
     for p in result.report["pages"]:
         assert any("IDML's order" in n for n in p["notes"])
     assert {i["box_source"] for i in report_items(result.report)} <= {"idml-frame", "idml-cell"}
+
+
+def test_strict_refuses_an_import_with_no_pdf(tmp_path):
+    pkg = copy_package(MAIN, tmp_path / "pkg", without_pdf=True)
+    _, written, opts = run_import(tmp_path / "run", pkg, strict=True)
+    assert written["refused"] and "PDF" in written["refused"]
+    assert not (opts.out / "synthetic-test.json").exists()
+
+
+def test_strict_refuses_an_import_whose_pdf_has_the_wrong_page_count(tmp_path):
+    from reportlab.pdfgen import canvas
+
+    pkg = _package(tmp_path, "short", make_fixtures.main_layout())
+    pdf = canvas.Canvas(str(pkg / "short.pdf"), pagesize=(400, 600), invariant=1)
+    pdf.showPage()  # one page for a two-page document: the importer cannot use it
+    pdf.save()
+    result, written, _ = run_import(tmp_path / "run", pkg, strict=True)
+    assert any("the PDF was not used" in n for n in result.report["pdf_notes"])
+    assert written["refused"] and "PDF" in written["refused"]
