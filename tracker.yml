@@ -191,7 +191,7 @@ decisions:
   - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
   - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing.", note: "The saved file now also holds nicknames, pictures, missed items and settings: Q-10 asks whether this still holds."}
-  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Supersedes C-43 and the donation exception in G-10. The ear is still improved after launch, from recordings gathered another way (Q-15)."}
+  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Hg's words: 'no need for donations we are make it fully free'. The app was already free of charge (D-02); the only donations were voice clips, so Claude read this as removing the Donate recordings feature. Supersedes C-43 and the donation exception in G-10. What the ear learns from after launch is open (Q-15)."}
 
 claude_calls:
   - id: C-01

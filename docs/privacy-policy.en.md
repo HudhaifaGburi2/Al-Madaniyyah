@@ -14,7 +14,7 @@ Al-Madaniyyah is a free app that teaches children aged about 5 to 10 to read Ara
 - No ads, no purchases, no tracking, no analytics.
 - Your child's progress stays on your phone (and in your own phone backup, if you use one).
 - The speaking check is off until you turn it on. Then a 1 to 3 second voice clip is checked by our server and deleted at once.
-- No recording of your child is ever kept.
+- The app never keeps a recording of your child.
 - You can turn the speaking check off at any time.
 
 ## What we collect
@@ -45,9 +45,9 @@ Each time, a 1 to 3 second clip of your child saying one item, and which item it
 
 You can turn it off at any time. The app then works as listen-and-tap: your child listens and taps the answer, and nothing is sent to us.
 
-## No recordings are kept
+## The app keeps no recordings
 
-We never keep a recording of your child, and there is no way to give us one. The app is free, and asks for nothing in return.
+The app never keeps a recording of your child, and there is no way to give us one through the app. The app is free, and asks for nothing in return.
 
 ## Accounts (later)
 

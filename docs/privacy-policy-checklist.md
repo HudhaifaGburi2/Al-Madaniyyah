@@ -14,7 +14,7 @@ Status:
 | --- | --- | --- | --- |
 | 5.1.4 | Kids apps must include a privacy policy. | Open | These two files, once Hg approves them and they are published. |
 | 5.1.1(i) | A link "in the App Store Connect metadata field and within the app in an easily accessible manner." | App side, Open | Needs `[[HG: policy web address]]`. The in-app link sits behind the parent gate (G-11). |
-| 5.1.1(i) | Explain "how a user can revoke consent and/or request deletion of the user's data." | Met | The speaking check; No recordings are kept; Accounts (later); Children's rights and deleting data. |
+| 5.1.1(i) | Explain "how a user can revoke consent and/or request deletion of the user's data." | Met | The speaking check; The app keeps no recordings; Accounts (later); Children's rights and deleting data. |
 | 5.1.1(ii) | An "easily accessible and understandable way to withdraw consent." | App side | The policy names the switches; the parent area must have them (P1-11, P1-12). |
 | 5.1.1(iii) | Only data "relevant to the core functionality of the app". | Met, App side | What we collect. Every stored field is reviewed at each gate (G-12). |
 | 5.1.1(iv) | Alternatives when a permission is not granted. | Met | The speaking check: listen-and-tap. |
@@ -37,7 +37,7 @@ Status:
 | User Data | "Don't collect data that is not critical to your app's core purpose." | Met | What we collect. |
 | User Data | Send data over HTTPS. | Met | The speaking check. |
 | User Data | A prominent disclosure "Cannot only be placed in a privacy policy"; consent by "affirmative user action". | App side | The microphone consent screen has its own disclosure text (P1-12). There is no donation switch (D-16). |
-| Families | "disclose the collection of any personal and sensitive information from children", including "microphone and camera sensor data". | Met | The speaking check; No recordings are kept. |
+| Families | "disclose the collection of any personal and sensitive information from children", including "microphone and camera sensor data". | Met | The speaking check; The app keeps no recordings. |
 | Families | No AD_ID, no location permission, no AAID, no persistent device identifiers. | Met, App side | What we collect. Check the merged manifest of every build. |
 | Families | No APIs or SDKs "not approved for use in primarily child-directed services". | Met, App side | What we collect; the G-01 test. |
 | Families | Comply with COPPA and GDPR. | Open (legal) | See "For legal review" below. |
