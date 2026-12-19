@@ -33,10 +33,12 @@ void main() {
   }
 
   test('a format 1 file opens with its stars under the first profile, and first run is not shown again', () async {
-    file.writeAsStringSync(json.encode({
-      'format': 1,
-      'levels': {'sample-letters/p1/alif+ba': 3, 'sample-letters/p1/ta': 2},
-    }));
+    file.writeAsStringSync(
+      json.encode({
+        'format': 1,
+        'levels': {'sample-letters/p1/alif+ba': 3, 'sample-letters/p1/ta': 2},
+      }),
+    );
     final store = await reopen();
     expect(store.profiles, hasLength(1));
     expect(store.starsFor('sample-letters/p1/alif+ba'), 3);
@@ -125,6 +127,38 @@ void main() {
     final store = await reopen();
     expect(store.profiles, hasLength(1));
     expect(File('${file.path}.damaged').readAsStringSync(), contains('"format":99'));
+  });
+
+  test('a second damaged file never replaces the first rescue copy', () async {
+    file.writeAsStringSync('first damage');
+    await reopen();
+    file.writeAsStringSync('second damage');
+    await reopen();
+    final copies = dir.listSync().whereType<File>().where((f) => f.path.contains('.damaged')).map((f) => f.readAsStringSync());
+    expect(copies, containsAll(['first damage', 'second damage']));
+  });
+
+  test('one child\'s damaged record sets aside only that child: the others stay, and the file is kept as a rescue copy', () async {
+    final store = await reopen();
+    store.recordLevel('s/p/a', 3);
+    store.updateSettings((s) => s.copyWith(speakingOn: true));
+    final noor = store.addProfile(nickname: 'Noor', avatar: 3);
+    store.switchTo(noor.id);
+    store.recordLevel('s/p/a', 2);
+    await store.saved;
+    final saved = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+    ((saved['profiles'] as List)[1] as Map<String, dynamic>)['levels'] = 'not a map'; // one bad field in Noor's record
+    final damaged = json.encode(saved);
+    file.writeAsStringSync(damaged);
+
+    final again = await reopen();
+    expect(again.profiles.map((p) => p.nickname), [isNot('Noor')], reason: 'only the damaged child is dropped');
+    expect(again.starsFor('s/p/a'), 3, reason: 'the first child keeps their stars');
+    expect(again.settings.speakingOn, isTrue, reason: 'the family\'s settings are kept');
+    final copies = dir.listSync().whereType<File>().where((f) => f.path.contains('.damaged')).map((f) => f.readAsStringSync());
+    expect(copies, [damaged], reason: 'the whole file is kept, so Noor can be recovered by hand');
+    await again.saved;
+    expect(json.decode(file.readAsStringSync())['profiles'], hasLength(1), reason: 'the good part is saved at once');
   });
 
   test('play time adds up per day and starts again the next day', () async {

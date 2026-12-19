@@ -53,9 +53,16 @@ class FileProgressStorage implements ProgressStorage {
     await tmp.rename(file.path);
   }
 
+  /// Moves the file aside as progress.json.damaged, or .damaged.2 and on: an
+  /// earlier rescue copy is never replaced.
   @override
   Future<void> keepDamaged() async {
-    if (await file.exists()) await file.rename('${file.path}.damaged');
+    if (!await file.exists()) return;
+    var target = File('${file.path}.damaged');
+    for (var n = 2; await target.exists(); n++) {
+      target = File('${file.path}.damaged.$n');
+    }
+    await file.rename(target.path);
   }
 }
 
@@ -277,11 +284,35 @@ class ProgressStore extends ChangeNotifier {
           final p = ChildProfile._('p1', '', 0)..levels.addAll(_levels(j['levels']));
           return ProgressStore._(storage, now, [p], null, const AppSettings(firstRunDone: true));
         case _formatVersion:
-          final profiles = [for (final p in j['profiles'] as List) ChildProfile.fromJson(p as Map<String, dynamic>)]
-              .take(maxProfiles)
-              .toList();
-          final settings = AppSettings.fromJson(j['settings'] as Map<String, dynamic>? ?? const {});
-          return ProgressStore._(storage, now, profiles, j['active'] as String?, settings);
+          // Each child is read on its own: a damaged record drops only that child.
+          final profiles = <ChildProfile>[];
+          var damaged = false;
+          for (final p in j['profiles'] as List) {
+            try {
+              profiles.add(ChildProfile.fromJson(p as Map<String, dynamic>));
+            } catch (e) {
+              damaged = true;
+              debugPrint('One child\'s progress could not be read and is left out: $e');
+            }
+          }
+          AppSettings settings;
+          try {
+            settings = AppSettings.fromJson(j['settings'] as Map<String, dynamic>? ?? const {});
+          } catch (e) {
+            damaged = true;
+            settings = AppSettings(firstRunDone: profiles.isNotEmpty);
+          }
+          if (!damaged) return ProgressStore._(storage, now, profiles.take(maxProfiles).toList(), j['active'] as String?, settings);
+          // Keep the whole file as a rescue copy, then save what could be read at
+          // once, so the next start finds it.
+          try {
+            await storage.keepDamaged();
+          } catch (e) {
+            debugPrint('Could not keep the damaged progress aside: $e');
+          }
+          final store = ProgressStore._(storage, now, profiles.take(maxProfiles).toList(), j['active'] as String?, settings);
+          store._save();
+          return store;
         default:
           throw FormatException('progress format ${j['format']}');
       }
