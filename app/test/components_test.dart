@@ -1,0 +1,170 @@
+// The design system's lesson and map components, each checked in Arabic and English.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/content/strokes.dart';
+import 'package:madaniyyah/design/components/lesson_progress.dart';
+import 'package:madaniyyah/design/components/letter_card.dart';
+import 'package:madaniyyah/design/components/map_node.dart';
+import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/design/tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app.dart';
+import 'helpers/fonts.dart';
+
+void main() {
+  setUpAll(loadMdFonts);
+
+  group('LetterCard', () {
+    for (final locale in [ar, en]) {
+      testWidgets('shows the glyph in the Qaida font and replays on tap ($locale)', (tester) async {
+        var plays = 0;
+        await pumpMd(tester, LetterCard(glyph: 'بَ', semanticsLabel: 'Ba', playLabel: 'Listen again', onPlay: () => plays++),
+            locale: locale);
+        final glyph = tester.widget<QaidaText>(find.byType(QaidaText));
+        expect(glyph.text, 'بَ');
+        expect(glyph.size, QaidaSize.xl);
+        await tester.tap(find.bySemanticsLabel('Listen again'));
+        expect(plays, 1);
+        expect(tester.getSize(find.bySemanticsLabel('Listen again')).height, greaterThanOrEqualTo(MdSize.tapKid));
+      });
+    }
+
+    testWidgets('shows the joined forms when given', (tester) async {
+      await pumpMd(tester, LetterCard(glyph: 'ج', forms: const ['جـ', 'ـجـ', 'ـج'], playLabel: 'Play', onPlay: () {}));
+      expect(find.byType(QaidaText), findsNWidgets(4));
+    });
+  });
+
+  group('LessonProgress', () {
+    Future<(Rect, Rect)> bars(WidgetTester tester, Locale locale) async {
+      await pumpMd(tester, SizedBox(width: 380, child: LessonProgress(done: 3, total: 6, closeLabel: 'Close', onClose: () {})),
+          locale: locale);
+      return (tester.getRect(find.byKey(LessonProgress.trackKey)), tester.getRect(find.byKey(LessonProgress.fillKey)));
+    }
+
+    testWidgets('fills from the start edge in English (left)', (tester) async {
+      final (track, fill) = await bars(tester, en);
+      expect(fill.width, closeTo(track.width / 2, 1));
+      expect(fill.left, closeTo(track.left, 1));
+    });
+
+    testWidgets('fills from the start edge in Arabic (right)', (tester) async {
+      final (track, fill) = await bars(tester, ar);
+      expect(fill.width, closeTo(track.width / 2, 1));
+      expect(fill.right, closeTo(track.right, 1));
+    });
+
+    testWidgets('the close button sits at the start edge and is a kid-sized target', (tester) async {
+      var closed = 0;
+      await pumpMd(tester, SizedBox(width: 380, child: LessonProgress(done: 0, total: 6, closeLabel: 'Close', onClose: () => closed++)),
+          locale: ar);
+      final close = find.bySemanticsLabel('Close');
+      expect(tester.getCenter(close).dx, greaterThan(tester.getCenter(find.byKey(LessonProgress.trackKey)).dx));
+      expect(tester.getSize(close).height, greaterThanOrEqualTo(MdSize.tapKid));
+      await tester.tap(close);
+      expect(closed, 1);
+    });
+  });
+
+  group('MapNode', () {
+    testWidgets('a done node shows its number in the locale digits and its stars', (tester) async {
+      await pumpMd(tester, MapNode(index: 4, state: MapNodeState.done, stars: 2, semanticsLabel: 'Level 4', onTap: () {}),
+          locale: const Locale('fa'));
+      expect(find.text('۴'), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
+      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+    });
+
+    testWidgets('the current node shows play, locked shows a lock, and both take taps', (tester) async {
+      final taps = <String>[];
+      await pumpMd(
+        tester,
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          MapNode(index: 1, state: MapNodeState.current, semanticsLabel: 'Level 1', onTap: () => taps.add('current')),
+          MapNode(index: 2, state: MapNodeState.locked, semanticsLabel: 'Level 2', onTap: () => taps.add('locked')),
+        ]),
+      );
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Level 1'));
+      await tester.tap(find.bySemanticsLabel('Level 2'));
+      expect(taps, ['current', 'locked']);
+      expect(tester.getSize(find.bySemanticsLabel('Level 1')).width, greaterThanOrEqualTo(MdSize.mapNode));
+    });
+  });
+
+  group('TracePad', () {
+    const alif = LetterStrokes(strokes: [[Offset(.5, .15), Offset(.5, .85)]], dots: []);
+    const ba = LetterStrokes(strokes: [[Offset(.82, .38), Offset(.5, .63), Offset(.18, .4)]], dots: [Offset(.5, .8)]);
+
+    Future<void> drag(WidgetTester tester, List<Offset> unitPoints) async {
+      final pad = tester.getRect(find.byType(TracePad));
+      Offset at(Offset u) => pad.topLeft + Offset(u.dx * pad.width, u.dy * pad.height);
+      final g = await tester.startGesture(at(unitPoints.first));
+      for (var i = 1; i < unitPoints.length; i++) {
+        final a = unitPoints[i - 1], b = unitPoints[i];
+        for (var t = 1; t <= 10; t++) {
+          await g.moveTo(at(Offset.lerp(a, b, t / 10)!));
+        }
+      }
+      await g.up();
+      await tester.pump();
+    }
+
+    for (final locale in [ar, en]) {
+      testWidgets('tracing alif along its guide completes it ($locale)', (tester) async {
+        var done = 0;
+        await pumpMd(tester, TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++), locale: locale);
+        await drag(tester, alif.strokes.single);
+        expect(done, 1);
+      });
+    }
+
+    testWidgets('a trace far from the guide does not complete it', (tester) async {
+      var done = 0;
+      await pumpMd(tester, TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++));
+      await drag(tester, const [Offset(.1, .5), Offset(.3, .5)]);
+      expect(done, 0);
+    });
+
+    testWidgets('ba completes after its stroke and then its dot', (tester) async {
+      var done = 0;
+      await pumpMd(tester, TracePad(letter: ba, semanticsLabel: 'Trace Ba', onComplete: () => done++));
+      await drag(tester, ba.strokes.single);
+      expect(done, 0);
+      final pad = tester.getRect(find.byType(TracePad));
+      await tester.tapAt(pad.topLeft + Offset(.5 * pad.width, .8 * pad.height));
+      await tester.pump();
+      expect(done, 1);
+    });
+
+    testWidgets('inside a page that scrolls, a downward stroke inks the pad instead of scrolling', (tester) async {
+      var done = 0;
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await pumpMd(
+        tester,
+        SizedBox(
+          height: 300,
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(children: [
+              const SizedBox(height: 40),
+              TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++),
+              const SizedBox(height: 400),
+            ]),
+          ),
+        ),
+      );
+      await drag(tester, alif.strokes.single);
+      expect(scroll.offset, 0, reason: 'the page did not move');
+      expect(done, 1);
+    });
+
+    testWidgets('is 280 square on a phone', (tester) async {
+      await pumpMd(tester, TracePad(letter: alif, semanticsLabel: 'Trace', onComplete: () {}));
+      expect(tester.getSize(find.byType(TracePad)), const Size(280, 280));
+    });
+  });
+}

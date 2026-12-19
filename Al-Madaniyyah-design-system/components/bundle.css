@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans:wght@400;500;700;800&family=Noto+Sans+Bengali:wght@400;500;700&display=swap");
+
+/* Shared preview styles for المدنية components. The app itself is Flutter; these mirror it. */
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); }
+.md-stage { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; padding: var(--space-5); }
+.md-col { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+.md-cap { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: center; }
+[dir="rtl"] { font-family: var(--font-arabic); }
+.md-q { font-family: var(--font-quran); direction: rtl; line-height: 1.6; }
+
+/* Chunky button */
+.md-btn { --fill: var(--brand); --edge: var(--brand-strong); --on: var(--on-brand);
+  appearance: none; border: 0; cursor: pointer; min-height: var(--tap-kid); padding: 12px var(--space-5);
+  border-radius: var(--radius-lg); background: var(--fill); color: var(--on);
+  box-shadow: 0 var(--press-depth) 0 var(--edge); margin-bottom: var(--press-depth);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  font: 700 19px/24px var(--font-sans); transition: transform 90ms, box-shadow 90ms; }
+[dir="rtl"] .md-btn, .md-btn[dir="rtl"] { font: 600 20px/30px var(--font-arabic); }
+.md-btn:active, .md-btn.is-pressed { transform: translateY(var(--press-depth)); box-shadow: 0 0 0 var(--edge); }
+.md-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.md-btn.sky { --fill: var(--sky); --edge: var(--sky-strong); --on: var(--on-sky); }
+.md-btn.gold { --fill: var(--gold); --edge: var(--gold-ink); --on: var(--on-gold); }
+.md-btn.neutral { --fill: var(--surface-raised); --edge: var(--line-strong); --on: var(--ink); outline: 2px solid var(--line-strong); outline-offset: -2px; }
+.md-btn[disabled] { --fill: var(--locked); --edge: var(--locked); --on: var(--locked-ink); cursor: default; }
+.md-btn svg { width: var(--icon-md); height: var(--icon-md); }
+
+/* Choice tile */
+.md-tile { position: relative; width: var(--choice-tile); height: var(--choice-tile); box-sizing: border-box;
+  border-radius: var(--radius-lg); border: 3px solid var(--line-strong); background: var(--surface-raised);
+  display: grid; place-items: center; font-family: var(--font-quran); font-size: 64px; color: var(--ink); }
+.md-tile.selected { background: var(--sky-soft); border-color: var(--sky); }
+.md-tile.correct { background: var(--brand); border-color: var(--brand-strong); color: var(--on-brand); }
+.md-tile.try { background: var(--coral-soft); border-color: var(--coral-ink); }
+.md-tile.disabled { background: var(--surface-sunken); border-color: var(--line); color: var(--ink-muted); }
+.md-tile .badge { position: absolute; top: 8px; inset-inline-end: 8px; width: 24px; height: 24px; }
+.md-tile.correct .badge { color: var(--on-brand); } .md-tile.try .badge { color: var(--coral-ink); }
+
+/* Icons are inline SVG with stroke="currentColor" */
+.md-ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-btn, .md-tile, .md-mic * { transition: none !important; animation: none !important; }
+}

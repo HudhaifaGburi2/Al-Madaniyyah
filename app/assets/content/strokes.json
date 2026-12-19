@@ -1,0 +1,121 @@
+{
+ "draft": true,
+ "note": "Draft drawn by Claude for three letters so Trace it can be built and tested. A teacher must check each letter's writing order before release (tracker P0-14). Points are [x, y] in a 0 to 1 square, y down, in writing order.",
+ "letters": {
+  "ا": {
+   "strokes": [
+    [
+     [
+      0.5,
+      0.15
+     ],
+     [
+      0.5,
+      0.85
+     ]
+    ]
+   ],
+   "dots": []
+  },
+  "ب": {
+   "strokes": [
+    [
+     [
+      0.82,
+      0.38
+     ],
+     [
+      0.8,
+      0.5
+     ],
+     [
+      0.72,
+      0.58
+     ],
+     [
+      0.6,
+      0.62
+     ],
+     [
+      0.5,
+      0.63
+     ],
+     [
+      0.4,
+      0.62
+     ],
+     [
+      0.28,
+      0.58
+     ],
+     [
+      0.2,
+      0.5
+     ],
+     [
+      0.18,
+      0.4
+     ]
+    ]
+   ],
+   "dots": [
+    [
+     0.5,
+     0.8
+    ]
+   ]
+  },
+  "ت": {
+   "strokes": [
+    [
+     [
+      0.82,
+      0.38
+     ],
+     [
+      0.8,
+      0.5
+     ],
+     [
+      0.72,
+      0.58
+     ],
+     [
+      0.6,
+      0.62
+     ],
+     [
+      0.5,
+      0.63
+     ],
+     [
+      0.4,
+      0.62
+     ],
+     [
+      0.28,
+      0.58
+     ],
+     [
+      0.2,
+      0.5
+     ],
+     [
+      0.18,
+      0.4
+     ]
+    ]
+   ],
+   "dots": [
+    [
+     0.42,
+     0.32
+    ],
+    [
+     0.58,
+     0.32
+    ]
+   ]
+  }
+ }
+}

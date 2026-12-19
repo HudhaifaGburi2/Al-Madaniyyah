@@ -1,0 +1,15 @@
+<!-- @dsCard group="Map" height=250 subtitle="A level on the Qaida path map" -->
+<style>.mn{width:var(--map-node);height:var(--map-node);border-radius:50%;display:grid;place-items:center;font:800 28px/1 var(--font-sans);box-sizing:border-box}
+.mn svg{width:36px;height:36px}
+.mn.done{background:var(--brand-soft);color:var(--brand-strong);border:3px solid var(--brand)}
+.mn.cur{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 0 var(--brand-strong),var(--shadow-glow)}
+.mn.open{background:var(--surface-raised);color:var(--ink);border:3px solid var(--line-strong)}
+.mn.lock{background:var(--locked);color:var(--locked-ink)}
+.stars{display:flex;gap:2px;color:var(--gold)}.stars svg{width:20px;height:20px;fill:currentColor;stroke:none}.stars .off{color:var(--line-strong)}</style>
+<div class="md-stage" style="gap:28px;align-items:center">
+  <div class="md-col"><div class="mn done">1</div><div class="stars"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 6.9L12 17.5 5.7 21l1.5-6.9L2 9.3l7-.8z"/></svg><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 6.9L12 17.5 5.7 21l1.5-6.9L2 9.3l7-.8z"/></svg><svg class="off" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 6.9L12 17.5 5.7 21l1.5-6.9L2 9.3l7-.8z"/></svg></div><span class="md-cap">done, 2 stars</span></div>
+  <div class="md-col"><div class="mn cur"><svg class="md-ico" viewBox="0 0 24 24" style="fill:currentColor"><path d="M8 5v14l11-7z"/></svg></div><span class="md-cap">next (glows)</span></div>
+  <div class="md-col"><div class="mn open">3</div><span class="md-cap">open</span></div>
+  <div class="md-col"><div class="mn lock"><svg class="md-ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><span class="md-cap">locked</span></div>
+  <div class="md-col"><div class="mn done" dir="rtl" style="font-family:var(--font-arabic)">٤</div><span class="md-cap">Arabic digits</span></div>
+</div>

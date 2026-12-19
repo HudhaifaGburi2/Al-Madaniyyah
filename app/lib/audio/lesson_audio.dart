@@ -1,0 +1,30 @@
+// Everything the child hears goes through here: the reciter, spoken prompts and
+// sound effects. The silent version stands in until the reciters' recordings are
+// matched to items (tracker P0-13, C-13); no text-to-speech or outside clips.
+import '../content/model.dart';
+
+enum SoundEffect { tap, right, tryAgain, stars }
+
+abstract interface class LessonAudio {
+  /// The reciter saying one Qaida item.
+  Future<void> playItem(Item item);
+
+  /// A spoken instruction or feedback line in the UI language, by ARB key.
+  Future<void> playPrompt(String key);
+
+  /// A short effect. A parent setting may mute effects, never the reciter.
+  Future<void> playEffect(SoundEffect effect);
+}
+
+class SilentLessonAudio implements LessonAudio {
+  const SilentLessonAudio();
+
+  @override
+  Future<void> playItem(Item item) async {}
+
+  @override
+  Future<void> playPrompt(String key) async {}
+
+  @override
+  Future<void> playEffect(SoundEffect effect) async {}
+}
