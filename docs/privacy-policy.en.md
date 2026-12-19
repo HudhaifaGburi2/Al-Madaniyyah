@@ -25,7 +25,7 @@ Only two things are ever sent to us, and only if you turn them on in the parent 
 
 ## What stays on the phone
 
-- **Progress:** stars, which items were missed and when, practice days and badges.
+- **Progress:** stars, which items were missed and when, practice days and badges, the minutes played each day (for the daily time limit, kept for two weeks), and where your child stopped inside a level (kept for one day, so the level can carry on).
 - **Up to 4 child profiles,** each with a nickname and a picture picked from the app (an avatar). Please use a nickname, not a real name.
 - **Settings:** language, sound, the speaking check, a daily time limit and your consents.
 
