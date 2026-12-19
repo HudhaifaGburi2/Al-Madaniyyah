@@ -4,6 +4,8 @@
 // The review round is planned when the child reaches it (tracker P1-03): what was
 // missed in this level first, then items due from earlier days, then this
 // level's own items, mixed with letters already known when the level is small.
+// When an item comes back, the item the child last picked instead of it is among
+// its choices, so the two are told apart (tracker P1-22).
 // Say it joins once the AI ear passes its gate (tracker G-09, C-12).
 import 'dart:math';
 
@@ -80,12 +82,14 @@ int reviewCount(LevelPlan level, {int extra = 0}) => max(minCheckedSteps - level
 /// - [due]: items from elsewhere that smart review says are due today.
 /// - [known]: items from elsewhere the child has met, mixed in when the level has
 ///   fewer than [minCheckedSteps] items so one letter is not asked again and again.
+/// - [mixedWith]: by item key, the text the child last picked instead of that item.
 List<FindStep> buildReview({
   required LevelPlan level,
   required Section section,
   required List<Item> missedHere,
   List<PlacedItem> due = const [],
   List<PlacedItem> known = const [],
+  Map<String, String> mixedWith = const {},
   required int count,
   required Random random,
 }) {
@@ -115,20 +119,31 @@ List<FindStep> buildReview({
 
   return [
     for (final p in queue.take(count))
-      FindStep(
-        p.item,
-        _choicesFor(p.item, [if (p.section.id == section.id && p.page.id == page.id) level.items, p.page.items, p.section.items], random),
-        key: level.items.any((i) => same(p, here(i))) ? level.keyFor(p.item) : itemKey(p.section.id, p.page.id, p.item),
-      ),
+      if (level.items.any((i) => same(p, here(i))) ? level.keyFor(p.item) : itemKey(p.section.id, p.page.id, p.item) case final key)
+        FindStep(
+          p.item,
+          _choicesFor(
+            p.item,
+            [if (p.section.id == section.id && p.page.id == page.id) level.items, p.page.items, p.section.items],
+            random,
+            mixedWith: mixedWith[key],
+          ),
+          key: key,
+        ),
   ];
 }
 
 BookPage _pageOf(Section section, String pageId) => section.pages.firstWhere((p) => p.id == pageId);
 
-/// The item plus others the child could confuse it with, from the nearest pool
-/// first: the level, then the page, then the rest of the section.
-List<Item> _choicesFor(Item target, List<List<Item>> pools, Random random) {
+/// The item plus others the child could confuse it with: the one they did mix it
+/// up with, if it is in the pools, then the nearest pool first: the level, then
+/// the page, then the rest of the section.
+List<Item> _choicesFor(Item target, List<List<Item>> pools, Random random, {String? mixedWith}) {
   final picked = <Item>[target];
+  if (mixedWith != null && mixedWith != target.text) {
+    final partner = pools.expand((p) => p).where((i) => i.text == mixedWith).firstOrNull;
+    if (partner != null) picked.add(partner);
+  }
   for (final pool in pools) {
     final candidates = pool.where((i) => picked.every((p) => p.text != i.text)).toList()..shuffle(random);
     for (final c in candidates) {

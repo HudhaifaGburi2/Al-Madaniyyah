@@ -191,7 +191,7 @@ decisions:
   - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
   - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing.", note: "The saved file now also holds nicknames, pictures, missed items and settings: Q-10 asks whether this still holds."}
-  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Hg's words: 'no need for donations we are make it fully free'. The app was already free of charge (D-02); the only donations were voice clips, so Claude read this as removing the Donate recordings feature. Supersedes C-43 and the donation exception in G-10. What the ear learns from after launch is open (Q-15)."}
+  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Hg's words: 'no need for donations we are make it fully free'. The app was already free of charge (D-02); the only donations were voice clips, so Claude read this as removing the Donate recordings feature. Supersedes C-43 and the donation exception in G-10. After launch the ear learns from teacher-led recording sessions held outside the app (Q-15)."}
 
 claude_calls:
   - id: C-01
@@ -368,6 +368,10 @@ claude_calls:
     text: "Leaving the parent area (Close, the back gesture, Practise together) shuts the gate, as the ParentGate README says it closes when the child's screen returns (Q-14 as recommended). Nothing else reads the 5-minute window, so in practice the gate is asked on every visit."
     cost_if_wrong: "The PopScope in ParentScreen.build; ProgressStore.closeParentGate."
     confirmed_by_hg: true
+  - id: C-45
+    text: "Hg's 'AI led ... teacher lead for special cases ... mainly AI tutoring and assistance for the kids' learning journey' is read as the app's tutoring, not the recording sessions: the app leads the child, and a teacher comes in only for special cases. On the phone today that means help built from the child's own answers (P1-22: the exact mix-up; P1-23: practice the child can start alone). The only AI model is the ear, which joins when GATE-0 passes (P1-02). No chat, no language model and no network from the child's screens (not_in_version_1). GOAL-4's text is unchanged: it already says AI tutoring and correcting."
+    cost_if_wrong: "If Hg meant the recording sessions are AI-led, the ear would pre-label session clips and the teacher would label only unsure ones plus an audit share; nothing of that is built. P1-22 and P1-23 stand either way."
+    confirmed_by_hg: false
   - id: C-36
     text: "Trace it: a stroke also needs a line at least half as long as its guide; a dot tap belongs to the nearest dot. Still forgiving in direction and shape until the teacher rules (C-24, Q-04)."
     cost_if_wrong: "lengthNeeded and tapDot in lib/lesson/tracing.dart."
@@ -472,10 +476,11 @@ open_questions:
   - id: Q-15
     for: Hg
     text: "With no donated recordings (D-16), what does the ear learn from after launch (P3-02)? GATE-0's clips (IN-05) are for the one test and are deleted after it."
-    status: open
+    status: answered
+    answer: "Teacher-led sessions, as recommended (Hg, 2026-12-19)."
     recommended: "Teacher-led recording sessions, a few times a year, with each parent's written consent, run like GATE-0's (IN-05): children read the items aloud with the teacher, who labels each clip. The clips stay with the project, are used only to tune and test the ear, and are deleted on a fixed date. The app itself never keeps a clip."
-    assumption: "Not started until Hg answers; P3-02 waits."
-    blocks: [P3-02]
+    assumption: "Answered. The sessions need children and consent forms (IN-14), the teacher (IN-04) and GATE-0's result first."
+    blocks: []
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -490,6 +495,7 @@ inputs_needed:
   - {id: IN-10, from: Hg, status: waiting, text: "The 15 voice prompts recorded in Arabic and in English, as docs/prompt-recording-script.md describes (one m4a per line, named by its key)."}
   - {id: IN-11, from: Hg, status: waiting, text: "GitHub Actions able to run: the account's billing or spending limit stops every job before it starts, so .github/workflows/checks.yml (tests, Android build, tools) has never run."}
   - {id: IN-12, from: Hg, status: waiting, text: "A backend project (Supabase is the plan, C-04) and the sign-in keys for email, Apple and Google, which need the developer accounts (IN-06). Only then can accounts, sync, deletion, packs and the weekly note be built against something real."}
+  - {id: IN-14, from: Hg, status: waiting, text: "For the ear's tuning after launch (Q-15, P3-02): children for teacher-led recording sessions a few times a year, each parent's written consent, and the date the clips are deleted."}
   - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
 
 # ---------------------------------------------------------------------------
@@ -687,6 +693,8 @@ phases:
       - {id: P1-19, title: "Beta with 10 families", owner: Hg, status: blocked, serves: [GOAL-3, GOAL-6], needs: [P1-17], done_when: "10 families have used it and reported back.", evidence: ""}
       - {id: P1-20, title: "Trace it checks enough to count as traced", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-14], done_when: "A single touch never finishes a letter (today it finishes ه and the mark of ك, and nearly د and ذ); side-by-side dots are separate targets; only a finished trace counts toward the traced sticker. Tested.", evidence: "b319117, test/strokes_test.dart: a stroke needs a line at least half as long as its guide as well as 80% coverage, so no touch or 5px wiggle finishes any stroke of the 28 letters (it finished ك's mark before); a tap belongs to the nearest dot, so dots side by side are separate targets; only a finished trace is saved as traced (test/level_play_test.dart). Rerun after the teacher's redraw (P0-14). Rulings: C-36."}
       - {id: P1-21, title: "Polish deferred from the branch review", owner: Claude, status: done, serves: [GOAL-3], needs: [], done_when: "Each item below fixed with a test, or ruled out by Hg.", evidence: "All 15 items from the fresh-context review of PR 2 fixed. 12 have a test that failed first; 3 are not code a test can fail on: the hashed requirements (checked by installing them with --require-hashes in a fresh venv; the CI step has not run, IN-11), the ear's docstrings and its README on who may call it (documentation). App: rescue copies are numbered and one damaged child's record drops only that child, and nothing is overwritten when no rescue copy could be made (6425906, 6f67377, test/saved_state_test.dart); the streak chip takes the keyboard focus and opens with Enter, switch access still to be checked on phones, P1-16 (168ffe8, test/components_more_test.dart); Practise together mixes in letters the child knows (1357338, test/level_play_test.dart); the language can follow the phone again, C-41 (afd0d1d, 95cf791, test/first_run_test.dart, test/parent_area_test.dart); the dots to tap pulse once the strokes are traced, never under reduced motion (4bf8b91, test/components_test.dart). Tools: empty names refused, ids numbered by slug, a damaged package is a message, the index is checked before anything is written, --section-id must be a safe name, requirements hashed (addf6c8, tools/importer/tests/test_polish.py); tools/audio exits 1 for a one-item file that may hold a repeat, the check page escapes page numbers and sizes and copies only pictures inside the app (e99fa4b); the ear refuses a slow upload (408, also in the privacy marker checks), its README says who may call it and how often, with a measured cost per check, and its docstrings say what is wiped (d14ea78, 0332a99)."}
+      - {id: P1-22, title: "Tutor: help with the exact mix-up", owner: Claude, status: done, serves: [GOAL-4, GOAL-3], needs: [], done_when: "After a wrong tap the child hears the item they picked, then the right one; when an item comes back, the item it was mixed up with is among its choices. Stars are unchanged. Tested.", evidence: "lib/lesson/steps.dart puts the saved mix-up among an item's choices when it comes back (in this level's review or due from another page); level_screen.dart passes the child's saved mix-ups and plays picked, try again, model after a wrong tap. Stars unchanged (the miss still counts). test/level_review_test.dart (3 new), test/level_play_test.dart (2), app_flow_test updated; each new test failed first, and dropping the partner fails 3 of them. ChoiceTile README updated."}
+      - {id: P1-23, title: "Tutor: practice the child can start alone", owner: Claude, status: todo, serves: [GOAL-4, GOAL-3], needs: [], done_when: "When items are due or were missed, the child can start a short practice of them from the map, without the parent area. Tested.", evidence: ""}
 
   - id: P2
     name: Full Qaida
@@ -715,7 +723,7 @@ phases:
     gate: null
     tasks:
       - {id: P3-01, title: "Release on both stores", owner: Hg, status: blocked, serves: [GOAL-1], needs: [GATE-2], done_when: "The app is live and free on both stores.", evidence: ""}
-      - {id: P3-02, title: "Tune the ear on children's recordings", owner: Claude, status: blocked, serves: [GOAL-4], needs: [Q-15], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0.", evidence: "Was 'on donated recordings'; with no donations (D-16) it waits for Hg to say where the recordings come from (Q-15)."}
+      - {id: P3-02, title: "Tune the ear on children's recordings", owner: Claude, status: blocked, serves: [GOAL-4], needs: [GATE-0, IN-04, IN-14], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0, measured on children the tuning never heard.", evidence: "The recordings come from teacher-led sessions (Q-15, answered). Waits for GATE-0's baseline, the teacher (IN-04) and the session children and consent forms (IN-14)."}
       - {id: P3-03, title: "More languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-7], needs: [P2-05], done_when: "Each new language is data only: one locale entry, one ARB file, its voice prompts.", evidence: "Waits for P2-05. Adding a language is already data only: one entry in lib/design/locales.dart and one ARB file."}
       - {id: P3-04, title: "Ear on the phone", owner: Claude, status: blocked, serves: [GOAL-4, GOAL-5, GOAL-8], needs: [P3-02], done_when: "The speaking check works with no network on a mid-range phone.", evidence: "Waits for P3-02."}
 
@@ -763,3 +771,4 @@ change_log:
   - {date: 2026-12-19, by: Claude, change: "P1-21 done: the 15 items deferred from the review fixed, each test-first (saved state, streak chip focus, practice borrows known letters, language follows the phone (C-41), dots pulse; importer, audio tool, check page and ear polish)."}
   - {date: 2026-12-19, by: Claude, change: "Open questions Q-12, Q-13 and Q-14 built as their recommended answers (Hg asked for Claude's recommended answers), as rulings C-42 to C-44 for Hg to confirm; the questions stay open until Hg does. Q-10 and Q-11 already hold as recommended and need no change. P1-10's done_when reworded to the ParentGate README."}
   - {date: 2026-12-19, by: Hg, change: "Confirmed C-41 to C-44. No donations: the app is fully free, and no child's recordings are kept (D-16). G-10 loses its donation exception; P2-10 is dropped; P3-02 now waits on Q-15."}
+  - {date: 2026-12-19, by: Hg, change: "Q-15 answered, and the app's direction restated, in Hg's words: 'yes go with teacher-led sessions for Q-15 and continue and we make it ai led also which main goal of app'; 'teacher lead for special cases'; 'mainly it ai tutoring and assistance for improving and helping kids learnign journy'. Claude's reading is C-45; P1-22 and P1-23 added under GOAL-4; P3-02 now waits on GATE-0, IN-04 and IN-14."}

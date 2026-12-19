@@ -12,19 +12,27 @@ import 'package:madaniyyah/lesson/steps.dart';
 const _src = ContentSource(kind: 'sample');
 
 Section _section(String id, List<List<String>> pages) => Section(
-      id: id,
-      order: 1,
-      titleAr: id,
-      sample: true,
-      source: _src,
-      pages: [
-        for (final (i, texts) in pages.indexed)
-          BookPage(id: 'p${i + 1}', number: i + 1, items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: ItemKind.syllable)]),
-      ],
-    );
+  id: id,
+  order: 1,
+  titleAr: id,
+  sample: true,
+  source: _src,
+  pages: [
+    for (final (i, texts) in pages.indexed)
+      BookPage(
+        id: 'p${i + 1}',
+        number: i + 1,
+        items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: ItemKind.syllable)],
+      ),
+  ],
+);
 
 void main() {
-  final s = _section('syl', [['بَ', 'بِ', 'بُ', 'تَ'], ['تِ', 'تُ', 'ثَ', 'ثِ'], ['جَ']]);
+  final s = _section('syl', [
+    ['بَ', 'بِ', 'بُ', 'تَ'],
+    ['تِ', 'تُ', 'ثَ', 'ثِ'],
+    ['جَ'],
+  ]);
   final levels = buildLevels(s);
   final four = levels[0], one = levels[2];
   PlacedItem placed(int page, int i) => (section: s, page: s.pages[page], item: s.pages[page].items[i]);
@@ -45,7 +53,14 @@ void main() {
 
   test('items due from earlier days follow, with choices from their own page', () {
     final due = [placed(1, 1), placed(1, 3)];
-    final review = buildReview(level: four, section: s, missedHere: [four.items[1]], due: due, count: reviewCount(four, extra: due.length), random: Random(2));
+    final review = buildReview(
+      level: four,
+      section: s,
+      missedHere: [four.items[1]],
+      due: due,
+      count: reviewCount(four, extra: due.length),
+      random: Random(2),
+    );
     expect(review.take(3).map((f) => f.item.text), [four.items[1].text, 'تُ', 'ثِ']);
     for (final f in review.skip(1).take(2)) {
       expect(f.choices.every(s.pages[1].items.contains), isTrue);
@@ -71,6 +86,60 @@ void main() {
   test('with nothing known yet, a one-item level still has its 4 checked steps', () {
     final review = buildReview(level: one, section: s, missedHere: const [], count: reviewCount(one), random: Random(1));
     expect(review, hasLength(minCheckedSteps - 1));
+  });
+
+  // P1-22: the tutor helps with the exact mix-up. When an item comes back, the
+  // item the child picked instead of it is among its choices.
+  test('a missed item comes back with the one it was mixed up with among its choices', () {
+    final bi = four.items.firstWhere((i) => i.text == 'بِ');
+    for (final seed in [1, 2, 3, 4, 5, 6]) {
+      final review = buildReview(
+        level: four,
+        section: s,
+        missedHere: [bi],
+        mixedWith: {four.keyFor(bi): 'ثِ'}, // ثِ is on page 2, not in this level
+        count: reviewCount(four),
+        random: Random(seed),
+      );
+      final step = review.first;
+      expect(step.item, bi);
+      expect(step.choices.map((c) => c.text), contains('ثِ'), reason: 'seed $seed');
+      expect(step.choices.map((c) => c.text).toSet(), hasLength(findChoices));
+      expect(step.choices, contains(bi));
+    }
+  });
+
+  test('an item due from another page comes back with its mix-up too', () {
+    final due = [placed(1, 1)]; // تُ
+    for (final seed in [1, 2, 3, 4, 5, 6]) {
+      final review = buildReview(
+        level: four,
+        section: s,
+        missedHere: const [],
+        due: due,
+        mixedWith: {'syl/p2/${s.pages[1].items[1].id}': 'بُ'},
+        count: reviewCount(four, extra: 1),
+        random: Random(seed),
+      );
+      final step = review.firstWhere((f) => f.item.text == 'تُ');
+      expect(step.choices.map((c) => c.text), contains('بُ'), reason: 'seed $seed');
+    }
+  });
+
+  test('a mix-up that is not in the book, or is the item itself, is left out', () {
+    final bi = four.items.firstWhere((i) => i.text == 'بِ');
+    for (final other in ['زَ', 'بِ']) {
+      final review = buildReview(
+        level: four,
+        section: s,
+        missedHere: [bi],
+        mixedWith: {four.keyFor(bi): other},
+        count: reviewCount(four),
+        random: Random(1),
+      );
+      expect(review.first.choices.map((c) => c.text).toSet(), hasLength(findChoices));
+      expect(review.first.choices, contains(bi));
+    }
   });
 
   test('every review question offers 3 different choices that include the answer', () {

@@ -90,6 +90,35 @@ void main() {
     strokes: const {},
   );
 
+  final twoPages = ContentLibrary(
+    sections: [
+      Section(
+        id: 'syl',
+        order: 1,
+        titleAr: 'syl',
+        sample: true,
+        source: _src,
+        pages: [
+          BookPage(
+            id: 'p1',
+            number: 1,
+            items: [
+              for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+            ],
+          ),
+          BookPage(
+            id: 'p2',
+            number: 2,
+            items: [
+              for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+            ],
+          ),
+        ],
+      ),
+    ],
+    strokes: const {},
+  );
+
   testWidgets('a miss is saved with what it was mixed with, and comes back first in the review', (tester) async {
     await open(tester, syllables);
     final targets = <String>[];
@@ -116,34 +145,6 @@ void main() {
   });
 
   testWidgets('an item missed yesterday on another page comes back in today\'s review', (tester) async {
-    final twoPages = ContentLibrary(
-      sections: [
-        Section(
-          id: 'syl',
-          order: 1,
-          titleAr: 'syl',
-          sample: true,
-          source: _src,
-          pages: [
-            BookPage(
-              id: 'p1',
-              number: 1,
-              items: [
-                for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
-              ],
-            ),
-            BookPage(
-              id: 'p2',
-              number: 2,
-              items: [
-                for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
-              ],
-            ),
-          ],
-        ),
-      ],
-      strokes: const {},
-    );
     now = DateTime(2026, 12, 18, 10);
     store.recordAnswer('syl/p2/i-جِ', firstTry: false);
     now = DateTime(2026, 12, 19, 10);
@@ -161,7 +162,7 @@ void main() {
     expect(store.active.items['syl/p2/i-جِ']!.right, 1, reason: 'saved under its own page');
   });
 
-  testWidgets('a wrong tap plays the try-again sound, then the reciter, never both at once', (tester) async {
+  testWidgets('a wrong tap plays the try-again sound, the item picked, then the reciter\'s model, one after the other', (tester) async {
     await open(tester, syllables);
     await tapContinue(tester);
     final target = audio.items.last;
@@ -169,7 +170,31 @@ void main() {
     audio.log.clear();
     await tester.tap(find.descendant(of: find.byType(ChoiceTile), matching: find.text(wrong)));
     await tester.pumpAndSettle();
-    expect(audio.log, ['stop', 'effect:tryAgain', 'prompt:feedbackTryAgain', 'item:$target']);
+    // The tutor lets the child hear the two side by side (P1-22): what they
+    // picked, then the one to find.
+    expect(audio.log, ['stop', 'effect:tryAgain', 'item:$wrong', 'prompt:feedbackTryAgain', 'item:$target']);
+  });
+
+  testWidgets('yesterday\'s mix-up is among the choices when the item comes back today', (tester) async {
+    // جِ is on page 2, whose 3 items are its usual choices; yesterday the child
+    // picked تَ from page 1 instead of it.
+    now = DateTime(2026, 12, 18, 10);
+    store.recordAnswer('syl/p2/i-جِ', firstTry: false, mixedWith: 'تَ');
+    now = DateTime(2026, 12, 19, 10);
+    await open(tester, twoPages);
+    for (var i = 0; i < 4; i++) {
+      await tapContinue(tester);
+      await find_(tester);
+    }
+    List<String>? offered;
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+      if (audio.items.last == 'جِ') {
+        offered = [for (final t in tester.widgetList<ChoiceTile>(find.byType(ChoiceTile))) t.glyph];
+      }
+      await find_(tester);
+    }
+    expect(offered, isNotNull, reason: 'جِ was due today');
+    expect(offered, contains('تَ'));
   });
 
   testWidgets('each step stops what was playing and speaks its instruction', (tester) async {

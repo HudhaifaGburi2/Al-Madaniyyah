@@ -59,7 +59,6 @@ Future<void> traceLetter(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-
 /// A family that has already picked its language (first run is tested in first_run_test.dart).
 const pastFirstRun = AppSettings(firstRunDone: true);
 
@@ -112,12 +111,16 @@ void main() {
           expect(tiles, hasLength(3));
           if (!missedOnce) {
             missedOnce = true;
-            final wrong = find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == tiles.firstWhere((c) => c.glyph != lastHeard).glyph);
+            final wrongGlyph = tiles.firstWhere((c) => c.glyph != lastHeard).glyph;
+            final wrong = find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == wrongGlyph);
             final heardBefore = audio.items.length;
             await tester.tap(wrong);
             await tester.pumpAndSettle();
             expect(tester.widget<ChoiceTile>(wrong).state, ChoiceState.tryAgain);
-            expect(audio.items.length, heardBefore + 1, reason: 'a wrong tap plays the reciter again');
+            expect(audio.items.sublist(heardBefore), [
+              wrongGlyph,
+              lastHeard,
+            ], reason: 'a wrong tap plays the item picked, then the model again (P1-22)');
             expect(find.text(t.feedbackRight), findsNothing, reason: 'a wrong tap never ends the round');
           }
           await tester.tap(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == lastHeard));
@@ -136,7 +139,18 @@ void main() {
       }
 
       expect(seen.take(12), [
-        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'listen:ث', 'find:ث', 'trace', 'trace', 'trace', 'trace',
+        'listen:ا',
+        'find:ا',
+        'listen:ب',
+        'find:ب',
+        'listen:ت',
+        'find:ت',
+        'listen:ث',
+        'find:ث',
+        'trace',
+        'trace',
+        'trace',
+        'trace',
       ]);
       expect(seen.skip(12).toSet(), {'find:ا', 'find:ب', 'find:ت', 'find:ث'}, reason: 'a review round brings each letter back');
       expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 2, reason: '7 of 8 right first try');
@@ -154,7 +168,11 @@ void main() {
       expect(find.byType(StarRow), findsNothing);
       // The first level earns the first sticker: its moment, then the map.
       expect(tester.widget<StickerMomentScreen>(find.byType(StickerMomentScreen)).sticker, Sticker.firstLevel);
-      expect(audio.log.lastIndexOf('stop'), lessThan(audio.log.lastIndexOf('effect:stars')), reason: 'the leaving level never cuts the chime');
+      expect(
+        audio.log.lastIndexOf('stop'),
+        lessThan(audio.log.lastIndexOf('effect:stars')),
+        reason: 'the leaving level never cuts the chime',
+      );
       await tester.tap(find.text(t.actionPutInBook));
       await tester.pumpAndSettle();
       final two = mdDigits(2, mdLocaleFor(locale));
@@ -217,7 +235,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final audio = RecordingAudio();
-    await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: ProgressStore.memory(settings: pastFirstRun), initialLocale: const Locale('en')));
+    await tester.pumpWidget(
+      MadaniyyahApp(
+        content: content,
+        audio: audio,
+        progress: ProgressStore.memory(settings: pastFirstRun),
+        initialLocale: const Locale('en'),
+      ),
+    );
     await tester.pumpAndSettle();
     final first = find.bySemanticsLabel(t.levelLabel('1'));
     await tester.ensureVisible(first);
@@ -248,7 +273,10 @@ void main() {
     final t = lookupL10n(const Locale('en'));
     final raw = json.decode(File('assets/content/sample-letters.json').readAsStringSync()) as Map<String, dynamic>;
     final two = ContentLibrary(
-      sections: [content.sections.single, Section.fromJson({...raw, 'id': 'second-world', 'order': 2})],
+      sections: [
+        content.sections.single,
+        Section.fromJson({...raw, 'id': 'second-world', 'order': 2}),
+      ],
       strokes: content.strokes,
     );
     final progress = ProgressStore.memory(settings: pastFirstRun);
@@ -271,17 +299,19 @@ void main() {
     Future<List<String>> tilesLeftToRight(Locale locale) async {
       final section = content.sections.single;
       await tester.pumpWidget(const SizedBox()); // a fresh level, not the previous one's state
-      await tester.pumpWidget(mdApp(
-        LevelScreen(
-          level: content.levelsFor(section.id).first,
-          section: section,
-          content: content,
-          progress: ProgressStore.memory(settings: pastFirstRun),
-          audio: const SilentLessonAudio(),
-          random: Random(7),
+      await tester.pumpWidget(
+        mdApp(
+          LevelScreen(
+            level: content.levelsFor(section.id).first,
+            section: section,
+            content: content,
+            progress: ProgressStore.memory(settings: pastFirstRun),
+            audio: const SilentLessonAudio(),
+            random: Random(7),
+          ),
+          locale: locale,
         ),
-        locale: locale,
-      ));
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(lookupL10n(locale).actionContinue));
       await tester.pumpAndSettle();

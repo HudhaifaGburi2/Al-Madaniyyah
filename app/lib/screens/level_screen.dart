@@ -134,6 +134,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
       missedHere: _missedHere,
       due: _due,
       known: _known,
+      mixedWith: {for (final MapEntry(:key, :value) in widget.progress.active.items.entries) key: ?value.mixedWith},
       count: _reviewTotal,
       random: _random,
     ),
@@ -453,14 +454,20 @@ class _FindViewState extends State<_FindView> {
       widget.onSolved(_misses == 0, _firstWrong);
       return;
     }
-    // A wrong tap never ends the round: the tile turns try-again, then the
-    // reciter says the item again, one after the other.
+    // A wrong tap never ends the round: the tile turns try-again, and the child
+    // hears the item they picked, then the one to find, one after the other, so
+    // the two can be told apart (P1-22).
     setState(() {
       _missed.add(choice.id);
       _misses++;
       _firstWrong ??= choice.text;
     });
-    widget.sound.play([Sound.effect(SoundEffect.tryAgain), Sound.prompt('feedbackTryAgain'), Sound.item(widget.step.item)]);
+    widget.sound.play([
+      Sound.effect(SoundEffect.tryAgain),
+      Sound.item(choice),
+      Sound.prompt('feedbackTryAgain'),
+      Sound.item(widget.step.item),
+    ]);
   }
 
   @override
