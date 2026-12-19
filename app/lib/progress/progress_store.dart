@@ -333,6 +333,9 @@ class ProgressStore extends ChangeNotifier {
 
   void parentGatePassed() => _gateOpenUntil = _clock().add(parentGateWindow);
 
+  /// Closes the gate before its time, when the phone is handed to the child.
+  void closeParentGate() => _gateOpenUntil = null;
+
   // Profiles -----------------------------------------------------------------
 
   List<ChildProfile> get profiles => List.unmodifiable(_profiles);

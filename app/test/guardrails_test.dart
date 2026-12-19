@@ -10,7 +10,8 @@ import 'helpers/guardrails.dart';
 void main() {
   group('G-01 G-12 G-14: no ads, purchases, tracking or runtime fonts', () {
     test('the check catches a forbidden package', () {
-      const bad = 'name: x\ndependencies:\n  flutter:\n    sdk: flutter\n  google_mobile_ads: ^5.0.0\n'
+      const bad =
+          'name: x\ndependencies:\n  flutter:\n    sdk: flutter\n  google_mobile_ads: ^5.0.0\n'
           'dev_dependencies:\n  google_fonts: ^6.0.0\n';
       expect(forbiddenPackages(bad), ['google_mobile_ads', 'google_fonts']);
     });
@@ -18,12 +19,20 @@ void main() {
       expect(forbiddenPackages(File('pubspec.yaml').readAsStringSync()), isEmpty);
     });
     test('the check also catches crash reporters and other telemetry', () {
-      const bad = 'name: x\ndependencies:\n  firebase_crashlytics: ^4.0.0\n  sentry_flutter: ^8.0.0\n  bugsnag_flutter: ^3.0.0\n'
+      const bad =
+          'name: x\ndependencies:\n  firebase_crashlytics: ^4.0.0\n  sentry_flutter: ^8.0.0\n  bugsnag_flutter: ^3.0.0\n'
           '  datadog_flutter_plugin: ^2.0.0\n  posthog_flutter: ^4.0.0\n';
-      expect(forbiddenPackages(bad), ['firebase_crashlytics', 'sentry_flutter', 'bugsnag_flutter', 'datadog_flutter_plugin', 'posthog_flutter']);
+      expect(forbiddenPackages(bad), [
+        'firebase_crashlytics',
+        'sentry_flutter',
+        'bugsnag_flutter',
+        'datadog_flutter_plugin',
+        'posthog_flutter',
+      ]);
     });
     test('the check reads every package the app pulls in, not only the ones it names (pubspec.lock)', () {
-      const bad = 'packages:\n  args:\n    dependency: transitive\n  sentry:\n    dependency: transitive\n    version: "8.0.0"\n'
+      const bad =
+          'packages:\n  args:\n    dependency: transitive\n  sentry:\n    dependency: transitive\n    version: "8.0.0"\n'
           'sdks:\n  dart: ">=3.0.0"\n';
       expect(forbiddenLockedPackages(bad), ['sentry']);
     });
@@ -43,7 +52,9 @@ void main() {
 
   group('G-04: type sizes come from the scale', () {
     test('the check catches a literal font size', () {
-      expect(literalFontSizes({'lib/a.dart': 'style.copyWith(fontSize: 15)\nstyle.copyWith(fontSize: md.text.caption.fontSize)'}), ['lib/a.dart:1']);
+      expect(literalFontSizes({'lib/a.dart': 'style.copyWith(fontSize: 15)\nstyle.copyWith(fontSize: md.text.caption.fontSize)'}), [
+        'lib/a.dart:1',
+      ]);
     });
     test('the app has none; only md_theme.dart sets sizes', () {
       expect(literalFontSizes(appSources(includeDesign: true)..remove('lib/design/md_theme.dart')), isEmpty);
@@ -52,7 +63,8 @@ void main() {
 
   group('G-05: start and end, never left and right', () {
     test('the check catches left/right layout', () {
-      const src = 'EdgeInsets.only(left: 8)\nAlignment.centerRight\nTextAlign.left\nEdgeInsets.fromLTRB(1, 2, 3, 4)\n'
+      const src =
+          'EdgeInsets.only(left: 8)\nAlignment.centerRight\nTextAlign.left\nEdgeInsets.fromLTRB(1, 2, 3, 4)\n'
           'Positioned(left: 4, child: x)\nEdgeInsets.only(top: 6)\nPositioned(left: 0) // guardrail-ok: page coordinates\n';
       expect(leftRightLayout({'lib/a.dart': src}), ['lib/a.dart:1', 'lib/a.dart:2', 'lib/a.dart:3', 'lib/a.dart:4', 'lib/a.dart:5']);
     });

@@ -81,10 +81,13 @@ void main() {
     testWidgets('an earned sticker shows its Qaida text; one not yet earned shows a lock', (tester) async {
       await pumpMd(
         tester,
-        const Row(mainAxisSize: MainAxisSize.min, children: [
-          BadgeSticker(title: 'First word', family: BadgeFamily.reading, earned: true, glyph: 'كَتَبَ'),
-          BadgeSticker(title: 'All letters', family: BadgeFamily.qaida, earned: false, glyph: 'أ‍ي'),
-        ]),
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BadgeSticker(title: 'First word', family: BadgeFamily.reading, earned: true, glyph: 'كَتَبَ'),
+            BadgeSticker(title: 'All letters', family: BadgeFamily.qaida, earned: false, glyph: 'أ‍ي'),
+          ],
+        ),
       );
       expect(tester.widgetList<QaidaText>(find.byType(QaidaText)).map((q) => q.text), ['كَتَبَ']);
       expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
@@ -117,7 +120,10 @@ void main() {
       Locale? picked;
       await pumpMd(
         tester,
-        SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: const Locale('ar'), onSelected: (l) => picked = l)),
+        SizedBox(
+          height: 700,
+          child: LanguagePicker(locales: mdLocales, selected: const Locale('ar'), onSelected: (l) => picked = l),
+        ),
       );
       expect(find.text(tEn.languageNote), findsOneWidget);
       expect(tester.widget<Text>(find.text('اردو')).style!.fontFamily, MdFonts.arabic);
@@ -131,7 +137,10 @@ void main() {
       testWidgets('every name starts at the interface start edge, whatever its script ($ui)', (tester) async {
         await pumpMd(
           tester,
-          SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: ui, onSelected: (_) {})),
+          SizedBox(
+            height: 700,
+            child: LanguagePicker(locales: mdLocales, selected: ui, onSelected: (_) {}),
+          ),
           locale: ui,
         );
         // .first is English's own name; the second "English" is its caption.
@@ -145,7 +154,13 @@ void main() {
     }
 
     testWidgets('lists all 20 launch languages', (tester) async {
-      await pumpMd(tester, SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: const Locale('en'), onSelected: (_) {})));
+      await pumpMd(
+        tester,
+        SizedBox(
+          height: 700,
+          child: LanguagePicker(locales: mdLocales, selected: const Locale('en'), onSelected: (_) {}),
+        ),
+      );
       await tester.scrollUntilVisible(find.text('Русский'), 200);
       expect(find.text('Русский'), findsOneWidget);
     });
@@ -164,7 +179,11 @@ void main() {
       testWidgets('hold the key for 3 seconds, then answer the sum written in words ($locale)', (tester) async {
         final t = lookupL10n(locale);
         var passed = 0;
-        await pumpMd(tester, ParentGate(onPassed: () => passed++, random: Random(3)), locale: locale);
+        await pumpMd(
+          tester,
+          ParentGate(onPassed: () => passed++, random: Random(3)),
+          locale: locale,
+        );
         await hold(tester, const Duration(milliseconds: 2500));
         expect(find.byKey(ParentGate.padKey), findsNothing, reason: 'letting go early keeps the gate shut');
         await hold(tester, ParentGate.holdTime + const Duration(milliseconds: 100));
@@ -214,7 +233,11 @@ void main() {
 
     for (final brightness in Brightness.values) {
       testWidgets('shows the summary, a word on every tag and the no-recordings note ($brightness)', (tester) async {
-        await pumpMd(tester, const ParentProgress(summary: 'Yusuf mastered 6 letters.', items: items), brightness: brightness);
+        await pumpMd(
+          tester,
+          const ParentProgress(summary: 'Yusuf mastered 6 letters.', items: items),
+          brightness: brightness,
+        );
         expect(find.text('Yusuf mastered 6 letters.'), findsOneWidget);
         for (final word in [tEn.tagMastered, tEn.tagPractise, tEn.tagNew]) {
           expect(find.text(word), findsOneWidget);
@@ -228,7 +251,11 @@ void main() {
     // One translatable sentence, so each language can order name and letter its own way.
     for (final locale in const [en, ar]) {
       testWidgets('a mixed-up row is one sentence from the translations (${locale.languageCode})', (tester) async {
-        await pumpMd(tester, const ParentProgress(summary: 's', items: items), locale: locale);
+        await pumpMd(
+          tester,
+          const ParentProgress(summary: 's', items: items),
+          locale: locale,
+        );
         expect(find.text(lookupL10n(locale).progressRowMixed('Ḥa', 'ه')), findsOneWidget);
       });
     }

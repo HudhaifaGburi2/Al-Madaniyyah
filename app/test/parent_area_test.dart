@@ -10,6 +10,8 @@ import 'package:madaniyyah/design/components/parent_progress.dart';
 import 'package:madaniyyah/design/components/profile_avatar.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/design/components/round_buttons.dart';
+import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +25,10 @@ void main() {
   late ProgressStore store;
   setUp(() {
     now = DateTime(2026, 12, 19, 10);
-    store = ProgressStore.memory(clock: () => now, settings: const AppSettings(firstRunDone: true, localeTag: 'en'));
+    store = ProgressStore.memory(
+      clock: () => now,
+      settings: const AppSettings(firstRunDone: true, localeTag: 'en'),
+    );
   });
 
   Future<void> launch(WidgetTester tester) async {
@@ -131,6 +136,43 @@ void main() {
     expect(progress.items.map((r) => r.glyph), [items[0].text, items[1].text, items[2].text]);
     expect(progress.items.first.mixedWith, items[5].text);
     expect(progress.items.every((r) => r.status == MasteryStatus.practise), isTrue);
+  });
+
+  testWidgets('the top missed sounds skip ones the book no longer has', (tester) async {
+    // The family played the sample; then the real import arrived with other ids (C-21).
+    final items = content.sections.first.pages.first.items;
+    final real = 'sample-letters/${content.sections.first.pages.first.id}/${items[0].id}';
+    for (final gone in ['old-section/p1/a', 'old-section/p1/b', 'old-section/p1/c']) {
+      for (var n = 0; n < 5; n++) {
+        store.recordAnswer(gone, firstTry: false);
+      }
+    }
+    store.recordAnswer(real, firstTry: false);
+    await launch(tester);
+    await openParentArea(tester);
+    final progress = tester.widget<ParentProgress>(find.byType(ParentProgress));
+    expect(progress.items.map((r) => r.glyph), [items[0].text]);
+  });
+
+  testWidgets('when Practise together ends the child is on the map, and the gate asks again', (tester) async {
+    final items = content.sections.first.pages.first.items;
+    store.recordAnswer('sample-letters/${content.sections.first.pages.first.id}/${items[0].id}', firstTry: false);
+    await launch(tester);
+    await openParentArea(tester);
+    await scrollTo(tester, find.text('Practise together'));
+    await tester.tap(find.text('Practise together'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LevelScreen), findsOneWidget);
+    // The grown-up hands the phone over; the child stops the level.
+    await tester.tap(find.byType(MdCloseButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ParentScreen), findsNothing, reason: 'never back inside the parent area without the gate');
+    expect(find.byType(MapScreen), findsOneWidget);
+    await tester.tap(find.byKey(MapScreen.parentKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(ParentGate), findsOneWidget);
   });
 
   testWidgets('sound effects, the time limit and the language are set here, at once', (tester) async {

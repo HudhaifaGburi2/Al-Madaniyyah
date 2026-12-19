@@ -376,7 +376,7 @@ class _Progress extends StatelessWidget {
     final stars = child.levels.values.fold(0, (a, b) => a + b);
     final streak = streakOf(child.days, today: progress.today, firstDayOfWeek: MaterialLocalizations.of(context).firstDayOfWeekIndex);
     final missed = [
-      for (final key in topMissed(child.items))
+      for (final key in topMissed(child.items, keep: (k) => content.itemByKey(k) != null))
         if (content.itemByKey(key) case final found?) (key, found),
     ];
     return Column(
@@ -407,9 +407,14 @@ class _Progress extends StatelessWidget {
           Text(t.keepsMissing, style: md.text.caption),
           const SizedBox(height: MdSpace.s2),
           FilledButton.icon(
-            onPressed: () {
+            onPressed: () async {
               final first = missed.first.$2;
-              Navigator.of(context).push(
+              final navigator = Navigator.of(context);
+              // The phone goes to the child: the gate's 5 minutes end now, and when
+              // the level ends, by Continue or Stop, the child is back on the map,
+              // never in the parent area (G-11).
+              progress.closeParentGate();
+              await navigator.push(
                 MaterialPageRoute<void>(
                   builder: (_) => LevelScreen(
                     level: LevelPlan(
@@ -428,6 +433,7 @@ class _Progress extends StatelessWidget {
                   ),
                 ),
               );
+              navigator.popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.replay_rounded),
             label: Text(t.practiseTogether),

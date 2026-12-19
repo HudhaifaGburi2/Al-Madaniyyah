@@ -9,7 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/fonts.dart';
 
 double _width(String s, TextStyle style) {
-  final p = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr)..layout();
+  final p = TextPainter(
+    text: TextSpan(text: s, style: style),
+    textDirection: TextDirection.ltr,
+  )..layout();
   return p.width;
 }
 

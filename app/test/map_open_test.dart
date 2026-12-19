@@ -27,13 +27,18 @@ void main() {
         for (final l in levels.take(done)) {
           store.recordLevel(l.id, 3);
         }
-        await tester.pumpWidget(MadaniyyahApp(content: content, audio: RecordingAudio(), progress: store, initialLocale: const Locale('en')));
+        await tester.pumpWidget(
+          MadaniyyahApp(content: content, audio: RecordingAudio(), progress: store, initialLocale: const Locale('en')),
+        );
         await tester.pumpAndSettle();
         final t = lookupL10n(const Locale('en'));
         final screen = Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
         final node = find.byWidgetPredicate((w) => w is MapNode && w.state == MapNodeState.current);
-        expect(screen.contains(tester.getRect(node).topCenter) && screen.contains(tester.getRect(node).bottomCenter), isTrue,
-            reason: 'the glowing level');
+        expect(
+          screen.contains(tester.getRect(node).topCenter) && screen.contains(tester.getRect(node).bottomCenter),
+          isTrue,
+          reason: 'the glowing level',
+        );
         final band = tester.getRect(find.text(t.worldTitle('1')));
         expect(screen.contains(band.topLeft) && screen.contains(band.bottomRight), isTrue, reason: 'the world band, at $band in $screen');
       });

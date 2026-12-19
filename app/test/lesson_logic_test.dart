@@ -12,24 +12,39 @@ import 'package:madaniyyah/lesson/steps.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 
 const _letters = [
-  ['alif', 'ا', 'Alif'], ['ba', 'ب', 'Ba'], ['ta', 'ت', 'Ta'], ['tha', 'ث', 'Tha'],
-  ['jim', 'ج', 'Jim'], ['hha', 'ح', 'Ḥa'], ['kha', 'خ', 'Kha'], ['dal', 'د', 'Dal'],
+  ['alif', 'ا', 'Alif'],
+  ['ba', 'ب', 'Ba'],
+  ['ta', 'ت', 'Ta'],
+  ['tha', 'ث', 'Tha'],
+  ['jim', 'ج', 'Jim'],
+  ['hha', 'ح', 'Ḥa'],
+  ['kha', 'خ', 'Kha'],
+  ['dal', 'د', 'Dal'],
 ];
 
-Map<String, dynamic> _item(List<String> l) => {'id': l[0], 'text': l[1], 'kind': 'letter', 'names': {'en': l[2]}};
+Map<String, dynamic> _item(List<String> l) => {
+  'id': l[0],
+  'text': l[1],
+  'kind': 'letter',
+  'names': {'en': l[2]},
+};
 
 Map<String, dynamic> _sectionJson({List<List<List<String>>>? pages, Object format = 1}) => {
-      'format': format,
-      'id': 'letters',
-      'order': 1,
-      'title': {'ar': 'الحروف الهجائية'},
-      'sample': true,
-      'source': {'kind': 'sample', 'note': 'Typed by hand until the InDesign import.'},
-      'pages': [
-        for (final (i, items) in (pages ?? [_letters.sublist(0, 7), _letters.sublist(7)]).indexed)
-          {'id': 'p${i + 1}', 'number': i + 1, 'items': [for (final l in items) _item(l)]},
-      ],
-    };
+  'format': format,
+  'id': 'letters',
+  'order': 1,
+  'title': {'ar': 'الحروف الهجائية'},
+  'sample': true,
+  'source': {'kind': 'sample', 'note': 'Typed by hand until the InDesign import.'},
+  'pages': [
+    for (final (i, items) in (pages ?? [_letters.sublist(0, 7), _letters.sublist(7)]).indexed)
+      {
+        'id': 'p${i + 1}',
+        'number': i + 1,
+        'items': [for (final l in items) _item(l)],
+      },
+  ],
+};
 
 void main() {
   group('content format', () {
@@ -55,18 +70,30 @@ void main() {
     });
 
     test('rejects two items with the same id', () {
-      final json = _sectionJson(pages: [[_letters[0], _letters[0]]]);
+      final json = _sectionJson(
+        pages: [
+          [_letters[0], _letters[0]],
+        ],
+      );
       expect(() => Section.fromJson(json), throwsFormatException);
     });
 
     test('rejects an item placed outside its page', () {
-      final json = _sectionJson(pages: [[_letters[0]]]);
+      final json = _sectionJson(
+        pages: [
+          [_letters[0]],
+        ],
+      );
       ((json['pages'] as List)[0]['items'] as List)[0]['box'] = [0.5, 0.5, 0.7, 0.1];
       expect(() => Section.fromJson(json), throwsFormatException);
     });
 
     test('keeps where an item sits on the page, as fractions of the page', () {
-      final json = _sectionJson(pages: [[_letters[0]]]);
+      final json = _sectionJson(
+        pages: [
+          [_letters[0]],
+        ],
+      );
       ((json['pages'] as List)[0]['items'] as List)[0]['box'] = [0.1, 0.2, 0.3, 0.4];
       final box = Section.fromJson(json).items.single.box!;
       expect([box.left, box.top, box.width, box.height], [0.1, 0.2, 0.3, 0.4]);
@@ -109,7 +136,18 @@ void main() {
       expect(before.first.id, 'letters/p1/alif+ba+ta+tha');
       // The teacher moves dal up to page 1: page 1's second level now holds other
       // letters and must not inherit stars earned on the old ones.
-      final after = buildLevels(Section.fromJson(_sectionJson(pages: [_letters.sublist(0, 8), [['ra', 'ر', 'Ra']]])));
+      final after = buildLevels(
+        Section.fromJson(
+          _sectionJson(
+            pages: [
+              _letters.sublist(0, 8),
+              [
+                ['ra', 'ر', 'Ra'],
+              ],
+            ],
+          ),
+        ),
+      );
       expect(after.first.items.map((i) => i.id), ['alif', 'ba', 'ta', 'tha']);
       expect(after.first.id, before.first.id, reason: 'the same letters keep their stars');
       expect(after[1].id, isNot(before[1].id), reason: 'different letters start fresh');
@@ -119,7 +157,14 @@ void main() {
   group('steps', () {
     late Section section;
     late LevelPlan level;
-    const strokes = {'ا': LetterStrokes(strokes: [[Offset(.5, .1), Offset(.5, .9)]], dots: [])};
+    const strokes = {
+      'ا': LetterStrokes(
+        strokes: [
+          [Offset(.5, .1), Offset(.5, .9)],
+        ],
+        dots: [],
+      ),
+    };
     setUpAll(() {
       section = Section.fromJson(_sectionJson());
       level = buildLevels(section).first; // alif, ba, ta, tha
@@ -129,8 +174,15 @@ void main() {
       final steps = buildSteps(level, section, strokes, Random(1));
       final names = steps.map((s) => '${s.runtimeType}:${s.item.id}').toList();
       expect(names, [
-        'ListenStep:alif', 'FindStep:alif', 'ListenStep:ba', 'FindStep:ba', 'ListenStep:ta', 'FindStep:ta',
-        'ListenStep:tha', 'FindStep:tha', 'TraceStep:alif',
+        'ListenStep:alif',
+        'FindStep:alif',
+        'ListenStep:ba',
+        'FindStep:ba',
+        'ListenStep:ta',
+        'FindStep:ta',
+        'ListenStep:tha',
+        'FindStep:tha',
+        'TraceStep:alif',
       ]);
       final review = buildReview(level: level, section: section, missedHere: const [], count: reviewCount(level), random: Random(1));
       expect(review.map((s) => s.item.id).toSet(), {'alif', 'ba', 'ta', 'tha'}, reason: 'every letter comes back once');

@@ -23,18 +23,20 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final section = content.sections.first;
-    await tester.pumpWidget(mdApp(
-      LevelScreen(
-        key: UniqueKey(),
-        level: content.levelsFor(section.id).first,
-        section: section,
-        content: content,
-        progress: ProgressStore.memory(),
-        audio: RecordingAudio(),
-        random: Random(5),
+    await tester.pumpWidget(
+      mdApp(
+        LevelScreen(
+          key: UniqueKey(),
+          level: content.levelsFor(section.id).first,
+          section: section,
+          content: content,
+          progress: ProgressStore.memory(),
+          audio: RecordingAudio(),
+          random: Random(5),
+        ),
+        locale: locale,
       ),
-      locale: locale,
-    ));
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byType(ChunkyButton)); // Listen, Continue
     await tester.pumpAndSettle();

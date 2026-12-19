@@ -8,12 +8,10 @@ const _optOut = '// guardrail-ok:';
 /// Dart files under lib/, keyed by path. Generated translations are skipped;
 /// lib/design (where tokens are defined) is skipped unless [includeDesign].
 Map<String, String> appSources({bool includeDesign = false}) => {
-      for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
-        if (f.path.endsWith('.dart') &&
-            !f.path.startsWith('lib/l10n/') &&
-            (includeDesign || !f.path.startsWith('lib/design/')))
-          f.path: f.readAsStringSync(),
-    };
+  for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
+    if (f.path.endsWith('.dart') && !f.path.startsWith('lib/l10n/') && (includeDesign || !f.path.startsWith('lib/design/')))
+      f.path: f.readAsStringSync(),
+};
 
 /// Ads, purchases, analytics, tracking, crash-reporting and other telemetry
 /// SDKs, and runtime font download.
@@ -68,22 +66,19 @@ List<String> _scan(Map<String, String> sources, List<RegExp> patterns) {
   return hits;
 }
 
-List<String> literalColours(Map<String, String> sources) => _scan(sources, [
-      RegExp(r'\bColor\(0x'),
-      RegExp(r'\bColor\.fromA?RGBO?\('),
-      RegExp(r'\bColors\.(?!transparent\b)[a-z]'),
-    ]);
+List<String> literalColours(Map<String, String> sources) =>
+    _scan(sources, [RegExp(r'\bColor\(0x'), RegExp(r'\bColor\.fromA?RGBO?\('), RegExp(r'\bColors\.(?!transparent\b)[a-z]')]);
 
 List<String> literalFontSizes(Map<String, String> sources) => _scan(sources, [RegExp(r'\bfontSize:\s*[0-9]')]);
 
 List<String> leftRightLayout(Map<String, String> sources) => _scan(sources, [
-      RegExp(r'EdgeInsets\.only\([^)]*\b(left|right):'),
-      RegExp(r'EdgeInsets\.fromLTRB\('),
-      RegExp(r'\bAlignment\.(top|center|bottom)(Left|Right)\b'),
-      RegExp(r'\bTextAlign\.(left|right)\b'),
-      RegExp(r'\bPositioned\([^)]*\b(left|right):'),
-      RegExp(r'BorderRadius\.only\([^)]*\b(top|bottom)(Left|Right):'),
-    ]);
+  RegExp(r'EdgeInsets\.only\([^)]*\b(left|right):'),
+  RegExp(r'EdgeInsets\.fromLTRB\('),
+  RegExp(r'\bAlignment\.(top|center|bottom)(Left|Right)\b'),
+  RegExp(r'\bTextAlign\.(left|right)\b'),
+  RegExp(r'\bPositioned\([^)]*\b(left|right):'),
+  RegExp(r'BorderRadius\.only\([^)]*\b(top|bottom)(Left|Right):'),
+]);
 
 final _emoji = RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]', unicode: true);
 

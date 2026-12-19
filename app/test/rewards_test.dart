@@ -12,22 +12,34 @@ import 'package:madaniyyah/progress/rewards.dart';
 const _source = ContentSource(kind: 'sample');
 
 Section _section(String id, int order, ItemKind kind, List<List<String>> pages) => Section(
-      id: id,
-      order: order,
-      titleAr: id,
-      sample: true,
-      source: _source,
-      pages: [
-        for (final (i, texts) in pages.indexed)
-          BookPage(id: 'p${i + 1}', number: i + 1, items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: kind)]),
-      ],
-    );
+  id: id,
+  order: order,
+  titleAr: id,
+  sample: true,
+  source: _source,
+  pages: [
+    for (final (i, texts) in pages.indexed)
+      BookPage(
+        id: 'p${i + 1}',
+        number: i + 1,
+        items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: kind)],
+      ),
+  ],
+);
 
 void main() {
-  final content = ContentLibrary(sections: [
-    _section('letters', 1, ItemKind.letter, [['ا', 'ب', 'ت'], ['ث', 'ج']]),
-    _section('words', 2, ItemKind.word, [['كَتَبَ', 'بَابٌ']]),
-  ], strokes: const {});
+  final content = ContentLibrary(
+    sections: [
+      _section('letters', 1, ItemKind.letter, [
+        ['ا', 'ب', 'ت'],
+        ['ث', 'ج'],
+      ]),
+      _section('words', 2, ItemKind.word, [
+        ['كَتَبَ', 'بَابٌ'],
+      ]),
+    ],
+    strokes: const {},
+  );
   var now = DateTime(2026, 12, 19, 10);
   late ProgressStore store;
   setUp(() {
@@ -77,7 +89,11 @@ void main() {
     expect(palmStageFor(worldsDone: 16, totalWorlds: 17), lessThan(CompanionPlant.maxStage));
     expect(palmStageFor(worldsDone: 17, totalWorlds: 17), CompanionPlant.maxStage);
     for (var d = 1; d <= 3; d++) {
-      expect(palmStageFor(worldsDone: d, totalWorlds: 3), greaterThan(palmStageFor(worldsDone: d - 1, totalWorlds: 3)), reason: 'a stage or more per world');
+      expect(
+        palmStageFor(worldsDone: d, totalWorlds: 3),
+        greaterThan(palmStageFor(worldsDone: d - 1, totalWorlds: 3)),
+        reason: 'a stage or more per world',
+      );
     }
   });
 

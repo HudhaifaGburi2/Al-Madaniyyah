@@ -142,12 +142,13 @@ List<String> dueItems(Map<String, ItemRecord> items, String today, {int? limit})
 }
 
 /// The sounds the child keeps missing, for the parent: most misses first, the
-/// most recent first on a tie. Mastered items are left out.
-List<String> topMissed(Map<String, ItemRecord> items, {int count = 3}) {
+/// most recent first on a tie. Mastered items are left out, and so are keys
+/// [keep] refuses (items the book no longer has), before the top [count] are taken.
+List<String> topMissed(Map<String, ItemRecord> items, {int count = 3, bool Function(String key)? keep}) {
   final missed =
       [
         for (final MapEntry(:key, :value) in items.entries)
-          if (value.missed > 0 && !isMastered(value)) key,
+          if (value.missed > 0 && !isMastered(value) && (keep == null || keep(key))) key,
       ]..sort((a, b) {
         final ra = items[a]!, rb = items[b]!;
         final byMissed = rb.missed.compareTo(ra.missed);

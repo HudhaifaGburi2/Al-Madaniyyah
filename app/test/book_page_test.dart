@@ -33,7 +33,10 @@ void main() {
       final tapped = <String>[];
       await pumpMd(
         tester,
-        SizedBox(width: 300, child: BookPageView(page: _page, image: MemoryImage(_png), onItemTap: (i) => tapped.add(i.id))),
+        SizedBox(
+          width: 300,
+          child: BookPageView(page: _page, image: MemoryImage(_png), onItemTap: (i) => tapped.add(i.id)),
+        ),
         locale: locale,
       );
       final pageRect = tester.getRect(find.byType(BookPageView));
@@ -46,18 +49,35 @@ void main() {
   }
 
   testWidgets('each item on the page is a button named for screen readers', (tester) async {
-    await pumpMd(tester, SizedBox(width: 300, child: BookPageView(page: _page, image: MemoryImage(_png), onItemTap: (_) {})));
+    await pumpMd(
+      tester,
+      SizedBox(
+        width: 300,
+        child: BookPageView(page: _page, image: MemoryImage(_png), onItemTap: (_) {}),
+      ),
+    );
     expect(find.bySemanticsLabel('Ba'), findsOneWidget);
     expect(find.bySemanticsLabel('Ta'), findsOneWidget);
   });
 
   testWidgets('a page with no artwork yet shows its items as text, in book order, to tap', (tester) async {
     final tapped = <String>[];
-    const bare = BookPage(id: 'p1', number: 1, items: [
-      Item(id: 'ba', text: 'ب', kind: ItemKind.letter),
-      Item(id: 'ta', text: 'ت', kind: ItemKind.letter),
-    ]);
-    await pumpMd(tester, SizedBox(width: 300, child: BookPageView(page: bare, onItemTap: (i) => tapped.add(i.id))), locale: en);
+    const bare = BookPage(
+      id: 'p1',
+      number: 1,
+      items: [
+        Item(id: 'ba', text: 'ب', kind: ItemKind.letter),
+        Item(id: 'ta', text: 'ت', kind: ItemKind.letter),
+      ],
+    );
+    await pumpMd(
+      tester,
+      SizedBox(
+        width: 300,
+        child: BookPageView(page: bare, onItemTap: (i) => tapped.add(i.id)),
+      ),
+      locale: en,
+    );
     final glyphs = tester.widgetList<QaidaText>(find.byType(QaidaText)).map((q) => q.text).toList();
     expect(glyphs, ['ب', 'ت']);
     // Book order is right to left even when the interface is English.
@@ -69,7 +89,12 @@ void main() {
   _zoomTests();
 
   test('the content format keeps an optional page size', () {
-    final p = BookPage.fromJson({'id': 'p1', 'number': 1, 'size': [595, 842], 'items': <Object>[]});
+    final p = BookPage.fromJson({
+      'id': 'p1',
+      'number': 1,
+      'size': [595, 842],
+      'items': <Object>[],
+    });
     expect(p.size, const Size(595, 842));
     expect(BookPage.fromJson({'id': 'p2', 'number': 2, 'items': <Object>[]}).size, isNull);
   });
@@ -78,10 +103,23 @@ void main() {
 /// Two pages with artwork paths. The files are not bundled, so this also shows the
 /// fallback a missing picture gets.
 Section _twoPages() {
-  BookPage page(int n) => BookPage(id: 'p$n', number: n, image: 'assets/pages/missing-$n.png', size: const Size(400, 600), items: [
-        Item(id: 'a$n', text: 'ب', kind: ItemKind.letter, names: const {'en': 'Ba'}, box: const PageBox(.05, .45, .1, .1)),
-      ]);
-  return Section(id: 's', order: 1, titleAr: 'x', sample: true, source: const ContentSource(kind: 'sample'), pages: [page(1), page(2)]);
+  BookPage page(int n) => BookPage(
+    id: 'p$n',
+    number: n,
+    image: 'assets/pages/missing-$n.png',
+    size: const Size(400, 600),
+    items: [
+      Item(id: 'a$n', text: 'ب', kind: ItemKind.letter, names: const {'en': 'Ba'}, box: const PageBox(.05, .45, .1, .1)),
+    ],
+  );
+  return Section(
+    id: 's',
+    order: 1,
+    titleAr: 'x',
+    sample: true,
+    source: const ContentSource(kind: 'sample'),
+    pages: [page(1), page(2)],
+  );
 }
 
 Future<void> _pinch(WidgetTester tester, Offset c, double grow) async {
