@@ -30,14 +30,19 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
   late final AnimationController _hint = AnimationController(vsync: this, duration: MdMotion.celebrate * 2);
 
   /// The start dot of a waiting stroke pulses a few times, then rests, so the
-  /// child sees where to begin; never under reduced motion (TracePad README).
+  /// child sees where to begin; once the strokes are done, the dots still to tap
+  /// pulse the same way. Never under reduced motion (TracePad README).
   late final AnimationController _start = AnimationController(vsync: this, duration: MdMotion.celebrate);
   static const _startPulses = 3;
   bool _firstPulse = true;
 
   void _pulseStart() {
     if (MdMotion.reduced(context)) return;
-    _start.repeat(reverse: true, count: _startPulses * 2);
+    // The last frame lands a little past the end of the last cycle: rest at 0.
+    // (A new pulse or dispose cancels this one, and then this never runs.)
+    _start.repeat(reverse: true, count: _startPulses * 2).whenComplete(() {
+      if (mounted) _start.value = 0;
+    });
   }
 
   @override
@@ -71,7 +76,7 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
       if (s.trace(line)) {
         _inked.add(line);
         _hint.reset();
-        if (!s.tracingDone) _pulseStart(); // the next stroke's start
+        if (!s.complete) _pulseStart(); // the next stroke's start, or the dots to tap
       } else {
         missed = !s.tracingDone;
         if (s.showHint && !MdMotion.reduced(context)) _hint.forward(from: 0); // runs once per missed try, never loops
@@ -191,7 +196,8 @@ class _TracePainter extends CustomPainter {
   /// Progress of the hint along the current stroke (0 to 1), or null when hidden.
   final double? hint;
 
-  /// 0 at rest, 1 at the widest point of the start dot's pulse.
+  /// 0 at rest, 1 at the widest point of the pulse: the waiting stroke's start
+  /// dot, or the dots still to tap once the strokes are done.
   final double startPulse;
 
   Path _path(List<Offset> pts) {
@@ -239,7 +245,12 @@ class _TracePainter extends CustomPainter {
     final dots = session.dots;
     for (var i = 0; i < dots.length; i++) {
       final tapped = session.isDotTapped(i);
-      canvas.drawCircle(dots[i], 10, Paint()..color = tapped ? colors.brand : (session.tracingDone ? colors.ink : colors.lineStrong));
+      final waiting = session.tracingDone && !tapped;
+      canvas.drawCircle(
+        dots[i],
+        10 + (waiting ? 4 * startPulse : 0),
+        Paint()..color = tapped ? colors.brand : (session.tracingDone ? colors.ink : colors.lineStrong),
+      );
     }
   }
 
