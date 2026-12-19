@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import pytest
-from conftest import R05, items, run_import
+from conftest import R05, items, make_fixtures, run_import
 
 from importer import arabic
 
@@ -57,3 +57,16 @@ def test_strict_mode_refuses_to_write(tmp_path):
 ])
 def test_legacy_findings(text, font, flagged):
     assert bool(arabic.legacy_findings(text, font)) is flagged
+
+
+def test_pictures_beside_live_text_are_a_note_not_a_finding(tmp_path):
+    frames, shapes = make_fixtures.r05_layout()
+    frames = [f for f in frames if f.id == "u104"]                     # one good letter on page 1
+    shapes = [make_fixtures.Shape("u201", 1, (40, 300, 340, 200), "image")]
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / make_fixtures.MARKER).write_text(make_fixtures.MARKER_TEXT)
+    make_fixtures.write_idml(pkg / "deco.idml", frames, shapes, [[1]])
+    result, _, _ = run_import(tmp_path / "run", pkg, config=None, section_id="deco")
+    p1 = result.report["pages"][0]
+    assert p1["r05"] == [] and any("synthetic-scan.png" in n for n in p1["notes"])

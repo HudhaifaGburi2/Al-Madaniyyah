@@ -193,8 +193,9 @@ Never imported, always listed:
   Latin codes), or Latin and Arabic mixed in one item.
 - Control or replacement characters.
 - Pages with no live Arabic but with placed pictures or complex vector shapes (possible
-  outlines); placed pictures on any page; Arabic letters in the PDF outside every IDML text
-  frame (placed artwork).
+  outlines), and Arabic letters in the PDF outside every IDML text frame (placed artwork).
+  Pictures and complex shapes on a page that does have live text are only noted on that
+  page, because they are usually decoration. The teacher still sees the whole page.
 
 The remedy (R-05) is to type those items once from the PDF and have the teacher check them.
 

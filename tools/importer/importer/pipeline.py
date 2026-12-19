@@ -368,10 +368,13 @@ def _page_r05(doc: IdmlDocument, page: Page, on_page: list[PageItem], kept: list
                          + ", ".join(x for x in [f"{len(pictures)} placed picture(s)" if pictures else "",
                                                   f"{len(shapes)} complex vector shape(s)" if shapes else ""] if x)
                          + ": its Arabic may be outlines or a picture; type it from the PDF and have the teacher check it")
-    elif pictures:
-        rp["r05"].append(f"placed picture(s) on the page ({'; '.join(pictures)}): check they hold no letters the app needs")
-    if has_text and shapes:
-        rp["r05"].append(f"{len(shapes)} complex vector shape(s) on the page: check none is Arabic turned into outlines")
+    # On a page that has live text, pictures and ornaments are usually decoration: a note, not an
+    # R-05 finding, so a decorated book does not drown the real findings (or block --strict).
+    elif pictures or shapes:
+        rp["notes"].append("the page also has "
+                           + ", ".join(x for x in [f"placed picture(s) ({'; '.join(pictures)})" if pictures else "",
+                                                    f"{len(shapes)} complex vector shape(s)" if shapes else ""] if x)
+                           + ": any Arabic inside them is not imported (R-05); the check page shows the whole page")
 
 
 def _carry_over(section: dict, opts: Options) -> dict:
