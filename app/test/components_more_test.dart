@@ -183,7 +183,7 @@ void main() {
       });
     }
 
-    testWidgets('a wrong answer asks a new sum and does not open', (tester) async {
+    testWidgets('a wrong answer does not open, and goes back to the 3-second hold', (tester) async {
       var passed = 0;
       await pumpMd(tester, ParentGate(onPassed: () => passed++, random: Random(5)));
       await hold(tester, ParentGate.holdTime + const Duration(milliseconds: 100));
@@ -198,7 +198,10 @@ void main() {
       await tester.pump();
       expect(passed, 0);
       expect(gate.answer, isEmpty);
-      expect(gate.question, isNotNull, reason: 'a new sum, not back to the key');
+      expect(gate.question, isNull, reason: 'guessing costs a new 3-second hold each time');
+      expect(find.byKey(ParentGate.padKey), findsNothing);
+      await hold(tester, ParentGate.holdTime + const Duration(milliseconds: 100));
+      expect(find.byKey(ParentGate.padKey), findsOneWidget, reason: 'holding again asks a new sum');
     });
   });
 

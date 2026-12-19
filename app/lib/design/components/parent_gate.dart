@@ -1,7 +1,8 @@
 // The gate in front of every grown-up screen (design system: ParentGate), as the
 // Apple Kids Category and Google Families rules require. Hold the key for 3
 // seconds while a ring fills, then answer a sum written in words with a number
-// pad, so a pre-reader cannot solve it by matching digits. Keeping the gate open
+// pad, so a pre-reader cannot solve it by matching digits. A wrong answer goes
+// back to the hold, so guessing is slow. Keeping the gate open
 // for 5 minutes is the screen's job (tracker P1-10).
 import 'dart:math';
 
@@ -58,7 +59,12 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
     if (int.tryParse(_answer) == a + b) {
       widget.onPassed();
     } else {
-      setState(_newQuestion);
+      // Back to the key: every guess costs another 3-second hold (tracker C-17).
+      setState(() {
+        _question = null;
+        _answer = '';
+        _hold.reset();
+      });
     }
   }
 

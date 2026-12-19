@@ -248,8 +248,8 @@ claude_calls:
     cost_if_wrong: "Three numbers in MdQaidaStyle.inkLift; measure again when the KFGQPC font arrives (IN-09)."
     confirmed_by_hg: false
   - id: C-17
-    text: "The parent gate asks a sum of two numbers from 2 to 9 written in words in the UI language; the number pad reads 1 2 3 left to right in every language, in locale digits; a wrong answer gives a new sum; the 3-second hold is never shortened, even with reduced motion."
-    cost_if_wrong: "Small changes in parent_gate.dart."
+    text: "The parent gate asks a sum of two numbers from 2 to 9 written in words in the UI language; the number pad reads 1 2 3 left to right in every language, in locale digits; a wrong answer goes back to the 3-second hold (so each guess costs a hold); the hold is never shortened, even with reduced motion. No cool-down timer."
+    cost_if_wrong: "Small changes in parent_gate.dart. A child guessing still has about 1 chance in 8 per hold (Q-08)."
     confirmed_by_hg: false
   - id: C-18
     text: "The palm does not sway at rest. The CompanionPlant README asks for a slight sway, but the design system's general rule is 'no looping background animation'; the general rule wins. It does grow in once when a stage is new."
@@ -280,6 +280,7 @@ open_questions:
   - {id: Q-05, for: Hg, text: "Confirm or change the 20-language list.", blocks: [P2-05]}
   - {id: Q-06, for: Hg, text: "Music and illustrated faces: in or out? Today they are out.", blocks: []}
   - {id: Q-07, for: Hg, text: "Who builds the iPhone app? It needs a Mac and an Apple Developer account; this machine is Linux.", blocks: [P1-16]}
+  - {id: Q-08, for: Hg, text: "The parent gate: a child mashing keys still guesses a sum about 1 time in 8 per 3-second hold. Enough for version 1, or add a cool-down after a few misses?", blocks: []}
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
