@@ -37,6 +37,23 @@ void main() {
     expect((await ProgressStore.open(FileProgressStorage(file))).starsFor('letters-1'), 1);
   });
 
+  test('a file that is not even text starts fresh instead of stopping the app, and is kept aside', () async {
+    final file = File('${dir.path}/progress.json')..writeAsBytesSync(const [0x7b, 0xff, 0xfe, 0x00, 0xc3]);
+    final store = await ProgressStore.open(FileProgressStorage(file));
+    expect(store.starsFor('letters-1'), isNull);
+    expect(File('${dir.path}/progress.json.damaged').readAsBytesSync(), const [0x7b, 0xff, 0xfe, 0x00, 0xc3]);
+    store.recordLevel('letters-1', 2);
+    await store.saved;
+    expect((await ProgressStore.open(FileProgressStorage(file))).starsFor('letters-1'), 2);
+  });
+
+  test('when the app folder cannot be found, the child still plays (progress kept in memory)', () async {
+    final store = await openSavedProgress(() async => throw const FileSystemException('no support folder'));
+    store.recordLevel('letters-1', 3);
+    await store.saved;
+    expect(store.starsFor('letters-1'), 3);
+  });
+
   test('saving leaves no half-written file behind', () async {
     final file = File('${dir.path}/progress.json');
     final store = await ProgressStore.open(FileProgressStorage(file));

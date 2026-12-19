@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -18,8 +16,7 @@ import 'screens/map_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final content = await ContentLibrary.load(rootBundle); // bundled: lessons work offline
-  final folder = await getApplicationSupportDirectory(); // private to the app, not backed up as a document
-  final progress = await ProgressStore.open(FileProgressStorage(File('${folder.path}/progress.json')));
+  final progress = await openSavedProgress(getApplicationSupportDirectory); // private to the app
   runApp(MadaniyyahApp(content: content, progress: progress));
 }
 

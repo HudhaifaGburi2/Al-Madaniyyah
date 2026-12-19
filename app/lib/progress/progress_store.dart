@@ -1,6 +1,7 @@
 // The child's progress, saved on this phone so it survives closing the app
-// (tracker P0-16). Nothing leaves the phone. Stars only; one child for now
-// (profiles come with the parent area, P1-11).
+// (tracker P0-16). The app never sends it anywhere; the phone's own backup may
+// copy it (tracker C-23). Stars only; one child for now (profiles come with the
+// parent area, P1-11).
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,8 +14,8 @@ abstract interface class ProgressStorage {
   Future<String?> read();
   Future<void> write(String data);
 
-  /// Keeps a copy of data that could not be read, so it is never silently lost.
-  Future<void> keepDamaged(String data);
+  /// Moves data that could not be read aside, so it is never silently lost.
+  Future<void> keepDamaged();
 }
 
 /// A JSON file in the app's private folder. Writes go to a temporary file first
@@ -35,7 +36,9 @@ class FileProgressStorage implements ProgressStorage {
   }
 
   @override
-  Future<void> keepDamaged(String data) => File('${file.path}.damaged').writeAsString(data, flush: true);
+  Future<void> keepDamaged() async {
+    if (await file.exists()) await file.rename('${file.path}.damaged');
+  }
 }
 
 class ProgressStore extends ChangeNotifier {
@@ -49,15 +52,20 @@ class ProgressStore extends ChangeNotifier {
   /// Loads saved progress. A missing file means a first launch; a damaged one
   /// is kept aside and the child starts fresh rather than the app failing.
   static Future<ProgressStore> open(ProgressStorage storage) async {
-    final raw = await storage.read();
-    if (raw == null) return ProgressStore._(storage, const {});
     try {
+      final raw = await storage.read(); // inside the try: bytes that are not UTF-8 throw here
+      if (raw == null) return ProgressStore._(storage, const {});
       final j = json.decode(raw) as Map<String, dynamic>;
       if (j['format'] != _formatVersion) throw FormatException('progress format ${j['format']}');
       final levels = (j['levels'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toInt().clamp(1, 3)));
       return ProgressStore._(storage, levels);
-    } catch (_) {
-      await storage.keepDamaged(raw);
+    } catch (e) {
+      debugPrint('Progress could not be read, starting fresh: $e');
+      try {
+        await storage.keepDamaged();
+      } catch (e) {
+        debugPrint('Could not keep the damaged progress aside: $e');
+      }
       return ProgressStore._(storage, const {});
     }
   }
@@ -91,5 +99,18 @@ class ProgressStore extends ChangeNotifier {
     _saving = _saving.then((_) => storage.write(data)).catchError((Object e) {
       debugPrint('Could not save progress: $e');
     });
+  }
+}
+
+
+/// Opens the saved progress in the app's private [folder]. Start-up never fails
+/// because of it: if the folder cannot be found the child plays on, unsaved.
+Future<ProgressStore> openSavedProgress(Future<Directory> Function() folder) async {
+  try {
+    final dir = await folder();
+    return await ProgressStore.open(FileProgressStorage(File('${dir.path}/progress.json')));
+  } catch (e) {
+    debugPrint('Progress will not be saved this time: $e');
+    return ProgressStore.memory();
   }
 }
