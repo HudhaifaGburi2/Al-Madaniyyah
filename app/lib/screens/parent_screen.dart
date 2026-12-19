@@ -551,13 +551,16 @@ class _Settings extends StatelessWidget {
         ),
         const SizedBox(height: MdSpace.s5),
         _Heading(t.languageTitle),
-        SwitchListTile(
-          key: ParentScreen.followPhoneKey,
-          value: s.localeTag == null,
-          // Off keeps the language shown now; picking one below turns it off too.
-          onChanged: (v) => _set((x) => v ? x.copyWith(followPhone: true) : x.copyWith(localeTag: current.tag)),
-          title: Text(t.languageFollowPhone),
+        Card(
+          child: SwitchListTile(
+            key: ParentScreen.followPhoneKey,
+            value: s.localeTag == null,
+            // Off keeps the language shown now; picking one below turns it off too.
+            onChanged: (v) => _set((x) => v ? x.copyWith(followPhone: true) : x.copyWith(localeTag: current.tag)),
+            title: Text(t.languageFollowPhone),
+          ),
         ),
+        const SizedBox(height: MdSpace.s4),
         SizedBox(
           height: 56.0 * mdReadyLocales.length + 120,
           child: LanguagePicker(
