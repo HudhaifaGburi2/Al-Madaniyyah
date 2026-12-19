@@ -311,11 +311,11 @@ phases:
       - id: P0-06
         title: "Build the 10 components that are specified but not coded"
         owner: Claude
-        status: todo
+        status: doing
         serves: [GOAL-9, GOAL-3, GOAL-6]
         needs: [P0-03]
         done_when: "LetterCard, MapNode, TracePad, CompanionPlant, BadgeSticker, StreakChip, LessonProgress, LanguagePicker, ParentGate and ParentProgress each match their README and have tests in ar and en."
-        evidence: ""
+        evidence: "In progress. Done and tested in ar and en: LetterCard, LessonProgress, MapNode, TracePad (test/components_test.dart, test/tracing_test.dart)."
       - id: P0-07
         title: "Add BookPage to the design system and build it"
         owner: Claude

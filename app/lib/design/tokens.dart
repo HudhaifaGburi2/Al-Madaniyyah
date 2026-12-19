@@ -154,6 +154,25 @@ abstract final class MdRadius {
   static const BorderRadius rXl = BorderRadius.all(Radius.circular(xl));
 }
 
+/// Shadows (tokens.json `shadow`). Kid buttons use [MdSize.pressDepth] instead.
+abstract final class MdShadow {
+  /// shadow-card: raised cards and sheets.
+  static List<BoxShadow> card(Brightness b) => b == Brightness.light
+      ? const [
+          BoxShadow(color: Color(0x0F2A2420), offset: Offset(0, 2)),
+          BoxShadow(color: Color(0x142A2420), offset: Offset(0, 8), blurRadius: 24),
+        ]
+      : const [
+          BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2)),
+          BoxShadow(color: Color(0x59000000), offset: Offset(0, 8), blurRadius: 24),
+        ];
+
+  /// shadow-glow: the ring around the next level on the map.
+  static List<BoxShadow> glow(Brightness b) => b == Brightness.light
+      ? const [BoxShadow(color: Color(0x59F2B233), spreadRadius: 8)]
+      : const [BoxShadow(color: Color(0x4DF5BF4F), spreadRadius: 8)];
+}
+
 /// Fixed sizes. Kid screens never use a tap target smaller than [tapKid].
 abstract final class MdSize {
   static const double tapKid = 64, tapParent = 48;
