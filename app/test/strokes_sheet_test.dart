@@ -71,51 +71,49 @@ void main() {
     addTearDown(tester.view.reset);
 
     final key = GlobalKey();
-    await tester.pumpWidget(
-      mdApp(
-        RepaintBoundary(
-          key: key,
-          child: Material(
-            color: const Color(0xFFFFFFFF),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(gap),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(
-                    height: header - gap,
-                    child: Text(
-                      'Trace it strokes: draft drawn by Claude, for a teacher to check (tracker P0-14). '
-                      'Letters run right to left from the top right.\n'
-                      'Large: the letter in Amiri Quran as the Listen card draws it, scaled to the 280px pad, with the strokes as '
-                      'numbered arrows in writing order (a bar marks each end) and the dots as green badges, tapped last, in order.\n'
-                      'Small: the real TracePad, what the child sees: a dotted guide and a blue start dot, no letter. '
-                      '"Check" names what teachers may teach differently.',
-                      style: TextStyle(fontFamily: 'NotoSans', fontSize: 17, height: 1.45, color: Color(0xFF2A2420)),
-                    ),
+    await tester.pumpWidget(mdApp(
+      RepaintBoundary(
+        key: key,
+        child: Material(
+          color: const Color(0xFFFFFFFF),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(gap),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(
+                  height: header - gap,
+                  child: Text(
+                    'Trace it strokes: draft drawn by Claude, for a teacher to check (tracker P0-14). '
+                    'Letters run right to left from the top right.\n'
+                    'Large: the letter in Amiri Quran as the Listen card draws it, scaled to the 280px pad, with the strokes as '
+                    'numbered arrows in writing order (a bar marks each end) and the dots as green badges, tapped last, in order.\n'
+                    'Small: the real TracePad, what the child sees: a dotted guide and a blue start dot, no letter. '
+                    '"Check" names what teachers may teach differently.',
+                    style: TextStyle(fontFamily: 'NotoSans', fontSize: 17, height: 1.45, color: Color(0xFF2A2420)),
                   ),
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (final item in items)
-                          _Cell(
-                            letter: item['text'] as String,
-                            name: (item['names'] as Map<String, dynamic>)['en'] as String,
-                            strokes: strokes[item['text']],
-                          ),
-                      ],
-                    ),
+                ),
+                Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final item in items)
+                        _Cell(
+                          letter: item['text'] as String,
+                          name: (item['names'] as Map<String, dynamic>)['en'] as String,
+                          strokes: strokes[item['text']],
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
+    ));
     await tester.pumpAndSettle();
 
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -148,9 +146,7 @@ class _Cell extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Center(
-                    child: QaidaText(letter, size: QaidaSize.xl, color: const Color(0x6B2A2420)),
-                  ),
+                  Center(child: QaidaText(letter, size: QaidaSize.xl, color: const Color(0x6B2A2420))),
                   if (s != null) CustomPaint(painter: _OrderPainter(s)),
                 ],
               ),
@@ -178,7 +174,7 @@ class _Cell extends StatelessWidget {
                     s == null
                         ? '$name: NO STROKES'
                         : '$name\n${s.strokes.length} stroke${s.strokes.length == 1 ? '' : 's'}, '
-                              '${s.dots.length} dot${s.dots.length == 1 ? '' : 's'}${check == null ? '' : '\nCheck: $check'}',
+                            '${s.dots.length} dot${s.dots.length == 1 ? '' : 's'}${check == null ? '' : '\nCheck: $check'}',
                     style: TextStyle(
                       fontFamily: 'NotoSans',
                       fontSize: 15,
@@ -207,23 +203,14 @@ class _OrderPainter extends CustomPainter {
   /// A numbered badge: white with a coloured ring for strokes, filled for dots.
   void _label(Canvas canvas, Offset at, String text, Color colour, {bool filled = false}) {
     canvas.drawCircle(at, 11, Paint()..color = filled ? colour : const Color(0xFFFFFFFF));
-    canvas.drawCircle(
-      at,
-      11,
-      Paint()
-        ..color = colour
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
+    canvas.drawCircle(at, 11, Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2);
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
-          fontFamily: 'NotoSans',
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: filled ? const Color(0xFFFFFFFF) : colour,
-        ),
+        style: TextStyle(fontFamily: 'NotoSans', fontSize: 14, fontWeight: FontWeight.w700, color: filled ? const Color(0xFFFFFFFF) : colour),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -239,14 +226,11 @@ class _OrderPainter extends CustomPainter {
       for (final p in pts.skip(1)) {
         path.lineTo(p.dx, p.dy);
       }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = colour
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..strokeJoin = StrokeJoin.round,
-      );
+      canvas.drawPath(path, Paint()
+        ..color = colour
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round);
       // An arrowhead every 22px along the stroke, pointing the way the finger moves.
       final metric = path.computeMetrics().first;
       for (var d = 16.0; d < metric.length - 4; d += 22) {
@@ -254,38 +238,27 @@ class _OrderPainter extends CustomPainter {
         final dir = t.vector;
         final back = t.position - dir * 7;
         final side = Offset(-dir.dy, dir.dx) * 4.5;
-        canvas.drawPath(
-          Path()
-            ..moveTo(t.position.dx + dir.dx * 2, t.position.dy + dir.dy * 2)
-            ..lineTo(back.dx + side.dx, back.dy + side.dy)
-            ..lineTo(back.dx - side.dx, back.dy - side.dy)
-            ..close(),
-          Paint()..color = colour,
-        );
+        canvas.drawPath(Path()
+          ..moveTo(t.position.dx + dir.dx * 2, t.position.dy + dir.dy * 2)
+          ..lineTo(back.dx + side.dx, back.dy + side.dy)
+          ..lineTo(back.dx - side.dx, back.dy - side.dy)
+          ..close(), Paint()..color = colour);
       }
       // End: a short bar across the stroke.
       final end = metric.getTangentForOffset(metric.length)!;
       final across = Offset(-end.vector.dy, end.vector.dx) * 6;
-      canvas.drawLine(
-        end.position - across,
-        end.position + across,
-        Paint()
-          ..color = colour
-          ..strokeWidth = 2.5,
-      );
+      canvas.drawLine(end.position - across, end.position + across, Paint()
+        ..color = colour
+        ..strokeWidth = 2.5);
       // The number sits behind the start and to its right (the side a stroke comes from,
       // and away from the dots, which lie to the left of most starts), so the start stays visible.
       final dir0 = metric.getTangentForOffset(0)!.vector;
       var perp = Offset(-dir0.dy, dir0.dx);
       if (perp.dx < -0.01 || (perp.dx.abs() <= 0.01 && perp.dy > 0)) perp = -perp;
       final away = -dir0 * 14 + perp * 10;
-      canvas.drawLine(
-        pts.first,
-        pts.first + away,
-        Paint()
-          ..color = colour
-          ..strokeWidth = 1.5,
-      );
+      canvas.drawLine(pts.first, pts.first + away, Paint()
+        ..color = colour
+        ..strokeWidth = 1.5);
       canvas.drawCircle(pts.first, 3.5, Paint()..color = colour);
       _label(canvas, pts.first + away * (1 + 11 / math.max(1, away.distance)), '${i + 1}', colour);
     }
@@ -298,13 +271,9 @@ class _OrderPainter extends CustomPainter {
       // letter's body (above for dots above the middle, below for dots below).
       final spread = (d - centre) * 2.5;
       final at = d + spread + Offset(0, d.dy < size.height / 2 ? -26 : 26);
-      canvas.drawLine(
-        d,
-        at,
-        Paint()
-          ..color = _dotColour
-          ..strokeWidth = 1.2,
-      );
+      canvas.drawLine(d, at, Paint()
+        ..color = _dotColour
+        ..strokeWidth = 1.2);
       _label(canvas, at, '${i + 1}', _dotColour, filled: true);
     }
   }

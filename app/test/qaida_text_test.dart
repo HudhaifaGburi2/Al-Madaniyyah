@@ -18,10 +18,7 @@ Future<(double, double)> inkRows(WidgetTester tester, String glyph, {QaidaSize s
     tester,
     RepaintBoundary(
       key: key,
-      child: ColoredBox(
-        color: const Color(0xFFFFFFFF),
-        child: QaidaText(glyph, size: size, color: const Color(0xFF000000)),
-      ),
+      child: ColoredBox(color: const Color(0xFFFFFFFF), child: QaidaText(glyph, size: size, color: const Color(0xFF000000))),
     ),
   );
   final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

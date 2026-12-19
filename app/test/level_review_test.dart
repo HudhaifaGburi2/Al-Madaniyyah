@@ -12,27 +12,19 @@ import 'package:madaniyyah/lesson/steps.dart';
 const _src = ContentSource(kind: 'sample');
 
 Section _section(String id, List<List<String>> pages) => Section(
-  id: id,
-  order: 1,
-  titleAr: id,
-  sample: true,
-  source: _src,
-  pages: [
-    for (final (i, texts) in pages.indexed)
-      BookPage(
-        id: 'p${i + 1}',
-        number: i + 1,
-        items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: ItemKind.syllable)],
-      ),
-  ],
-);
+      id: id,
+      order: 1,
+      titleAr: id,
+      sample: true,
+      source: _src,
+      pages: [
+        for (final (i, texts) in pages.indexed)
+          BookPage(id: 'p${i + 1}', number: i + 1, items: [for (final t in texts) Item(id: '$id-$t', text: t, kind: ItemKind.syllable)]),
+      ],
+    );
 
 void main() {
-  final s = _section('syl', [
-    ['بَ', 'بِ', 'بُ', 'تَ'],
-    ['تِ', 'تُ', 'ثَ', 'ثِ'],
-    ['جَ'],
-  ]);
+  final s = _section('syl', [['بَ', 'بِ', 'بُ', 'تَ'], ['تِ', 'تُ', 'ثَ', 'ثِ'], ['جَ']]);
   final levels = buildLevels(s);
   final four = levels[0], one = levels[2];
   PlacedItem placed(int page, int i) => (section: s, page: s.pages[page], item: s.pages[page].items[i]);
@@ -53,14 +45,7 @@ void main() {
 
   test('items due from earlier days follow, with choices from their own page', () {
     final due = [placed(1, 1), placed(1, 3)];
-    final review = buildReview(
-      level: four,
-      section: s,
-      missedHere: [four.items[1]],
-      due: due,
-      count: reviewCount(four, extra: due.length),
-      random: Random(2),
-    );
+    final review = buildReview(level: four, section: s, missedHere: [four.items[1]], due: due, count: reviewCount(four, extra: due.length), random: Random(2));
     expect(review.take(3).map((f) => f.item.text), [four.items[1].text, 'تُ', 'ثِ']);
     for (final f in review.skip(1).take(2)) {
       expect(f.choices.every(s.pages[1].items.contains), isTrue);

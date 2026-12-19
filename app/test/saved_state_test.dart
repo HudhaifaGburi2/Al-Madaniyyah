@@ -33,12 +33,10 @@ void main() {
   }
 
   test('a format 1 file opens with its stars under the first profile, and first run is not shown again', () async {
-    file.writeAsStringSync(
-      json.encode({
-        'format': 1,
-        'levels': {'sample-letters/p1/alif+ba': 3, 'sample-letters/p1/ta': 2},
-      }),
-    );
+    file.writeAsStringSync(json.encode({
+      'format': 1,
+      'levels': {'sample-letters/p1/alif+ba': 3, 'sample-letters/p1/ta': 2},
+    }));
     final store = await reopen();
     expect(store.profiles, hasLength(1));
     expect(store.starsFor('sample-letters/p1/alif+ba'), 3);

@@ -3,18 +3,8 @@ import 'package:madaniyyah/content/strokes.dart';
 import 'package:madaniyyah/lesson/tracing.dart';
 
 void main() {
-  const alif = LetterStrokes(
-    strokes: [
-      [Offset(.5, .15), Offset(.5, .85)],
-    ],
-    dots: [],
-  );
-  const ta = LetterStrokes(
-    strokes: [
-      [Offset(.8, .4), Offset(.2, .4)],
-    ],
-    dots: [Offset(.4, .25), Offset(.6, .25)],
-  );
+  const alif = LetterStrokes(strokes: [[Offset(.5, .15), Offset(.5, .85)]], dots: []);
+  const ta = LetterStrokes(strokes: [[Offset(.8, .4), Offset(.2, .4)]], dots: [Offset(.4, .25), Offset(.6, .25)]);
 
   List<Offset> line(Offset a, Offset b, double side) => [for (var t = 0; t <= 20; t++) Offset.lerp(a, b, t / 20)! * side];
 

@@ -26,19 +26,17 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final section = content.sections.first;
-        await tester.pumpWidget(
-          mdApp(
-            LevelScreen(
-              level: content.levelsFor(section.id).first,
-              section: section,
-              content: content,
-              progress: ProgressStore.memory(),
-              audio: RecordingAudio(),
-              random: Random(1),
-            ),
-            locale: locale,
+        await tester.pumpWidget(mdApp(
+          LevelScreen(
+            level: content.levelsFor(section.id).first,
+            section: section,
+            content: content,
+            progress: ProgressStore.memory(),
+            audio: RecordingAudio(),
+            random: Random(1),
           ),
-        );
+          locale: locale,
+        ));
         await tester.pumpAndSettle();
         final screen = Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
         final button = tester.getRect(find.byType(ChunkyButton));

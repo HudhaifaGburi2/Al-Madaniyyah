@@ -11,14 +11,8 @@ String _arb(String lang) => (jsonDecode(File('lib/l10n/app_$lang.arb').readAsStr
 void main() {
   test('Android shows the app title in English, and in Arabic on Arabic phones', () {
     expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), contains('android:label="@string/app_name"'));
-    expect(
-      File('android/app/src/main/res/values/strings.xml').readAsStringSync(),
-      contains('<string name="app_name">${_arb('en')}</string>'),
-    );
-    expect(
-      File('android/app/src/main/res/values-ar/strings.xml').readAsStringSync(),
-      contains('<string name="app_name">${_arb('ar')}</string>'),
-    );
+    expect(File('android/app/src/main/res/values/strings.xml').readAsStringSync(), contains('<string name="app_name">${_arb('en')}</string>'));
+    expect(File('android/app/src/main/res/values-ar/strings.xml').readAsStringSync(), contains('<string name="app_name">${_arb('ar')}</string>'));
   });
 
   test('the iPhone is told the app speaks every ready language, and shows the English title', () {

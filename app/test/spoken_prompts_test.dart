@@ -12,8 +12,7 @@ void main() {
     for (final lang in ['en', 'ar']) lang: jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>,
   };
   final sources = {
-    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
-      f.path: f.readAsStringSync(),
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) f.path: f.readAsStringSync(),
   };
 
   test('every prompt the app plays is on the list, named by a literal key', () {

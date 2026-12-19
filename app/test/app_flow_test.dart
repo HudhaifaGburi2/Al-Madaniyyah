@@ -57,6 +57,7 @@ Future<void> traceLetter(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+
 /// A family that has already picked its language (first run is tested in first_run_test.dart).
 const pastFirstRun = AppSettings(firstRunDone: true);
 
@@ -133,18 +134,7 @@ void main() {
       }
 
       expect(seen.take(12), [
-        'listen:ا',
-        'find:ا',
-        'listen:ب',
-        'find:ب',
-        'listen:ت',
-        'find:ت',
-        'listen:ث',
-        'find:ث',
-        'trace',
-        'trace',
-        'trace',
-        'trace',
+        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'listen:ث', 'find:ث', 'trace', 'trace', 'trace', 'trace',
       ]);
       expect(seen.skip(12).toSet(), {'find:ا', 'find:ب', 'find:ت', 'find:ث'}, reason: 'a review round brings each letter back');
       expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 2, reason: '7 of 8 right first try');
@@ -220,14 +210,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final audio = RecordingAudio();
-    await tester.pumpWidget(
-      MadaniyyahApp(
-        content: content,
-        audio: audio,
-        progress: ProgressStore.memory(settings: pastFirstRun),
-        initialLocale: const Locale('en'),
-      ),
-    );
+    await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: ProgressStore.memory(settings: pastFirstRun), initialLocale: const Locale('en')));
     await tester.pumpAndSettle();
     final first = find.bySemanticsLabel(t.levelLabel('1'));
     await tester.ensureVisible(first);
@@ -258,10 +241,7 @@ void main() {
     final t = lookupL10n(const Locale('en'));
     final raw = json.decode(File('assets/content/sample-letters.json').readAsStringSync()) as Map<String, dynamic>;
     final two = ContentLibrary(
-      sections: [
-        content.sections.single,
-        Section.fromJson({...raw, 'id': 'second-world', 'order': 2}),
-      ],
+      sections: [content.sections.single, Section.fromJson({...raw, 'id': 'second-world', 'order': 2})],
       strokes: content.strokes,
     );
     final progress = ProgressStore.memory(settings: pastFirstRun);
@@ -284,19 +264,17 @@ void main() {
     Future<List<String>> tilesLeftToRight(Locale locale) async {
       final section = content.sections.single;
       await tester.pumpWidget(const SizedBox()); // a fresh level, not the previous one's state
-      await tester.pumpWidget(
-        mdApp(
-          LevelScreen(
-            level: content.levelsFor(section.id).first,
-            section: section,
-            content: content,
-            progress: ProgressStore.memory(settings: pastFirstRun),
-            audio: const SilentLessonAudio(),
-            random: Random(7),
-          ),
-          locale: locale,
+      await tester.pumpWidget(mdApp(
+        LevelScreen(
+          level: content.levelsFor(section.id).first,
+          section: section,
+          content: content,
+          progress: ProgressStore.memory(settings: pastFirstRun),
+          audio: const SilentLessonAudio(),
+          random: Random(7),
         ),
-      );
+        locale: locale,
+      ));
       await tester.pumpAndSettle();
       await tester.tap(find.text(lookupL10n(locale).actionContinue));
       await tester.pumpAndSettle();

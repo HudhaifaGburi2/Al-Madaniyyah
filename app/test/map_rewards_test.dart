@@ -23,10 +23,7 @@ void main() {
   late ProgressStore store;
   setUp(() {
     now = DateTime(2026, 12, 19, 10);
-    store = ProgressStore.memory(
-      clock: () => now,
-      settings: const AppSettings(firstRunDone: true, localeTag: 'en'),
-    );
+    store = ProgressStore.memory(clock: () => now, settings: const AppSettings(firstRunDone: true, localeTag: 'en'));
   });
 
   Future<void> launch(WidgetTester tester, {String locale = 'en'}) async {

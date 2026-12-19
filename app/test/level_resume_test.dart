@@ -41,27 +41,11 @@ void main() {
   });
 
   group('the level', () {
-    final content = ContentLibrary(
-      sections: [
-        Section(
-          id: 'syl',
-          order: 1,
-          titleAr: 'syl',
-          sample: true,
-          source: _src,
-          pages: [
-            BookPage(
-              id: 'p1',
-              number: 1,
-              items: [
-                for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
-              ],
-            ),
-          ],
-        ),
-      ],
-      strokes: const {},
-    );
+    final content = ContentLibrary(sections: [
+      Section(id: 'syl', order: 1, titleAr: 'syl', sample: true, source: _src, pages: [
+        BookPage(id: 'p1', number: 1, items: [for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
+      ]),
+    ], strokes: const {});
     var now = DateTime(2026, 12, 19, 10);
     late ProgressStore store;
     late RecordingAudio audio;
@@ -75,18 +59,14 @@ void main() {
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
       audio = RecordingAudio();
-      await tester.pumpWidget(
-        mdApp(
-          LevelScreen(
-            key: UniqueKey(),
-            level: content.levelsFor('syl').first,
-            section: content.sections.single,
-            content: content,
-            progress: store,
-            audio: audio,
-          ),
-        ),
-      );
+      await tester.pumpWidget(mdApp(LevelScreen(
+        key: UniqueKey(),
+        level: content.levelsFor('syl').first,
+        section: content.sections.single,
+        content: content,
+        progress: store,
+        audio: audio,
+      )));
       await tester.pumpAndSettle();
     }
 

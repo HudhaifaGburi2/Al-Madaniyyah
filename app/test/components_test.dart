@@ -19,11 +19,8 @@ void main() {
     for (final locale in [ar, en]) {
       testWidgets('shows the glyph in the Qaida font and replays on tap ($locale)', (tester) async {
         var plays = 0;
-        await pumpMd(
-          tester,
-          LetterCard(glyph: 'بَ', semanticsLabel: 'Ba', playLabel: 'Listen again', onPlay: () => plays++),
-          locale: locale,
-        );
+        await pumpMd(tester, LetterCard(glyph: 'بَ', semanticsLabel: 'Ba', playLabel: 'Listen again', onPlay: () => plays++),
+            locale: locale);
         final glyph = tester.widget<QaidaText>(find.byType(QaidaText));
         expect(glyph.text, 'بَ');
         expect(glyph.size, QaidaSize.xl);
@@ -41,14 +38,8 @@ void main() {
 
   group('LessonProgress', () {
     Future<(Rect, Rect)> bars(WidgetTester tester, Locale locale) async {
-      await pumpMd(
-        tester,
-        SizedBox(
-          width: 380,
-          child: LessonProgress(done: 3, total: 6, closeLabel: 'Close', onClose: () {}),
-        ),
-        locale: locale,
-      );
+      await pumpMd(tester, SizedBox(width: 380, child: LessonProgress(done: 3, total: 6, closeLabel: 'Close', onClose: () {})),
+          locale: locale);
       return (tester.getRect(find.byKey(LessonProgress.trackKey)), tester.getRect(find.byKey(LessonProgress.fillKey)));
     }
 
@@ -66,14 +57,8 @@ void main() {
 
     testWidgets('the close button sits at the start edge and is a kid-sized target', (tester) async {
       var closed = 0;
-      await pumpMd(
-        tester,
-        SizedBox(
-          width: 380,
-          child: LessonProgress(done: 0, total: 6, closeLabel: 'Close', onClose: () => closed++),
-        ),
-        locale: ar,
-      );
+      await pumpMd(tester, SizedBox(width: 380, child: LessonProgress(done: 0, total: 6, closeLabel: 'Close', onClose: () => closed++)),
+          locale: ar);
       final close = find.bySemanticsLabel('Close');
       expect(tester.getCenter(close).dx, greaterThan(tester.getCenter(find.byKey(LessonProgress.trackKey)).dx));
       expect(tester.getSize(close).height, greaterThanOrEqualTo(MdSize.tapKid));
@@ -84,11 +69,8 @@ void main() {
 
   group('MapNode', () {
     testWidgets('a done node shows its number in the locale digits and its stars', (tester) async {
-      await pumpMd(
-        tester,
-        MapNode(index: 4, state: MapNodeState.done, stars: 2, semanticsLabel: 'Level 4', onTap: () {}),
-        locale: const Locale('fa'),
-      );
+      await pumpMd(tester, MapNode(index: 4, state: MapNodeState.done, stars: 2, semanticsLabel: 'Level 4', onTap: () {}),
+          locale: const Locale('fa'));
       expect(find.text('۴'), findsOneWidget);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
       expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
@@ -98,13 +80,10 @@ void main() {
       final taps = <String>[];
       await pumpMd(
         tester,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MapNode(index: 1, state: MapNodeState.current, semanticsLabel: 'Level 1', onTap: () => taps.add('current')),
-            MapNode(index: 2, state: MapNodeState.locked, semanticsLabel: 'Level 2', onTap: () => taps.add('locked')),
-          ],
-        ),
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          MapNode(index: 1, state: MapNodeState.current, semanticsLabel: 'Level 1', onTap: () => taps.add('current')),
+          MapNode(index: 2, state: MapNodeState.locked, semanticsLabel: 'Level 2', onTap: () => taps.add('locked')),
+        ]),
       );
       expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
       expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
@@ -116,18 +95,8 @@ void main() {
   });
 
   group('TracePad', () {
-    const alif = LetterStrokes(
-      strokes: [
-        [Offset(.5, .15), Offset(.5, .85)],
-      ],
-      dots: [],
-    );
-    const ba = LetterStrokes(
-      strokes: [
-        [Offset(.82, .38), Offset(.5, .63), Offset(.18, .4)],
-      ],
-      dots: [Offset(.5, .8)],
-    );
+    const alif = LetterStrokes(strokes: [[Offset(.5, .15), Offset(.5, .85)]], dots: []);
+    const ba = LetterStrokes(strokes: [[Offset(.82, .38), Offset(.5, .63), Offset(.18, .4)]], dots: [Offset(.5, .8)]);
 
     Future<void> drag(WidgetTester tester, List<Offset> unitPoints) async {
       final pad = tester.getRect(find.byType(TracePad));
@@ -146,11 +115,7 @@ void main() {
     for (final locale in [ar, en]) {
       testWidgets('tracing alif along its guide completes it ($locale)', (tester) async {
         var done = 0;
-        await pumpMd(
-          tester,
-          TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++),
-          locale: locale,
-        );
+        await pumpMd(tester, TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++), locale: locale);
         await drag(tester, alif.strokes.single);
         expect(done, 1);
       });
@@ -184,13 +149,11 @@ void main() {
           height: 300,
           child: SingleChildScrollView(
             controller: scroll,
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
-                TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++),
-                const SizedBox(height: 400),
-              ],
-            ),
+            child: Column(children: [
+              const SizedBox(height: 40),
+              TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++),
+              const SizedBox(height: 400),
+            ]),
           ),
         ),
       );
