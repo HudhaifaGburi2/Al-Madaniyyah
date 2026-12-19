@@ -101,54 +101,65 @@ class _LevelScreenState extends State<LevelScreen> {
     final t = L10n.of(context);
     final stars = _stars;
     if (stars != null) {
-      return Scaffold(body: SafeArea(child: _LevelComplete(stars: stars, onContinue: () => Navigator.of(context).pop())));
+      return Scaffold(
+        body: SafeArea(
+          child: _LevelComplete(stars: stars, onContinue: () => Navigator.of(context).pop()),
+        ),
+      );
     }
     final step = _steps[_index];
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s5, 0),
-              child: LessonProgress(
-                done: _index + (_answered ? 1 : 0),
-                total: _steps.length,
-                closeLabel: t.actionClose,
-                onClose: _confirmClose,
+    // The system back gesture (Android back, the iOS edge swipe) asks the same
+    // question as the close button. The stars screen above lets back go freely.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmClose();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s5, 0),
+                child: LessonProgress(
+                  done: _index + (_answered ? 1 : 0),
+                  total: _steps.length,
+                  closeLabel: t.actionClose,
+                  onClose: _confirmClose,
+                ),
               ),
-            ),
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-                    child: KeyedSubtree(
-                      key: ValueKey(_index),
-                      child: switch (step) {
-                        ListenStep() => _ListenView(step: step, audio: widget.audio, onContinue: _next),
-                        FindStep() => _FindView(step: step, audio: widget.audio, onSolved: (firstTry) => _solved(firstTry: firstTry)),
-                        TraceStep() => _TraceView(step: step, onDone: _solved),
-                      },
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsetsDirectional.all(MdSpace.s5),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+                      child: KeyedSubtree(
+                        key: ValueKey(_index),
+                        child: switch (step) {
+                          ListenStep() => _ListenView(step: step, audio: widget.audio, onContinue: _next),
+                          FindStep() => _FindView(
+                            step: step,
+                            audio: widget.audio,
+                            onSolved: (firstTry) => _solved(firstTry: firstTry),
+                          ),
+                          TraceStep() => _TraceView(step: step, onDone: _solved),
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (_answered)
-              TweenAnimationBuilder<Offset>(
-                tween: Tween(begin: const Offset(0, 1), end: Offset.zero),
-                duration: MdMotion.of(context, MdMotion.standard),
-                curve: MdMotion.enter,
-                builder: (context, offset, child) => FractionalTranslation(translation: offset, child: child),
-                child: FeedbackBanner(
-                  kind: FeedbackKind.right,
-                  message: t.feedbackRight,
-                  actionLabel: t.actionContinue,
-                  onAction: _next,
+              if (_answered)
+                TweenAnimationBuilder<Offset>(
+                  tween: Tween(begin: const Offset(0, 1), end: Offset.zero),
+                  duration: MdMotion.of(context, MdMotion.standard),
+                  curve: MdMotion.enter,
+                  builder: (context, offset, child) => FractionalTranslation(translation: offset, child: child),
+                  child: FeedbackBanner(kind: FeedbackKind.right, message: t.feedbackRight, actionLabel: t.actionContinue, onAction: _next),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

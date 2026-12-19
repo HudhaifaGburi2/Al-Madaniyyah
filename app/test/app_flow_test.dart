@@ -126,9 +126,16 @@ void main() {
       expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 1, reason: '2 of 3 right first try');
       expect(progress.starsFor('letters-1'), 1);
 
-      await tester.tap(find.text(t.actionContinue));
+      // Leave the stars screen by its button in English and by the system back gesture in
+      // Arabic: once the level is finished, back must go straight to the map.
+      if (locale.languageCode == 'en') {
+        await tester.tap(find.text(t.actionContinue));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
       await tester.pumpAndSettle();
       expect(find.byType(LessonProgress), findsNothing);
+      expect(find.byType(StarRow), findsNothing);
       final one = mdDigits(1, mdLocaleFor(locale));
       expect(find.bySemanticsLabel(t.levelDoneLabel('1', one, mdDigits(3, mdLocaleFor(locale)))), findsOneWidget);
       expect(find.bySemanticsLabel(t.levelLabel('2')), findsOneWidget, reason: 'level 2 glows next');
@@ -165,6 +172,31 @@ void main() {
     expect(find.byType(LessonProgress), findsNothing);
     expect(progress.starsFor('letters-1'), isNull);
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
+  });
+
+  testWidgets('the system back gesture mid-level asks first too, and a second back just closes the question', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    final progress = ProgressStore.memory();
+    await pumpApp(tester, const Locale('en'), progress);
+    await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute(); // Android back, or the iOS edge swipe
+    await tester.pumpAndSettle();
+    expect(find.text(t.stopLevelQuestion), findsOneWidget);
+    expect(find.byType(LessonProgress), findsOneWidget, reason: 'the level is still there under the question');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(t.stopLevelQuestion), findsNothing);
+    expect(find.byType(LessonProgress), findsOneWidget, reason: 'back on the question means keep going');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.actionStop));
+    await tester.pumpAndSettle();
+    expect(find.byType(LessonProgress), findsNothing);
+    expect(progress.starsFor(content.levelsFor('letters').first.id), isNull);
   });
 
   testWidgets('the book pages open from the world band, in book order, and a tapped item plays', (tester) async {
