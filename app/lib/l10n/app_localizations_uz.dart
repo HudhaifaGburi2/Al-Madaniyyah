@@ -371,6 +371,9 @@ class L10nUz extends L10n {
   String get practiseTogether => 'Practise together';
 
   @override
+  String get practiseAlone => 'Practise';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

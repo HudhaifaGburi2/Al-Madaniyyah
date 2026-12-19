@@ -292,6 +292,8 @@
   "keepsMissing": "Keeps missing",
   "nothingMissed": "Nothing missed yet.",
   "practiseTogether": "Practise together",
+  "practiseAlone": "Practise",
+  "@practiseAlone": {"description": "The child's own practice button on the map: what smart review brings back today (P1-23). Read aloud by screen readers."},
   "settingsTitle": "Settings",
   "dailyLimit": "Daily time limit",
   "limitOff": "Off",

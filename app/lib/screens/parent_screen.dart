@@ -14,7 +14,7 @@ import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
-import '../lesson/levels.dart';
+import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
 import '../progress/review.dart';
 import '../progress/streak.dart';
@@ -426,14 +426,7 @@ class _Progress extends StatelessWidget {
               await navigator.push(
                 MaterialPageRoute<void>(
                   builder: (_) => LevelScreen(
-                    level: LevelPlan(
-                      id: 'practice',
-                      number: 0,
-                      sectionId: first.section.id,
-                      pageId: first.page.id,
-                      items: [for (final (_, f) in missed) f.item],
-                      itemKeys: [for (final (key, _) in missed) key],
-                    ),
+                    level: practicePlan(missed),
                     section: first.section,
                     content: content,
                     progress: progress,

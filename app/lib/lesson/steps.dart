@@ -133,6 +133,21 @@ List<FindStep> buildReview({
   ];
 }
 
+/// A short practice of these items, each saved under its own key: the parent
+/// area's Practise together, or the child's own Practise on the map (P1-23). It
+/// gives no level stars (LevelScreen.practice).
+LevelPlan practicePlan(List<(String, PlacedItem)> items) {
+  final first = items.first.$2;
+  return LevelPlan(
+    id: 'practice',
+    number: 0,
+    sectionId: first.section.id,
+    pageId: first.page.id,
+    items: [for (final (_, f) in items) f.item],
+    itemKeys: [for (final (key, _) in items) key],
+  );
+}
+
 BookPage _pageOf(Section section, String pageId) => section.pages.firstWhere((p) => p.id == pageId);
 
 /// The item plus others the child could confuse it with: the one they did mix it

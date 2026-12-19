@@ -693,6 +693,12 @@ abstract class L10n {
   /// **'Practise together'**
   String get practiseTogether;
 
+  /// The child's own practice button on the map: what smart review brings back today (P1-23). Read aloud by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get practiseAlone;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:

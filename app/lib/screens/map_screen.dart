@@ -15,7 +15,9 @@ import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/levels.dart';
+import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
+import '../progress/review.dart';
 import '../progress/rewards.dart';
 import 'level_screen.dart';
 import 'page_screen.dart';
@@ -32,6 +34,7 @@ class MapScreen extends StatefulWidget {
 
   static const parentKey = Key('map-parent');
   static const palmKey = Key('map-palm');
+  static const practiseKey = Key('map-practise');
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -123,6 +126,11 @@ class _MapScreenState extends State<MapScreen> {
             onTap: () => showWeekSheet(context, _facts().streak),
           ),
           const Spacer(),
+          // The child's own practice: there only when something is due today.
+          if (_practice().isNotEmpty) ...[
+            MdRoundButton(key: MapScreen.practiseKey, icon: Icons.replay_rounded, label: t.practiseAlone, onTap: _practise),
+            const SizedBox(width: MdSpace.s2),
+          ],
           IconButton(
             key: MapScreen.parentKey,
             tooltip: t.parentAreaButton,
@@ -135,11 +143,35 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Future<void> _open(Section section, LevelPlan level) async {
+  /// What the tutor brings back today (smart review, P1-23): up to 3 due items,
+  /// all from the world of the first, so the choices stay in one world.
+  List<(String, PlacedItem)> _practice() {
+    final found = [
+      for (final key in dueItems(widget.progress.active.items, widget.progress.today))
+        if (widget.content.itemByKey(key) case final p?) (key, p),
+    ];
+    if (found.isEmpty) return const [];
+    final world = found.first.$2.section.id;
+    return found.where((f) => f.$2.section.id == world).take(3).toList();
+  }
+
+  Future<void> _practise() async {
+    final items = _practice();
+    if (items.isNotEmpty) await _open(items.first.$2.section, practicePlan(items), practice: true);
+  }
+
+  Future<void> _open(Section section, LevelPlan level, {bool practice = false}) async {
     if (_restTime) return _showRest();
     final before = earnedStickers(_facts());
     final route = MaterialPageRoute<void>(
-      builder: (_) => LevelScreen(level: level, section: section, content: widget.content, progress: widget.progress, audio: widget.audio),
+      builder: (_) => LevelScreen(
+        level: level,
+        section: section,
+        content: widget.content,
+        progress: widget.progress,
+        audio: widget.audio,
+        practice: practice,
+      ),
     );
     await Navigator.of(context).push(route);
     // The level stops its sound as it is taken down; wait until it is gone, so

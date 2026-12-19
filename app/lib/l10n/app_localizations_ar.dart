@@ -391,6 +391,9 @@ class L10nAr extends L10n {
   String get practiseTogether => 'تمرّنا معًا';
 
   @override
+  String get practiseAlone => 'تمرّن';
+
+  @override
   String get settingsTitle => 'الإعدادات';
 
   @override

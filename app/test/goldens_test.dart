@@ -129,6 +129,20 @@ void main() {
       });
     }
 
+    testWidgets('the map, with practice due today ($locale)', skip: skip, (tester) async {
+      await phone(tester);
+      var now = DateTime(2026, 12, 18, 10);
+      final section = content.sections.single, page = section.pages.first;
+      final progress = ProgressStore.memory(settings: pastFirstRun, clock: () => now)
+        ..recordLevel(content.levelsFor(section.id)[0].id, 2)
+        ..recordAnswer(itemKey(section.id, page.id, page.items[1]), firstTry: false, mixedWith: page.items[2].text);
+      now = DateTime(2026, 12, 19, 10);
+      await tester.pumpWidget(MadaniyyahApp(content: content, progress: progress, audio: RecordingAudio(), initialLocale: locale));
+      await tester.pumpAndSettle();
+      expect(find.byKey(MapScreen.practiseKey), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/map_practise_${locale.languageCode}.png'));
+    });
+
     testWidgets('trace it, then the stars ($locale)', skip: skip, (tester) async {
       await pumpLevel(tester, locale);
       String? heard;
