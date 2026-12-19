@@ -66,6 +66,7 @@ You can delete the account and all its data, not just switch it off, in the pare
 As the parent, you decide. At any time you can:
 
 - turn off the speaking check or donating, and delete donated recordings, in the parent area;
+- delete a child's profile and all its progress, or start a child's progress again, in the parent area;
 - uninstall the app to delete everything it keeps on the phone, and delete phone backups in your iCloud or Google account;
 - when accounts are available, delete your account in the app or on the web;
 - write to us to ask what we hold, to have it corrected or deleted, or to complain.

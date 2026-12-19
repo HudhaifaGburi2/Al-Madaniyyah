@@ -88,8 +88,8 @@ Each is a `[[HG: ...]]` placeholder, identical in both languages.
 
 Settle these before the text is final.
 
-1. **Backup scope.** D-15 and C-23 let the phone's backup copy a progress file holding stars only. The policy also lists missed items, practice days and badges in that file, plus profiles and settings on the phone. Android's allowBackup default and iOS's Application Support backup copy those files too, unless the app excludes them. Exclude profiles and settings from backup, or widen the backup sentence. Either way, confirm D-15 still holds now that nicknames exist.
-2. **Deleting on-phone data in the app.** The policy offers uninstalling. P1-11 lists no "delete profile" or "reset progress" control; adding one is recommended.
+1. **Backup scope.** Asked as Q-10 in tracker.yml. D-15 says the phone's backup may copy the child's stars, but the saved file now also holds nicknames, avatars, which items were missed, practice days and settings, and Android's and iOS's default backups copy the whole file. The policy text already describes the whole file. Recommended answer: widen D-15 to the whole file. It stays in the parent's own iCloud or Google account, and excluding it would lose a child's progress when the phone is replaced.
+2. **Deleting on-phone data in the app.** Settled: the parent area can delete a child (with a question first) and start a child's progress again (P1-11). Both policy texts now say so.
 3. **Donated clips carry no names, yet can be deleted.** The parent area needs a way to find one phone's donations, such as a random donor ID kept on the phone. Can donations still be deleted after the app is removed? Settle this in P2-10 and adjust the text.
 4. **Do nicknames and avatars sync with accounts?** If they do, add them to Accounts (later) and declare "Name" in Data safety.
 5. **Where the weekly summary arrives.** In the app, or by email? If by email, say so.

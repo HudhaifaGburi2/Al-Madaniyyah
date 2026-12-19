@@ -139,6 +139,7 @@ class Section {
     for (final p in section.pages) {
       if (!pageIds.add(p.id)) throw FormatException('section $id: page id "${p.id}" is used twice');
     }
+    if (section.items.isEmpty) throw FormatException('section $id has no items: it would be a world with no levels');
     final seen = <String>{};
     for (final i in section.items) {
       if (!seen.add(i.id)) throw FormatException('section $id: item id "${i.id}" is used twice');
