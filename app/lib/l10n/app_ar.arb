@@ -113,5 +113,6 @@
   "privacyTitle": "الخصوصية",
   "privacyNote": "لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.",
   "gateTitle": "للكبار",
-  "progressRowMixed": "{name} · يخلطه مع {letter}"
+  "progressRowMixed": "{name} · يخلطه مع {letter}",
+  "starsOfThree": "{earned} من {total} نجوم"
 }

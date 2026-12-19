@@ -11,11 +11,11 @@ import '../progress/days.dart';
 import '../progress/streak.dart';
 
 Future<void> showWeekSheet(BuildContext context, Streak streak) => showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: MdTheme.of(context).colors.surfaceRaised,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(MdRadius.xl))),
-      builder: (_) => WeekStrip(streak: streak),
-    );
+  context: context,
+  backgroundColor: MdTheme.of(context).colors.surfaceRaised,
+  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(MdRadius.xl))),
+  builder: (_) => WeekStrip(streak: streak),
+);
 
 class WeekStrip extends StatelessWidget {
   const WeekStrip({super.key, required this.streak});
@@ -44,42 +44,48 @@ class WeekStrip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final d in streak.week)
-                  Builder(builder: (context) {
-                    final date = dayDate(d.day);
-                    final name = DateFormat.EEEE(tag).format(date);
-                    final label = d.practised
-                        ? t.streakDayPlayed(name)
-                        : d.shielded
-                            ? t.streakDayShielded(name)
-                            : d.isToday
-                                ? t.streakDayToday(name)
-                                : t.streakDayNotPlayed(name);
-                    return Semantics(
-                      key: dayKey(d.day),
-                      label: label,
-                      excludeSemantics: true,
-                      child: Column(
-                        children: [
-                          Text(narrow[date.weekday % 7], style: md.text.caption),
-                          const SizedBox(height: MdSpace.s1),
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: d.practised ? c.goldSoft : d.shielded ? c.skySoft : c.surfaceSunken,
-                              border: d.isToday ? Border.all(color: c.brandStrong, width: 3) : null,
+                  Builder(
+                    builder: (context) {
+                      final date = dayDate(d.day);
+                      final name = DateFormat.EEEE(tag).format(date);
+                      final label = d.practised
+                          ? t.streakDayPlayed(name)
+                          : d.shielded
+                          ? t.streakDayShielded(name)
+                          : d.isToday
+                          ? t.streakDayToday(name)
+                          : t.streakDayNotPlayed(name);
+                      return Semantics(
+                        key: dayKey(d.day),
+                        label: label,
+                        excludeSemantics: true,
+                        child: Column(
+                          children: [
+                            Text(narrow[date.weekday % 7], style: md.text.caption),
+                            const SizedBox(height: MdSpace.s1),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: d.practised
+                                    ? c.goldSoft
+                                    : d.shielded
+                                    ? c.skySoft
+                                    : c.surfaceSunken,
+                                border: d.isToday ? Border.all(color: c.brandStrong, width: 3) : null,
+                              ),
+                              child: d.practised
+                                  ? Icon(Icons.local_fire_department_rounded, color: c.gold, size: 24)
+                                  : d.shielded
+                                  ? Icon(Icons.shield_rounded, color: c.sky, size: 22)
+                                  : null,
                             ),
-                            child: d.practised
-                                ? Icon(Icons.local_fire_department_rounded, color: c.gold, size: 24)
-                                : d.shielded
-                                    ? Icon(Icons.shield_rounded, color: c.sky, size: 22)
-                                    : null,
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
             const SizedBox(height: MdSpace.s4),

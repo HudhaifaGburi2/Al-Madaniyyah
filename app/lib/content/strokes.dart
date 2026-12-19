@@ -23,7 +23,9 @@ class LetterStrokes {
       return o;
     }
 
-    final strokes = [for (final s in j['strokes'] as List) [for (final p in s as List) point(p)]];
+    final strokes = [
+      for (final s in j['strokes'] as List) [for (final p in s as List) point(p)],
+    ];
     if (strokes.isEmpty || strokes.any((s) => s.length < 2)) {
       throw FormatException('strokes for $letter: need at least one stroke of two points');
     }

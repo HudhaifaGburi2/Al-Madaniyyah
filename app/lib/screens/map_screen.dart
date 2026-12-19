@@ -278,17 +278,21 @@ class _World extends StatelessWidget {
                   height: _rowHeight,
                   child: Align(
                     alignment: Alignment(xOf(l), -1),
-                    child: MapNode(
-                      key: stateOf(l) == MapNodeState.current ? currentKey : null,
-                      index: l.number,
-                      state: stateOf(l),
-                      stars: starsOf(l),
-                      semanticsLabel: switch (stateOf(l)) {
-                        MapNodeState.done => t.levelDoneLabel(digits(l.number), digits(starsOf(l)), digits(3)),
-                        MapNodeState.locked => t.levelLockedLabel(digits(l.number)),
-                        _ => t.levelLabel(digits(l.number)),
-                      },
-                      onTap: () => onTap(l),
+                    child: PulseOnce(
+                      // The glowing node pulses once when the map opens (MapNode README).
+                      active: stateOf(l) == MapNodeState.current,
+                      child: MapNode(
+                        key: stateOf(l) == MapNodeState.current ? currentKey : null,
+                        index: l.number,
+                        state: stateOf(l),
+                        stars: starsOf(l),
+                        semanticsLabel: switch (stateOf(l)) {
+                          MapNodeState.done => t.levelDoneLabel(digits(l.number), digits(starsOf(l)), digits(3)),
+                          MapNodeState.locked => t.levelLockedLabel(digits(l.number)),
+                          _ => t.levelLabel(digits(l.number)),
+                        },
+                        onTap: () => onTap(l),
+                      ),
                     ),
                   ),
                 ),

@@ -34,8 +34,7 @@ class L10nSo extends L10n {
   String get feedbackTryAgain => 'Close! Listen again and try once more.';
 
   @override
-  String get feedbackCouldntHear =>
-      'I couldn\'t hear you. Hold the phone closer.';
+  String get feedbackCouldntHear => 'I couldn\'t hear you. Hold the phone closer.';
 
   @override
   String get actionContinue => 'Continue';
@@ -45,24 +44,13 @@ class L10nSo extends L10n {
 
   @override
   String starsEarned(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count stars',
-      one: '1 star',
-      zero: 'No stars yet',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star', zero: 'No stars yet');
     return '$_temp0';
   }
 
   @override
   String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days in a row', one: '1 day in a row');
     return '$_temp0';
   }
 
@@ -135,8 +123,7 @@ class L10nSo extends L10n {
   String get streakShieldReady => 'Streak shield ready';
 
   @override
-  String get languageNote =>
-      'Lessons are always in Arabic. This changes the app\'s words and voice.';
+  String get languageNote => 'Lessons are always in Arabic. This changes the app\'s words and voice.';
 
   @override
   String numberWord(String n) {
@@ -183,8 +170,7 @@ class L10nSo extends L10n {
   }
 
   @override
-  String get noRecordingsNote =>
-      'No recordings are kept, so there is nothing to play back.';
+  String get noRecordingsNote => 'No recordings are kept, so there is nothing to play back.';
 
   @override
   String get chooseLanguage => 'Choose a language';
@@ -402,8 +388,7 @@ class L10nSo extends L10n {
   String get speakingNote => 'Off: your child listens and taps only.';
 
   @override
-  String get speakingNotReady =>
-      'Speaking checks are still being tested. They will start in an update once they are ready.';
+  String get speakingNotReady => 'Speaking checks are still being tested. They will start in an update once they are ready.';
 
   @override
   String get languageTitle => 'Language';
@@ -441,8 +426,7 @@ class L10nSo extends L10n {
   String get privacyTitle => 'Privacy';
 
   @override
-  String get privacyNote =>
-      'No ads, no purchases and no tracking. Progress stays on this phone.';
+  String get privacyNote => 'No ads, no purchases and no tracking. Progress stays on this phone.';
 
   @override
   String get gateTitle => 'For grown-ups';
@@ -450,5 +434,10 @@ class L10nSo extends L10n {
   @override
   String progressRowMixed(String name, String letter) {
     return '$name · mixed with $letter';
+  }
+
+  @override
+  String starsOfThree(String earned, String total) {
+    return '$earned of $total stars';
   }
 }

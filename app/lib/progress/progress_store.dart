@@ -102,39 +102,38 @@ class AppSettings {
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
-  }) =>
-      AppSettings(
-        localeTag: localeTag ?? this.localeTag,
-        effectsOn: effectsOn ?? this.effectsOn,
-        speakingOn: speakingOn ?? this.speakingOn,
-        micConsent: micConsent ?? this.micConsent,
-        donateRecordings: donateRecordings ?? this.donateRecordings,
-        dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
-        voice: voice ?? this.voice,
-        firstRunDone: firstRunDone ?? this.firstRunDone,
-      );
+  }) => AppSettings(
+    localeTag: localeTag ?? this.localeTag,
+    effectsOn: effectsOn ?? this.effectsOn,
+    speakingOn: speakingOn ?? this.speakingOn,
+    micConsent: micConsent ?? this.micConsent,
+    donateRecordings: donateRecordings ?? this.donateRecordings,
+    dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
+    voice: voice ?? this.voice,
+    firstRunDone: firstRunDone ?? this.firstRunDone,
+  );
 
   Map<String, Object?> toJson() => {
-        if (localeTag != null) 'locale': localeTag,
-        'effects': effectsOn,
-        'speaking': speakingOn,
-        'micConsent': micConsent,
-        'donate': donateRecordings,
-        'dailyLimit': dailyLimitMinutes,
-        if (voice != null) 'voice': voice,
-        'firstRunDone': firstRunDone,
-      };
+    if (localeTag != null) 'locale': localeTag,
+    'effects': effectsOn,
+    'speaking': speakingOn,
+    'micConsent': micConsent,
+    'donate': donateRecordings,
+    'dailyLimit': dailyLimitMinutes,
+    if (voice != null) 'voice': voice,
+    'firstRunDone': firstRunDone,
+  };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
-        localeTag: j['locale'] as String?,
-        effectsOn: j['effects'] as bool? ?? true,
-        speakingOn: j['speaking'] as bool? ?? false,
-        micConsent: j['micConsent'] as bool? ?? false,
-        donateRecordings: j['donate'] as bool? ?? false,
-        dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
-        voice: j['voice'] as String?,
-        firstRunDone: j['firstRunDone'] as bool? ?? false,
-      );
+    localeTag: j['locale'] as String?,
+    effectsOn: j['effects'] as bool? ?? true,
+    speakingOn: j['speaking'] as bool? ?? false,
+    micConsent: j['micConsent'] as bool? ?? false,
+    donateRecordings: j['donate'] as bool? ?? false,
+    dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
+    voice: j['voice'] as String?,
+    firstRunDone: j['firstRunDone'] as bool? ?? false,
+  );
 }
 
 /// Off, or minutes a day (the plan: 10, 15 or 20).
@@ -158,14 +157,14 @@ class ChildProfile {
   final Map<String, int> playSeconds = {};
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'nickname': nickname,
-        'avatar': avatar,
-        'levels': levels,
-        'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
-        'days': (days.toList()..sort()),
-        'play': playSeconds,
-      };
+    'id': id,
+    'nickname': nickname,
+    'avatar': avatar,
+    'levels': levels,
+    'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
+    'days': (days.toList()..sort()),
+    'play': playSeconds,
+  };
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) {
     final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']));
@@ -182,8 +181,7 @@ class ChildProfile {
   }
 }
 
-Map<String, int> _levels(Object? j) =>
-    (j as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(k, (v as num).toInt().clamp(1, 3)));
+Map<String, int> _levels(Object? j) => (j as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(k, (v as num).toInt().clamp(1, 3)));
 
 String _cleanNickname(String s) {
   final t = s.trim();
@@ -195,8 +193,8 @@ int _cleanAvatar(Object? a) => a is num ? a.toInt().clamp(0, avatarCount - 1) : 
 class ProgressStore extends ChangeNotifier {
   /// Progress that is not saved: for tests and previews.
   ProgressStore.memory({DateTime Function()? clock, AppSettings settings = const AppSettings()})
-      : _storage = null,
-        _clock = clock ?? DateTime.now {
+    : _storage = null,
+      _clock = clock ?? DateTime.now {
     _settings = settings;
     _profiles.add(ChildProfile._('p1', '', 0));
     _active = _profiles.first;
@@ -222,7 +220,9 @@ class ProgressStore extends ChangeNotifier {
           final p = ChildProfile._('p1', '', 0)..levels.addAll(_levels(j['levels']));
           return ProgressStore._(storage, now, [p], null, const AppSettings(firstRunDone: true));
         case _formatVersion:
-          final profiles = [for (final p in j['profiles'] as List) ChildProfile.fromJson(p as Map<String, dynamic>)].take(maxProfiles).toList();
+          final profiles = [for (final p in j['profiles'] as List) ChildProfile.fromJson(p as Map<String, dynamic>)]
+              .take(maxProfiles)
+              .toList();
           final settings = AppSettings.fromJson(j['settings'] as Map<String, dynamic>? ?? const {});
           return ProgressStore._(storage, now, profiles, j['active'] as String?, settings);
         default:

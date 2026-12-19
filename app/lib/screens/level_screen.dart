@@ -345,14 +345,27 @@ class _ListenViewState extends State<_ListenView> {
           card,
           const SizedBox(width: MdSpace.s6),
           Flexible(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [title, const SizedBox(height: MdSpace.s5), next]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                title,
+                const SizedBox(height: MdSpace.s5),
+                next,
+              ],
+            ),
           ),
         ],
       );
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [title, const SizedBox(height: MdSpace.s5), card, const SizedBox(height: MdSpace.s6), next],
+      children: [
+        title,
+        const SizedBox(height: MdSpace.s5),
+        card,
+        const SizedBox(height: MdSpace.s6),
+        next,
+      ],
     );
   }
 }
@@ -417,7 +430,7 @@ class _FindViewState extends State<_FindView> {
           runSpacing: MdSpace.s4,
           children: [
             for (final c in widget.step.choices)
-              _PulseOnce(
+              PulseOnce(
                 // After 2 misses the right tile gently pulses.
                 active: !_solved && _misses >= 2 && c.id == target.id,
                 child: ChoiceTile(glyph: c.text, state: stateOf(c), semanticsLabel: c.nameFor(locale), onTap: () => _tap(c)),
@@ -494,7 +507,7 @@ class _LevelComplete extends StatelessWidget {
             children: [
               Text(t.levelDone, style: md.text.display, textAlign: TextAlign.center),
               const SizedBox(height: MdSpace.s5),
-              StarRow(earned: stars, size: 56),
+              StarRow(earned: stars, size: 56, celebrate: true),
               const SizedBox(height: MdSpace.s7),
               ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: onContinue),
             ],
@@ -503,37 +516,4 @@ class _LevelComplete extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Scales its child up and back once when [active] turns true. Off under reduced motion.
-class _PulseOnce extends StatefulWidget {
-  const _PulseOnce({required this.active, required this.child});
-  final bool active;
-  final Widget child;
-
-  @override
-  State<_PulseOnce> createState() => _PulseOnceState();
-}
-
-class _PulseOnceState extends State<_PulseOnce> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: MdMotion.celebrate);
-  late final Animation<double> _scale = TweenSequence([
-    TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.08), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: 1.08, end: 1.0), weight: 1),
-  ]).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut));
-
-  @override
-  void didUpdateWidget(_PulseOnce old) {
-    super.didUpdateWidget(old);
-    if (widget.active && !old.active && !MdMotion.reduced(context)) _c.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ScaleTransition(scale: _scale, child: widget.child);
 }

@@ -83,11 +83,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
     return Container(
       width: 320,
       padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-      decoration: BoxDecoration(
-        color: c.surfaceRaised,
-        borderRadius: MdRadius.rXl,
-        boxShadow: MdShadow.card(Theme.of(context).brightness),
-      ),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rXl, boxShadow: MdShadow.card(Theme.of(context).brightness)),
       child: q == null
           ? Column(
               mainAxisSize: MainAxisSize.min,
@@ -108,7 +104,10 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                       builder: (context, _) => CustomPaint(
                         size: const Size.square(120),
                         painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
-                        child: SizedBox.square(dimension: 120, child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink)),
+                        child: SizedBox.square(
+                          dimension: 120,
+                          child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink),
+                        ),
                       ),
                     ),
                   ),
@@ -134,26 +133,33 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                     textDirection: TextDirection.ltr,
                     child: Column(
                       children: [
-                        for (final row in const [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+                        for (final row in const [
+                          [1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9],
+                        ])
                           Row(children: [for (final d in row) _key(md, d)]),
-                        Row(children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-                              child: OutlinedButton(
-                                onPressed: () => setState(() => _answer = _answer.isEmpty ? '' : _answer.substring(0, _answer.length - 1)),
-                                child: Icon(Icons.backspace_rounded, semanticLabel: t.actionDelete, size: MdSize.iconSm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      setState(() => _answer = _answer.isEmpty ? '' : _answer.substring(0, _answer.length - 1)),
+                                  child: Icon(Icons.backspace_rounded, semanticLabel: t.actionDelete, size: MdSize.iconSm),
+                                ),
                               ),
                             ),
-                          ),
-                          _key(md, 0),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-                              child: FilledButton(onPressed: _answer.isEmpty ? null : _submit, child: Text(t.actionOk)),
+                            _key(md, 0),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+                                child: FilledButton(onPressed: _answer.isEmpty ? null : _submit, child: Text(t.actionOk)),
+                              ),
                             ),
-                          ),
-                        ]),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -164,15 +170,11 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
   }
 
   Widget _key(MdTheme md, int d) => Expanded(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-          child: OutlinedButton(
-            key: ParentGate.digitKey(d),
-            onPressed: () => _digit(d),
-            child: Text(mdDigits(d, md.locale)),
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+      child: OutlinedButton(key: ParentGate.digitKey(d), onPressed: () => _digit(d), child: Text(mdDigits(d, md.locale))),
+    ),
+  );
 }
 
 class _Ring extends CustomPainter {

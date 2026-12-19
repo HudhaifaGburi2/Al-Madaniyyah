@@ -57,9 +57,7 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
                   ChunkyButton(
                     label: t.actionStart,
                     icon: Icons.arrow_forward_rounded,
-                    onPressed: () => widget.progress.updateSettings(
-                      (s) => s.copyWith(localeTag: widget.current.tag, firstRunDone: true),
-                    ),
+                    onPressed: () => widget.progress.updateSettings((s) => s.copyWith(localeTag: widget.current.tag, firstRunDone: true)),
                   ),
                 ],
               ),

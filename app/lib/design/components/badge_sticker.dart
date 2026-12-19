@@ -38,8 +38,11 @@ class BadgeSticker extends StatelessWidget {
     final Widget centre = !earned
         ? Icon(Icons.lock_rounded, size: 44, color: c.lockedInk)
         : glyph != null
-            ? FittedBox(fit: BoxFit.scaleDown, child: QaidaText(glyph!, size: QaidaSize.sm, color: ink))
-            : Icon(icon ?? Icons.star_rounded, size: 44, color: ink);
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: QaidaText(glyph!, size: QaidaSize.sm, color: ink),
+          )
+        : Icon(icon ?? Icons.star_rounded, size: 44, color: ink);
 
     return Semantics(
       label: earned ? title : t.badgeNotYet(title),

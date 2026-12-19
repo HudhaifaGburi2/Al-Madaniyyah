@@ -327,5 +327,17 @@
         "type": "String"
       }
     }
+  },
+  "starsOfThree": "{earned} of {total} stars",
+  "@starsOfThree": {
+    "description": "What a screen reader says for the stars of a finished level, with digits in the UI's numerals.",
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

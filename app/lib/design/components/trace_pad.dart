@@ -23,15 +23,36 @@ class TracePad extends StatefulWidget {
   State<TracePad> createState() => _TracePadState();
 }
 
-class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin {
+class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
   TraceSession? _session;
   final List<List<Offset>> _inked = [];
   List<Offset> _line = [];
   late final AnimationController _hint = AnimationController(vsync: this, duration: MdMotion.celebrate * 2);
 
+  /// The start dot of a waiting stroke pulses a few times, then rests, so the
+  /// child sees where to begin; never under reduced motion (TracePad README).
+  late final AnimationController _start = AnimationController(vsync: this, duration: MdMotion.celebrate);
+  static const _startPulses = 3;
+  bool _firstPulse = true;
+
+  void _pulseStart() {
+    if (MdMotion.reduced(context)) return;
+    _start.repeat(reverse: true, count: _startPulses * 2);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_firstPulse) {
+      _firstPulse = false;
+      _pulseStart();
+    }
+  }
+
   @override
   void dispose() {
     _hint.dispose();
+    _start.dispose();
     super.dispose();
   }
 
@@ -50,6 +71,7 @@ class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin
       if (s.trace(line)) {
         _inked.add(line);
         _hint.reset();
+        if (!s.tracingDone) _pulseStart(); // the next stroke's start
       } else {
         missed = !s.tracingDone;
         if (s.showHint && !MdMotion.reduced(context)) _hint.forward(from: 0); // runs once per missed try, never loops
@@ -75,62 +97,65 @@ class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final md = MdTheme.of(context);
-    return LayoutBuilder(builder: (context, constraints) {
-      // 280 on a phone, 400 on a tablet, never wider than the room given nor taller
-      // than half the screen, so in landscape the whole pad and its title fit.
-      final side = (constraints.maxWidth >= 480 ? 400.0 : 280.0)
-          .clamp(0.0, constraints.maxWidth)
-          .clamp(0.0, MediaQuery.sizeOf(context).height / 2);
-      final s = _sessionFor(side);
-      return Semantics(
-        label: widget.semanticsLabel,
-        child: SizedBox.square(
-          dimension: side,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: md.colors.surfaceSunken, borderRadius: MdRadius.rXl),
-            child: RawGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              gestures: {
-                // While tracing, the pad takes the finger at once, so a page that
-                // scrolls around it can never steal the stroke.
-                if (!s.tracingDone)
-                  _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(
-                    () => _EagerPan(debugOwner: this),
-                    (r) => r
-                      ..onStart = ((d) => setState(() => _line = [d.localPosition]))
-                      ..onUpdate = ((d) => setState(() => _line = [..._line, d.localPosition]))
-                      ..onEnd = ((_) => _end(s)),
-                  ),
-                // Dots are tapped once the strokes are done.
-                if (s.tracingDone)
-                  TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-                    () => TapGestureRecognizer(debugOwner: this),
-                    (r) => r.onTapUp = (d) => _tap(s, d.localPosition),
-                  ),
-              },
-              child: AnimatedBuilder(
-                animation: _hint,
-                builder: (context, _) => CustomPaint(
-                  size: Size.square(side),
-                  painter: _TracePainter(
-                    session: s,
-                    inked: _inked,
-                    line: _line,
-                    colors: md.colors,
-                    hint: s.showHint ? (MdMotion.reduced(context) ? 1 : _hint.value) : null,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 280 on a phone, 400 on a tablet, never wider than the room given nor taller
+        // than half the screen, so in landscape the whole pad and its title fit.
+        final side = (constraints.maxWidth >= 480 ? 400.0 : 280.0)
+            .clamp(0.0, constraints.maxWidth)
+            .clamp(0.0, MediaQuery.sizeOf(context).height / 2);
+        final s = _sessionFor(side);
+        return Semantics(
+          label: widget.semanticsLabel,
+          child: SizedBox.square(
+            dimension: side,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: md.colors.surfaceSunken, borderRadius: MdRadius.rXl),
+              child: RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  // While tracing, the pad takes the finger at once, so a page that
+                  // scrolls around it can never steal the stroke.
+                  if (!s.tracingDone)
+                    _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(
+                      () => _EagerPan(debugOwner: this),
+                      (r) => r
+                        ..onStart = ((d) => setState(() => _line = [d.localPosition]))
+                        ..onUpdate = ((d) => setState(() => _line = [..._line, d.localPosition]))
+                        ..onEnd = ((_) => _end(s)),
+                    ),
+                  // Dots are tapped once the strokes are done.
+                  if (s.tracingDone)
+                    TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                      () => TapGestureRecognizer(debugOwner: this),
+                      (r) => r.onTapUp = (d) => _tap(s, d.localPosition),
+                    ),
+                },
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_hint, _start]),
+                  builder: (context, _) => CustomPaint(
+                    size: Size.square(side),
+                    painter: _TracePainter(
+                      session: s,
+                      inked: _inked,
+                      line: _line,
+                      colors: md.colors,
+                      hint: s.showHint ? (MdMotion.reduced(context) ? 1 : _hint.value) : null,
+                      startPulse: _start.value,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
 class _TracePainter extends CustomPainter {
-  _TracePainter({required this.session, required this.inked, required this.line, required this.colors, required this.hint});
+  _TracePainter({required this.session, required this.inked, required this.line, required this.colors, required this.hint, this.startPulse = 0});
 
   final TraceSession session;
   final List<List<Offset>> inked;
@@ -139,6 +164,9 @@ class _TracePainter extends CustomPainter {
 
   /// Progress of the hint along the current stroke (0 to 1), or null when hidden.
   final double? hint;
+
+  /// 0 at rest, 1 at the widest point of the start dot's pulse.
+  final double startPulse;
 
   Path _path(List<Offset> pts) {
     final p = Path()..moveTo(pts.first.dx, pts.first.dy);
@@ -174,7 +202,7 @@ class _TracePainter extends CustomPainter {
 
     if (!session.tracingDone) {
       final current = strokes[session.strokeIndex];
-      canvas.drawCircle(current.first, 14, Paint()..color = colors.sky);
+      canvas.drawCircle(current.first, 14 + 5 * startPulse, Paint()..color = colors.sky);
       final h = hint;
       if (h != null) {
         final metric = _path(current).computeMetrics().first;

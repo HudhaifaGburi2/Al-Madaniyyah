@@ -29,10 +29,10 @@ Widget mdApp(Widget home, {Locale locale = en, Brightness brightness = Brightnes
       home: home,
     );
 
-Future<void> pumpMd(WidgetTester tester, Widget child, {Locale locale = en, Brightness brightness = Brightness.light}) async {
+Future<void> pumpMd(WidgetTester tester, Widget child, {Locale locale = en, Brightness brightness = Brightness.light, bool settle = true}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(mdHarness(child, locale: locale, brightness: brightness));
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

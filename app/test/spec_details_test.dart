@@ -1,0 +1,125 @@
+// Details from the design system's component specs (tracker P0-20 item 4).
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/content/library.dart';
+import 'package:madaniyyah/content/strokes.dart';
+import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/design/components/map_node.dart';
+import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/design/locales.dart';
+import 'package:madaniyyah/l10n/app_localizations.dart';
+import 'package:madaniyyah/main.dart';
+import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app.dart';
+import 'helpers/audio.dart';
+
+void main() {
+  group('ChoiceTile', () {
+    for (final (name, size, side) in const [('phone', Size(1080, 2400), 136.0), ('tablet', Size(2048, 2732), 160.0)]) {
+      testWidgets('is ${side.toInt()}px on a $name', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = size.width > 1500 ? 2 : 2.75;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(mdHarness(ChoiceTile(glyph: 'ب', state: ChoiceState.idle, semanticsLabel: 'Ba', onTap: () {})));
+        expect(tester.getSize(find.byType(ChoiceTile)).width, side);
+      });
+    }
+  });
+
+  group('MapNode', () {
+    late ContentLibrary content;
+    setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+
+    Future<void> openMap(WidgetTester tester, {bool reduced = false}) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      if (reduced) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      }
+      await tester.pumpWidget(MadaniyyahApp(
+        content: content,
+        audio: RecordingAudio(),
+        progress: ProgressStore.memory(settings: const AppSettings(firstRunDone: true)),
+        initialLocale: const Locale('en'),
+      ));
+    }
+
+    double currentScale(WidgetTester tester) {
+      final node = find.byWidgetPredicate((w) => w is MapNode && w.state == MapNodeState.current);
+      final scale = find.ancestor(of: node, matching: find.byType(ScaleTransition)).first;
+      return tester.widget<ScaleTransition>(scale).scale.value;
+    }
+
+    testWidgets('the glowing node pulses once when the map opens, then rests', (tester) async {
+      await openMap(tester);
+      await tester.pump();
+      final scales = <double>[];
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        scales.add(currentScale(tester));
+      }
+      expect(scales.reduce((a, b) => a > b ? a : b), greaterThan(1.02));
+      await tester.pumpAndSettle();
+      expect(currentScale(tester), 1);
+    });
+
+    testWidgets('with reduced motion it does not pulse', (tester) async {
+      await openMap(tester, reduced: true);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(currentScale(tester), 1);
+      }
+    });
+  });
+
+  group('StarRow', () {
+    for (final locale in const [en, ar]) {
+      testWidgets('screen readers hear "2 of 3 stars" in the app\'s language (${locale.languageCode})', (tester) async {
+        await pumpMd(tester, const StarRow(earned: 2), locale: locale);
+        final t = lookupL10n(locale);
+        final m = mdLocaleFor(locale);
+        expect(find.bySemanticsLabel(t.starsOfThree(mdDigits(2, m), mdDigits(3, m))), findsOneWidget);
+      });
+    }
+
+    testWidgets('earned stars drop in one by one; with reduced motion they are all there at once', (tester) async {
+      await tester.pumpWidget(mdHarness(const StarRow(earned: 3, celebrate: true)));
+      double shown(int i) => tester.widget<ScaleTransition>(find.byKey(StarRow.starKey(i))).scale.value;
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(shown(0), greaterThan(0));
+      expect(shown(2), 0, reason: 'the third has not dropped yet');
+      await tester.pumpAndSettle();
+      expect([shown(0), shown(1), shown(2)], [1, 1, 1]);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpWidget(mdHarness(StarRow(key: UniqueKey(), earned: 3, celebrate: true)));
+      await tester.pump();
+      expect([shown(0), shown(1), shown(2)], [1, 1, 1]);
+    });
+  });
+
+  group('TracePad', () {
+    const ba = LetterStrokes(strokes: [[Offset(.8, .5), Offset(.2, .5)]], dots: [Offset(.5, .75)]);
+
+    testWidgets('the start dot pulses a few times when a stroke is waiting, then rests', (tester) async {
+      await pumpMd(tester, TracePad(letter: ba, semanticsLabel: 'Trace Ba', onComplete: () {}), settle: false);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('with reduced motion the start dot is still', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pumpMd(tester, TracePad(letter: ba, semanticsLabel: 'Trace Ba', onComplete: () {}), settle: false);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+}

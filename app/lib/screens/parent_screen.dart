@@ -22,7 +22,12 @@ import 'level_screen.dart';
 
 /// Opens the parent area: straight in while the gate is still open (5 minutes
 /// after it was passed), otherwise through the gate first.
-Future<void> openParentArea(BuildContext context, {required ProgressStore progress, required ContentLibrary content, required LessonAudio audio}) {
+Future<void> openParentArea(
+  BuildContext context, {
+  required ProgressStore progress,
+  required ContentLibrary content,
+  required LessonAudio audio,
+}) {
   Widget area() => ParentScreen(progress: progress, content: content, audio: audio);
   if (progress.parentGateOpen) {
     return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => area()));
@@ -140,9 +145,9 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
-        child: Semantics(header: true, child: Text(text, style: MdTheme.of(context).text.heading)),
-      );
+    padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
+    child: Semantics(header: true, child: Text(text, style: MdTheme.of(context).text.heading)),
+  );
 }
 
 class _Children extends StatelessWidget {
@@ -293,7 +298,10 @@ class _ChildEditorState extends State<_ChildEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(widget.child == null ? t.addChild : t.editChild(_nameOf(t, md.locale, widget.progress, widget.child!)), style: md.text.heading),
+              Text(
+                widget.child == null ? t.addChild : t.editChild(_nameOf(t, md.locale, widget.progress, widget.child!)),
+                style: md.text.heading,
+              ),
               const SizedBox(height: MdSpace.s4),
               TextField(
                 controller: _name,
@@ -369,7 +377,8 @@ class _Progress extends StatelessWidget {
       children: [
         _Heading(t.progressTitle),
         ParentProgress(
-          summary: '${t.progressSummary(mdDigits(child.levels.length, md.locale), mdDigits(stars, md.locale))}\n${t.streakTitle(streak.count)}',
+          summary:
+              '${t.progressSummary(mdDigits(child.levels.length, md.locale), mdDigits(stars, md.locale))}\n${t.streakTitle(streak.count)}',
           items: [
             for (final (key, found) in missed)
               ProgressRow(

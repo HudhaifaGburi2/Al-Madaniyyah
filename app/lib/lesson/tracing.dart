@@ -20,7 +20,9 @@ class TraceSession {
   int _misses = 0;
   final Set<int> _dotsTapped = {};
 
-  List<List<Offset>> get strokes => [for (final s in letter.strokes) [for (final p in s) p * side]];
+  List<List<Offset>> get strokes => [
+    for (final s in letter.strokes) [for (final p in s) p * side],
+  ];
   List<Offset> get dots => [for (final d in letter.dots) d * side];
 
   /// Index of the stroke to trace next; equals the stroke count once all are traced.

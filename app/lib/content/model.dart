@@ -56,8 +56,8 @@ class Item {
   factory Item.fromJson(Map<String, dynamic> j) {
     final id = _str(j, 'id', 'item');
     final kindName = _str(j, 'kind', 'item $id');
-    final kind = ItemKind.values.where((k) => k.name == kindName).firstOrNull ??
-        (throw FormatException('item $id: unknown kind "$kindName"'));
+    final kind =
+        ItemKind.values.where((k) => k.name == kindName).firstOrNull ?? (throw FormatException('item $id: unknown kind "$kindName"'));
     return Item(
       id: id,
       text: _str(j, 'text', 'item $id'),
@@ -110,7 +110,14 @@ class BookPage {
 /// One section of the book: a world on the map.
 @immutable
 class Section {
-  const Section({required this.id, required this.order, required this.titleAr, required this.sample, required this.source, required this.pages});
+  const Section({
+    required this.id,
+    required this.order,
+    required this.titleAr,
+    required this.sample,
+    required this.source,
+    required this.pages,
+  });
   final String id;
   final int order;
   final String titleAr;

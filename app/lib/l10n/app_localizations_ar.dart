@@ -140,8 +140,7 @@ class L10nAr extends L10n {
   String get streakShieldReady => 'درع السلسلة جاهز';
 
   @override
-  String get languageNote =>
-      'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
+  String get languageNote => 'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
 
   @override
   String numberWord(String n) {
@@ -188,8 +187,7 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get noRecordingsNote =>
-      'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
+  String get noRecordingsNote => 'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
 
   @override
   String get chooseLanguage => 'اختر اللغة';
@@ -410,8 +408,7 @@ class L10nAr extends L10n {
   String get speakingNote => 'عند الإيقاف: يستمع طفلك وينقر فقط.';
 
   @override
-  String get speakingNotReady =>
-      'ما زال التحقق من النطق قيد الاختبار، وسيبدأ في تحديث قادم حين يكون جاهزًا.';
+  String get speakingNotReady => 'ما زال التحقق من النطق قيد الاختبار، وسيبدأ في تحديث قادم حين يكون جاهزًا.';
 
   @override
   String get languageTitle => 'اللغة';
@@ -439,8 +436,7 @@ class L10nAr extends L10n {
   String get donateTitle => 'التبرع بالتسجيلات';
 
   @override
-  String get donateNote =>
-      'مغلق ما لم تفعّله. عندها تُحفظ المقاطع دون أسماء لتحسين التحقق من النطق، ويمكنك الانسحاب في أي وقت.';
+  String get donateNote => 'مغلق ما لم تفعّله. عندها تُحفظ المقاطع دون أسماء لتحسين التحقق من النطق، ويمكنك الانسحاب في أي وقت.';
 
   @override
   String get donateNeedsMic => 'اسمح باستخدام الميكروفون أولًا.';
@@ -449,8 +445,7 @@ class L10nAr extends L10n {
   String get privacyTitle => 'الخصوصية';
 
   @override
-  String get privacyNote =>
-      'لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.';
+  String get privacyNote => 'لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.';
 
   @override
   String get gateTitle => 'للكبار';
@@ -458,5 +453,10 @@ class L10nAr extends L10n {
   @override
   String progressRowMixed(String name, String letter) {
     return '$name · يخلطه مع $letter';
+  }
+
+  @override
+  String starsOfThree(String earned, String total) {
+    return '$earned من $total نجوم';
   }
 }

@@ -81,26 +81,26 @@ RewardFacts rewardFactsFor(ProgressStore store, ContentLibrary content, {require
 }
 
 Set<Sticker> earnedStickers(RewardFacts f) => {
-      for (final b in Sticker.values)
-        if (switch (b) {
-          Sticker.firstLevel => f.levelsDone >= 1,
-          Sticker.firstWorld => f.worldsDone >= 1,
-          Sticker.allLetters => f.allLettersDone,
-          Sticker.threeStarsTen => f.threeStarLevels >= 10,
-          Sticker.wholeBook => f.totalWorlds > 0 && f.worldsDone == f.totalWorlds,
-          Sticker.firstWord => f.wordLevelDone,
-          Sticker.mastered10 => f.mastered >= 10,
-          Sticker.mastered50 => f.mastered >= 50,
-          Sticker.mixupFixed => f.mixupsFixed >= 1,
-          Sticker.traced10 => f.traced >= 10,
-          Sticker.streak3 => f.streak.best >= 3,
-          Sticker.streak7 => f.streak.best >= 7,
-          Sticker.streak30 => f.streak.best >= 30,
-          Sticker.shieldSaved => f.streak.shieldsUsed >= 1,
-          Sticker.days10 => f.daysPractised >= 10,
-        })
-          b,
-    };
+  for (final b in Sticker.values)
+    if (switch (b) {
+      Sticker.firstLevel => f.levelsDone >= 1,
+      Sticker.firstWorld => f.worldsDone >= 1,
+      Sticker.allLetters => f.allLettersDone,
+      Sticker.threeStarsTen => f.threeStarLevels >= 10,
+      Sticker.wholeBook => f.totalWorlds > 0 && f.worldsDone == f.totalWorlds,
+      Sticker.firstWord => f.wordLevelDone,
+      Sticker.mastered10 => f.mastered >= 10,
+      Sticker.mastered50 => f.mastered >= 50,
+      Sticker.mixupFixed => f.mixupsFixed >= 1,
+      Sticker.traced10 => f.traced >= 10,
+      Sticker.streak3 => f.streak.best >= 3,
+      Sticker.streak7 => f.streak.best >= 7,
+      Sticker.streak30 => f.streak.best >= 30,
+      Sticker.shieldSaved => f.streak.shieldsUsed >= 1,
+      Sticker.days10 => f.daysPractised >= 10,
+    })
+      b,
+};
 
 /// The palm's stage: a seed before the first world, full when the book is done,
 /// and every finished world moves it on, spread evenly when the book has more

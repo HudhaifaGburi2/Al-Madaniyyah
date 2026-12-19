@@ -12,40 +12,40 @@ import '../l10n/app_localizations.dart';
 import '../progress/rewards.dart';
 
 String stickerTitle(L10n t, Sticker b) => switch (b) {
-      Sticker.firstLevel => t.badgeFirstLevel,
-      Sticker.firstWorld => t.badgeFirstWorld,
-      Sticker.allLetters => t.badgeAllLetters,
-      Sticker.threeStarsTen => t.badgeThreeStarsTen,
-      Sticker.wholeBook => t.badgeWholeBook,
-      Sticker.firstWord => t.badgeFirstWord,
-      Sticker.mastered10 => t.badgeMastered10,
-      Sticker.mastered50 => t.badgeMastered50,
-      Sticker.mixupFixed => t.badgeMixupFixed,
-      Sticker.traced10 => t.badgeTraced10,
-      Sticker.streak3 => t.badgeStreak3,
-      Sticker.streak7 => t.badgeStreak7,
-      Sticker.streak30 => t.badgeStreak30,
-      Sticker.shieldSaved => t.badgeShieldSaved,
-      Sticker.days10 => t.badgeDays10,
-    };
+  Sticker.firstLevel => t.badgeFirstLevel,
+  Sticker.firstWorld => t.badgeFirstWorld,
+  Sticker.allLetters => t.badgeAllLetters,
+  Sticker.threeStarsTen => t.badgeThreeStarsTen,
+  Sticker.wholeBook => t.badgeWholeBook,
+  Sticker.firstWord => t.badgeFirstWord,
+  Sticker.mastered10 => t.badgeMastered10,
+  Sticker.mastered50 => t.badgeMastered50,
+  Sticker.mixupFixed => t.badgeMixupFixed,
+  Sticker.traced10 => t.badgeTraced10,
+  Sticker.streak3 => t.badgeStreak3,
+  Sticker.streak7 => t.badgeStreak7,
+  Sticker.streak30 => t.badgeStreak30,
+  Sticker.shieldSaved => t.badgeShieldSaved,
+  Sticker.days10 => t.badgeDays10,
+};
 
 IconData stickerIcon(Sticker b) => switch (b) {
-      Sticker.firstLevel => Icons.flag_rounded,
-      Sticker.firstWorld => Icons.map_rounded,
-      Sticker.allLetters => Icons.abc_rounded,
-      Sticker.threeStarsTen => Icons.star_rounded,
-      Sticker.wholeBook => Icons.menu_book_rounded,
-      Sticker.firstWord => Icons.auto_stories_rounded,
-      Sticker.mastered10 => Icons.hearing_rounded,
-      Sticker.mastered50 => Icons.graphic_eq_rounded,
-      Sticker.mixupFixed => Icons.compare_arrows_rounded,
-      Sticker.traced10 => Icons.gesture_rounded,
-      Sticker.streak3 => Icons.local_fire_department_rounded,
-      Sticker.streak7 => Icons.calendar_view_week_rounded,
-      Sticker.streak30 => Icons.calendar_month_rounded,
-      Sticker.shieldSaved => Icons.shield_rounded,
-      Sticker.days10 => Icons.event_available_rounded,
-    };
+  Sticker.firstLevel => Icons.flag_rounded,
+  Sticker.firstWorld => Icons.map_rounded,
+  Sticker.allLetters => Icons.abc_rounded,
+  Sticker.threeStarsTen => Icons.star_rounded,
+  Sticker.wholeBook => Icons.menu_book_rounded,
+  Sticker.firstWord => Icons.auto_stories_rounded,
+  Sticker.mastered10 => Icons.hearing_rounded,
+  Sticker.mastered50 => Icons.graphic_eq_rounded,
+  Sticker.mixupFixed => Icons.compare_arrows_rounded,
+  Sticker.traced10 => Icons.gesture_rounded,
+  Sticker.streak3 => Icons.local_fire_department_rounded,
+  Sticker.streak7 => Icons.calendar_view_week_rounded,
+  Sticker.streak30 => Icons.calendar_month_rounded,
+  Sticker.shieldSaved => Icons.shield_rounded,
+  Sticker.days10 => Icons.event_available_rounded,
+};
 
 class StickerBookScreen extends StatelessWidget {
   const StickerBookScreen({super.key, required this.facts});
@@ -79,7 +79,9 @@ class StickerBookScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(vertical: MdSpace.s4),
-                child: Center(child: CompanionPlant(stage: facts.palmStage, semanticsLabel: t.companionLabel, onTap: () {})),
+                child: Center(
+                  child: CompanionPlant(stage: facts.palmStage, semanticsLabel: t.companionLabel, onTap: () {}),
+                ),
               ),
             ),
             SliverPadding(

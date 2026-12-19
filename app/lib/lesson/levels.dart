@@ -12,7 +12,14 @@ const maxItemsPerLevel = 4;
 
 @immutable
 class LevelPlan {
-  const LevelPlan({required this.id, required this.number, required this.sectionId, required this.pageId, required this.items, this.itemKeys});
+  const LevelPlan({
+    required this.id,
+    required this.number,
+    required this.sectionId,
+    required this.pageId,
+    required this.items,
+    this.itemKeys,
+  });
 
   /// Where progress is kept: `section/page/item+item+…`.
   final String id;
@@ -44,13 +51,15 @@ List<LevelPlan> buildLevels(Section section) {
     for (var g = 0; g < groups; g++) {
       final size = n ~/ groups + (g < n % groups ? 1 : 0);
       final items = page.items.sublist(start, start + size);
-      levels.add(LevelPlan(
-        id: '${section.id}/${page.id}/${items.map((i) => i.id).join('+')}',
-        number: levels.length + 1,
-        sectionId: section.id,
-        pageId: page.id,
-        items: items,
-      ));
+      levels.add(
+        LevelPlan(
+          id: '${section.id}/${page.id}/${items.map((i) => i.id).join('+')}',
+          number: levels.length + 1,
+          sectionId: section.id,
+          pageId: page.id,
+          items: items,
+        ),
+      );
       start += size;
     }
   }

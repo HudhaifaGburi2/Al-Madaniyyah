@@ -44,11 +44,7 @@ class LetterCard extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 280, maxWidth: 320),
       padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s5, MdSpace.s4, MdSpace.s5, MdSpace.s5),
-      decoration: BoxDecoration(
-        color: c.surfaceRaised,
-        borderRadius: MdRadius.rXl,
-        boxShadow: MdShadow.card(Theme.of(context).brightness),
-      ),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rXl, boxShadow: MdShadow.card(Theme.of(context).brightness)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -1,6 +1,7 @@
 // The launch languages. Adding a language = one entry here + app_<code>.arb
 // + its voice prompts. No other code changes.
 import 'package:flutter/widgets.dart';
+
 import 'tokens.dart';
 
 enum MdScript { arabic, latin, cyrillic, bengali }
@@ -32,10 +33,10 @@ class MdLocale {
   bool get isRtl => direction == TextDirection.rtl;
 
   String get uiFont => switch (script) {
-        MdScript.arabic => MdFonts.arabic,
-        MdScript.bengali => MdFonts.bengali,
-        _ => MdFonts.sans,
-      };
+    MdScript.arabic => MdFonts.arabic,
+    MdScript.bengali => MdFonts.bengali,
+    _ => MdFonts.sans,
+  };
 
   /// Arabic-script UI text needs more line height for dots and harakat.
   double get lineHeightScale => script == MdScript.arabic ? 1.25 : 1.0;
@@ -49,23 +50,88 @@ const _rtl = TextDirection.rtl, _ltr = TextDirection.ltr;
 const mdLocales = <MdLocale>[
   MdLocale(locale: Locale('ar'), nativeName: 'العربية', englishName: 'Arabic', direction: _rtl, script: MdScript.arabic),
   MdLocale(locale: Locale('en'), nativeName: 'English', englishName: 'English', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale('ur'), nativeName: 'اردو', englishName: 'Urdu', direction: _rtl, script: MdScript.arabic, digits: MdDigits.persian),
+  MdLocale(
+    locale: Locale('ur'),
+    nativeName: 'اردو',
+    englishName: 'Urdu',
+    direction: _rtl,
+    script: MdScript.arabic,
+    digits: MdDigits.persian,
+  ),
   MdLocale(locale: Locale('id'), nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale('bn'), nativeName: 'বাংলা', englishName: 'Bengali', direction: _ltr, script: MdScript.bengali, digits: MdDigits.bengali),
+  MdLocale(
+    locale: Locale('bn'),
+    nativeName: 'বাংলা',
+    englishName: 'Bengali',
+    direction: _ltr,
+    script: MdScript.bengali,
+    digits: MdDigits.bengali,
+  ),
   MdLocale(locale: Locale('tr'), nativeName: 'Türkçe', englishName: 'Turkish', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale('fa'), nativeName: 'فارسی', englishName: 'Persian', direction: _rtl, script: MdScript.arabic, digits: MdDigits.persian),
+  MdLocale(
+    locale: Locale('fa'),
+    nativeName: 'فارسی',
+    englishName: 'Persian',
+    direction: _rtl,
+    script: MdScript.arabic,
+    digits: MdDigits.persian,
+  ),
   MdLocale(locale: Locale('ms'), nativeName: 'Bahasa Melayu', englishName: 'Malay', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale('ha'), nativeName: 'Hausa', englishName: 'Hausa', direction: _ltr, script: MdScript.latin, materialFallback: Locale('en')),
+  MdLocale(
+    locale: Locale('ha'),
+    nativeName: 'Hausa',
+    englishName: 'Hausa',
+    direction: _ltr,
+    script: MdScript.latin,
+    materialFallback: Locale('en'),
+  ),
   MdLocale(locale: Locale('sw'), nativeName: 'Kiswahili', englishName: 'Swahili', direction: _ltr, script: MdScript.latin),
   MdLocale(locale: Locale('fr'), nativeName: 'Français', englishName: 'French', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale('ps'), nativeName: 'پښتو', englishName: 'Pashto', direction: _rtl, script: MdScript.arabic, digits: MdDigits.persian),
+  MdLocale(
+    locale: Locale('ps'),
+    nativeName: 'پښتو',
+    englishName: 'Pashto',
+    direction: _rtl,
+    script: MdScript.arabic,
+    digits: MdDigits.persian,
+  ),
   MdLocale(locale: Locale('uz'), nativeName: 'Oʻzbekcha', englishName: 'Uzbek', direction: _ltr, script: MdScript.latin),
-  MdLocale(locale: Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab'), nativeName: 'پنجابی', englishName: 'Punjabi (Shahmukhi)', direction: _rtl, script: MdScript.arabic, digits: MdDigits.persian, materialFallback: Locale('ur')),
-  MdLocale(locale: Locale('so'), nativeName: 'Soomaali', englishName: 'Somali', direction: _ltr, script: MdScript.latin, materialFallback: Locale('en')),
+  MdLocale(
+    locale: Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab'),
+    nativeName: 'پنجابی',
+    englishName: 'Punjabi (Shahmukhi)',
+    direction: _rtl,
+    script: MdScript.arabic,
+    digits: MdDigits.persian,
+    materialFallback: Locale('ur'),
+  ),
+  MdLocale(
+    locale: Locale('so'),
+    nativeName: 'Soomaali',
+    englishName: 'Somali',
+    direction: _ltr,
+    script: MdScript.latin,
+    materialFallback: Locale('en'),
+  ),
   MdLocale(locale: Locale('az'), nativeName: 'Azərbaycanca', englishName: 'Azerbaijani', direction: _ltr, script: MdScript.latin),
   MdLocale(locale: Locale('kk'), nativeName: 'Қазақ тілі', englishName: 'Kazakh', direction: _ltr, script: MdScript.cyrillic),
-  MdLocale(locale: Locale('ckb'), nativeName: 'کوردیی ناوەندی', englishName: 'Kurdish (Sorani)', direction: _rtl, script: MdScript.arabic, digits: MdDigits.arabicIndic, materialFallback: Locale('ar')),
-  MdLocale(locale: Locale('sd'), nativeName: 'سنڌي', englishName: 'Sindhi', direction: _rtl, script: MdScript.arabic, materialFallback: Locale('ur')),
+  MdLocale(
+    locale: Locale('ckb'),
+    nativeName: 'کوردیی ناوەندی',
+    englishName: 'Kurdish (Sorani)',
+    direction: _rtl,
+    script: MdScript.arabic,
+    digits: MdDigits.arabicIndic,
+    materialFallback: Locale('ar'),
+  ),
+  MdLocale(
+    locale: Locale('sd'),
+    nativeName: 'سنڌي',
+    englishName: 'Sindhi',
+    direction: _rtl,
+    script: MdScript.arabic,
+    materialFallback: Locale('ur'),
+  ),
   MdLocale(locale: Locale('ru'), nativeName: 'Русский', englishName: 'Russian', direction: _ltr, script: MdScript.cyrillic),
 ];
 
@@ -73,8 +139,7 @@ MdLocale mdLocaleFor(Locale l) => _match(l) ?? mdLocales[1]; // English
 
 MdLocale? _match(Locale l) {
   for (final m in mdLocales) {
-    if (m.locale.languageCode == l.languageCode &&
-        (m.locale.scriptCode == null || m.locale.scriptCode == l.scriptCode)) {
+    if (m.locale.languageCode == l.languageCode && (m.locale.scriptCode == null || m.locale.scriptCode == l.scriptCode)) {
       return m;
     }
   }
@@ -93,12 +158,19 @@ const mdReadyLanguages = {'ar', 'en'};
 bool mdIsReady(MdLocale m) => mdReadyLanguages.contains(m.tag);
 
 /// The languages a family can pick today, Arabic first.
-List<MdLocale> get mdReadyLocales => [for (final m in mdLocales) if (mdIsReady(m)) m];
+List<MdLocale> get mdReadyLocales => [
+  for (final m in mdLocales)
+    if (mdIsReady(m)) m,
+];
 
 /// The language the app shows: the family's choice, else the first of the
 /// phone's languages, when that language is ready; otherwise English.
 MdLocale mdAppLocale({String? chosenTag, required List<Locale> phoneLocales}) {
-  final candidates = [if (chosenTag != null) Locale.fromSubtags(languageCode: chosenTag.split('-').first, scriptCode: chosenTag.contains('-') ? chosenTag.split('-')[1] : null), ...phoneLocales];
+  final candidates = [
+    if (chosenTag != null)
+      Locale.fromSubtags(languageCode: chosenTag.split('-').first, scriptCode: chosenTag.contains('-') ? chosenTag.split('-')[1] : null),
+    ...phoneLocales,
+  ];
   for (final l in candidates) {
     final m = _match(l);
     if (m != null && mdIsReady(m)) return m;
@@ -106,11 +178,7 @@ MdLocale mdAppLocale({String? chosenTag, required List<Locale> phoneLocales}) {
   return mdLocales[1]; // English
 }
 
-const _digitSets = {
-  MdDigits.arabicIndic: '٠١٢٣٤٥٦٧٨٩',
-  MdDigits.persian: '۰۱۲۳۴۵۶۷۸۹',
-  MdDigits.bengali: '০১২৩৪৫৬৭৮৯',
-};
+const _digitSets = {MdDigits.arabicIndic: '٠١٢٣٤٥٦٧٨٩', MdDigits.persian: '۰۱۲۳۴۵۶۷۸۹', MdDigits.bengali: '০১২৩৪৫৬৭৮৯'};
 
 /// Writes 0-9 in the locale's own digits (stars, streak days, level numbers).
 String mdDigits(Object value, MdLocale l) {

@@ -19,7 +19,14 @@ class StreakDay {
 
 @immutable
 class Streak {
-  const Streak({required this.count, required this.best, required this.practisedToday, required this.shieldReady, required this.week, required this.shieldsUsed});
+  const Streak({
+    required this.count,
+    required this.best,
+    required this.practisedToday,
+    required this.shieldReady,
+    required this.week,
+    required this.shieldsUsed,
+  });
 
   /// Played days in the current streak (shielded days hold it, they do not add to it).
   final int count;
