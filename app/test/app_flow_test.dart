@@ -184,6 +184,22 @@ void main() {
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
   });
 
+  testWidgets('on iPhone the edge swipe cannot leave a level mid-way', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
+    await tester.pumpAndSettle();
+    final g = await tester.startGesture(const Offset(5, 400));
+    for (var i = 1; i <= 20; i++) {
+      await g.moveTo(Offset(5 + 15.0 * i, 400));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(LessonProgress), findsOneWidget, reason: 'the swipe is switched off while a level is open');
+    expect(find.text(t.stopLevelQuestion), findsNothing, reason: 'iOS turns the swipe off rather than asking; the close button asks');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('in landscape on a phone, Trace it still inks, fits the screen and completes', (tester) async {
     final t = lookupL10n(const Locale('en'));
     tester.view.physicalSize = const Size(872, 392);

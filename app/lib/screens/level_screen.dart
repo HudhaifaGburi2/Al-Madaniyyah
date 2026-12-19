@@ -108,8 +108,9 @@ class _LevelScreenState extends State<LevelScreen> {
       );
     }
     final step = _steps[_index];
-    // The system back gesture (Android back, the iOS edge swipe) asks the same
-    // question as the close button. The stars screen above lets back go freely.
+    // Android back asks the same question as the close button; on iPhone the edge
+    // swipe is switched off while a level is open. The stars screen above lets
+    // back go freely.
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

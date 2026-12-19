@@ -261,7 +261,7 @@ claude_calls:
     confirmed_by_hg: false
   - id: C-20
     text: "Hg's stars rule (90% / 70%) stays. Each level ends with a review round of Find it so it has at least 4 checked steps: then one miss always earns 2 stars (with 3 checked steps it gave 1). Tracing is not scored: the spec calls it forgiving."
-    cost_if_wrong: "minCheckedSteps and the review loop in steps.dart."
+    cost_if_wrong: "minCheckedSteps and the review loop in steps.dart. Known cost: a level of 1 item asks Find it for the same letter four times in a row (P0-20)."
     confirmed_by_hg: false
   - id: C-21
     text: "Stars are kept per level under its section, page and item ids, not its number. After a content update a level with the same items keeps its stars and a changed one starts fresh; a done level after an unfinished one keeps its stars and the first unfinished one glows. The sample's section id is sample-letters so a real import can never inherit sample progress."
@@ -433,7 +433,7 @@ phases:
         serves: [GOAL-3, GOAL-9]
         needs: [P0-06, P0-07, P0-09]
         done_when: "Map, page screen, a level with Listen, Find it and Trace it, then stars. Runs in ar and en with tests."
-        evidence: "Map, page screen, level (Listen, Find it, Trace it, review round) and stars, end to end on the sample in ar and en (test/app_flow_test.dart), including the back gesture, phone landscape and a second world; screen pictures in app/test/goldens. Runs on sample content and silent audio until P0-12 and P0-13; spoken prompts (G-07) come with P1-08."
+        evidence: "Map, page screen, level (Listen, Find it, Trace it, review round) and stars, end to end on the sample in ar and en (test/app_flow_test.dart), including Android back, the iOS edge swipe (switched off during a level), phone landscape and a second world; screen pictures in app/test/goldens. Runs on sample content and silent audio until P0-12 and P0-13: without sound the review round has no cue (it has no Listen before it), so it cannot be judged until the recordings (IN-02) are in. Spoken prompts (G-07) come with P1-08."
       - id: P0-16
         title: "Progress saved on the phone"
         owner: Claude
@@ -472,7 +472,7 @@ phases:
         status: todo
         serves: [GOAL-3, GOAL-7, GOAL-9]
         needs: []
-        done_when: "Each is fixed with a test or ruled on: (1) a child who cannot trace gets a way past Trace it after a few misses; (2) bad values in an item's names or audio, and repeated page or section ids, fail when content loads; (3) phones in a language whose text is not yet translated get English, not English laid out right to left, and pa-Guru is not mapped to Shahmukhi; (4) the spec details listed in P0-06; (5) LessonAudio gets stop(), the try-again sound and the reciter do not overlap, and levels play spoken prompts (with P1-08); (6) the colour guardrail also covers lib/design, literal font sizes become tokens, and parent_progress builds its row text from one ARB string; (7) tests check saves stay in order and atomic, and the Find it choice order (C-15); (8) the app name on the phone and CFBundleLocalizations; (9) the 1.5x text size cap; (10) the map opens with the world band in view."
+        done_when: "Each is fixed with a test or ruled on: (1) a child who cannot trace gets a way past Trace it after a few misses; (2) bad values in an item's names or audio, and repeated page or section ids, fail when content loads; (3) phones in a language whose text is not yet translated get English, not English laid out right to left, and pa-Guru is not mapped to Shahmukhi; (4) the spec details listed in P0-06; (5) LessonAudio gets stop(), the try-again sound and the reciter do not overlap, and levels play spoken prompts (with P1-08); (6) the colour guardrail also covers lib/design, literal font sizes become tokens, and parent_progress builds its row text from one ARB string; (7) tests check saves stay in order and atomic, and the Find it choice order (C-15); (8) the app name on the phone and CFBundleLocalizations; (9) the 1.5x text size cap; (10) the map opens with the world band in view; (11) in phone landscape the Listen step's Continue button is below the fold; (12) a 1-item level repeats one letter four times in Find it (C-20)."
         evidence: ""
 
   - id: P1

@@ -17,6 +17,12 @@ The design system shipped as a small Flutter kit (`flutter-kit.zip` here). In th
 | `lib/design/components/trace_pad.dart` | `TracePad` (rules in `lib/lesson/tracing.dart`). |
 | `lib/design/components/book_page.dart` | `BookPageView`, the printed page (see BookPage). |
 | `lib/design/components/round_buttons.dart` | `MdRoundButton`, `MdCloseButton`. |
+| `lib/design/components/companion_plant.dart` | `CompanionPlant`. |
+| `lib/design/components/badge_sticker.dart` | `BadgeSticker`. |
+| `lib/design/components/streak_chip.dart` | `StreakChip`. |
+| `lib/design/components/language_picker.dart` | `LanguagePicker`. |
+| `lib/design/components/parent_gate.dart` | `ParentGate`. |
+| `lib/design/components/parent_progress.dart` | `ParentProgress`. |
 | `lib/l10n/*.arb`, `l10n.yaml` | ARB template in English, full Arabic, stubs for the other 18. |
 | `lib/main.dart` | A demo level wiring everything, with a language switcher. |
 | `test/widget_test.dart` | Pumps the app in every locale and checks it lays out in the right direction with no errors. |
