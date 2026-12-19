@@ -1,0 +1,10 @@
+<!-- @dsCard group="Lesson" height=300 subtitle="Slides up after every check" -->
+<style>.fb{width:340px;box-sizing:border-box;padding:24px 24px 28px;border-radius:var(--radius-xl) var(--radius-xl) 0 0;display:flex;flex-direction:column;gap:16px}
+.fb .msg{display:flex;align-items:center;gap:12px;font:700 22px/30px var(--font-sans)}.fb[dir=rtl] .msg{font:700 22px/38px var(--font-arabic)}
+.fb .msg svg{width:var(--icon-lg);height:var(--icon-lg);flex:none}
+.fb.ok{background:var(--brand-soft);color:var(--brand-strong)}.fb.try{background:var(--coral-soft);color:var(--coral-ink)}.fb.hear{background:var(--gold-soft);color:var(--gold-ink)}</style>
+<div class="md-stage">
+  <div class="fb ok"><div class="msg"><svg class="md-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>That's right!</div><button class="md-btn">Continue</button></div>
+  <div class="fb try"><div class="msg"><svg class="md-ico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Close! Listen again and try once more.</div><button class="md-btn sky">Listen again</button></div>
+  <div class="fb hear" dir="rtl"><div class="msg"><svg class="md-ico" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0"/></svg>لم أسمعك. قرّب الهاتف قليلًا.</div><button class="md-btn sky">حاول مرة أخرى</button></div>
+</div>

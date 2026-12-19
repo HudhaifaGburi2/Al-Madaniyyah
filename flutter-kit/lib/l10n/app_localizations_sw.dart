@@ -1,0 +1,71 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Swahili (`sw`).
+class L10nSw extends L10n {
+  L10nSw([String locale = 'sw']) : super(locale);
+
+  @override
+  String get appTitle => 'Al-Madaniyyah';
+
+  @override
+  String get stepListen => 'Listen';
+
+  @override
+  String get stepFindIt => 'Find it';
+
+  @override
+  String get stepTraceIt => 'Trace it';
+
+  @override
+  String get stepSayIt => 'Say it';
+
+  @override
+  String get micHint => 'Press and say it';
+
+  @override
+  String get feedbackRight => 'That\'s right!';
+
+  @override
+  String get feedbackTryAgain => 'Close! Listen again and try once more.';
+
+  @override
+  String get feedbackCouldntHear =>
+      'I couldn\'t hear you. Hold the phone closer.';
+
+  @override
+  String get actionContinue => 'Continue';
+
+  @override
+  String get actionListenAgain => 'Listen again';
+
+  @override
+  String starsEarned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+      zero: 'No stars yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentGateHint => 'Grown-ups: press and hold for 3 seconds';
+}

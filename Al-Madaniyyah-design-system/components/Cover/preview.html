@@ -1,0 +1,26 @@
+<!-- @dsCard height=300 -->
+<style>
+.cv{position:relative;width:960px;height:300px;background:var(--surface);overflow:hidden}
+.cv svg{position:absolute;inset:0}
+.b-brand{fill:var(--brand)}.b-gold{fill:var(--gold)}.b-sky{fill:var(--sky)}.b-tint{fill:var(--brand-soft)}.b-coral{fill:var(--coral)}
+.arch{fill:var(--surface)}.arch-g{fill:var(--gold-soft)}
+.tx{position:absolute;left:48px;bottom:40px;max-width:440px}
+.nm{margin:0;font:700 112px/1.15 var(--font-arabic);color:var(--ink);direction:rtl;text-align:left}
+.tg{margin:8px 0 0;font:500 14px/20px var(--font-sans);color:var(--ink-muted)}
+</style>
+<div class="cv">
+  <svg viewBox="0 0 960 300" width="960" height="300" aria-hidden="true">
+    <!-- blocks: brand slab 168x300 (bleeds top and bottom), gold 136x128 radius-lg, sky 200x112 radius-lg, coral 64x64 radius-md, brand-soft tint band 96x300 bleeding right
+         arrangement: one tall slab with satellites, right of x=480
+         pattern: arches (the Madinah arcade) built from radius-pill half-rounds, cut out of the slab in surface and out of the gold block in gold-soft; chosen because the name means "of Madinah"
+         steps and radii: gaps space-4 (16) and space-5 (24), arch width 48 = 2 x space-5, radius-lg 28, radius-md 20 -->
+    <rect class="b-tint" x="864" y="0" width="96" height="300"/>
+    <rect class="b-brand" x="512" y="-28" width="168" height="356" rx="28"/>
+    <path class="arch" d="M536 120V96a24 24 0 0 1 48 0v24z M608 120V96a24 24 0 0 1 48 0v24z M536 200v-40a24 24 0 0 1 48 0v40z M608 200v-40a24 24 0 0 1 48 0v40z M536 280v-40a24 24 0 0 1 48 0v40z M608 280v-40a24 24 0 0 1 48 0v40z"/>
+    <rect class="b-gold" x="704" y="24" width="136" height="128" rx="28"/>
+    <path class="arch-g" d="M728 152v-56a24 24 0 0 1 48 0v56z M792 152v-56a24 24 0 0 1 24-24v80z"/>
+    <rect class="b-sky" x="704" y="168" width="200" height="112" rx="28"/>
+    <rect class="b-coral" x="880" y="88" width="64" height="64" rx="20"/>
+  </svg>
+  <div class="tx"><p class="nm">المدنية</p><p class="tg">Al-Madaniyyah · learn to read the Qaida, one letter at a time.</p></div>
+</div>

@@ -1,0 +1,17 @@
+{
+  "@@locale": "ar",
+  "appTitle": "المدنية",
+  "stepListen": "استمع",
+  "stepFindIt": "اعثر عليه",
+  "stepTraceIt": "ارسمه",
+  "stepSayIt": "قُله",
+  "micHint": "اضغط وقُله",
+  "feedbackRight": "أحسنت!",
+  "feedbackTryAgain": "قريب! استمع مرة أخرى وحاول من جديد.",
+  "feedbackCouldntHear": "لم أسمعك. قرّب الهاتف قليلًا.",
+  "actionContinue": "متابعة",
+  "actionListenAgain": "استمع مرة أخرى",
+  "starsEarned": "{count, plural, =0{لا نجوم بعد} =1{نجمة واحدة} =2{نجمتان} few{{count} نجوم} many{{count} نجمة} other{{count} نجمة}}",
+  "streakDays": "{count, plural, =1{يوم واحد متتالٍ} =2{يومان متتاليان} few{{count} أيام متتالية} many{{count} يومًا متتاليًا} other{{count} يوم متتالٍ}}",
+  "parentGateHint": "للكبار: اضغط مطوّلًا ثلاث ثوانٍ"
+}

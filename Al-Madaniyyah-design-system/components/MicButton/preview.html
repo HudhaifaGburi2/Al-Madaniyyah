@@ -1,0 +1,22 @@
+<!-- @dsCard group="Lesson" height=260 subtitle="Say it: the AI ear, in every state" -->
+<style>
+.md-mic{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;background:var(--ring)}
+.md-mic>span{width:var(--mic-button);height:var(--mic-button);border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--on);border:3px solid var(--bd,var(--fill));box-sizing:border-box}
+.md-mic svg{width:56px;height:56px}
+.m-idle{--ring:var(--sky-soft);--fill:var(--sky);--on:var(--on-sky)}
+.m-rec{--ring:var(--coral-soft);--fill:var(--coral);--on:var(--on-coral)}
+.m-chk{--ring:var(--sky-soft);--fill:var(--surface-raised);--on:var(--sky)}
+.m-ok{--ring:var(--brand-soft);--fill:var(--brand);--on:var(--on-brand)}
+.m-try{--ring:var(--coral-soft);--fill:var(--coral-soft);--on:var(--coral-ink);--bd:var(--coral-ink)}
+.m-hear{--ring:var(--gold-soft);--fill:var(--surface-raised);--on:var(--gold-ink)}
+.m-off{--ring:var(--surface-sunken);--fill:var(--locked);--on:var(--locked-ink)}
+</style>
+<div class="md-stage" style="gap:16px">
+  <div class="md-col"><div class="md-mic m-idle"><span><svg class="md-ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></div><span class="md-cap">idle</span></div>
+  <div class="md-col"><div class="md-mic m-rec"><span><svg class="md-ico" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span></div><span class="md-cap">listening</span></div>
+  <div class="md-col"><div class="md-mic m-chk"><span><svg class="md-ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg></span></div><span class="md-cap">checking</span></div>
+  <div class="md-col"><div class="md-mic m-ok"><span><svg class="md-ico" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span></div><span class="md-cap">right</span></div>
+  <div class="md-col"><div class="md-mic m-try"><span><svg class="md-ico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></span></div><span class="md-cap">close, try again</span></div>
+  <div class="md-col"><div class="md-mic m-hear"><span><svg class="md-ico" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0"/></svg></span></div><span class="md-cap">couldn't hear</span></div>
+  <div class="md-col"><div class="md-mic m-off"><span><svg class="md-ico" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .7-7.9A6 6 0 0 0 6.3 9 4.5 4.5 0 0 0 7 18zM3 3l18 18"/></svg></span></div><span class="md-cap">offline</span></div>
+</div>
