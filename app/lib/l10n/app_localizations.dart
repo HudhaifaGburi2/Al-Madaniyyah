@@ -762,7 +762,7 @@ abstract class L10n {
   /// No description provided for @micConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept unless you choose to donate recordings.'**
+  /// **'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.'**
   String get micConsentBody;
 
   /// No description provided for @actionAgree.
@@ -806,6 +806,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Allow the microphone first.'**
   String get donateNeedsMic;
+
+  /// No description provided for @donateNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this version: nothing is recorded or kept. Donating will come in an update.'**
+  String get donateNotReady;
 
   /// No description provided for @privacyTitle.
   ///

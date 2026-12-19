@@ -539,12 +539,16 @@ class _Settings extends StatelessWidget {
                     ],
                   ),
                 ),
+              // Donating comes with P2-10. Until then the switch is shown off and cannot
+              // be turned on, so it never promises what this version does not do
+              // (Q-13 as recommended, C-43). P2-10 brings back: value s.donateRecordings,
+              // on only after the microphone consent, with t.donateNote / t.donateNeedsMic.
               SwitchListTile(
                 key: ParentScreen.donateKey,
-                value: s.donateRecordings,
-                onChanged: s.micConsent ? (v) => _set((x) => x.copyWith(donateRecordings: v)) : null,
+                value: false,
+                onChanged: null,
                 title: Text(t.donateTitle),
-                subtitle: Text(s.micConsent ? t.donateNote : t.donateNeedsMic),
+                subtitle: Text(t.donateNotReady),
               ),
             ],
           ),

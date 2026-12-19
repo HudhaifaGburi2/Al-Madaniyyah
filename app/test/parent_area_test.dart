@@ -8,6 +8,7 @@ import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
 import 'package:madaniyyah/design/components/parent_progress.dart';
 import 'package:madaniyyah/design/components/profile_avatar.dart';
+import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/design/components/round_buttons.dart';
@@ -218,6 +219,23 @@ void main() {
     expect(tester.widget<SwitchListTile>(find.byKey(ParentScreen.followPhoneKey)).value, isFalse);
   });
 
+  testWidgets('a saved choice to donate still shows off: this version records nothing', (tester) async {
+    store = ProgressStore.memory(
+      clock: () => now,
+      settings: const AppSettings(firstRunDone: true, localeTag: 'en', micConsent: true, speakingOn: true, donateRecordings: true),
+    );
+    await launch(tester);
+    await openParentArea(tester);
+    await scrollTo(tester, find.byKey(ParentScreen.donateKey));
+    final donate = tester.widget<SwitchListTile>(find.byKey(ParentScreen.donateKey));
+    expect((donate.value, donate.onChanged), (false, null));
+  });
+
+  testWidgets('the microphone consent does not offer donating, which this version does not have', (tester) async {
+    expect(lookupL10n(const Locale('en')).micConsentBody, isNot(contains('donate')));
+    expect(lookupL10n(const Locale('ar')).micConsentBody, isNot(contains('تبرع')));
+  });
+
   testWidgets('speaking checks need a grown-up to agree to the microphone first', (tester) async {
     await launch(tester);
     await openParentArea(tester);
@@ -242,10 +260,18 @@ void main() {
     expect(store.settings.speakingOn, isTrue);
     expect(store.settings.donateRecordings, isFalse, reason: 'agreeing to the microphone does not donate anything');
 
+    // Donating is not in this version (Q-13 as recommended, C-43): the switch stays off
+    // and cannot be turned on, with a note, even after the microphone is allowed.
     await scrollTo(tester, find.byKey(ParentScreen.donateKey));
+    final after = tester.widget<SwitchListTile>(find.byKey(ParentScreen.donateKey));
+    expect((after.value, after.onChanged), (false, null));
+    expect(
+      find.descendant(of: find.byKey(ParentScreen.donateKey), matching: find.text(lookupL10n(const Locale('en')).donateNotReady)),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(ParentScreen.donateKey));
     await tester.pumpAndSettle();
-    expect(store.settings.donateRecordings, isTrue);
+    expect(store.settings.donateRecordings, isFalse);
 
     await scrollTo(tester, find.text('Withdraw consent'));
     await tester.tap(find.text('Withdraw consent'));

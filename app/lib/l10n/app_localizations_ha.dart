@@ -407,7 +407,7 @@ class L10nHa extends L10n {
 
   @override
   String get micConsentBody =>
-      'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept unless you choose to donate recordings.';
+      'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.';
 
   @override
   String get actionAgree => 'I agree';
@@ -430,6 +430,9 @@ class L10nHa extends L10n {
 
   @override
   String get donateNeedsMic => 'Allow the microphone first.';
+
+  @override
+  String get donateNotReady => 'Not in this version: nothing is recorded or kept. Donating will come in an update.';
 
   @override
   String get privacyTitle => 'Privacy';

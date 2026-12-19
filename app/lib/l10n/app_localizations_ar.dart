@@ -427,7 +427,7 @@ class L10nAr extends L10n {
 
   @override
   String get micConsentBody =>
-      'حين ينطق طفلك حرفًا أو كلمة، يُرسَل مقطع من ثانية إلى ثلاث ثوانٍ إلى خادمنا، فيُفحص ثم يُحذف فورًا. لا يُحفظ شيء إلا إذا اخترت التبرع بالتسجيلات.';
+      'حين ينطق طفلك حرفًا أو كلمة، يُرسَل مقطع من ثانية إلى ثلاث ثوانٍ إلى خادمنا، فيُفحص ثم يُحذف فورًا. لا يُحفظ شيء.';
 
   @override
   String get actionAgree => 'أوافق';
@@ -449,6 +449,9 @@ class L10nAr extends L10n {
 
   @override
   String get donateNeedsMic => 'اسمح باستخدام الميكروفون أولًا.';
+
+  @override
+  String get donateNotReady => 'ليس في هذا الإصدار: لا يُسجَّل شيء ولا يُحفظ. سيأتي التبرع في تحديث لاحق.';
 
   @override
   String get privacyTitle => 'الخصوصية';

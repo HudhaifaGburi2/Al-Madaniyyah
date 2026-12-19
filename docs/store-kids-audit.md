@@ -115,14 +115,14 @@ The earlier note cites the User Data policy as answer/13316080; this audit read 
 
 ## Open items
 
-Items 2 and 3 were done the day of the audit; 18 remain open.
+Items 2, 3 and 4 are done; 17 remain open.
 
 Owner Claude means a change in the repo. Owner Hg means a store console, a legal fact, an account or a decision.
 
 1. **Add a privacy policy entry to the parent area.** Owner: Claude (P2-12, P1-18). It goes in the Privacy section of `app/lib/screens/parent_screen.dart` (under `_Heading(t.privacyTitle)`), behind the gate. Either open the published page (this adds a URL launcher package and needs the address from item 8) or show the bundled policy text with its web address. Showing the text alone meets Google; Apple asks for a link.
 2. **Done (f65abf9).** **Fix the text-to-speech sentence in the policy drafts.** Owner: Claude (P1-18). It is in `docs/privacy-policy.en.md:34` and `docs/privacy-policy.ar.md:36`. Say that spoken instructions are recordings bundled with the app, which matches `app/lib/audio/device_audio.dart:1-3`.
 3. **Done (f65abf9).** **Widen the package guardrail.** Owner: Claude (G-01). Make `app/test/helpers/guardrails.dart:19-23` also catch crash reporters and similar SDKs (for example crashlytics, sentry, bugsnag, instabug, datadog, firebase_analytics). Also check `pubspec.lock`, so transitive packages are covered.
-4. **Settle the speaking and donate switches.** Owner: Hg decides, then Claude changes the Speaking checks and Donate recordings switches in `parent_screen.dart` and `app/lib/l10n/*.arb` (P1-12). Either hide both until P1-02 ships, or mark both as not ready. Today the donate switch can be turned on, though nothing can be recorded or sent.
+4. **Done (Q-13 as recommended, C-43).** **Settle the speaking and donate switches.** Owner: Hg decides, then Claude changes the Speaking checks and Donate recordings switches in `parent_screen.dart` and `app/lib/l10n/*.arb` (P1-12). Either hide both until P1-02 ships, or mark both as not ready. Now both are marked not ready: Speaking checks says it will start in an update, and Donate recordings is shown off and cannot be turned on, with a note that this version records and keeps nothing. The microphone consent no longer offers donating.
 5. **Check the merged release Android manifest.** Owner: Claude (P1-16). Build a release AAB locally. This can be done now, because release builds still sign with the debug key; this audit only skipped it because a build writes files. Confirm that the merged manifest asks for no INTERNET, AD_ID, location or other unexpected permission. Note any network-state permission that media3 adds, and add this check to CI.
 6. **Check the iOS privacy manifests.** Owner: Claude (P1-16, IN-06). In the first Mac build, confirm that Flutter's framework includes its privacy manifest. Then decide whether `app/ios/Runner` needs its own `PrivacyInfo.xcprivacy`.
 7. **Supply the logo.** Owner: Hg (IN-07); then Claude replaces the template launcher icons for Android and iOS.
