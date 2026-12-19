@@ -139,6 +139,29 @@ void main() {
       expect(done, 1);
     });
 
+    testWidgets('inside a page that scrolls, a downward stroke inks the pad instead of scrolling', (tester) async {
+      var done = 0;
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await pumpMd(
+        tester,
+        SizedBox(
+          height: 300,
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(children: [
+              const SizedBox(height: 40),
+              TracePad(letter: alif, semanticsLabel: 'Trace Alif', onComplete: () => done++),
+              const SizedBox(height: 400),
+            ]),
+          ),
+        ),
+      );
+      await drag(tester, alif.strokes.single);
+      expect(scroll.offset, 0, reason: 'the page did not move');
+      expect(done, 1);
+    });
+
     testWidgets('is 280 square on a phone', (tester) async {
       await pumpMd(tester, TracePad(letter: alif, semanticsLabel: 'Trace', onComplete: () {}));
       expect(tester.getSize(find.byType(TracePad)), const Size(280, 280));

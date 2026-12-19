@@ -267,6 +267,10 @@ claude_calls:
     text: "Stars are kept per level under its section, page and item ids, not its number. After a content update a level with the same items keeps its stars and a changed one starts fresh; a done level after an unfinished one keeps its stars and the first unfinished one glows. The sample's section id is sample-letters so a real import can never inherit sample progress."
     cost_if_wrong: "Children replay levels after updates; or, if wrong the other way, levels show done that were never practised."
     confirmed_by_hg: false
+  - id: C-22
+    text: "The app is not locked to portrait. Instead the trace pad takes the finger at once while tracing (no scrolling page can steal the stroke) and is never taller than half the screen, so Trace it works in phone landscape, split screen and tablets."
+    cost_if_wrong: "Add a portrait lock in the Android manifest and iOS Info.plist if the beta shows landscape is confusing."
+    confirmed_by_hg: false
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."

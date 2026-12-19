@@ -1,6 +1,7 @@
 // Trace it: the child draws the letter with a finger over a dotted guide, then
 // taps its dots (design system: TracePad). Strokes keep real Arabic writing order
 // in every UI language; page coordinates never mirror.
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../content/strokes.dart';
@@ -69,7 +70,11 @@ class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) {
     final md = MdTheme.of(context);
     return LayoutBuilder(builder: (context, constraints) {
-      final side = (constraints.maxWidth >= 480 ? 400.0 : 280.0).clamp(0.0, constraints.maxWidth);
+      // 280 on a phone, 400 on a tablet, never wider than the room given nor taller
+      // than half the screen, so in landscape the whole pad and its title fit.
+      final side = (constraints.maxWidth >= 480 ? 400.0 : 280.0)
+          .clamp(0.0, constraints.maxWidth)
+          .clamp(0.0, MediaQuery.sizeOf(context).height / 2);
       final s = _sessionFor(side);
       return Semantics(
         label: widget.semanticsLabel,
@@ -77,11 +82,26 @@ class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin
           dimension: side,
           child: DecoratedBox(
             decoration: BoxDecoration(color: md.colors.surfaceSunken, borderRadius: MdRadius.rXl),
-            child: GestureDetector(
-              onPanStart: s.tracingDone ? null : (d) => setState(() => _line = [d.localPosition]),
-              onPanUpdate: s.tracingDone ? null : (d) => setState(() => _line = [..._line, d.localPosition]),
-              onPanEnd: s.tracingDone ? null : (_) => _end(s),
-              onTapUp: (d) => _tap(s, d.localPosition),
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              gestures: {
+                // While tracing, the pad takes the finger at once, so a page that
+                // scrolls around it can never steal the stroke.
+                if (!s.tracingDone)
+                  _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(
+                    () => _EagerPan(debugOwner: this),
+                    (r) => r
+                      ..onStart = ((d) => setState(() => _line = [d.localPosition]))
+                      ..onUpdate = ((d) => setState(() => _line = [..._line, d.localPosition]))
+                      ..onEnd = ((_) => _end(s)),
+                  ),
+                // Dots are tapped once the strokes are done.
+                if (s.tracingDone)
+                  TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                    () => TapGestureRecognizer(debugOwner: this),
+                    (r) => r.onTapUp = (d) => _tap(s, d.localPosition),
+                  ),
+              },
               child: AnimatedBuilder(
                 animation: _hint,
                 builder: (context, _) => CustomPaint(
@@ -165,4 +185,15 @@ class _TracePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TracePainter old) => true;
+}
+
+/// A pan that wins the gesture arena as soon as the finger lands on the pad.
+class _EagerPan extends PanGestureRecognizer {
+  _EagerPan({super.debugOwner});
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
+  }
 }

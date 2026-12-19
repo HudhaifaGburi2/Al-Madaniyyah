@@ -177,6 +177,39 @@ void main() {
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
   });
 
+  testWidgets('in landscape on a phone, Trace it still inks, fits the screen and completes', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    tester.view.physicalSize = const Size(872, 392);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final audio = RecordingAudio();
+    await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: ProgressStore.memory(), initialLocale: const Locale('en')));
+    await tester.pumpAndSettle();
+    final first = find.bySemanticsLabel(t.levelLabel('1'));
+    await tester.ensureVisible(first);
+    await tester.pumpAndSettle();
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    Future<void> tapVisible(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    for (var guard = 0; guard < 12 && find.byType(TracePad).evaluate().isEmpty; guard++) {
+      if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+        await tapVisible(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == audio.items.last));
+      }
+      await tapVisible(find.text(t.actionContinue));
+    }
+    final pad = tester.getRect(find.byType(TracePad));
+    expect(pad.top, greaterThanOrEqualTo(0));
+    expect(pad.bottom, lessThanOrEqualTo(392), reason: 'the whole pad is on screen');
+    await traceLetter(tester);
+    expect(find.text(t.feedbackRight), findsOneWidget, reason: 'the stroke inked instead of scrolling the page');
+  });
+
   testWidgets('a level done after an unfinished one keeps its stars, and the unfinished one glows', (tester) async {
     // Happens after a content update: level 1 now holds new letters, level 2 did not change.
     final t = lookupL10n(const Locale('en'));
