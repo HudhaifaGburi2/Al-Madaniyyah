@@ -196,8 +196,12 @@ font-size:11px;font-weight:700;padding:0 4px;border-radius:4px;line-height:16px}
 .signoff{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:16px;padding-top:12px;border-top:2px dashed var(--line)}
 .signoff h3{flex-basis:100%;font-size:16px}.signoff input[type=text]{font:inherit;padding:4px;min-width:200px}
 .signoff .wide{flex-basis:100%}.signoff textarea{width:100%;font:inherit}
-@media print{body{background:#fff;padding:0}.page{break-before:page;border:none;padding:0}.book{position:static}
-.howto,.leftout{break-inside:avoid}.items tr{break-inside:avoid}input,textarea{border:1px solid #999}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;padding:0;font-size:11px}.page{break-before:page;border:none;padding:0;margin:0}
+.layout{flex-wrap:nowrap;gap:10px}.book{flex:0 0 36%;position:static}.items{flex:1 1 auto}
+.items th,.items td{padding:2px 4px}.big{font-size:34px;line-height:1.7;min-width:60px;padding-bottom:2px}
+.crop{height:44px;max-width:120px}.meta{font-size:10px}.change input{min-width:70px}
+.howto,.leftout,.signoff{break-inside:avoid}.items tr{break-inside:avoid}input,textarea{border:1px solid #999}}
 """
 
 

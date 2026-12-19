@@ -117,3 +117,40 @@ def test_page_pictures_are_the_trim_box_at_phone_size(main_import):
         with Image.open(opts.app_root / page["image"]) as im:
             assert im.format == "WEBP"
             assert im.size == (1600, round(1600 * 595 / 420))
+
+
+def _package(tmp_path, name, frames, pdf_frames=None, master_text=None):
+    pkg = tmp_path / name
+    pkg.mkdir()
+    (pkg / make_fixtures.MARKER).write_text(make_fixtures.MARKER_TEXT)
+    make_fixtures.write_idml(pkg / f"{name}.idml", frames, [], [[1, 2]], master_text=master_text)
+    make_fixtures.write_pdf(pkg / f"{name}.pdf", pdf_frames or frames, master_text=master_text)
+    return pkg
+
+
+def test_arabic_on_the_master_page_is_not_an_r05_finding(tmp_path):
+    frames = make_fixtures.main_layout()
+    pkg = _package(tmp_path, "master", frames, master_text="الدرس")
+    result, _, _ = run_import(tmp_path / "run", pkg)
+    assert all(p["r05"] == [] for p in result.report["pages"])
+    assert result.report["skipped"]["master_page_text_frames"] == 1
+
+
+def test_arabic_outside_every_frame_is_an_r05_finding(tmp_path):
+    frames = make_fixtures.main_layout()
+    pdf_frames = make_fixtures.main_layout() + [make_fixtures.Frame("u199", 1, (40, 520, 80, 50), [make_fixtures.Para("ق")])]
+    pkg = _package(tmp_path, "stray", frames, pdf_frames)
+    result, _, _ = run_import(tmp_path / "run", pkg)
+    assert any("outside every IDML text frame" in f for f in result.report["pages"][0]["r05"])
+
+
+def test_pdf_pages_in_another_order_are_noticed(tmp_path):
+    frames = make_fixtures.main_layout()
+    swapped = make_fixtures.main_layout()
+    for f in swapped:
+        f.page = {1: 2, 2: 1}.get(f.page, f.page)
+    pkg = _package(tmp_path, "swapped", frames, swapped)
+    result, _, _ = run_import(tmp_path / "run", pkg)
+    for p in result.report["pages"]:
+        assert any("IDML's order" in n for n in p["notes"])
+    assert {i["box_source"] for i in report_items(result.report)} <= {"idml-frame", "idml-cell"}

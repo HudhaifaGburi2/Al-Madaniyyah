@@ -50,6 +50,7 @@ class Para:
     text: str
     style: str = "Qaida Letter"
     font: str | None = None          # run-level AppliedFont, when it differs from the style's
+    csr_attrs: str = ""              # extra CharacterStyleRange attributes, e.g. YOffsetDiacritic="-3"
 
 
 @dataclass
@@ -183,7 +184,7 @@ def _runs(paras: list[Para]) -> str:
         br = "<Br/>" if i < len(paras) - 1 else ""
         out.append(f'<ParagraphStyleRange AppliedParagraphStyle={quoteattr("ParagraphStyle/" + p.style)} '
                    f'ParagraphDirection="RightToLeftDirection"><CharacterStyleRange '
-                   f'AppliedCharacterStyle="CharacterStyle/$ID/[No character style]">{font}'
+                   f'AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"{" " + p.csr_attrs if p.csr_attrs else ""}>{font}'
                    f"<Content>{escape(p.text)}</Content>{br}</CharacterStyleRange></ParagraphStyleRange>")
     return "".join(out)
 
@@ -221,8 +222,10 @@ def styles_xml() -> str:
             f'<RootParagraphStyleGroup Self="rps">{ps}</RootParagraphStyleGroup></idPkg:Styles>')
 
 
-def write_idml(path: Path, frames: list[Frame], shapes: list[Shape], spreads: list[list[int]]) -> None:
-    """spreads: page numbers per spread, in book order."""
+def write_idml(path: Path, frames: list[Frame], shapes: list[Shape], spreads: list[list[int]],
+               master_text: str | None = None) -> None:
+    """spreads: page numbers per spread, in book order. master_text replaces the master page's
+    page number with a running head."""
     files: dict[str, str] = {}
     files["META-INF/container.xml"] = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
                                        '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0">'
@@ -240,7 +243,8 @@ def write_idml(path: Path, frames: list[Frame], shapes: list[Shape], spreads: li
         f'ItemTransform="1 0 0 1 210 {PAGE_H / 2 - 20:g}">{_path(40, 20)}</TextFrame></MasterSpread></idPkg:MasterSpread>')
     files["Stories/Story_sum10.xml"] = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<idPkg:Story xmlns:idPkg="{IDPKG}" '
                                         f'DOMVersion="18.0"><Story Self="sum10"><ParagraphStyleRange><CharacterStyleRange>'
-                                        f"<Content><?ACE 18?></Content></CharacterStyleRange></ParagraphStyleRange></Story></idPkg:Story>")
+                                        f"<Content>{escape(master_text) if master_text else '<?ACE 18?>'}</Content>"
+                                        f"</CharacterStyleRange></ParagraphStyleRange></Story></idPkg:Story>")
     spread_names = []
     for si, pages in enumerate(spreads):
         name = f"Spreads/Spread_us{si + 1}.xml"
@@ -354,7 +358,8 @@ def _draw_arabic(c, sh: Shaper, text: str, x_right: float, baseline: float, size
         x += adv
 
 
-def write_pdf(path: Path, frames: list[Frame], overrides: dict[str, str] | None = None) -> None:
+def write_pdf(path: Path, frames: list[Frame], overrides: dict[str, str] | None = None,
+              master_text: str | None = None) -> None:
     """The PDF InDesign would export for main_layout(): pages with bleed, text where the frames are."""
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
@@ -382,7 +387,10 @@ def write_pdf(path: Path, frames: list[Frame], overrides: dict[str, str] | None 
         c.rect(0, 0, PAGE_W + 2 * BLEED, PAGE_H + 2 * BLEED, stroke=0, fill=1)   # background into the bleed
         c.setFillColorRGB(0.1, 0.1, 0.1)
         c.setFont("Helvetica", 9)
-        c.drawCentredString(X(PAGE_W / 2), Y(PAGE_H - 12), str(page))            # master page number
+        if master_text:                                                        # master page running head
+            _draw_arabic(c, sh, master_text, X(PAGE_W / 2 + sh.width(master_text, 12) / 2), Y(PAGE_H - 12), 12, font)
+        else:
+            c.drawCentredString(X(PAGE_W / 2), Y(PAGE_H - 12), str(page))        # master page number
         for f in frames:
             if f.page != page or not f.visible or f.layer != "ua1":
                 continue

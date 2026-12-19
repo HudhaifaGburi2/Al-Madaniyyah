@@ -28,6 +28,9 @@ PAGE_ITEM_TAGS = {"TextFrame", "Rectangle", "Polygon", "Oval", "GraphicLine", "G
                   "ComboBox", "ListBox", "RadioButton"}
 GRAPHIC_TAGS = {"Image", "PDF", "EPS", "ImportedPage", "WMF", "PICT", "SVG"}
 NO_STYLE = {"$ID/[No character style]", "$ID/[No paragraph style]"}
+# InDesign's own harakah placement (World-Ready composer). Anything but these defaults moves
+# harakat away from where the font puts them, which the app cannot copy (risk R-06).
+DIACRITIC_DEFAULTS = {"DiacriticPosition": "OpentypePosition", "XOffsetDiacritic": "0", "YOffsetDiacritic": "0"}
 
 
 def local(tag: str) -> str:
@@ -40,6 +43,7 @@ class Style:
     name: str           # the Name attribute, e.g. "Letter"
     based_on: str | None
     font: str | None
+    attrs: dict = field(default_factory=dict)   # diacritic settings set on this style
 
     @property
     def path(self) -> str:
@@ -53,6 +57,7 @@ class Run:
     para_style: str | None
     char_style: str | None
     font: str | None
+    diacritics: str | None = None   # non-default harakah placement, e.g. "YOffsetDiacritic=-2"
 
 
 @dataclass
@@ -101,6 +106,7 @@ class Page:
     spread: str
     transform: Matrix              # page coordinates -> spread coordinates
     bounds: Rect                   # GeometricBounds, page coordinates
+    applied_master: str | None = None
     spread_rect: Rect = field(init=False)
 
     def __post_init__(self) -> None:
@@ -153,7 +159,7 @@ class IdmlDocument:
     path: Path
     pages: list[Page]
     items: list[PageItem]            # items on spreads, each placed on a page or the pasteboard
-    master_items: list[PageItem]
+    master_items: list[PageItem]     # placed on their master page, page_rect in its coordinates
     stories: dict[str, Story]
     styles: dict[str, Style]
     layers: dict[str, Layer]
@@ -176,17 +182,21 @@ class IdmlDocument:
         names = self.style_names(ref)
         return names[-1] if names else None
 
-    def style_font(self, ref: str | None) -> str | None:
+    def _chain(self, ref: str | None):
         seen = set()
         while ref and ref not in seen:
             seen.add(ref)
             st = self.styles.get(ref)
             if st is None:
-                return None
-            if st.font:
-                return st.font
+                return
+            yield st
             ref = st.based_on
-        return None
+
+    def style_font(self, ref: str | None) -> str | None:
+        return next((st.font for st in self._chain(ref) if st.font), None)
+
+    def style_attr(self, ref: str | None, name: str) -> str | None:
+        return next((st.attrs[name] for st in self._chain(ref) if name in st.attrs), None)
 
     def frames_of_story(self, story_id: str) -> list[PageItem]:
         return [i for i in self.items if i.kind == "TextFrame" and i.story == story_id]
@@ -247,7 +257,7 @@ def read_idml(path: Path) -> IdmlDocument:
                     doc.pages.append(Page(
                         self_id=el.get("Self", ""), name=el.get("Name", ""), position=len(doc.pages) + 1,
                         spread=sid, transform=Matrix.parse(el.get("ItemTransform")),
-                        bounds=_bounds(el.get("GeometricBounds"))))
+                        bounds=_bounds(el.get("GeometricBounds")), applied_master=_ref(el.get("AppliedMaster"))))
             spread_pages = [p for p in doc.pages if p.spread == sid]
             for item in _page_items(spread, sid, Matrix(), in_group=False):
                 cx, cy = item.spread_rect.center
@@ -261,7 +271,16 @@ def read_idml(path: Path) -> IdmlDocument:
         for src in masters:
             if src in names:
                 master = _child(load(src), "MasterSpread")
-                doc.master_items.extend(_page_items(master, master.get("Self", src), Matrix(), in_group=False))
+                mid = master.get("Self", src)
+                mpages = [Page(el.get("Self", ""), el.get("Name", ""), 0, mid, Matrix.parse(el.get("ItemTransform")),
+                               _bounds(el.get("GeometricBounds"))) for el in master if local(el.tag) == "Page"]
+                for item in _page_items(master, mid, Matrix(), in_group=False):
+                    cx, cy = item.spread_rect.center
+                    for p in mpages:
+                        if p.spread_rect.contains(cx, cy):
+                            item.page, item.page_rect = p, p.to_page(item.spread_rect)
+                            break
+                    doc.master_items.append(item)
 
         for src in stories_src:
             if src not in names:
@@ -304,8 +323,11 @@ def _read_styles(root: ET.Element) -> dict[str, Style]:
             f = props.find("AppliedFont")
             if f is not None and f.text:
                 font = f.text.strip()
+        if based_on and not based_on.startswith(tag + "/"):
+            based_on = f"{tag}/{based_on}"   # real files write BasedOn as "$ID/[No paragraph style]"
         ref = el.get("Self", "")
-        out[ref] = Style(ref=ref, name=el.get("Name", ref), based_on=based_on, font=font)
+        attrs = {k: el.get(k) for k in DIACRITIC_DEFAULTS if el.get(k) is not None}
+        out[ref] = Style(ref=ref, name=el.get("Name", ref), based_on=based_on, font=font, attrs=attrs)
     return out
 
 
@@ -400,6 +422,8 @@ class _Ctx:
     char_style: str | None = None
     para_font: str | None = None
     char_font: str | None = None
+    para_attrs: dict = field(default_factory=dict)
+    char_attrs: dict = field(default_factory=dict)
 
 
 class _Collector:
@@ -414,7 +438,13 @@ class _Collector:
             self.current = Paragraph()
             self.blocks.append(self.current)
         font = ctx.char_font or doc.style_font(ctx.char_style) or ctx.para_font or doc.style_font(ctx.para_style)
-        self.current.runs.append(Run(s, ctx.para_style, ctx.char_style, font))
+        moved = []
+        for name, default in DIACRITIC_DEFAULTS.items():
+            value = (ctx.char_attrs.get(name) or doc.style_attr(ctx.char_style, name) or ctx.para_attrs.get(name)
+                     or doc.style_attr(ctx.para_style, name) or default)
+            if value != default and not (default == "0" and _is_zero(value)):
+                moved.append(f"{name}={value}")
+        self.current.runs.append(Run(s, ctx.para_style, ctx.char_style, font, ", ".join(moved) or None))
 
     def br(self) -> None:
         self.current = None
@@ -423,6 +453,17 @@ class _Collector:
         t.text_before = any(isinstance(b, Paragraph) and b.text.strip() for b in self.blocks)
         self.blocks.append(t)
         self.current = None
+
+
+def _is_zero(v: str) -> bool:
+    try:
+        return float(v) == 0
+    except ValueError:
+        return False
+
+
+def _diacritic_attrs(el: ET.Element) -> dict:
+    return {k: el.get(k) for k in DIACRITIC_DEFAULTS if el.get(k) is not None}
 
 
 def _font_of(el: ET.Element) -> str | None:
@@ -449,9 +490,11 @@ def _walk(el: ET.Element, ctx: _Ctx, col: _Collector, story: Story, doc: IdmlDoc
     for child in el:
         tag = local(child.tag)
         if tag == "ParagraphStyleRange":
-            _walk(child, _Ctx(child.get("AppliedParagraphStyle"), ctx.char_style, _font_of(child), None), col, story, doc)
+            _walk(child, _Ctx(child.get("AppliedParagraphStyle"), ctx.char_style, _font_of(child), None,
+                              _diacritic_attrs(child), {}), col, story, doc)
         elif tag == "CharacterStyleRange":
-            _walk(child, _Ctx(ctx.para_style, child.get("AppliedCharacterStyle"), ctx.para_font, _font_of(child)), col, story, doc)
+            _walk(child, _Ctx(ctx.para_style, child.get("AppliedCharacterStyle"), ctx.para_font, _font_of(child),
+                              ctx.para_attrs, _diacritic_attrs(child)), col, story, doc)
         elif tag == "Content":
             col.text(child.text or "", ctx, doc)
         elif tag == "Br":

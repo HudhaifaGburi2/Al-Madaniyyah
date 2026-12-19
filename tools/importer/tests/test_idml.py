@@ -103,3 +103,33 @@ def test_matrix_compose_and_invert():
     assert m.inverse().apply(*m.apply(7, 9)) == pytest.approx((7, 9))
     rot = Matrix(0, 1, -1, 0, 0, 0)   # 90 degrees
     assert Rect(0, 0, 10, 20).transformed(rot) == Rect(-20, 0, 0, 10)
+
+
+def test_based_on_written_without_its_prefix_still_resolves():
+    """Real InDesign files write <BasedOn type="string">$ID/[No paragraph style]</BasedOn>."""
+    from importer.idml import IdmlDocument, _read_styles
+
+    xml = """<Styles><RootParagraphStyleGroup>
+      <ParagraphStyle Self="ParagraphStyle/$ID/[No paragraph style]" Name="$ID/[No paragraph style]">
+        <Properties><AppliedFont type="string">Minion Pro</AppliedFont></Properties></ParagraphStyle>
+      <ParagraphStyle Self="ParagraphStyle/$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" YOffsetDiacritic="-2">
+        <Properties><BasedOn type="string">$ID/[No paragraph style]</BasedOn></Properties></ParagraphStyle>
+    </RootParagraphStyleGroup></Styles>"""
+    doc = IdmlDocument(MAIN, [], [], [], {}, _read_styles(ET.fromstring(xml)), {}, None)
+    assert doc.style_font("ParagraphStyle/$ID/NormalParagraphStyle") == "Minion Pro"
+    assert doc.style_attr("ParagraphStyle/$ID/NormalParagraphStyle", "YOffsetDiacritic") == "-2"
+
+
+def test_moved_harakat_are_noted_for_r06(tmp_path):
+    from conftest import make_fixtures, report_items, run_import
+
+    frames = [make_fixtures.Frame("u102", 1, (300, 70, 80, 80), [make_fixtures.Para("بَ", csr_attrs='YOffsetDiacritic="-3"')]),
+              make_fixtures.Frame("u103", 1, (170, 70, 80, 80), [make_fixtures.Para("تَ")])]
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / make_fixtures.MARKER).write_text(make_fixtures.MARKER_TEXT)
+    make_fixtures.write_idml(pkg / "r06.idml", frames, [], [[1]])
+    result, _, _ = run_import(tmp_path / "run", pkg, config=None, section_id="r06")
+    notes = {i["text"]: i["notes"] for i in report_items(result.report)}
+    assert any("YOffsetDiacritic=-3" in n and "R-06" in n for n in notes["بَ"])
+    assert not any("R-06" in n for n in notes["تَ"])

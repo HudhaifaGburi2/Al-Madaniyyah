@@ -81,28 +81,28 @@ def _rule(doc: IdmlDocument, cfg: Config, run: Run | None) -> StyleRule | None:
     return cfg.rule_for(doc.style_names(run.para_style), doc.style_names(run.char_style))
 
 
-def _segments(paragraphs: list[Paragraph], mode: str) -> list[tuple[str, Run | None]]:
-    """Text pieces for one split mode, each with the run it starts in."""
+def _segments(paragraphs: list[Paragraph], mode: str) -> list[tuple[str, Run | None, list[Run]]]:
+    """Text pieces for one split mode, each with the run it starts in and all its runs."""
     if mode == "frame":
         text = "\n".join(p.text for p in paragraphs)
         first = next((r for p in paragraphs for r in p.runs if r.text.strip()), None)
-        return [(text, first)]
+        return [(text, first, [r for p in paragraphs for r in p.runs])]
     if mode == "paragraph":
-        return [(p.text, _first_run(p)) for p in paragraphs]
-    out: list[tuple[str, Run | None]] = []
+        return [(p.text, _first_run(p), list(p.runs)) for p in paragraphs]
+    out: list[tuple[str, Run | None, list[Run]]] = []
     for p in paragraphs:
         # Map every character to its run, then cut at whitespace.
         chars: list[tuple[str, Run]] = [(ch, r) for r in p.runs for ch in r.text]
-        token, start_run = "", None
+        token, runs = "", []
         for ch, r in chars + [(" ", None)]:  # type: ignore[list-item]
             if ch.isspace():
                 if token:
-                    out.append((token, start_run))
-                token, start_run = "", None
+                    out.append((token, runs[0], runs))
+                token, runs = "", []
             else:
-                if not token:
-                    start_run = r
                 token += ch
+                if r not in runs:
+                    runs.append(r)
     return out
 
 
@@ -121,16 +121,19 @@ def _units_from_blocks(doc: IdmlDocument, cfg: Config, page: Page, frame: PageIt
             groups.append((mode, [p]))
     units = []
     for mode, ps in groups:
-        for text, run in _segments(ps, mode):
+        for text, run, runs in _segments(ps, mode):
             text = arabic.trim(text)
             if not text:
                 continue
+            moved = sorted({r.diacritics for r in runs if r.diacritics})
+            unit_notes = list(notes) + [f"harakat placed by InDesign settings ({'; '.join(moved)}); the app places "
+                                        "them from the font: compare on the check page (R-06)"] * bool(moved)
             units.append(Unit(
                 text=text, page=page, container=frame.self_id, container_rect=container_rect, est_rect=est,
                 box_source=source, split=mode,
                 para_style=doc.style_label(run.para_style) if run else None,
                 char_style=doc.style_label(run.char_style) if run else None,
-                font=run.font if run else None, rule=_rule(doc, cfg, run), cell=cell, notes=list(notes),
+                font=run.font if run else None, rule=_rule(doc, cfg, run), cell=cell, notes=unit_notes,
                 estimate_notes=list(est_notes or [])))
     if len(units) > 1:
         for u in units:

@@ -41,7 +41,10 @@ It works offline, and nothing in it calls the network.
 2. Tick OK, or write the change in the row.
 3. Sign the page at the bottom, with name, date, and "all right" or "needs changes" plus notes.
 4. Print it, or fill it in and save it as PDF from the browser's print dialog, and send it
-   back. Each book page prints on its own sheet.
+   back. Each book page starts a new sheet, with the picture beside its items. The sign-off
+   comes after the items, and a page with many items runs onto a second sheet. The file asks
+   the browser to print its colours (crops, numbers). If the crops come out blank, tick
+   "Background graphics" in the print dialog.
 
 Changes go back into the section file (or the InDesign file, then re-import). A page is
 done when its sign-off says "all right". The signed PDF is the evidence for P0-12.
@@ -55,5 +58,6 @@ cd tools/checkpage && ../importer/.venv/bin/python -m pytest
 They import the synthetic package into a scratch folder, write the check page and check
 that every item appears with its id, text, kind and box, that every referenced file exists
 in the output folder by a relative path, that text is HTML-escaped, and that left-out and
-R-05 items are shown. They do not check how a teacher finds the page. That needs the
-teacher.
+R-05 items are shown. The screen and print layouts were checked by eye in Chrome (headless)
+on the synthetic section. Other browsers were not checked. How a teacher finds the page
+needs the teacher.

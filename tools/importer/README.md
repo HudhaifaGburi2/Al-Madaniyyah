@@ -197,7 +197,17 @@ Never imported, always listed:
   Pictures and complex shapes on a page that does have live text are only noted on that
   page, because they are usually decoration. The teacher still sees the whole page.
 
+Text on master pages (running heads, page numbers) is not imported, and the R-05 check
+expects it in the PDF.
+
 The remedy (R-05) is to type those items once from the PDF and have the teacher check them.
+
+### R-06: harakat InDesign moved
+
+InDesign can place harakat itself (`DiacriticPosition`, `XOffsetDiacritic`,
+`YOffsetDiacritic` in a style or on the text) instead of where the font puts them. The app
+always uses the font, so an item with such settings gets a note in the report and on the
+check page, where the teacher compares the app's rendering with the book's.
 
 ### Validation
 
@@ -244,15 +254,22 @@ byte for byte.
 A Flutter test can parse it with the app's own `Section.fromJson` to prove the two sides
 agree.
 
-**What the tests do not prove.** The fixtures and the parser share one reading of IDML,
-checked against real InDesign exports for page and frame geometry, story markup and
-table cell naming. So the tests show the importer is consistent, not that it is right
-about the real book. Only the real package can settle these:
+**What the tests do not prove.** The fixtures and the parser come from one reading of
+IDML, so the tests show the importer is consistent with itself. The reader was also run on
+five IDML files exported by real InDesign (from an open-source IDML project's test suite,
+in Latin script). It read their pages in order with frames inside the page, a 5 x 6 table
+with the right `column:row` cells, a threaded story, groups, hidden items, a placed image,
+and fonts and diacritic settings through style inheritance. Group scaling, inset order,
+right-to-left tables, tracked changes and the page-number marker were seen only in the
+synthetic files. Only the real package can settle these:
 
 - whether the Arabic is live Unicode text, and in which font (Q-01, R-05);
 - whether real InDesign PDFs give usable Unicode for each glyph, and so how many frames get
   exact PDF boxes;
 - whether column 0 of a right-to-left table is the rightmost one (assumed);
+- the page order of a right-to-left book: pages are taken in the IDML's order and paired
+  with PDF pages by position. If a page's frames match none of its PDF page's text, the
+  report says so, which is the sign of a mix-up;
 - the book's layout (frames, tables, styles), which sets the split and style rules;
 - page names and how a section maps to page ranges;
 - whether the kind rules match how the teacher names letters, syllables and words.

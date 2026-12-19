@@ -24,7 +24,7 @@ TITLE = "اختبار مصطنع"
 def make_options(tmp: Path, package: Path = MAIN, **kw) -> Options:
     app = kw.pop("app", tmp / "app")
     base = dict(package=package, section_id="synthetic-test", order=1, title_ar=TITLE,
-                out=app / "assets" / "content", app_root=app, report_dir=tmp / "reports",
+                out=app / "assets" / "content" if app else None, app_root=app, report_dir=tmp / "reports",
                 config=CONFIG, date="2026-12-19")
     base.update(kw)
     return Options(**base)

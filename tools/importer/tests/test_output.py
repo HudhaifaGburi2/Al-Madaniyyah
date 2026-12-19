@@ -207,3 +207,16 @@ def test_cli_inspect_and_errors(tmp_path, capsys):
     code = main([str(R05), "--section-id", "r", "--order", "1", "--title-ar", "ع", "--strict",
                  "--out", str(tmp_path / "b" / "assets" / "content"), "--report-dir", str(tmp_path / "r")])
     assert code == 3
+
+
+def test_the_guard_looks_at_the_content_folder_too(tmp_path):
+    app = tmp_path / "app"
+    (app / "assets" / "content").mkdir(parents=True)
+    (app / "pubspec.yaml").write_text("name: madaniyyah\n")
+    # Content into the app, pictures into a scratch folder.
+    _, written, _ = run_import(tmp_path, app=tmp_path / "scratch", out=app / "assets" / "content")
+    assert written["refused"] and "synthetic" in written["refused"]
+    # No pictures and no app folder at all, content somewhere inside the app.
+    _, written, _ = run_import(tmp_path, app=None, out=app / "assets" / "content" / "x", images=False)
+    assert written["refused"] and "synthetic" in written["refused"]
+    assert list((app / "assets" / "content").iterdir()) == []

@@ -217,10 +217,14 @@ def build(opts: Options) -> Result:
                 containers.append(units)
 
         # Exact boxes from the PDF, frame by frame.
+        arabic_frames = matched = 0
         for units in containers:
             if pdf_page is None:
                 continue
             boxes, why = match_frame(units[0].container_rect, [u.text for u in units], pdf_page)
+            if any(arabic.skeleton(u.text) for u in units):
+                arabic_frames += 1
+                matched += boxes is not None
             if boxes is None:
                 rp["notes"].append(f"frame {units[0].container}: PDF boxes not used: {why}")
                 for u in units:
@@ -231,14 +235,21 @@ def build(opts: Options) -> Result:
                 if why:
                     u.notes.append(why)
 
+        if pdf_page is not None and arabic_frames and not matched:
+            rp["notes"].append("no frame on this page matched the PDF's text: check the PDF's pages are in the "
+                               "IDML's order (right-to-left books) and are not outlines")
+
         # Arabic in the PDF outside every text frame: placed artwork holding text (R-05).
         if pdf_page is not None:
             inside = [u.container_rect for units in containers for u in units[:1]]
+            inside += [i.page_rect for i in doc.master_items  # running heads and page numbers
+                       if i.kind == "TextFrame" and i.page_rect is not None and i.spread == page.applied_master]
+            inside += [f[2] for f in frames]
             stray = [c for c in pdf_page.chars
                      if arabic.skeleton(c.text) and not any(r.expanded(2).contains(*c.rect.center) for r in inside)]
             if stray:
-                rp["r05"].append(f"the PDF has {len(stray)} Arabic letters outside every IDML text frame "
-                                 "(placed artwork or a threaded story?): check them on the page")
+                rp["r05"].append(f"the PDF has {len(stray)} Arabic letters outside every IDML text frame and master "
+                                 "page frame (placed artwork, or a story threaded from another page?): check them on the page")
 
         # Kinds, R-05, ignore rules.
         kept: list[Unit] = []
@@ -448,6 +459,17 @@ def _atomic_write(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def flutter_app_of(path: Path | None) -> Path | None:
+    """The Flutter app folder (one holding pubspec.yaml) that `path` is in, if any."""
+    if path is None:
+        return None
+    p = path.resolve()
+    for q in (p, *p.parents):
+        if (q / "pubspec.yaml").exists():
+            return q
+    return None
+
+
 def pubspec_lists(app_root: Path, folder: str) -> bool | None:
     spec = app_root / "pubspec.yaml"
     if not spec.exists():
@@ -465,9 +487,10 @@ def write(result: Result, opts: Options) -> dict:
     result.errors = list(dict.fromkeys(result.errors + validate.check_section(result.section)))
     result.report["validation"] = {"ok": not result.errors, "errors": result.errors}
     synthetic = result.report["inputs"]["synthetic"]
-    if synthetic and opts.app_root is not None and (opts.app_root / "pubspec.yaml").exists():
-        written["refused"] = ("this package is a synthetic test fixture: it is never written into the app "
-                              f"({opts.app_root}); write it to a scratch folder")
+    app = next((a for a in (flutter_app_of(opts.out), flutter_app_of(opts.app_root)) if a is not None), None)
+    if synthetic and app is not None:
+        written["refused"] = ("this package is a synthetic test fixture: it is never written into a Flutter app "
+                              f"({app}); write it to a scratch folder")
     elif result.errors:
         written["refused"] = "the section would not pass the app's checks (see validation)"
     elif opts.strict and _strict_problems(result.report):
