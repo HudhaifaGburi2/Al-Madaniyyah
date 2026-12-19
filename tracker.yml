@@ -1,0 +1,485 @@
+# المدنية (Al-Madaniyyah) plan tracker
+#
+# One file that says what we are building, what must never change, and where
+# every task stands. Read `how_to_use` first. Update this file in the same
+# commit as the work it describes.
+
+project: "المدنية (Al-Madaniyyah)"
+updated: 2026-12-19
+sources:
+  - "Al-Madaniyyah app plan, 19 Dec 2026 (Hg)"
+  - "Plan revision, 19 Dec 2026: InDesign book + design system (approved by Hg)"
+  - "Al-Madaniyyah-design-system/README.md, flutter.md, languages.md"
+
+how_to_use:
+  status_values: [todo, doing, done, blocked, dropped]
+  rules:
+    - "Every task serves at least one goal (`serves`). Work that serves no goal is not built; it goes to `parking_lot`."
+    - "A task is `done` only when `done_when` is true and `evidence` says how that was checked (a test run, a commit, a sign-off)."
+    - "A task is `blocked` only when it waits for an item in `inputs_needed` or a failed gate. Name it in `needs`."
+    - "Goals, guardrails and decisions change only when Hg says so. Record the change in `change_log` first, then change the work."
+    - "A choice Claude makes without Hg goes in `claude_calls` until Hg confirms it or changes it."
+    - "At every gate, read `guardrails` and `not_in_version_1` top to bottom before saying the gate is passed."
+    - "Before starting a task, check it against `failure_conditions`. If it moves toward one, stop and ask Hg."
+
+# ---------------------------------------------------------------------------
+# What we are building
+# ---------------------------------------------------------------------------
+
+north_star: >
+  A small, polished, game-like app for Android and iPhone that teaches children
+  aged about 5 to 10 to read Arabic, lesson by lesson, following القاعدة المدنية,
+  so they can go on to read the Quran. A child learns on their own, with an AI
+  ear that listens and corrects, so no teacher is needed.
+
+success_for_version_1:
+  - id: S-1
+    text: "A child can finish the letters section alone."
+    measured_by: "Beta families: the child finishes every letters level without an adult doing it for them."
+  - id: S-2
+    text: "Parents can see what their child struggles with."
+    measured_by: "The parent area shows the top 3 missed sounds for each child."
+  - id: S-3
+    text: "Kids come back on most days."
+    measured_by: "Streak data reported by beta families from the parent area. No tracking SDK."
+
+goals:
+  - id: GOAL-1
+    text: "Fully free: no price, no in-app purchases, no subscriptions, no ads."
+  - id: GOAL-2
+    text: "Follow the book faithfully. The InDesign files are the source of truth for sections, pages, items and their order."
+  - id: GOAL-3
+    text: "Short, fun lessons (about 5 minutes) with calm gamification: stars for accuracy, a streak with a shield, a growing palm, a sticker book."
+  - id: GOAL-4
+    text: "AI tutoring and correcting: the ear listens to the child say each item and answers honestly, right or not, with the reciter as the model to copy."
+  - id: GOAL-5
+    text: "Lessons and listening work offline. Only the speaking check needs internet."
+  - id: GOAL-6
+    text: "A parent area: profiles, progress, what the child misses, controls and consent."
+  - id: GOAL-7
+    text: "20 interface languages at launch, right-to-left and left-to-right both first class. Lesson content is always Arabic."
+  - id: GOAL-8
+    text: "Children's privacy and both stores' kids rules are designed in from the start."
+  - id: GOAL-9
+    text: "Every screen is built from Al-Madaniyyah-design-system. The child can play levels and can also see the real book pages."
+
+failure_conditions:
+  - id: F-1
+    text: "The AI tells a child a wrong sound is right, or keeps rejecting a correct one, and the child loses trust."
+  - id: F-2
+    text: "It feels like a noisy arcade game: ads, loot boxes or leaderboards against strangers."
+  - id: F-3
+    text: "Children's voices or data are kept or shared without clear parent consent."
+
+not_in_version_1:
+  - "Tajweed rules beyond what the Qaida covers, and full Quran reading."
+  - "Live teachers, classes or chat."
+  - "Fine makharij grading. The ear only says right, close or couldn't hear."
+  - "The child chatting with an AI."
+  - "Running the ear on the phone (a later option)."
+
+# ---------------------------------------------------------------------------
+# Rules that keep us on the goal. `check` says how each one is verified.
+# check_status: automated (a test fails when the rule is broken),
+#               manual (a person checks at each gate), planned (not built yet)
+# ---------------------------------------------------------------------------
+
+guardrails:
+  - id: G-01
+    rule: "No ads, purchases, subscriptions, coins, shop, loot boxes, leaderboards, timers or lives anywhere."
+    protects: [GOAL-1, GOAL-3, F-2]
+    check: "A test reads app/pubspec.yaml and fails on any ads, billing, analytics or tracking package."
+    check_status: planned
+  - id: G-02
+    rule: "Lesson order and items come only from the importer's output. Nobody reorders or retypes the book by hand."
+    protects: [GOAL-2]
+    check: "Content files carry the source file and page they came from; the teacher signs each section in the check page."
+    check_status: planned
+  - id: G-03
+    rule: "Lesson content is always Arabic, right-to-left, shown with QaidaText in the Uthmani font, in every interface language."
+    protects: [GOAL-2, GOAL-7, GOAL-9]
+    check: "Widget tests of each lesson step in ar and en; review at each gate."
+    check_status: planned
+  - id: G-04
+    rule: "Colours, sizes, radii and motion come only from the design tokens. No literal colours in screens."
+    protects: [GOAL-9]
+    check: "A test scans app/lib outside lib/design for `Color(0x` and fails on a match."
+    check_status: planned
+  - id: G-05
+    rule: "Layouts use start and end, never left and right, so both directions work."
+    protects: [GOAL-7]
+    check: "A test scans app/lib for `EdgeInsets.only(left`, `EdgeInsets.only(right`, `Alignment.centerLeft`, `Alignment.centerRight` and fails on a match. Every screen has a test in ar and en."
+    check_status: planned
+  - id: G-06
+    rule: "All interface text lives in ARB files. No text inside images, no emoji in UI strings."
+    protects: [GOAL-7]
+    check: "The per-language test loads all 20 locales; review of new screens for hard-coded strings."
+    check_status: planned
+  - id: G-07
+    rule: "Voice before text: every instruction is spoken; kid sentences stay under 8 words; one thing per screen."
+    protects: [GOAL-3, GOAL-7]
+    check: "Each ARB key used on a kid screen has a voice prompt file; review at each gate."
+    check_status: planned
+  - id: G-08
+    rule: "Kind and honest feedback: never say 'wrong'; never call a sound right when the ear is unsure. Unsure means 'couldn't hear'."
+    protects: [GOAL-4, F-1]
+    check: "A unit test maps every ear result to its feedback, including low confidence to 'couldn't hear'."
+    check_status: planned
+  - id: G-09
+    rule: "The speaking step ships only if the ear agrees with a teacher about 90% of the time on children's voices. Otherwise version 1 is listen-and-tap."
+    protects: [GOAL-4, F-1]
+    check: "GATE-0."
+    check_status: manual
+  - id: G-10
+    rule: "A child's clip is sent over HTTPS, checked in memory and deleted as soon as the check finishes. Nothing is stored unless the parent opts in to donate."
+    protects: [GOAL-8, F-3]
+    check: "An ear-service test proves no clip is written to disk or logs; donation needs its own switch."
+    check_status: planned
+  - id: G-11
+    rule: "The parent agrees before the microphone is first used. The parent gate stands in front of the parent area, any outside link and sign-in."
+    protects: [GOAL-8, F-3]
+    check: "Widget tests: mic is unreachable before consent; gated routes are unreachable without passing the gate."
+    check_status: planned
+  - id: G-12
+    rule: "Minimal data: nicknames only, no real names, photos, location or contacts. No third-party ads or tracking. Account deletion works inside the app."
+    protects: [GOAL-8, F-3]
+    check: "The pubspec test from G-01; review of every stored field at each gate."
+    check_status: planned
+  - id: G-13
+    rule: "The child never chats with an AI. The summary model sees only progress numbers, never audio or names."
+    protects: [GOAL-8, F-3]
+    check: "A test of the summary job's input: numbers and item ids only."
+    check_status: planned
+  - id: G-14
+    rule: "Lessons work offline: fonts, lesson data and reciter audio are bundled. No font or lesson is fetched at run time."
+    protects: [GOAL-5]
+    check: "The pubspec test fails on google_fonts; lesson tests run with no network."
+    check_status: planned
+  - id: G-15
+    rule: "We own or hold the rights to every recording, font and piece of artwork in the app, and keep each licence file."
+    protects: [GOAL-1, GOAL-2]
+    check: "app/assets/fonts holds a licence file per font; recordings and book files come from Hg."
+    check_status: manual
+  - id: G-16
+    rule: "No faces, people, mascots or music unless Hg decides otherwise. Kid tap targets are at least 64px, parent ones 48px."
+    protects: [GOAL-9]
+    check: "Component tests assert minimum sizes; review at each gate."
+    check_status: planned
+  - id: G-17
+    rule: "A qualified Qaida teacher approves every level and recording before release."
+    protects: [GOAL-2]
+    check: "Sign-off recorded per section in this file (`teacher_signoff`)."
+    check_status: manual
+
+# ---------------------------------------------------------------------------
+# Decisions
+# ---------------------------------------------------------------------------
+
+decisions:
+  - {id: D-01, by: Hg, date: 2026-12-19, text: "A Flutter app with a small cloud backend. Lessons, audio and progress live on the phone."}
+  - {id: D-02, by: Hg, date: 2026-12-19, text: "Fully free, paid for by the project."}
+  - {id: D-03, by: Hg, date: 2026-12-19, text: "Lesson text is in the Uthmani script of the Madinah Mushaf: the KFGQPC HAFS Uthmanic Script font."}
+  - {id: D-04, by: Hg, date: 2026-12-19, text: "The companion is a date palm. No faces or mascots."}
+  - {id: D-05, by: Hg, date: 2026-12-19, text: "Lesson content comes from Hg's InDesign files: each letter, each page, each section."}
+  - {id: D-06, by: Hg, date: 2026-12-19, text: "Use the design system in this repo (Al-Madaniyyah-design-system and flutter-kit)."}
+  - {id: D-07, by: Hg, date: 2026-12-19, text: "The app has levels, and the child can also see the pages."}
+  - {id: D-08, by: Hg, date: 2026-12-19, text: "The three existing reciter recordings are used."}
+  - {id: D-09, by: Hg, date: 2026-12-19, text: "AI tutoring and correcting, and gamification, are in."}
+
+claude_calls:
+  - id: C-01
+    text: "Levels show letters as live text in the font (the design system's way). Only the page screen shows the page artwork from InDesign."
+    cost_if_wrong: "If Hg wants the book's artwork inside levels, LetterCard and ChoiceTile need an artwork mode."
+    confirmed_by_hg: false
+  - id: C-02
+    text: "The app lives in app/, the importer in tools/, lesson data in content/."
+    cost_if_wrong: "A folder rename."
+    confirmed_by_hg: false
+  - id: C-03
+    text: "With three reciter voices: one default voice and a switch in the parent area."
+    cost_if_wrong: "A small settings change."
+    confirmed_by_hg: false
+  - id: C-04
+    text: "Stack from the plan, each piece swappable: Riverpod, go_router, Drift, just_audio, record, Supabase, FastAPI on Cloud Run for the ear, a small Claude model (Haiku) for the weekly summary."
+    cost_if_wrong: "Swapping a package before it is widely used is cheap; later it is not."
+    confirmed_by_hg: false
+  - id: C-05
+    text: "The proposed 20 launch languages (7 right-to-left, 13 left-to-right) from languages.md."
+    cost_if_wrong: "One entry and one ARB file per language."
+    confirmed_by_hg: false
+  - id: C-06
+    text: "Until the InDesign import exists, the app runs on a sample letters section typed by hand and marked as a sample."
+    cost_if_wrong: "None for the book: the import replaces the sample (P0-12)."
+    confirmed_by_hg: false
+
+open_questions:
+  - {id: Q-01, for: Hg, text: "Is the Arabic in the InDesign files live text in the KFGQPC font (you can click in it and edit it)?", blocks: [P0-10]}
+  - {id: Q-02, for: Hg, text: "Are the three recordings three different reciters? Is each cut per item, or one long file per page?", blocks: [P0-13]}
+  - {id: Q-03, for: Hg, text: "One default voice with a switch in the parent area: agree?", blocks: []}
+  - {id: Q-04, for: Hg, text: "Who is the qualified teacher who approves content and scores the ear test?", blocks: [P0-12, P0-19]}
+  - {id: Q-05, for: Hg, text: "Confirm or change the 20-language list.", blocks: [P2-05]}
+  - {id: Q-06, for: Hg, text: "Music and illustrated faces: in or out? Today they are out.", blocks: []}
+  - {id: Q-07, for: Hg, text: "Who builds the iPhone app? It needs a Mac and an Apple Developer account; this machine is Linux.", blocks: [P1-16]}
+
+inputs_needed:
+  - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
+  - {id: IN-02, from: Hg, status: waiting, text: "The reciters' recordings for the single-letters section."}
+  - {id: IN-03, from: Hg, status: waiting, text: "InDesign Packages and recordings for all remaining sections."}
+  - {id: IN-04, from: Hg, status: waiting, text: "A qualified Qaida teacher for content approval and ear scoring."}
+  - {id: IN-05, from: Hg, status: waiting, text: "About 20 children, with parent consent, to record 50 items each for the ear test."}
+  - {id: IN-06, from: Hg, status: waiting, text: "Apple Developer Program and Google Play developer accounts, and a Mac for iPhone builds."}
+  - {id: IN-07, from: Hg, status: waiting, text: "A brand logo. Until then the name is set in type, as the design system says."}
+  - {id: IN-08, from: Hg, status: waiting, text: "Native-speaker reviewers for each launch language."}
+
+# ---------------------------------------------------------------------------
+# Phases, tasks and gates. Week numbers are a rough estimate for one developer.
+# ---------------------------------------------------------------------------
+
+phases:
+  - id: P0
+    name: Foundations
+    weeks: "1 to 3"
+    gate: GATE-0
+    tasks:
+      - id: P0-01
+        title: "Commit the design system and Flutter kit to the repo"
+        owner: Claude
+        status: done
+        serves: [GOAL-9]
+        done_when: "Both folders are tracked in git."
+        evidence: "Commit 99844fb on branch worktree-app-foundation."
+      - id: P0-02
+        title: "Install Flutter 3.50.3 on the development machine"
+        owner: Claude
+        status: done
+        serves: [GOAL-9]
+        done_when: "`flutter --version` prints 3.50.3."
+        evidence: "Official archive, sha256 verified, in ~/development/flutter; `flutter --version` prints 3.50.3 with Dart 3.14.3. Usage reporting is turned off."
+      - id: P0-03
+        title: "Turn flutter-kit into the app in app/"
+        owner: Claude
+        status: doing
+        serves: [GOAL-9, GOAL-7]
+        needs: [P0-02]
+        done_when: "app/ has android/ and ios/ folders, `flutter analyze` is clean and the kit's 21 tests pass."
+        evidence: ""
+      - id: P0-04
+        title: "Bundle the fonts with their licence files"
+        owner: Claude
+        status: todo
+        serves: [GOAL-5, GOAL-7]
+        needs: [P0-03]
+        done_when: "The six font families are in app/pubspec.yaml with a licence file each, and a test renders lesson text in the Qaida font."
+        evidence: ""
+      - id: P0-05
+        title: "Guardrail tests: the rules above as tests that fail when broken"
+        owner: Claude
+        status: todo
+        serves: [GOAL-1, GOAL-5, GOAL-7, GOAL-8, GOAL-9]
+        needs: [P0-03]
+        done_when: "The checks for G-01, G-04, G-05 and G-14 run in `flutter test` and each was seen to fail on a broken rule."
+        evidence: ""
+      - id: P0-06
+        title: "Build the 10 components that are specified but not coded"
+        owner: Claude
+        status: todo
+        serves: [GOAL-9, GOAL-3, GOAL-6]
+        needs: [P0-03]
+        done_when: "LetterCard, MapNode, TracePad, CompanionPlant, BadgeSticker, StreakChip, LessonProgress, LanguagePicker, ParentGate and ParentProgress each match their README and have tests in ar and en."
+        evidence: ""
+      - id: P0-07
+        title: "Add BookPage to the design system and build it"
+        owner: Claude
+        status: todo
+        serves: [GOAL-9, GOAL-2]
+        needs: [P0-03]
+        done_when: "A README in the design system and a tested widget: the real page, tap an item to hear it, zoom."
+        evidence: ""
+      - id: P0-08
+        title: "Lesson data format: what the importer writes and the app reads"
+        owner: Claude
+        status: todo
+        serves: [GOAL-2, GOAL-5]
+        needs: [P0-03]
+        done_when: "A written format (section, page, item, place on page, audio clips, source) and a tested loader."
+        evidence: ""
+      - id: P0-09
+        title: "Sample letters section, so the app is playable before the import"
+        owner: Claude
+        status: todo
+        serves: [GOAL-3]
+        needs: [P0-08]
+        done_when: "A content file marked as a sample that the loader reads."
+        evidence: ""
+      - id: P0-10
+        title: "Importer: InDesign Package to lesson data"
+        owner: Claude
+        status: blocked
+        serves: [GOAL-2]
+        needs: [IN-01, P0-08]
+        done_when: "Run on the sample section, it writes every item with its text, page and place, and reports anything it could not read."
+        evidence: ""
+      - id: P0-11
+        title: "Check page: each imported item in the app font beside the book page"
+        owner: Claude
+        status: blocked
+        serves: [GOAL-2]
+        needs: [P0-10]
+        done_when: "A teacher can open it and mark each item right or wrong."
+        evidence: ""
+      - id: P0-12
+        title: "Import the single-letters section and get the teacher's approval"
+        owner: "Claude + teacher"
+        status: blocked
+        serves: [GOAL-2]
+        needs: [P0-10, P0-11, IN-04]
+        done_when: "The section's content file replaces the sample and the teacher has signed it."
+        evidence: ""
+      - id: P0-13
+        title: "Match the reciters' recordings to the items"
+        owner: Claude
+        status: blocked
+        serves: [GOAL-2, GOAL-4, GOAL-5]
+        needs: [IN-02, P0-10]
+        done_when: "Every item has a clip per reciter, or is on a printed list of missing clips."
+        evidence: ""
+      - id: P0-14
+        title: "Tracing strokes for every letter"
+        owner: Claude
+        status: todo
+        serves: [GOAL-3]
+        needs: [P0-06]
+        done_when: "Ordered strokes and dots for all letters of the single-letters section, checked by the teacher for writing order."
+        evidence: ""
+      - id: P0-15
+        title: "Letters world playable end to end"
+        owner: Claude
+        status: todo
+        serves: [GOAL-3, GOAL-9]
+        needs: [P0-06, P0-07, P0-09]
+        done_when: "Map, page screen, a level with Listen, Find it and Trace it, then stars. Runs in ar and en with tests."
+        evidence: ""
+      - id: P0-16
+        title: "Progress saved on the phone"
+        owner: Claude
+        status: todo
+        serves: [GOAL-5, GOAL-6]
+        needs: [P0-15]
+        done_when: "Stars and finished levels survive closing the app, with no network."
+        evidence: ""
+      - id: P0-17
+        title: "Ear service: set up and test on the reciters' recordings"
+        owner: Claude
+        status: blocked
+        serves: [GOAL-4]
+        needs: [IN-02]
+        done_when: "The service returns right, close or couldn't hear for a clip, keeps no audio, and its score on the reciters' recordings is written down."
+        evidence: ""
+      - id: P0-18
+        title: "Record about 20 children on 50 items, with parent consent"
+        owner: Hg
+        status: blocked
+        serves: [GOAL-4]
+        needs: [IN-05, P0-12]
+        done_when: "The recordings and consent forms exist."
+        evidence: ""
+      - id: P0-19
+        title: "Teacher scores the children's recordings; compare with the ear"
+        owner: "teacher + Claude"
+        status: blocked
+        serves: [GOAL-4]
+        needs: [P0-17, P0-18, IN-04]
+        done_when: "An agreement figure between the ear and the teacher."
+        evidence: ""
+
+  - id: P1
+    name: Letters MVP
+    weeks: "4 to 10"
+    gate: GATE-1
+    tasks:
+      - {id: P1-01, title: "Import Qaida sections 2 and 3 with teacher approval", owner: "Claude + teacher", status: blocked, serves: [GOAL-2], needs: [IN-03, IN-04, P0-12], done_when: "Both sections play in the app and are signed.", evidence: ""}
+      - {id: P1-02, title: "Say it, wired to the ear (or record-and-compare if GATE-0 fails)", owner: Claude, status: todo, serves: [GOAL-4], needs: [GATE-0], done_when: "A 1 to 3 second clip is recorded at 16 kHz mono, checked, and the child hears right, close or couldn't hear; offline shows the offline state.", evidence: ""}
+      - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: todo, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: ""}
+      - {id: P1-04, title: "Stars rule", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: ""}
+      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming. Tested.", evidence: ""}
+      - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: ""}
+      - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: todo, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: ""}
+      - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-15], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: ""}
+      - {id: P1-09, title: "First run: language picker, then the map", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-06], done_when: "The phone's language is chosen when it is one of the 20; switching applies at once.", evidence: ""}
+      - {id: P1-10, title: "Parent gate", owner: Claude, status: todo, serves: [GOAL-8], needs: [P0-06], done_when: "Hold 3 seconds, then a sum in words; stays open 5 minutes. Tested.", evidence: ""}
+      - {id: P1-11, title: "Parent area", owner: Claude, status: todo, serves: [GOAL-6], needs: [P1-10, P0-16], done_when: "Up to 4 profiles with nickname and avatar; progress with the top 3 missed sounds; time limit, language, sound and speaking switches.", evidence: ""}
+      - {id: P1-12, title: "Microphone consent and donation opt-in", owner: Claude, status: todo, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees; donating recordings is a separate switch, off by default.", evidence: ""}
+      - {id: P1-13, title: "Arabic and English text complete and reviewed", owner: "Claude + reviewer", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "No missing keys in ar or en; a native speaker has read both.", evidence: ""}
+      - {id: P1-14, title: "Accessibility pass", owner: Claude, status: todo, serves: [GOAL-9], needs: [P0-15], done_when: "Contrast, labels on every glyph, focus ring, live regions, switch access in the parent area.", evidence: ""}
+      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: todo, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: ""}
+      - {id: P1-16, title: "Builds on a real Android phone and a real iPhone", owner: "Claude + Hg", status: blocked, serves: [GOAL-9], needs: [IN-06], done_when: "Both builds install and play the letters world.", evidence: ""}
+      - {id: P1-17, title: "Early test builds in TestFlight and Play internal testing", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P1-16], done_when: "Both stores accepted a test build.", evidence: ""}
+      - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "Hg has approved the text.", evidence: ""}
+      - {id: P1-19, title: "Beta with 10 families", owner: Hg, status: blocked, serves: [GOAL-3, GOAL-6], needs: [P1-17], done_when: "10 families have used it and reported back.", evidence: ""}
+
+  - id: P2
+    name: Full Qaida
+    weeks: "11 to 18"
+    gate: GATE-2
+    tasks:
+      - {id: P2-01, title: "Import every remaining section in the book's order", owner: Claude, status: blocked, serves: [GOAL-2], needs: [IN-03], done_when: "Every section of the book is a world on the map.", evidence: ""}
+      - {id: P2-02, title: "Teacher approves every level and recording", owner: teacher, status: blocked, serves: [GOAL-2], needs: [P2-01, IN-04], done_when: "`teacher_signoff` lists every section.", evidence: ""}
+      - {id: P2-03, title: "Recordings matched for every section", owner: Claude, status: blocked, serves: [GOAL-2, GOAL-5], needs: [IN-03, P2-01], done_when: "No item is missing a clip.", evidence: ""}
+      - {id: P2-04, title: "Activities for the later worlds", owner: Claude, status: todo, serves: [GOAL-3], needs: [P2-01], done_when: "Syllables, words and short ayat play with the gold-soft reading highlight.", evidence: ""}
+      - {id: P2-05, title: "20 languages: text and native review", owner: "Claude + reviewers", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "All 20 ARB files are complete and each has a named reviewer.", evidence: ""}
+      - {id: P2-06, title: "Voice prompts for 20 languages", owner: Claude, status: todo, serves: [GOAL-7], needs: [P2-05], done_when: "About 60 prompts per language; a missing file falls back to English voice plus text.", evidence: ""}
+      - {id: P2-07, title: "Weekly parent summary", owner: Claude, status: todo, serves: [GOAL-6], needs: [P2-08], done_when: "A scheduled job writes a short note in the parent's language from progress numbers only.", evidence: ""}
+      - {id: P2-08, title: "Optional accounts and sync", owner: Claude, status: todo, serves: [GOAL-6], needs: [P1-11], done_when: "Sign-in with email, Apple or Google behind the parent gate; without an account everything stays on the phone.", evidence: ""}
+      - {id: P2-09, title: "Account deletion inside the app", owner: Claude, status: todo, serves: [GOAL-8], needs: [P2-08], done_when: "A parent can delete the account and its data from the parent area.", evidence: ""}
+      - {id: P2-10, title: "Donated recordings: opt in, store, delete", owner: Claude, status: todo, serves: [GOAL-8, GOAL-4], needs: [P1-12], done_when: "Donations are stored only after opt-in and can be deleted from the parent area.", evidence: ""}
+      - {id: P2-11, title: "Content packs", owner: Claude, status: todo, serves: [GOAL-5], needs: [P2-01], done_when: "Lessons ship in the app; updates arrive as downloadable packs.", evidence: ""}
+      - {id: P2-12, title: "Privacy policy in all 20 languages", owner: "Claude + reviewers", status: todo, serves: [GOAL-8], needs: [P1-18, P2-05], done_when: "Published and linked behind the parent gate.", evidence: ""}
+      - {id: P2-13, title: "Store listings and kids settings", owner: Hg, status: blocked, serves: [GOAL-8], needs: [IN-06], done_when: "Apple Kids Category and Google Designed for Families are set, with listings per language.", evidence: ""}
+      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "A written audit against the live rules with no open item.", evidence: ""}
+      - {id: P2-15, title: "Submit to both stores", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P2-13, P2-14], done_when: "Both submissions are in review.", evidence: ""}
+
+  - id: P3
+    name: Launch and grow
+    weeks: "19 onward"
+    gate: null
+    tasks:
+      - {id: P3-01, title: "Release on both stores", owner: Hg, status: blocked, serves: [GOAL-1], needs: [GATE-2], done_when: "The app is live and free on both stores.", evidence: ""}
+      - {id: P3-02, title: "Tune the ear on donated recordings", owner: Claude, status: todo, serves: [GOAL-4], needs: [P2-10], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0.", evidence: ""}
+      - {id: P3-03, title: "More languages", owner: "Claude + reviewers", status: todo, serves: [GOAL-7], needs: [P2-05], done_when: "Each new language is data only: one locale entry, one ARB file, its voice prompts.", evidence: ""}
+      - {id: P3-04, title: "Ear on the phone", owner: Claude, status: todo, serves: [GOAL-4, GOAL-5, GOAL-8], needs: [P3-02], done_when: "The speaking check works with no network on a mid-range phone.", evidence: ""}
+
+gates:
+  - id: GATE-0
+    after: P0
+    passes_when: "The ear agrees with a teacher at least about 90% of the time on children's recordings."
+    if_it_fails: "Version 1 ships listen-and-tap only; Say it stays 'record and compare with the reciter' until the model improves."
+    status: not_reached
+  - id: GATE-1
+    after: P1
+    passes_when: "10 beta families finish the letters."
+    if_it_fails: "Fix what stopped them before importing more sections."
+    status: not_reached
+  - id: GATE-2
+    after: P2
+    passes_when: "Store review passed in both kids programs."
+    if_it_fails: "Fix the cited rule and resubmit; do not work around a kids rule."
+    status: not_reached
+
+teacher_signoff: []   # one entry per section: {section, teacher, date}
+
+risks:
+  - {id: R-01, text: "The ear is wrong too often on children's voices.", mitigation: "GATE-0; 'couldn't hear' rather than a false 'wrong'; the listen-and-tap fallback.", watch: "P0-19"}
+  - {id: R-02, text: "Content accuracy.", mitigation: "The importer, the check page and the teacher's sign-off (G-17).", watch: "P0-12, P2-02"}
+  - {id: R-03, text: "20 languages stretch one developer.", mitigation: "Text-to-speech prompts first, native review, Arabic and English polished first.", watch: "P2-05"}
+  - {id: R-04, text: "Store rejection for kids rules.", mitigation: "Guardrails G-10 to G-13, early test builds, an audit against the live rules.", watch: "P1-17, P2-14"}
+  - {id: R-05, text: "The letters in InDesign are outlines, pictures or an old non-Unicode font.", mitigation: "Items are typed once by hand from the PDF, with the same teacher check.", watch: "P0-10"}
+  - {id: R-06, text: "A harakah sits differently in the app than in the book.", mitigation: "The check page shows both side by side.", watch: "P0-11"}
+  - {id: R-07, text: "The recordings are long files, not one clip per item.", mitigation: "Cut them per item by script, with a teacher's check of each cut.", watch: "P0-13"}
+  - {id: R-08, text: "iPhone builds need a Mac; the development machine is Linux.", mitigation: "A Mac or a hosted Mac build service, decided before P1-16.", watch: "P1-16"}
+
+parking_lot: []   # ideas that serve no current goal: {idea, raised_by, date}
+
+change_log:
+  - {date: 2026-12-19, by: Hg, change: "Lesson content comes from the InDesign files; the design system in this repo is used for every screen."}
+  - {date: 2026-12-19, by: Hg, change: "Levels plus real pages; the three existing reciter recordings; AI tutoring, correcting and gamification confirmed."}
+  - {date: 2026-12-19, by: Hg, change: "This tracker was asked for, to keep the work on the goal."}
