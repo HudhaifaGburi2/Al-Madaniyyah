@@ -114,4 +114,12 @@ class L10nId extends L10n {
   String traceLabel(String name) {
     return 'Trace $name';
   }
+
+  @override
+  String get openBook => 'See the book pages';
+
+  @override
+  String pageLabel(String number) {
+    return 'Page $number';
+  }
 }

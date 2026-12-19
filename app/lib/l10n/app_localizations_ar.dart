@@ -119,4 +119,12 @@ class L10nAr extends L10n {
   String traceLabel(String name) {
     return 'ارسم $name';
   }
+
+  @override
+  String get openBook => 'صفحات الكتاب';
+
+  @override
+  String pageLabel(String number) {
+    return 'صفحة $number';
+  }
 }

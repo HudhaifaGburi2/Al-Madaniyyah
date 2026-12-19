@@ -6,6 +6,7 @@ import '../audio/lesson_audio.dart';
 import '../content/library.dart';
 import '../content/model.dart';
 import '../design/components/map_node.dart';
+import '../design/components/round_buttons.dart';
 import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
@@ -13,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../lesson/levels.dart';
 import '../progress/progress_store.dart';
 import 'level_screen.dart';
+import 'page_screen.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.content, required this.progress, required this.audio});
@@ -40,15 +42,12 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Future<void> _open(Section section, LevelPlan level) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => LevelScreen(
-        level: level,
-        section: section,
-        content: widget.content,
-        progress: widget.progress,
-        audio: widget.audio,
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            LevelScreen(level: level, section: section, content: widget.content, progress: widget.progress, audio: widget.audio),
       ),
-    ));
+    );
     if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
   }
 
@@ -69,8 +68,8 @@ class _MapScreenState extends State<MapScreen> {
             MapNodeState stateOf(LevelPlan l) => widget.progress.isDone(l.id)
                 ? MapNodeState.done
                 : l.id == currentId
-                    ? MapNodeState.current
-                    : MapNodeState.locked;
+                ? MapNodeState.current
+                : MapNodeState.locked;
 
             return ListView(
               reverse: true, // the child climbs from the first level at the bottom
@@ -87,9 +86,12 @@ class _MapScreenState extends State<MapScreen> {
                         stateOf: stateOf,
                         starsOf: (l) => widget.progress.starsFor(l.id) ?? 0,
                         currentKey: _currentKey,
-                        onTap: (l) => stateOf(l) == MapNodeState.locked
-                            ? widget.audio.playPrompt('mapLocked')
-                            : _open(section, l),
+                        onTap: (l) => stateOf(l) == MapNodeState.locked ? widget.audio.playPrompt('mapLocked') : _open(section, l),
+                        onOpenBook: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PageScreen(section: section, audio: widget.audio),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -111,6 +113,7 @@ class _World extends StatelessWidget {
     required this.starsOf,
     required this.currentKey,
     required this.onTap,
+    required this.onOpenBook,
   });
 
   final int number;
@@ -120,6 +123,7 @@ class _World extends StatelessWidget {
   final int Function(LevelPlan) starsOf;
   final GlobalKey currentKey;
   final ValueChanged<LevelPlan> onTap;
+  final VoidCallback onOpenBook;
 
   /// Zig-zag across the column. The path does not mirror in RTL; only labels do.
   static const _zigzag = [0.0, 0.6, 0.0, -0.6];
@@ -183,21 +187,32 @@ class _World extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsetsDirectional.all(MdSpace.s4),
           decoration: BoxDecoration(color: tints[(number - 1) % tints.length], borderRadius: MdRadius.rMd),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: MdSpace.s2,
-            runSpacing: MdSpace.s1,
+          child: Row(
             children: [
-              Text(t.worldTitle(digits(number)), style: md.text.heading),
-              Text('·', style: md.text.heading),
-              // The Arabic lesson name is shown in every UI language, as its own RTL run.
-              Text(
-                section.titleAr,
-                textDirection: TextDirection.rtl,
-                style: md.text.heading.copyWith(fontFamily: MdFonts.arabic, height: md.text.heading.height! * (md.locale.isRtl ? 1 : 1.25)),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: MdSpace.s2,
+                  runSpacing: MdSpace.s1,
+                  children: [
+                    Text(t.worldTitle(digits(number)), style: md.text.heading),
+                    Text('·', style: md.text.heading),
+                    // The Arabic lesson name is shown in every UI language, as its own RTL run.
+                    Text(
+                      section.titleAr,
+                      textDirection: TextDirection.rtl,
+                      style: md.text.heading.copyWith(
+                        fontFamily: MdFonts.arabic,
+                        height: md.text.heading.height! * (md.locale.isRtl ? 1 : 1.25),
+                      ),
+                    ),
+                    if (section.sample) Text(t.sampleContent, style: md.text.caption.copyWith(color: c.ink)),
+                  ],
+                ),
               ),
-              if (section.sample) Text(t.sampleContent, style: md.text.caption.copyWith(color: c.ink)),
+              const SizedBox(width: MdSpace.s3),
+              MdRoundButton(icon: Icons.menu_book_rounded, label: t.openBook, onTap: onOpenBook),
             ],
           ),
         ),

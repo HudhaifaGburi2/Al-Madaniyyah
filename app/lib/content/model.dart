@@ -78,7 +78,7 @@ class Item {
 /// One printed page of the book.
 @immutable
 class BookPage {
-  const BookPage({required this.id, required this.number, required this.items, this.image});
+  const BookPage({required this.id, required this.number, required this.items, this.image, this.size});
   final String id;
   final int number;
   final List<Item> items;
@@ -86,14 +86,22 @@ class BookPage {
   /// Asset path of the page artwork exported from InDesign, when there is one.
   final String? image;
 
+  /// The printed page's size (any unit); gives the page's shape before its artwork loads.
+  final Size? size;
+
   factory BookPage.fromJson(Map<String, dynamic> j) {
     final id = _str(j, 'id', 'page');
     final number = j['number'];
     if (number is! int) throw FormatException('page $id: number must be a whole number');
+    final size = j['size'];
+    if (size != null && (size is! List || size.length != 2 || size.any((v) => v is! num || v <= 0))) {
+      throw FormatException('page $id: size must be [width, height]');
+    }
     return BookPage(
       id: id,
       number: number,
       image: j['image'] as String?,
+      size: size == null ? null : Size((size[0] as num).toDouble(), (size[1] as num).toDouble()),
       items: [for (final i in _list(j, 'items', 'page $id')) Item.fromJson(i)],
     );
   }

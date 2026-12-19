@@ -167,6 +167,26 @@ void main() {
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
   });
 
+  testWidgets('the book pages open from the world band, in book order, and a tapped item plays', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    await tester.ensureVisible(find.bySemanticsLabel(t.openBook));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(t.openBook));
+    await tester.pumpAndSettle();
+    expect(find.text(t.pageLabel('1')), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(PageView))), TextDirection.rtl);
+    await tester.tap(find.text('ب'));
+    await tester.pump();
+    expect(audio.items, ['ب']);
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000); // an Arabic book turns to the left
+    await tester.pumpAndSettle();
+    expect(find.text(t.pageLabel('2')), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(t.actionClose));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageView), findsNothing);
+  });
+
   test('the silent audio stands in until the reciters are matched', () async {
     const audio = SilentLessonAudio();
     await audio.playPrompt('mapLocked');

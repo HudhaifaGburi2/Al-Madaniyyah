@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../md_theme.dart';
 import '../tokens.dart';
 import 'md_components.dart';
+import 'round_buttons.dart';
 
 class LetterCard extends StatelessWidget {
   const LetterCard({
@@ -88,21 +89,5 @@ class PlayButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final c = MdTheme.of(context).colors;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: MdSize.tapKid,
-          height: MdSize.tapKid,
-          decoration: BoxDecoration(color: c.sky, shape: BoxShape.circle),
-          child: Icon(Icons.volume_up_rounded, size: MdSize.iconMd, color: c.onSky),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MdRoundButton(icon: Icons.volume_up_rounded, label: label, onTap: onTap);
 }

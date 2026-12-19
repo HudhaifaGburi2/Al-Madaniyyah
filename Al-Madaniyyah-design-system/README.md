@@ -71,5 +71,5 @@
 
 ## Where the code is
 
-- Flutter kit (tokens, theme, locales, core components, ARB setup, tests): `flutter-kit` in the project files. See the Flutter section.
+- Flutter code (tokens, theme, locales, components, ARB setup, tests): the app at `app/` in this repo, grown from the original kit (`flutter-kit.zip`). See the Flutter section.
 - Languages and how to add one: the Languages section.

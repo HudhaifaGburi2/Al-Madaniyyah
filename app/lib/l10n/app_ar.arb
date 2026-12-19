@@ -25,5 +25,7 @@
   "actionStop": "توقف",
   "actionClose": "إغلاق",
   "levelDone": "أنهيت المستوى!",
-  "traceLabel": "ارسم {name}"
+  "traceLabel": "ارسم {name}",
+  "openBook": "صفحات الكتاب",
+  "pageLabel": "صفحة {number}"
 }

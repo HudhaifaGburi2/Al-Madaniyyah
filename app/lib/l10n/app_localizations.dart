@@ -286,6 +286,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Trace {name}'**
   String traceLabel(String name);
+
+  /// Button on a world's band that opens the printed pages.
+  ///
+  /// In en, this message translates to:
+  /// **'See the book pages'**
+  String get openBook;
+
+  /// No description provided for @pageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String pageLabel(String number);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

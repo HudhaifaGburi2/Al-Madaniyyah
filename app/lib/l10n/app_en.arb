@@ -89,5 +89,17 @@
         "type": "String"
       }
     }
+  },
+  "openBook": "See the book pages",
+  "@openBook": {
+    "description": "Button on a world's band that opens the printed pages."
+  },
+  "pageLabel": "Page {number}",
+  "@pageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

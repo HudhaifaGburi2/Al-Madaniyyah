@@ -327,11 +327,11 @@ phases:
       - id: P0-07
         title: "Add BookPage to the design system and build it"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-9, GOAL-2]
         needs: [P0-03]
         done_when: "A README in the design system and a tested widget: the real page, tap an item to hear it, zoom."
-        evidence: ""
+        evidence: "Spec in Al-Madaniyyah-design-system/components/BookPage/README.md; BookPageView tested in ar and en (test/book_page_test.dart): taps play the item at the same place in every language, pages turn right to left, a page without artwork shows its items as text."
       - id: P0-08
         title: "Lesson data format: what the importer writes and the app reads"
         owner: Claude
@@ -391,11 +391,11 @@ phases:
       - id: P0-15
         title: "Letters world playable end to end"
         owner: Claude
-        status: doing
+        status: done
         serves: [GOAL-3, GOAL-9]
         needs: [P0-06, P0-07, P0-09]
         done_when: "Map, page screen, a level with Listen, Find it and Trace it, then stars. Runs in ar and en with tests."
-        evidence: "Map, level (Listen, Find it, Trace it) and stars play end to end on the sample, in ar and en (test/app_flow_test.dart); screen pictures in app/test/goldens. Still missing: the page screen (P0-07)."
+        evidence: "Map, page screen, level (Listen, Find it, Trace it) and stars, end to end on the sample in ar and en (test/app_flow_test.dart); screen pictures in app/test/goldens. Runs on sample content and silent audio until P0-12 and P0-13."
       - id: P0-16
         title: "Progress saved on the phone"
         owner: Claude

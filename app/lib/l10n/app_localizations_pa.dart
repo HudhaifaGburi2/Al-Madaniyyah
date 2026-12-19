@@ -114,6 +114,14 @@ class L10nPa extends L10n {
   String traceLabel(String name) {
     return 'Trace $name';
   }
+
+  @override
+  String get openBook => 'See the book pages';
+
+  @override
+  String pageLabel(String number) {
+    return 'Page $number';
+  }
 }
 
 /// The translations for Panjabi Punjabi, using the Arabic script (`pa_Arab`).

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../md_theme.dart';
 import '../tokens.dart';
+import 'round_buttons.dart';
 
 class LessonProgress extends StatelessWidget {
   const LessonProgress({super.key, required this.done, required this.total, required this.closeLabel, required this.onClose});
@@ -21,30 +22,7 @@ class LessonProgress extends StatelessWidget {
     final fraction = total <= 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
     return Row(
       children: [
-        Semantics(
-          button: true,
-          label: closeLabel,
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onClose,
-            child: SizedBox.square(
-              dimension: MdSize.tapKid,
-              child: Center(
-                child: Container(
-                  width: MdSize.tapParent,
-                  height: MdSize.tapParent,
-                  decoration: BoxDecoration(
-                    color: c.surfaceRaised,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.lineStrong, width: 2),
-                  ),
-                  child: Icon(Icons.close_rounded, size: MdSize.iconSm, color: c.ink),
-                ),
-              ),
-            ),
-          ),
-        ),
+        MdCloseButton(label: closeLabel, onTap: onClose),
         const SizedBox(width: MdSpace.s3),
         Expanded(
           child: ClipRRect(

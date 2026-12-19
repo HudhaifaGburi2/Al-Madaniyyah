@@ -1,16 +1,22 @@
 # Flutter
 
-The design system ships as a small Flutter kit in the project files (`design-system/flutter-kit`, also as `flutter-kit.zip`). It was built and tested on Flutter 3.50.3 (stable) with Dart 3.14: `flutter analyze` is clean apart from notices that `package:flutter/material.dart` is moving to the new `material_ui` package (still works; migrate when you upgrade), and `flutter test` passes 21 tests, one per launch language plus digits.
+The design system shipped as a small Flutter kit (`flutter-kit.zip` here). In this repo the kit has grown into the app at `app/`, which is where the code below now lives; the zip is the original kit. It was built and tested on Flutter 3.50.3 (stable) with Dart 3.14: `flutter analyze` is clean apart from notices that `package:flutter/material.dart` is moving to the new `material_ui` package (still works; migrate when you upgrade), and `flutter test` passes 21 tests, one per launch language plus digits.
 
 ## Files
 
 | File | What it gives you |
 |---|---|
-| `lib/design/tokens.dart` | `MdColorTokens.light/.dark`, `MdSpace`, `MdRadius`, `MdSize`, `MdMotion`, `MdFonts`. Same names and values as the tokens here. |
+| `lib/design/tokens.dart` | `MdColorTokens.light/.dark`, `MdSpace`, `MdRadius`, `MdShadow`, `MdSize`, `MdMotion`, `MdFonts`. Same names and values as the tokens here. |
 | `lib/design/md_theme.dart` | `buildMdTheme(brightness:, locale:)` → `ThemeData` with the colour scheme, text theme, buttons, cards, inputs; `MdTheme` ThemeExtension (`MdTheme.of(context).colors.gold`, `.text.label`); `MdQaidaStyle` for lesson glyphs. |
 | `lib/design/locales.dart` | `mdLocales` (the 20 languages: own name, direction, script, font, digits, fallback), `mdLocaleFor()`, `mdDigits()`. |
 | `lib/design/fallback_localizations.dart` | `mdFallbackDelegates`: right direction and system strings for ckb, sd, ha, so, ps, pa-Arab. |
 | `lib/design/components/md_components.dart` | `QaidaText`, `ChunkyButton`, `ChoiceTile`, `MicButton`, `StarRow`, `FeedbackBanner`. |
+| `lib/design/components/letter_card.dart` | `LetterCard`, `PlayButton`. |
+| `lib/design/components/lesson_progress.dart` | `LessonProgress`. |
+| `lib/design/components/map_node.dart` | `MapNode`. |
+| `lib/design/components/trace_pad.dart` | `TracePad` (rules in `lib/lesson/tracing.dart`). |
+| `lib/design/components/book_page.dart` | `BookPageView`, the printed page (see BookPage). |
+| `lib/design/components/round_buttons.dart` | `MdRoundButton`, `MdCloseButton`. |
 | `lib/l10n/*.arb`, `l10n.yaml` | ARB template in English, full Arabic, stubs for the other 18. |
 | `lib/main.dart` | A demo level wiring everything, with a language switcher. |
 | `test/widget_test.dart` | Pumps the app in every locale and checks it lays out in the right direction with no errors. |
