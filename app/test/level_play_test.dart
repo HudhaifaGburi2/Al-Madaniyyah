@@ -10,6 +10,7 @@ import 'package:madaniyyah/content/model.dart';
 import 'package:madaniyyah/content/strokes.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/lesson/levels.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,6 +157,62 @@ void main() {
     }
     expect(store.active.levels, isEmpty);
     expect(store.active.items, isNotEmpty);
+  });
+
+  testWidgets('time asleep in the middle of a level does not count toward the daily limit', (tester) async {
+    await open(tester, syllables);
+    now = now.add(const Duration(minutes: 2));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(const Duration(hours: 3)); // the phone sleeps
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    now = now.add(const Duration(minutes: 1));
+    await tester.pumpWidget(const SizedBox()); // the level closes
+    expect(store.playedToday, const Duration(minutes: 3));
+  });
+
+  testWidgets('a level left open on the table counts at most 15 minutes', (tester) async {
+    await open(tester, syllables);
+    now = now.add(const Duration(hours: 2));
+    await tester.pumpWidget(const SizedBox());
+    expect(store.playedToday, const Duration(minutes: 15));
+  });
+
+  testWidgets('Practise together across pages saves each answer under its own page', (tester) async {
+    final twoPages = ContentLibrary(sections: [
+      Section(id: 'syl', order: 1, titleAr: 'syl', sample: true, source: _src, pages: [
+        BookPage(id: 'p1', number: 1, items: [for (final t in ['بَ', 'بِ', 'بُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
+        BookPage(id: 'p2', number: 2, items: [for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
+      ]),
+    ], strokes: const {});
+    final section = twoPages.sections.single;
+    final picked = [section.pages[0].items[1], section.pages[1].items[2]];
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(mdApp(LevelScreen(
+      level: LevelPlan(id: 'practice', number: 1, sectionId: 'syl', pageId: 'p1', items: picked, itemKeys: const ['syl/p1/i-بِ', 'syl/p2/i-جُ']),
+      section: section,
+      content: twoPages,
+      progress: store,
+      audio: audio,
+      random: Random(7),
+      practice: true,
+    )));
+    await tester.pumpAndSettle();
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty || find.text('Continue').evaluate().isNotEmpty) {
+      if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+        await find_(tester);
+      } else {
+        await tapContinue(tester);
+      }
+      if (find.text('You did it!').evaluate().isNotEmpty) break;
+    }
+    expect(store.active.items.keys.toSet(), {'syl/p1/i-بِ', 'syl/p2/i-جُ'});
+    expect(store.active.levels, isEmpty);
   });
 
   testWidgets('after a few missed strokes, Continue lets the child move past Trace it', (tester) async {

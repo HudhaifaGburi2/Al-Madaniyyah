@@ -50,12 +50,18 @@ class LevelScreen extends StatefulWidget {
   State<LevelScreen> createState() => _LevelScreenState();
 }
 
-class _LevelScreenState extends State<LevelScreen> {
+class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
+  /// The most one level adds to the daily time, for a phone left on the table.
+  static const maxLevelTime = Duration(minutes: 15);
+
   late final Random _random = widget.random ?? Random();
   late final SoundQueue _sound = SoundQueue(widget.audio);
   late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random);
   late final int _fixedCount = _steps.length;
-  late final DateTime _start; // set when the level opens, for the daily time limit
+  // Time in this level for the daily limit, counted only while the app is in
+  // front (tracker C-29): [_since] is null while the phone sleeps.
+  Duration _played = Duration.zero;
+  DateTime? _since;
 
   /// Items due from earlier days and items the child already knows, chosen when
   /// the level opens so the number of steps is known from the start.
@@ -73,7 +79,8 @@ class _LevelScreenState extends State<LevelScreen> {
   @override
   void initState() {
     super.initState();
-    _start = widget.progress.now;
+    _since = widget.progress.now;
+    WidgetsBinding.instance.addObserver(this);
     final level = widget.level;
     final items = widget.progress.active.items;
     final here = {for (final i in level.items) level.keyFor(i)};
@@ -102,8 +109,27 @@ class _LevelScreenState extends State<LevelScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _recordTime();
     _sound.stop();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _since ??= widget.progress.now;
+    } else {
+      _pauseClock();
+      _sound.stop();
+    }
+  }
+
+  void _pauseClock() {
+    final since = _since;
+    if (since == null) return;
+    _played += widget.progress.now.difference(since);
+    _since = null;
   }
 
   /// What the child hears when a step opens: its instruction, then the reciter.
@@ -120,7 +146,8 @@ class _LevelScreenState extends State<LevelScreen> {
   void _recordTime() {
     if (_timeRecorded) return;
     _timeRecorded = true;
-    widget.progress.addPlayTime(widget.progress.now.difference(_start));
+    _pauseClock();
+    widget.progress.addPlayTime(_played > maxLevelTime ? maxLevelTime : _played);
   }
 
   /// A Find it answered right: [firstTry] counts for stars; [mixedWith] is the
