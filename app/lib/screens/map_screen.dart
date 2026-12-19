@@ -1,5 +1,7 @@
 // The child's home: the Qaida as a winding path that climbs from the bottom.
 // Each section is a world; each level is a MapNode (design system: MapNode).
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/lesson_audio.dart';
@@ -101,44 +103,63 @@ class _MapScreenState extends State<MapScreen> {
     final stage = facts.palmStage;
     final grew = _lastStage != null && stage > _lastStage!;
     _lastStage = stage;
+    final practise = _practice().isNotEmpty;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s2, MdSpace.s3, 0),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 64,
-            height: 80,
-            child: FittedBox(
-              child: CompanionPlant(
-                key: MapScreen.palmKey,
-                stage: stage,
-                justGrew: grew,
-                semanticsLabel: t.companionLabel,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StickerBookScreen(facts: _facts()))),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth;
+          return Row(
+            children: [
+              SizedBox(
+                width: 64,
+                height: 80,
+                child: FittedBox(
+                  child: CompanionPlant(
+                    key: MapScreen.palmKey,
+                    stage: stage,
+                    justGrew: grew,
+                    semanticsLabel: t.companionLabel,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StickerBookScreen(facts: _facts()))),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: MdSpace.s3),
-          StreakChip(
-            days: facts.streak.count,
-            shieldAvailable: facts.streak.shieldReady,
-            practisedToday: facts.streak.practisedToday,
-            onTap: () => showWeekSheet(context, _facts().streak),
-          ),
-          const Spacer(),
-          // The child's own practice: there only when something is due today.
-          if (_practice().isNotEmpty) ...[
-            MdRoundButton(key: MapScreen.practiseKey, icon: Icons.replay_rounded, label: t.practiseAlone, onTap: _practise),
-            const SizedBox(width: MdSpace.s2),
-          ],
-          IconButton(
-            key: MapScreen.parentKey,
-            tooltip: t.parentAreaButton,
-            constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
-            icon: Icon(Icons.lock_rounded, color: MdTheme.of(context).colors.inkMuted),
-            onPressed: _openParent,
-          ),
-        ],
+              const SizedBox(width: MdSpace.s3),
+              // At large text with a long streak and Practise showing, the chip
+              // shrinks to the room left rather than pushing the row off screen.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: max(0, width - 64 - MdSpace.s3 - (practise ? MdSize.tapKid + MdSpace.s2 : 0) - MdSize.tapParent),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StreakChip(
+                    days: facts.streak.count,
+                    shieldAvailable: facts.streak.shieldReady,
+                    practisedToday: facts.streak.practisedToday,
+                    onTap: () => showWeekSheet(context, _facts().streak),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              // The child's own practice: there only when something is due today. Sky
+              // with an ear, since practice is listen and find; the replay arrow means
+              // try again (C-47).
+              if (practise) ...[
+                MdRoundButton(key: MapScreen.practiseKey, icon: Icons.hearing_rounded, label: t.practiseAlone, onTap: _practise),
+                const SizedBox(width: MdSpace.s2),
+              ],
+              IconButton(
+                key: MapScreen.parentKey,
+                tooltip: t.parentAreaButton,
+                constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
+                icon: Icon(Icons.lock_rounded, color: MdTheme.of(context).colors.inkMuted),
+                onPressed: _openParent,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

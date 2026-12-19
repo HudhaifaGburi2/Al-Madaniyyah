@@ -52,15 +52,28 @@ class TraceStep extends LessonStep {
 String itemKey(String sectionId, String pageId, Item item) => '$sectionId/$pageId/${item.id}';
 
 /// Listen and Find it for each item, then Trace it for the letters. The review
-/// round comes after these, from [buildReview].
-List<LessonStep> buildSteps(LevelPlan level, Section section, Map<String, LetterStrokes> strokes, Random random) {
+/// round comes after these, from [buildReview]. [mixedWith] is as in [buildReview]:
+/// an item the child mixed up before is offered beside its mix-up.
+List<LessonStep> buildSteps(
+  LevelPlan level,
+  Section section,
+  Map<String, LetterStrokes> strokes,
+  Random random, {
+  Map<String, String> mixedWith = const {},
+}) {
   String key(Item i) => level.keyFor(i);
   final page = _pageOf(section, level.pageId);
   final steps = <LessonStep>[];
   for (final item in level.items) {
     steps
       ..add(ListenStep(item, key: key(item)))
-      ..add(FindStep(item, _choicesFor(item, [level.items, page.items, section.items], random), key: key(item)));
+      ..add(
+        FindStep(
+          item,
+          _choicesFor(item, [level.items, page.items, section.items], random, mixedWith: mixedWith[key(item)]),
+          key: key(item),
+        ),
+      );
   }
   for (final item in level.items) {
     final s = item.kind == ItemKind.letter ? strokes[item.text] : null;

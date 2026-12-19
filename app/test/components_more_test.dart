@@ -11,6 +11,7 @@ import 'package:madaniyyah/design/components/language_picker.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
 import 'package:madaniyyah/design/components/parent_progress.dart';
+import 'package:madaniyyah/design/components/round_buttons.dart';
 import 'package:madaniyyah/design/components/streak_chip.dart';
 import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/design/tokens.dart';
@@ -277,5 +278,28 @@ void main() {
         expect(find.text(lookupL10n(locale).progressRowMixed('Ḥa', 'ه')), findsOneWidget);
       });
     }
+  });
+
+  group('MdRoundButton', () {
+    // The play, book and Practise buttons: a keyboard or a switch must reach
+    // and press them too.
+    testWidgets('takes the keyboard focus, and Enter or Space presses it', (tester) async {
+      var pressed = 0;
+      await pumpMd(tester, MdRoundButton(icon: Icons.hearing_rounded, label: 'Practise', onTap: () => pressed++));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      expect(
+        find.descendant(of: find.byType(MdRoundButton), matching: find.byWidget(focused!.widget)),
+        findsOneWidget,
+        reason: 'Tab must land on the button',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(pressed, 2);
+    });
   });
 }

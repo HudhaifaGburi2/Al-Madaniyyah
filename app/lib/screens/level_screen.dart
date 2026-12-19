@@ -59,7 +59,10 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   late final int _seed;
   late final Random _random;
   late final SoundQueue _sound = SoundQueue(widget.audio);
-  late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random);
+  late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random, mixedWith: _mixedWith);
+
+  /// By item key, what the child last picked instead of it (P1-22).
+  Map<String, String> get _mixedWith => {for (final MapEntry(:key, :value) in widget.progress.active.items.entries) key: ?value.mixedWith};
   late final int _fixedCount = _steps.length;
   // Time in this level for the daily limit, counted only while the app is in
   // front (tracker C-29): [_since] is null while the phone sleeps.
@@ -134,7 +137,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
       missedHere: _missedHere,
       due: _due,
       known: _known,
-      mixedWith: {for (final MapEntry(:key, :value) in widget.progress.active.items.entries) key: ?value.mixedWith},
+      mixedWith: _mixedWith,
       count: _reviewTotal,
       random: _random,
     ),
