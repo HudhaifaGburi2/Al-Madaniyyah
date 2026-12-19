@@ -172,6 +172,9 @@ def summarise(rows: list[Row], skipped: list[str], limits: Limits) -> dict:
     if measurable and len(repeated) > limits.max_repeated_rejections:
         reasons.append(f"{len(repeated)} child-item pair(s) with a correct reading rejected twice or more "
                        f"(limit {limits.max_repeated_rejections})")
+    if skipped:
+        reasons.append(f"{len(skipped)} labelled clip(s) could not be checked: fix them, or take their rows "
+                       "out of the labels file on purpose")
 
     return {
         "clips": n, "children": len({r.child for r in rows}), "items": len(items), "skipped": skipped,
@@ -254,7 +257,7 @@ def print_children(s: dict, out=print) -> None:  # type: ignore[no-untyped-def]
                f"(max {_pct(lim['max_wrong_called_right'])}); "
                + (f"right repeatedly rejected {len(d['right_repeatedly_rejected'])} (max {lim['max_repeated_rejections']}); "
                   if d["repeat_pairs_measurable"] else "right repeatedly rejected NOT MEASURED; ")
-               + f"{s['clips']} clips")
+               + f"{s['clips']} clips" + (f", {len(s['skipped'])} skipped" if s["skipped"] else ""))
     if s["passed"]:
         out(f"GATE-0: PASS  {summary}")
     else:
@@ -355,6 +358,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     try:
+        if args.json:  # before the run, so a bad path fails at once, not after it
+            args.json.parent.mkdir(parents=True, exist_ok=True)
         config = config_mod.load(args.config)
         refs = refs_mod.load(args.refs, config.clip.sample_rate)
         if len(refs) == 0:
@@ -377,7 +382,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 2
     if args.json:
-        args.json.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+        try:
+            args.json.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+        except OSError as e:
+            print(f"error: could not write {args.json}: {e.strerror}", file=sys.stderr)
+            return 2
     return code
 
 

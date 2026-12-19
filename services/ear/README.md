@@ -27,8 +27,10 @@ Python 3.11, with [uv](https://docs.astral.sh/uv/) or plain pip:
 
 ```sh
 cd services/ear
-uv venv .venv && uv pip install --python .venv/bin/python --require-hashes -r requirements-dev.txt
-.venv/bin/python -m pytest -q                 # 128 tests, about a minute
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python --require-hashes -r requirements.txt -r requirements-dev.txt
+# or: python3.11 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+.venv/bin/python -m pytest -q                 # 130 tests, about a minute
 EAR_REFS_DIR=refs .venv/bin/python -m ear     # serves on http://0.0.0.0:8080
 ```
 
@@ -260,9 +262,12 @@ name, and the spread of DTW distances. The distance spread helps place
 - **Record with the app's own recorder**: the same phone microphones, settings and
   16 kHz mono WAV as Say it will use. A clip recorded some other way measures
   something else.
-- Ask each child to read every test item **twice**. The second attempt is the only
-  way to measure F-1's "keeps rejecting a correct one". Without it, the report says
-  `NOT MEASURED` and does not pretend.
+- Ask each child to read every test item **twice**, or at least a good share of the
+  items. The second attempt is the only way to measure F-1's "keeps rejecting a
+  correct one". This doubles IN-05's "50 items each", so agree it with Hg. Without
+  repeats, the report and its result line say `NOT MEASURED`. A PASS can then still be
+  printed, because G-09 itself asks only for agreement, but it has not checked that
+  half of F-1.
 - The teacher (IN-04) labels every clip **without seeing the ear's answer**:
   `right`, `close` (nearly), `wrong` (another sound) or `couldnt_hear`.
 - Fill in `eval/labels-template.csv`: one row per clip with `clip, section, item,
@@ -317,8 +322,11 @@ The exit code is 0 for PASS, 1 for FAIL and 2 for bad input. The default bar is:
 
 - agreement ≥ 90%;
 - wrong called right ≤ 1% of the teacher's wrong clips (with at least 20 such clips);
-- no child and item with a correct reading rejected twice;
-- at least 500 clips, which is half of IN-05's 20 children × 50 items.
+- no child and item with a correct reading rejected twice (when measurable);
+- at least 500 clips, which is half of IN-05's 20 children × 50 items;
+- every labelled clip checked. A clip that cannot be read (missing, not a 16 kHz mono
+  WAV, or an item with no reference clips) is listed and fails the gate, so that it is
+  never quietly left out. Fix it, or take its row out of the labels file on purpose.
 
 Each limit is a command-line option. Change one only on purpose, and write down why.
 The "about 90%" in G-09 is the tracker's; the other limits are this harness's reading
@@ -359,6 +367,7 @@ candidate-models.md pretrained models to try, with licences and sizes
 
 Dependencies are pinned with hashes: `requirements.txt` for the service and
 `requirements-dev.txt` for the tests, compiled from the `.in` files with
-`uv pip compile --generate-hashes`. Every runtime dependency is MIT, BSD, Apache-2.0
-or PSF licensed. The only test-only dependency outside those is certifi, which is
-MPL-2.0.
+`uv pip compile --generate-hashes`. Every runtime dependency has a permissive
+licence: MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0. numpy's licence expression also
+covers bundled parts under 0BSD, Zlib and CC0-1.0. The only test-only dependency
+outside these is certifi, which is MPL-2.0.

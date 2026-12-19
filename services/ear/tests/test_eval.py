@@ -160,10 +160,20 @@ def test_children_filter_and_skipped_clips(refs_dir, tmp_path, capsys):
         csv.writer(f).writerows([["missing.wav", "letters", "ba", "c01", "right"],
                                  ["c01-ba-0.wav", "letters", "nosuch", "c01", "right"]])
     out_json = tmp_path / "r.json"
-    main(["children", "--labels", str(labels), "--refs", str(refs_dir), "--children", "c01",
-          "--min-clips", "1", "--json", str(out_json)])
+    code = main(["children", "--labels", str(labels), "--refs", str(refs_dir), "--children", "c01",
+                 "--min-clips", "1", "--json", str(out_json)])
     s = json.loads(out_json.read_text())
     assert s["children"] == 1 and s["clips"] == 22 and len(s["skipped"]) == 2
+    # A clip that could not be checked is never quietly left out of a pass.
+    assert code == 1 and any("2 labelled clip(s) could not be checked" in r for r in s["fail_reasons"])
+    line = [x for x in capsys.readouterr().out.splitlines() if x.startswith("GATE-0: ")][0]
+    assert line.endswith("22 clips, 2 skipped")
+
+
+def test_json_report_folder_is_created(refs_dir, tmp_path, capsys):
+    out_json = tmp_path / "reports" / "nested" / "rec.json"
+    assert main(["reciters", "--refs", str(refs_dir), "--impostors", "1", "--json", str(out_json)]) == 0
+    assert json.loads(out_json.read_text())["own_clips"] == 21
 
 
 def test_bad_labels_are_an_input_error(refs_dir, tmp_path, capsys):
