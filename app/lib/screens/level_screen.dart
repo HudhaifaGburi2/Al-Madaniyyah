@@ -77,6 +77,9 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   bool _timeRecorded = false;
   int? _stars;
 
+  /// Set once the level is saved as done (see [_finish]).
+  int? _finalStars;
+
   int get _total => _fixedCount + _reviewTotal;
 
   @override
@@ -135,8 +138,8 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   );
 
   /// Keeps where the child is, so the level resumes here within a day.
-  void _saveResume() {
-    if (widget.practice || _stars != null) return;
+  void _saveResume({bool notify = true}) {
+    if (widget.practice || _finalStars != null) return;
     final index = _index + (_answered ? 1 : 0);
     if (index == 0 || index >= _total) return;
     widget.progress.saveResume(
@@ -149,14 +152,17 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
         due: [for (final p in _due) itemKey(p.section.id, p.page.id, p.item)],
         known: [for (final p in _known) itemKey(p.section.id, p.page.id, p.item)],
       ),
+      notify: notify,
     );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _saveResume();
-    _recordTime();
+    // Leaving by Stop has saved already; any other way out saves here, quietly,
+    // since nothing may be rebuilt while the screen is taken down.
+    _saveResume(notify: false);
+    _recordTime(notify: false);
     _sound.stop();
     super.dispose();
   }
@@ -190,11 +196,11 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     },
   ];
 
-  void _recordTime() {
+  void _recordTime({bool notify = true}) {
     if (_timeRecorded) return;
     _timeRecorded = true;
     _pauseClock();
-    widget.progress.addPlayTime(_played > maxLevelTime ? maxLevelTime : _played);
+    widget.progress.addPlayTime(_played > maxLevelTime ? maxLevelTime : _played, notify: notify);
   }
 
   /// A Find it answered right: [firstTry] counts for stars; [mixedWith] is the
@@ -214,6 +220,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
 
   Future<void> _celebrate() async {
     setState(() => _answered = true);
+    if (_index + 1 >= _total) _finish(); // the last answer finishes the level, before Continue
     await _sound.play([Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
   }
 
@@ -229,15 +236,24 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
       _sound.play(_introFor(_steps[_index], startsReview: startsReview));
       return;
     }
-    final checked = _steps.where((s) => s.isChecked).length;
-    final stars = starsFor(firstTryRight: _firstTryRight, checked: checked);
+    final stars = _finish();
     _recordTime();
+    _sound.play([Sound.effect(SoundEffect.stars), Sound.prompt('levelDone')]);
+    setState(() => _stars = stars);
+  }
+
+  /// Saves the level as done, once: when its last step is answered, or when a
+  /// skipped last Trace it moves on. The end screen comes with Continue.
+  int _finish() {
+    final done = _finalStars;
+    if (done != null) return done;
+    final checked = _steps.where((s) => s.isChecked).length;
+    final stars = _finalStars = starsFor(firstTryRight: _firstTryRight, checked: checked);
     if (!widget.practice) {
       widget.progress.clearResume(widget.level.id);
       widget.progress.recordLevel(widget.level.id, stars);
     }
-    _sound.play([Sound.effect(SoundEffect.stars), Sound.prompt('levelDone')]);
-    setState(() => _stars = stars);
+    return stars;
   }
 
   Future<void> _confirmClose() async {
@@ -265,6 +281,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
       ),
     );
     if (stop == true && mounted) {
+      _saveResume();
       _recordTime();
       Navigator.of(context).pop();
     }

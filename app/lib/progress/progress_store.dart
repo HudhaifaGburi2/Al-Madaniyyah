@@ -420,9 +420,11 @@ class ProgressStore extends ChangeNotifier {
   /// How long a level stopped part-way is kept.
   static const resumeWindow = Duration(hours: 24);
 
-  void saveResume(String levelId, LevelResume r) {
+  /// [notify] false saves without telling listeners: for a screen saving as it
+  /// is disposed, when nothing may be rebuilt.
+  void saveResume(String levelId, LevelResume r, {bool notify = true}) {
     _active.resume[levelId] = (level: r, savedAt: now);
-    _changed();
+    notify ? _changed() : _save();
   }
 
   /// Where the active child stopped in [levelId], if within [resumeWindow].
@@ -439,9 +441,9 @@ class ProgressStore extends ChangeNotifier {
     if (_active.resume.remove(levelId) != null) _changed();
   }
 
-  void addPlayTime(Duration d) {
+  void addPlayTime(Duration d, {bool notify = true}) {
     _active.playSeconds.update(today, (s) => s + d.inSeconds, ifAbsent: () => d.inSeconds);
-    _changed();
+    notify ? _changed() : _save();
   }
 
   Duration get playedToday => Duration(seconds: _active.playSeconds[today] ?? 0);
