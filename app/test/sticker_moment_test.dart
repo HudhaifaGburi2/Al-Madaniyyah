@@ -56,6 +56,8 @@ void main() {
     expect(find.text(t.stickerNew), findsOneWidget);
     expect(tester.widget<BadgeSticker>(find.byType(BadgeSticker)).earned, isTrue);
     expect(audio.log, contains('effect:stars'), reason: 'a chime');
+    expect(audio.log.lastIndexOf('stop'), lessThan(audio.log.lastIndexOf('effect:stars')),
+        reason: 'the level leaving must not stop the chime: nothing stops after it plays');
 
     await tester.tap(find.text(t.actionPutInBook));
     await tester.pumpAndSettle();

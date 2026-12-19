@@ -154,6 +154,7 @@ void main() {
       expect(find.byType(StarRow), findsNothing);
       // The first level earns the first sticker: its moment, then the map.
       expect(tester.widget<StickerMomentScreen>(find.byType(StickerMomentScreen)).sticker, Sticker.firstLevel);
+      expect(audio.log.lastIndexOf('stop'), lessThan(audio.log.lastIndexOf('effect:stars')), reason: 'the leaving level never cuts the chime');
       await tester.tap(find.text(t.actionPutInBook));
       await tester.pumpAndSettle();
       final two = mdDigits(2, mdLocaleFor(locale));

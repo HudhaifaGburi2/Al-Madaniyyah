@@ -138,12 +138,14 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _open(Section section, LevelPlan level) async {
     if (_restTime) return _showRest();
     final before = earnedStickers(_facts());
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            LevelScreen(level: level, section: section, content: widget.content, progress: widget.progress, audio: widget.audio),
-      ),
+    final route = MaterialPageRoute<void>(
+      builder: (_) => LevelScreen(level: level, section: section, content: widget.content, progress: widget.progress, audio: widget.audio),
     );
+    await Navigator.of(context).push(route);
+    // The level stops its sound as it is taken down; wait until it is gone, so
+    // that stop cannot cut the sticker's chime.
+    await route.completed;
+    await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     // A sticker earned in this level gets its moment, once; never more than one
     // per level (BadgeSticker README). Any others are already in the book.
