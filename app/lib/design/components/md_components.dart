@@ -97,51 +97,64 @@ class _ChunkyButtonState extends State<ChunkyButton> {
       button: true,
       enabled: enabled,
       label: widget.label,
-      child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: enabled
-            ? (_) {
-                setState(() => _down = false);
-                HapticFeedback.lightImpact();
-                MdButtonSound.maybeOf(context)?.call();
-                widget.onPressed!();
-              }
-            : null,
-        child: AnimatedContainer(
-          duration: MdMotion.of(context, MdMotion.tap),
-          constraints: const BoxConstraints(minHeight: MdSize.tapKid + MdSize.pressDepth),
-          width: widget.expand ? double.infinity : null,
-          margin: EdgeInsets.only(top: MdSize.pressDepth - depth),
-          decoration: BoxDecoration(color: enabled ? edge : c.locked, borderRadius: MdRadius.rLg),
-          padding: EdgeInsets.only(bottom: depth),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: MdSize.tapKid),
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
-            decoration: BoxDecoration(color: enabled ? fill : c.locked, borderRadius: MdRadius.rLg),
-            child: Row(
-              mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (widget.icon != null) ...[
-                  Icon(widget.icon, size: MdSize.iconMd, color: enabled ? onFill : c.lockedInk),
-                  const SizedBox(width: MdSpace.s3),
-                ],
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: md.text.label.copyWith(color: enabled ? onFill : c.lockedInk),
+      // Focusable, and Enter or Space presses it, for a keyboard or a switch.
+      child: FocusableActionDetector(
+        enabled: enabled,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _press()),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _press()),
+        },
+        child: GestureDetector(
+          onTapDown: enabled ? (_) => setState(() => _down = true) : null,
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: enabled
+              ? (_) {
+                  setState(() => _down = false);
+                  _press();
+                }
+              : null,
+          child: AnimatedContainer(
+            duration: MdMotion.of(context, MdMotion.tap),
+            constraints: const BoxConstraints(minHeight: MdSize.tapKid + MdSize.pressDepth),
+            width: widget.expand ? double.infinity : null,
+            margin: EdgeInsets.only(top: MdSize.pressDepth - depth),
+            decoration: BoxDecoration(color: enabled ? edge : c.locked, borderRadius: MdRadius.rLg),
+            padding: EdgeInsets.only(bottom: depth),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: MdSize.tapKid),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
+              decoration: BoxDecoration(color: enabled ? fill : c.locked, borderRadius: MdRadius.rLg),
+              child: Row(
+                mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: MdSize.iconMd, color: enabled ? onFill : c.lockedInk),
+                    const SizedBox(width: MdSpace.s3),
+                  ],
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: md.text.label.copyWith(color: enabled ? onFill : c.lockedInk),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Release: a light vibration, the app's soft tap, then the action.
+  void _press() {
+    HapticFeedback.lightImpact();
+    MdButtonSound.maybeOf(context)?.call();
+    widget.onPressed?.call();
   }
 }
 
@@ -149,11 +162,16 @@ enum ChoiceState { idle, selected, correct, tryAgain, disabled }
 
 /// "Find it": one Qaida item the child taps among 3 or 4.
 class ChoiceTile extends StatelessWidget {
-  const ChoiceTile({super.key, required this.glyph, required this.state, required this.onTap, this.semanticsLabel});
+  const ChoiceTile({super.key, required this.glyph, required this.state, required this.onTap, this.semanticsLabel, this.tryAgainLabel});
   final String glyph;
   final ChoiceState state;
   final VoidCallback? onTap;
   final String? semanticsLabel;
+
+  /// What screen readers hear when this tile turns try-again (ARB
+  /// feedbackTryAgain): the tile is then a live region, so a child who cannot
+  /// see the coral tile still hears it.
+  final String? tryAgainLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -166,9 +184,13 @@ class ChoiceTile extends StatelessWidget {
       ChoiceState.tryAgain => (c.coralSoft, c.coralInk, c.ink, Icons.replay_rounded),
       ChoiceState.disabled => (c.surfaceSunken, c.line, c.inkMuted, null),
     };
+    final tryAgain = state == ChoiceState.tryAgain;
     return Semantics(
+      container: true,
       button: true,
       selected: state == ChoiceState.selected,
+      liveRegion: tryAgain,
+      value: tryAgain ? tryAgainLabel : null,
       label: semanticsLabel ?? glyph,
       child: InkWell(
         onTap: state == ChoiceState.disabled ? null : onTap,
@@ -346,7 +368,9 @@ class FeedbackBanner extends StatelessWidget {
       FeedbackKind.tryAgain => (c.coralSoft, c.coralInk, Icons.replay_circle_filled_rounded, ChunkyTone.sky),
       FeedbackKind.couldntHear => (c.goldSoft, c.goldInk, Icons.hearing_rounded, ChunkyTone.sky),
     };
+    // Its own node, so the live region announces the message as it appears.
     return Semantics(
+      container: true,
       liveRegion: true,
       child: Container(
         padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s5, MdSpace.s5, MdSpace.s5, MdSpace.s6),

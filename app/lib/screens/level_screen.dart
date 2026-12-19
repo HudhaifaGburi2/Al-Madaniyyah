@@ -473,7 +473,13 @@ class _FindViewState extends State<_FindView> {
               PulseOnce(
                 // After 2 misses the right tile gently pulses.
                 active: !_solved && _misses >= 2 && c.id == target.id,
-                child: ChoiceTile(glyph: c.text, state: stateOf(c), semanticsLabel: c.nameFor(locale), onTap: () => _tap(c)),
+                child: ChoiceTile(
+                  glyph: c.text,
+                  state: stateOf(c),
+                  semanticsLabel: c.nameFor(locale),
+                  tryAgainLabel: t.feedbackTryAgain,
+                  onTap: () => _tap(c),
+                ),
               ),
           ],
         ),

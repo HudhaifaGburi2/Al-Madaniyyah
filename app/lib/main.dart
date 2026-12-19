@@ -10,6 +10,7 @@ import 'audio/lesson_audio.dart';
 import 'content/library.dart';
 import 'design/components/md_components.dart';
 import 'design/fallback_localizations.dart';
+import 'design/focus_ring.dart';
 import 'design/locales.dart';
 import 'design/md_theme.dart';
 import 'l10n/app_localizations.dart';
@@ -89,7 +90,7 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> {
           // The phone's text size is honoured up to 1.5x; layouts wrap above
           // that rather than clip (design system README).
           builder: (context, child) {
-            final scaled = MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!);
+            final scaled = MdFocusRingLayer(child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!));
             final tap = widget.onButtonRelease;
             return tap == null ? scaled : MdButtonSound(onRelease: tap, child: scaled);
           },

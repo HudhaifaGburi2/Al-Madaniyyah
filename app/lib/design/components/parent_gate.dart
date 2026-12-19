@@ -6,6 +6,7 @@
 // for 5 minutes is the screen's job (tracker P1-10).
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -68,6 +69,13 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
     }
   }
 
+  KeyEventResult _holdKey(FocusNode node, KeyEvent e) {
+    if (e.logicalKey != LogicalKeyboardKey.space && e.logicalKey != LogicalKeyboardKey.enter) return KeyEventResult.ignored;
+    if (e is KeyDownEvent) _hold.forward(from: 0);
+    if (e is KeyUpEvent && !_hold.isCompleted) _hold.reset();
+    return KeyEventResult.handled;
+  }
+
   @override
   void dispose() {
     _hold.dispose();
@@ -90,23 +98,30 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
               children: [
                 Text(t.parentGateHint, style: md.text.body, textAlign: TextAlign.center),
                 const SizedBox(height: MdSpace.s4),
-                Listener(
-                  key: ParentGate.keyButton,
-                  onPointerDown: (_) => _hold.forward(from: 0),
-                  onPointerUp: (_) => _hold.isCompleted ? null : _hold.reset(),
-                  onPointerCancel: (_) => _hold.isCompleted ? null : _hold.reset(),
-                  child: Semantics(
-                    button: true,
-                    label: t.parentGateHint,
-                    excludeSemantics: true,
-                    child: AnimatedBuilder(
-                      animation: _hold,
-                      builder: (context, _) => CustomPaint(
-                        size: const Size.square(120),
-                        painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
-                        child: SizedBox.square(
-                          dimension: 120,
-                          child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink),
+                // A finger holds it; a keyboard holds Space or Enter for the same
+                // 3 seconds; switch access and screen readers use their own long
+                // press. The sum that follows is the real lock in every case.
+                Focus(
+                  onKeyEvent: _holdKey,
+                  child: Listener(
+                    key: ParentGate.keyButton,
+                    onPointerDown: (_) => _hold.forward(from: 0),
+                    onPointerUp: (_) => _hold.isCompleted ? null : _hold.reset(),
+                    onPointerCancel: (_) => _hold.isCompleted ? null : _hold.reset(),
+                    child: Semantics(
+                      button: true,
+                      label: t.parentGateHint,
+                      onLongPress: () => _hold.value = 1,
+                      excludeSemantics: true,
+                      child: AnimatedBuilder(
+                        animation: _hold,
+                        builder: (context, _) => CustomPaint(
+                          size: const Size.square(120),
+                          painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
+                          child: SizedBox.square(
+                            dimension: 120,
+                            child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink),
+                          ),
                         ),
                       ),
                     ),
