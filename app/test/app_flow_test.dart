@@ -57,6 +57,10 @@ Future<void> traceLetter(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+
+/// A family that has already picked its language (first run is tested in first_run_test.dart).
+const pastFirstRun = AppSettings(firstRunDone: true);
+
 void main() {
   setUpAll(() async {
     await loadMdFonts();
@@ -74,7 +78,7 @@ void main() {
     final t = lookupL10n(locale);
 
     testWidgets('the map opens on world 1 with level 1 glowing and level 2 locked ($locale)', (tester) async {
-      await pumpApp(tester, locale, ProgressStore.memory());
+      await pumpApp(tester, locale, ProgressStore.memory(settings: pastFirstRun));
       expect(find.text(t.worldTitle('1')), findsOneWidget);
       expect(find.text(t.sampleContent), findsOneWidget);
       expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
@@ -83,7 +87,7 @@ void main() {
     });
 
     testWidgets('a child plays level 1 from Listen to stars and comes back to the map ($locale)', (tester) async {
-      final progress = ProgressStore.memory();
+      final progress = ProgressStore.memory(settings: pastFirstRun);
       final audio = await pumpApp(tester, locale, progress);
       await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
       await tester.pumpAndSettle();
@@ -154,7 +158,7 @@ void main() {
 
   testWidgets('tapping a locked level says to finish the glowing one first', (tester) async {
     final t = lookupL10n(const Locale('en'));
-    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory(settings: pastFirstRun));
     await tester.tap(find.bySemanticsLabel(t.levelLockedLabel('2')));
     await tester.pumpAndSettle();
     expect(audio.prompts, ['mapLocked']);
@@ -163,7 +167,7 @@ void main() {
 
   testWidgets('closing a level asks first, and Stop goes back with nothing recorded', (tester) async {
     final t = lookupL10n(const Locale('en'));
-    final progress = ProgressStore.memory();
+    final progress = ProgressStore.memory(settings: pastFirstRun);
     await pumpApp(tester, const Locale('en'), progress);
     await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
     await tester.pumpAndSettle();
@@ -186,7 +190,7 @@ void main() {
 
   testWidgets('on iPhone the edge swipe cannot leave a level mid-way', (tester) async {
     final t = lookupL10n(const Locale('en'));
-    await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    await pumpApp(tester, const Locale('en'), ProgressStore.memory(settings: pastFirstRun));
     await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
     await tester.pumpAndSettle();
     final g = await tester.startGesture(const Offset(5, 400));
@@ -206,7 +210,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final audio = RecordingAudio();
-    await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: ProgressStore.memory(), initialLocale: const Locale('en')));
+    await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: ProgressStore.memory(settings: pastFirstRun), initialLocale: const Locale('en')));
     await tester.pumpAndSettle();
     final first = find.bySemanticsLabel(t.levelLabel('1'));
     await tester.ensureVisible(first);
@@ -240,7 +244,7 @@ void main() {
       sections: [content.sections.single, Section.fromJson({...raw, 'id': 'second-world', 'order': 2})],
       strokes: content.strokes,
     );
-    final progress = ProgressStore.memory();
+    final progress = ProgressStore.memory(settings: pastFirstRun);
     for (final l in two.levelsFor('sample-letters')) {
       progress.recordLevel(l.id, 3);
     }
@@ -265,7 +269,7 @@ void main() {
           level: content.levelsFor(section.id).first,
           section: section,
           content: content,
-          progress: ProgressStore.memory(),
+          progress: ProgressStore.memory(settings: pastFirstRun),
           audio: const SilentLessonAudio(),
           random: Random(7),
         ),
@@ -292,7 +296,7 @@ void main() {
     // Happens after a content update: level 1 now holds new letters, level 2 did not change.
     final t = lookupL10n(const Locale('en'));
     final levels = content.levelsFor('sample-letters');
-    await pumpApp(tester, const Locale('en'), ProgressStore.memory()..recordLevel(levels[1].id, 3));
+    await pumpApp(tester, const Locale('en'), ProgressStore.memory(settings: pastFirstRun)..recordLevel(levels[1].id, 3));
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget, reason: 'the first unfinished level glows');
     expect(find.bySemanticsLabel(t.levelDoneLabel('2', '3', '3')), findsOneWidget);
     expect(find.bySemanticsLabel(t.levelLockedLabel('3')), findsOneWidget);
@@ -300,7 +304,7 @@ void main() {
 
   testWidgets('the system back gesture mid-level asks first too, and a second back just closes the question', (tester) async {
     final t = lookupL10n(const Locale('en'));
-    final progress = ProgressStore.memory();
+    final progress = ProgressStore.memory(settings: pastFirstRun);
     await pumpApp(tester, const Locale('en'), progress);
     await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
     await tester.pumpAndSettle();
@@ -325,7 +329,7 @@ void main() {
 
   testWidgets('the book pages open from the world band, in book order, and a tapped item plays', (tester) async {
     final t = lookupL10n(const Locale('en'));
-    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory(settings: pastFirstRun));
     await tester.ensureVisible(find.bySemanticsLabel(t.openBook));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(t.openBook));

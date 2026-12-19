@@ -190,4 +190,268 @@ class L10nAr extends L10n {
   @override
   String get noRecordingsNote =>
       'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
+
+  @override
+  String get chooseLanguage => 'اختر اللغة';
+
+  @override
+  String get actionStart => 'ابدأ';
+
+  @override
+  String get parentAreaButton => 'للكبار';
+
+  @override
+  String get stickerBook => 'دفتر الملصقات';
+
+  @override
+  String stickerCount(String earned, String total) {
+    return '$earned من $total';
+  }
+
+  @override
+  String get restTitle => 'وقت الراحة';
+
+  @override
+  String get restBody => 'عُد غدًا لتنمو نخلتك.';
+
+  @override
+  String get actionAskGrownUp => 'اسأل أحد الكبار';
+
+  @override
+  String get reviewTime => 'لنراجع معًا';
+
+  @override
+  String streakDayPlayed(String day) {
+    return '$day: تمرّن';
+  }
+
+  @override
+  String streakDayShielded(String day) {
+    return '$day: حفظه الدرع';
+  }
+
+  @override
+  String streakDayNotPlayed(String day) {
+    return '$day: لم يتمرّن';
+  }
+
+  @override
+  String streakDayToday(String day) {
+    return '$day: اليوم';
+  }
+
+  @override
+  String get streakShieldUsed => 'استُخدم درع هذا الأسبوع';
+
+  @override
+  String streakTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم متتالٍ',
+      many: '$count يومًا متتاليًا',
+      few: '$count أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم واحد متتالٍ',
+      zero: 'لا سلسلة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeFirstLevel => 'أول مستوى';
+
+  @override
+  String get badgeFirstWorld => 'درس كامل';
+
+  @override
+  String get badgeAllLetters => 'كل الحروف';
+
+  @override
+  String get badgeThreeStarsTen => 'جامع النجوم';
+
+  @override
+  String get badgeWholeBook => 'الكتاب كله';
+
+  @override
+  String get badgeFirstWord => 'أول كلمة';
+
+  @override
+  String get badgeMastered10 => 'مستكشف الأصوات';
+
+  @override
+  String get badgeMastered50 => 'متقن الأصوات';
+
+  @override
+  String get badgeMixupFixed => 'تصحيح الخلط';
+
+  @override
+  String get badgeTraced10 => 'يد ماهرة';
+
+  @override
+  String get badgeStreak3 => 'ثلاثة أيام';
+
+  @override
+  String get badgeStreak7 => 'أسبوع كامل';
+
+  @override
+  String get badgeStreak30 => 'شهر كامل';
+
+  @override
+  String get badgeShieldSaved => 'حفظها الدرع';
+
+  @override
+  String get badgeDays10 => 'عشرة أيام من التمرّن';
+
+  @override
+  String get parentTitle => 'ركن الوالدين';
+
+  @override
+  String get childrenTitle => 'الأطفال';
+
+  @override
+  String get addChild => 'إضافة طفل';
+
+  @override
+  String editChild(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String get nicknameLabel => 'اسم مستعار';
+
+  @override
+  String get nicknameHint => 'استخدم اسمًا مستعارًا، لا الاسم الحقيقي';
+
+  @override
+  String get avatarLabel => 'الصورة';
+
+  @override
+  String avatarName(String n) {
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '0': 'نجمة',
+      '1': 'هلال',
+      '2': 'ورقة',
+      '3': 'قطرة',
+      '4': 'شمس',
+      '5': 'كتاب',
+      '6': 'زهرة',
+      '7': 'جبل',
+      'other': 'صورة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unnamedChild(String n) {
+    return 'الطفل $n';
+  }
+
+  @override
+  String get playingNow => 'يلعب الآن';
+
+  @override
+  String actionPlayAs(String name) {
+    return 'العب باسم $name';
+  }
+
+  @override
+  String get actionSave => 'حفظ';
+
+  @override
+  String get actionCancel => 'إلغاء';
+
+  @override
+  String deleteChildQuestion(String name) {
+    return 'حذف $name وكل تقدّمه؟';
+  }
+
+  @override
+  String get progressTitle => 'التقدّم';
+
+  @override
+  String progressSummary(String levels, String stars) {
+    return 'المستويات المنجزة: $levels · النجوم: $stars';
+  }
+
+  @override
+  String get keepsMissing => 'يخطئ فيها كثيرًا';
+
+  @override
+  String get nothingMissed => 'لا أخطاء حتى الآن.';
+
+  @override
+  String get practiseTogether => 'تمرّنا معًا';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get dailyLimit => 'الحد اليومي للوقت';
+
+  @override
+  String get limitOff => 'بلا حد';
+
+  @override
+  String limitMinutes(String n) {
+    return '$n دقيقة';
+  }
+
+  @override
+  String get soundEffects => 'المؤثرات الصوتية';
+
+  @override
+  String get soundEffectsNote => 'صوت القارئ لا يُكتم أبدًا.';
+
+  @override
+  String get speakingChecks => 'التحقق من النطق';
+
+  @override
+  String get speakingNote => 'عند الإيقاف: يستمع طفلك وينقر فقط.';
+
+  @override
+  String get speakingNotReady =>
+      'ما زال التحقق من النطق قيد الاختبار، وسيبدأ في تحديث قادم حين يكون جاهزًا.';
+
+  @override
+  String get languageTitle => 'اللغة';
+
+  @override
+  String get micConsentTitle => 'السماح باستخدام الميكروفون؟';
+
+  @override
+  String get micConsentBody =>
+      'حين ينطق طفلك حرفًا أو كلمة، يُرسَل مقطع من ثانية إلى ثلاث ثوانٍ إلى خادمنا، فيُفحص ثم يُحذف فورًا. لا يُحفظ شيء إلا إذا اخترت التبرع بالتسجيلات.';
+
+  @override
+  String get actionAgree => 'أوافق';
+
+  @override
+  String get actionNotNow => 'ليس الآن';
+
+  @override
+  String get micConsentGiven => 'الميكروفون مسموح';
+
+  @override
+  String get withdrawConsent => 'سحب الموافقة';
+
+  @override
+  String get donateTitle => 'التبرع بالتسجيلات';
+
+  @override
+  String get donateNote =>
+      'مغلق ما لم تفعّله. عندها تُحفظ المقاطع دون أسماء لتحسين التحقق من النطق، ويمكنك الانسحاب في أي وقت.';
+
+  @override
+  String get donateNeedsMic => 'اسمح باستخدام الميكروفون أولًا.';
+
+  @override
+  String get privacyTitle => 'الخصوصية';
+
+  @override
+  String get privacyNote =>
+      'لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.';
+
+  @override
+  String get gateTitle => 'للكبار';
 }

@@ -11,6 +11,7 @@ import 'design/locales.dart';
 import 'design/md_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'progress/progress_store.dart';
+import 'screens/first_run_screen.dart';
 import 'screens/map_screen.dart';
 
 Future<void> main() async {
@@ -27,8 +28,9 @@ class MadaniyyahApp extends StatefulWidget {
   final LessonAudio audio;
   final ProgressStore? progress;
 
-  /// The interface language. Null means the phone's language when it is one of
-  /// the 20, otherwise English. Lessons are always Arabic.
+  /// Forces one interface language, ready or not: for tests and previews.
+  /// Null means the family's choice, else the phone's language when it is
+  /// ready, otherwise English (tracker D-11). Lessons are always Arabic.
   final Locale? initialLocale;
 
   @override
@@ -36,28 +38,38 @@ class MadaniyyahApp extends StatefulWidget {
 }
 
 class _MadaniyyahAppState extends State<MadaniyyahApp> {
-  late final ProgressStore _progress = widget.progress ?? ProgressStore.memory();
-  late final Locale _locale = widget.initialLocale ?? mdLocaleFor(WidgetsBinding.instance.platformDispatcher.locale).locale;
+  // Without a saved store (tests, previews) the first run is already done.
+  late final ProgressStore _progress = widget.progress ?? ProgressStore.memory(settings: const AppSettings(firstRunDone: true));
 
   @override
   Widget build(BuildContext context) {
-    final meta = mdLocaleFor(_locale);
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (c) => L10n.of(c).appTitle,
-      locale: _locale,
-      supportedLocales: mdLocales.map((m) => m.locale),
-      localizationsDelegates: const [
-        ...mdFallbackDelegates, // must come before the Global* delegates
-        L10n.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      theme: buildMdTheme(brightness: Brightness.light, locale: meta),
-      darkTheme: buildMdTheme(brightness: Brightness.dark, locale: meta),
-      themeMode: ThemeMode.light, // kids' screens stay light; the parent area may follow the system
-      home: MapScreen(content: widget.content, progress: _progress, audio: widget.audio),
+    return ValueListenableBuilder<AppSettings>(
+      valueListenable: _progress.settingsListenable,
+      builder: (context, settings, _) {
+        final forced = widget.initialLocale;
+        final meta = forced != null
+            ? mdLocaleFor(forced)
+            : mdAppLocale(chosenTag: settings.localeTag, phoneLocales: WidgetsBinding.instance.platformDispatcher.locales);
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (c) => L10n.of(c).appTitle,
+          locale: forced ?? meta.locale,
+          supportedLocales: mdLocales.map((m) => m.locale),
+          localizationsDelegates: const [
+            ...mdFallbackDelegates, // must come before the Global* delegates
+            L10n.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          theme: buildMdTheme(brightness: Brightness.light, locale: meta),
+          darkTheme: buildMdTheme(brightness: Brightness.dark, locale: meta),
+          themeMode: ThemeMode.light, // kids' screens stay light
+          home: settings.firstRunDone
+              ? MapScreen(content: widget.content, progress: _progress, audio: widget.audio)
+              : FirstRunScreen(progress: _progress, current: meta, audio: widget.audio),
+        );
+      },
     );
   }
 }

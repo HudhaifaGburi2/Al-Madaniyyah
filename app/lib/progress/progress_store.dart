@@ -249,8 +249,13 @@ class ProgressStore extends ChangeNotifier {
 
   AppSettings get settings => _settings;
 
+  /// Tells only about settings changes, so the whole app rebuilds for a new
+  /// language but not for every answer.
+  late final ValueNotifier<AppSettings> settingsListenable = ValueNotifier(_settings);
+
   void updateSettings(AppSettings Function(AppSettings) change) {
     _settings = change(_settings);
+    settingsListenable.value = _settings;
     _changed();
   }
 

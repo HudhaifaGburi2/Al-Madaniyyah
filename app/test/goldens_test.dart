@@ -47,7 +47,7 @@ Future<void> pumpLevel(WidgetTester tester, Locale locale) async {
       level: content.levelsFor(section.id).first,
       section: section,
       content: content,
-      progress: ProgressStore.memory(),
+      progress: ProgressStore.memory(settings: pastFirstRun),
       audio: RecordingAudio(),
       random: Random(7),
     ),
@@ -55,6 +55,10 @@ Future<void> pumpLevel(WidgetTester tester, Locale locale) async {
   ));
   await tester.pumpAndSettle();
 }
+
+
+/// A family that has already picked its language (first run is tested in first_run_test.dart).
+const pastFirstRun = AppSettings(firstRunDone: true);
 
 void main() {
   setUpAll(() async {
@@ -67,7 +71,7 @@ void main() {
 
     testWidgets('map ($locale)', skip: skip, (tester) async {
       await phone(tester);
-      final progress = ProgressStore.memory()
+      final progress = ProgressStore.memory(settings: pastFirstRun)
         ..recordLevel(content.levelsFor('sample-letters')[0].id, 3)
         ..recordLevel(content.levelsFor('sample-letters')[1].id, 2);
       await tester.pumpWidget(MadaniyyahApp(content: content, progress: progress, audio: RecordingAudio(), initialLocale: locale));

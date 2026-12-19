@@ -62,9 +62,9 @@ class Item {
       id: id,
       text: _str(j, 'text', 'item $id'),
       kind: kind,
-      names: (j['names'] as Map<String, dynamic>? ?? const {}).cast<String, String>(),
+      names: _textMap(j, 'names', 'item $id'),
       box: j['box'] == null ? null : PageBox.fromJson(j['box'], 'item $id'),
-      audio: (j['audio'] as Map<String, dynamic>? ?? const {}).cast<String, String>(),
+      audio: _textMap(j, 'audio', 'item $id'),
     );
   }
 
@@ -135,6 +135,10 @@ class Section {
       source: ContentSource.fromJson(j['source'] as Map<String, dynamic>? ?? const {'kind': 'unknown'}),
       pages: [for (final p in _list(j, 'pages', 'section $id')) BookPage.fromJson(p)],
     );
+    final pageIds = <String>{};
+    for (final p in section.pages) {
+      if (!pageIds.add(p.id)) throw FormatException('section $id: page id "${p.id}" is used twice');
+    }
     final seen = <String>{};
     for (final i in section.items) {
       if (!seen.add(i.id)) throw FormatException('section $id: item id "${i.id}" is used twice');
@@ -147,6 +151,17 @@ String _str(Map<String, dynamic> j, String key, String where) {
   final v = j[key];
   if (v is! String || v.isEmpty) throw FormatException('$where: "$key" is missing');
   return v;
+}
+
+/// A map of text to text, such as names by language or audio paths by reciter.
+Map<String, String> _textMap(Map<String, dynamic> j, String key, String where) {
+  final v = j[key];
+  if (v == null) return const {};
+  if (v is! Map<String, dynamic>) throw FormatException('$where: "$key" must be a map');
+  for (final MapEntry(key: k, :value) in v.entries) {
+    if (value is! String || value.isEmpty) throw FormatException('$where: "$key" entry "$k" must be non-empty text');
+  }
+  return v.cast<String, String>();
 }
 
 List<Map<String, dynamic>> _list(Map<String, dynamic> j, String key, String where) {

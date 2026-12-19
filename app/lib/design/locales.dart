@@ -69,15 +69,40 @@ const mdLocales = <MdLocale>[
   MdLocale(locale: Locale('ru'), nativeName: 'Русский', englishName: 'Russian', direction: _ltr, script: MdScript.cyrillic),
 ];
 
-MdLocale mdLocaleFor(Locale l) {
+MdLocale mdLocaleFor(Locale l) => _match(l) ?? mdLocales[1]; // English
+
+MdLocale? _match(Locale l) {
   for (final m in mdLocales) {
     if (m.locale.languageCode == l.languageCode &&
         (m.locale.scriptCode == null || m.locale.scriptCode == l.scriptCode)) {
       return m;
     }
   }
-  // 'pa' without a script: we only ship Shahmukhi.
-  if (l.languageCode == 'pa') return mdLocales.firstWhere((m) => m.locale.languageCode == 'pa');
+  // Punjabi with no script named: only Pakistan writes it in Shahmukhi, the one we ship.
+  // Gurmukhi (India) gets English, never another script.
+  if (l.languageCode == 'pa' && l.scriptCode == null && l.countryCode == 'PK') {
+    return mdLocales.firstWhere((m) => m.locale.languageCode == 'pa');
+  }
+  return null;
+}
+
+/// Languages whose text is complete and read by a native speaker (tracker D-11).
+/// The others stay listed in [mdLocales] and show English until they are reviewed.
+const mdReadyLanguages = {'ar', 'en'};
+
+bool mdIsReady(MdLocale m) => mdReadyLanguages.contains(m.tag);
+
+/// The languages a family can pick today, Arabic first.
+List<MdLocale> get mdReadyLocales => [for (final m in mdLocales) if (mdIsReady(m)) m];
+
+/// The language the app shows: the family's choice, else the first of the
+/// phone's languages, when that language is ready; otherwise English.
+MdLocale mdAppLocale({String? chosenTag, required List<Locale> phoneLocales}) {
+  final candidates = [if (chosenTag != null) Locale.fromSubtags(languageCode: chosenTag.split('-').first, scriptCode: chosenTag.contains('-') ? chosenTag.split('-')[1] : null), ...phoneLocales];
+  for (final l in candidates) {
+    final m = _match(l);
+    if (m != null && mdIsReady(m)) return m;
+  }
   return mdLocales[1]; // English
 }
 

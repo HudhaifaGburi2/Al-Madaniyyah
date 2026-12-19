@@ -8,8 +8,12 @@ import 'model.dart';
 import 'strokes.dart';
 
 class ContentLibrary {
-  ContentLibrary({required this.sections, required this.strokes})
-      : _levels = {for (final s in sections) s.id: buildLevels(s)};
+  ContentLibrary({required this.sections, required this.strokes}) : _levels = {for (final s in sections) s.id: buildLevels(s)} {
+    final ids = <String>{};
+    for (final s in sections) {
+      if (!ids.add(s.id)) throw FormatException('section id "${s.id}" is used twice');
+    }
+  }
 
   /// Sections in book order: one world each on the map.
   final List<Section> sections;
