@@ -306,14 +306,17 @@ class ProgressStore extends ChangeNotifier {
           }
           if (!damaged) return ProgressStore._(storage, now, profiles.take(maxProfiles).toList(), j['active'] as String?, settings);
           // Keep the whole file as a rescue copy, then save what could be read at
-          // once, so the next start finds it.
+          // once, so the next start finds it. If no copy could be made, the file is
+          // left as it is until the next change: it is the only copy of what was lost.
+          var rescued = true;
           try {
             await storage.keepDamaged();
           } catch (e) {
+            rescued = false;
             debugPrint('Could not keep the damaged progress aside: $e');
           }
           final store = ProgressStore._(storage, now, profiles.take(maxProfiles).toList(), j['active'] as String?, settings);
-          store._save();
+          if (rescued) store._save();
           return store;
         default:
           throw FormatException('progress format ${j['format']}');

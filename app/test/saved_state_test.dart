@@ -161,6 +161,43 @@ void main() {
     expect(json.decode(file.readAsStringSync())['profiles'], hasLength(1), reason: 'the good part is saved at once');
   });
 
+  test('damaged settings keep the children, and the settings start again', () async {
+    final store = await reopen();
+    store.recordLevel('s/p/a', 3);
+    await store.saved;
+    final saved = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+    saved['settings'] = 'not a map';
+    file.writeAsStringSync(json.encode(saved));
+
+    final again = await reopen();
+    expect(again.starsFor('s/p/a'), 3);
+    expect(again.settings.firstRunDone, isTrue, reason: 'a family with children has been through the first run');
+    expect(again.settings.dailyLimitMinutes, const AppSettings().dailyLimitMinutes);
+    expect(dir.listSync().whereType<File>().where((f) => f.path.contains('.damaged')), hasLength(1));
+  });
+
+  test('when the rescue copy cannot be made, the damaged file is not overwritten at once', () async {
+    final good = {
+      'id': 'p1',
+      'nickname': 'Sara',
+      'avatar': 0,
+      'levels': {'s/p/a': 3},
+    };
+    final damaged = json.encode({
+      'format': 2,
+      'profiles': [
+        good,
+        {'id': 'p2', 'nickname': 'Noor', 'avatar': 1, 'levels': 'not a map'},
+      ],
+      'settings': {'firstRunDone': true},
+    });
+    final storage = _NoRescueStorage(damaged);
+    final store = await ProgressStore.open(storage, clock: clock);
+    await store.saved;
+    expect(store.starsFor('s/p/a'), 3);
+    expect(storage.writes, isEmpty, reason: 'the only copy of Noor\'s record is still the file');
+  });
+
   test('play time adds up per day and starts again the next day', () async {
     final store = await reopen();
     store.addPlayTime(const Duration(minutes: 6));
@@ -208,4 +245,20 @@ void main() {
     final saved = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
     expect(((saved['profiles'] as List).single as Map<String, dynamic>)['resume'], isEmpty);
   });
+}
+
+/// Storage whose rescue copy always fails, as on a full or read-only disk.
+class _NoRescueStorage implements ProgressStorage {
+  _NoRescueStorage(this.data);
+  final String data;
+  final List<String> writes = [];
+
+  @override
+  Future<String?> read() async => data;
+
+  @override
+  Future<void> write(String data) async => writes.add(data);
+
+  @override
+  Future<void> keepDamaged() async => throw const FileSystemException('no room');
 }
