@@ -77,7 +77,7 @@ Not read yet: Google's Target audience and content page (answer/9285070), which 
   - A prominent disclosure "Cannot only be placed in a privacy policy". Consent needs "affirmative user action".
 - **Data safety.**
   - Nicknames count as "Name".
-  - Donated clips count as "Voice or sound recordings".
+  - Kept voice clips would count as "Voice or sound recordings" (none are kept: D-16).
   - Data used only in memory is ephemeral, but it is still declared.
   - Data processed only on the phone needs no declaration.
   - Crash logs are declared if a crash reporter is used.
@@ -90,7 +90,7 @@ Not read yet: Google's Target audience and content page (answer/9285070), which 
    - The parent agrees before first use.
    - A visible and audible cue shows while recording.
    - Listen-and-tap works with the microphone off.
-   - Donating recordings is a separate switch that can be withdrawn.
+   - No recording is kept, and there is no donating (D-16).
 4. **Accounts (if any):** optional. They can be deleted in the app, removing the whole record, and also from a web page (Google).
 5. **Permissions:** no location, contacts, photos, AD_ID or device identifiers. Check the merged Android manifest of every build, because plugins can add permissions.
 6. **Privacy policy:** linked in both store listings and inside the app (behind the gate), at a public web address that is not a PDF.

@@ -14,14 +14,14 @@ Al-Madaniyyah is a free app that teaches children aged about 5 to 10 to read Ara
 - No ads, no purchases, no tracking, no analytics.
 - Your child's progress stays on your phone (and in your own phone backup, if you use one).
 - The speaking check is off until you turn it on. Then a 1 to 3 second voice clip is checked by our server and deleted at once.
-- Donating recordings is a separate choice, off unless you turn it on.
-- You can turn either off at any time.
+- No recording of your child is ever kept.
+- You can turn the speaking check off at any time.
 
 ## What we collect
 
 Very little. We never ask for your child's real name, photo, location or contacts, or for the phone's identifiers or advertising ID. There are no ads, analytics, tracking or outside tools that collect data, and we never sell data.
 
-Only two things are ever sent to us, and only if you turn them on in the parent area: a short voice clip for the speaking check, and recordings you choose to donate. When accounts are available (see below), progress can also be synced.
+Only one thing is ever sent to us, and only if you turn it on in the parent area: a short voice clip for the speaking check, which is deleted at once. When accounts are available (see below), progress can also be synced.
 
 ## What stays on the phone
 
@@ -45,11 +45,9 @@ Each time, a 1 to 3 second clip of your child saying one item, and which item it
 
 You can turn it off at any time. The app then works as listen-and-tap: your child listens and taps the answer, and nothing is sent to us.
 
-## Donating recordings
+## No recordings are kept
 
-This is optional and stays off unless you turn it on, with its own switch in the parent area, behind the parent gate. If you do, the clips are kept on our server in `[[HG: server region]]`, without names, to make the speaking check better for children. We keep them for `[[HG: donated recordings retention period]]` and use them for nothing else. You can stop donating, and delete what you gave, at any time in the parent area.
-
-This feature is planned; it may not be in your version of the app yet.
+We never keep a recording of your child, and there is no way to give us one. The app is free, and asks for nothing in return.
 
 ## Accounts (later)
 
@@ -65,7 +63,7 @@ You can delete the account and all its data, not just switch it off, in the pare
 
 As the parent, you decide. At any time you can:
 
-- turn off the speaking check or donating, and delete donated recordings, in the parent area;
+- turn off the speaking check in the parent area;
 - delete a child's profile and all its progress, or start a child's progress again, in the parent area;
 - uninstall the app to delete everything it keeps on the phone, and delete phone backups in your iCloud or Google account;
 - when accounts are available, delete your account in the app or on the web;

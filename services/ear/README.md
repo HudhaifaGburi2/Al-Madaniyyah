@@ -201,9 +201,9 @@ clean. There was no marker in `docker logs`, and writing to `/tmp` or `/srv` fai
 - **Dependencies.** FastAPI 0.168 has built-in OpenTelemetry. It is switched off
   explicitly (`TELEMETRY_OFF` in `ear/app.py`), and the audit hook confirms no
   outbound connection during a request. Re-check this when upgrading FastAPI.
-- **Donation.** Keeping a clip when a parent opts in to donate (G-10) is not built,
-  and must be a separate switch and code path. Nothing in this service can keep a
-  clip.
+- **No donations (D-16).** The app never keeps a child's clip, and nothing in this
+  service can keep one. Clips for tuning the ear are gathered outside the app, with
+  written consent (GATE-0, Q-15).
 
 ## How a clip is judged
 
