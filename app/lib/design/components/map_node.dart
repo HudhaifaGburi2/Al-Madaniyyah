@@ -26,7 +26,7 @@ class MapNode extends StatelessWidget {
     final md = MdTheme.of(context);
     final c = md.colors;
     final brightness = Theme.of(context).brightness;
-    final number = Text(mdDigits(index, md.locale), style: md.text.number.copyWith(fontSize: 28, height: 1));
+    final number = Text(mdDigits(index, md.locale), style: md.text.number.copyWith(fontSize: md.text.title.fontSize, height: 1));
 
     final (BoxDecoration deco, Widget face) = switch (state) {
       MapNodeState.current => (

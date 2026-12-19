@@ -126,7 +126,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                     height: MdSize.tapParent,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
-                    child: Text(mdDigits(_answer, md.locale), style: md.text.number.copyWith(fontSize: 26)),
+                    child: Text(mdDigits(_answer, md.locale), style: md.text.number.copyWith(fontSize: md.text.title.fontSize)),
                   ),
                   const SizedBox(height: MdSpace.s3),
                   // Phone number pads read 1 2 3 left to right in every language.

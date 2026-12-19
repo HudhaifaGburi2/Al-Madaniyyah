@@ -224,5 +224,13 @@ void main() {
         expect(tester.widgetList<QaidaText>(find.byType(QaidaText)), hasLength(3));
       });
     }
+
+    // One translatable sentence, so each language can order name and letter its own way.
+    for (final locale in const [en, ar]) {
+      testWidgets('a mixed-up row is one sentence from the translations (${locale.languageCode})', (tester) async {
+        await pumpMd(tester, const ParentProgress(summary: 's', items: items), locale: locale);
+        expect(find.text(lookupL10n(locale).progressRowMixed('Ḥa', 'ه')), findsOneWidget);
+      });
+    }
   });
 }

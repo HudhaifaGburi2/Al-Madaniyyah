@@ -43,11 +43,13 @@ class LanguagePicker extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final m = locales[i];
                   final on = m.locale == selected;
-                  final own = TextStyle(
+                  // Each language's name in its own script and line height, at the
+                  // body size of the type scale.
+                  final body = md.text.body;
+                  final own = body.copyWith(
                     fontFamily: m.uiFont,
                     fontFamilyFallback: MdFonts.fallback,
-                    fontSize: 18,
-                    height: 26 / 18 * m.lineHeightScale,
+                    height: body.height! / md.locale.lineHeightScale * m.lineHeightScale,
                     fontWeight: FontWeight.w500,
                     color: c.ink,
                   );

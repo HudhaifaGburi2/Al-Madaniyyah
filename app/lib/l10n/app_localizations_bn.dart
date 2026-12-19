@@ -446,4 +446,9 @@ class L10nBn extends L10n {
 
   @override
   String get gateTitle => 'For grown-ups';
+
+  @override
+  String progressRowMixed(String name, String letter) {
+    return '$name · mixed with $letter';
+  }
 }

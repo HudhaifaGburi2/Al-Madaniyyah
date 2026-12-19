@@ -128,7 +128,7 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
     tertiaryContainer: c.goldSoft,
     onTertiaryContainer: c.goldInk,
     error: c.danger,
-    onError: brightness == Brightness.light ? const Color(0xFFFFFFFF) : const Color(0xFF2A0A08),
+    onError: c.onBrand, // white on red in light, dark ink on light red in dark
     surface: c.surface,
     onSurface: c.ink,
     onSurfaceVariant: c.inkMuted,

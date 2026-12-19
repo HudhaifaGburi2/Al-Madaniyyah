@@ -55,6 +55,8 @@ List<String> literalColours(Map<String, String> sources) => _scan(sources, [
       RegExp(r'\bColors\.(?!transparent\b)[a-z]'),
     ]);
 
+List<String> literalFontSizes(Map<String, String> sources) => _scan(sources, [RegExp(r'\bfontSize:\s*[0-9]')]);
+
 List<String> leftRightLayout(Map<String, String> sources) => _scan(sources, [
       RegExp(r'EdgeInsets\.only\([^)]*\b(left|right):'),
       RegExp(r'EdgeInsets\.fromLTRB\('),

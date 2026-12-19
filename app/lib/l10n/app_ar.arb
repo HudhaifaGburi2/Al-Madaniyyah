@@ -112,5 +112,6 @@
   "donateNeedsMic": "اسمح باستخدام الميكروفون أولًا.",
   "privacyTitle": "الخصوصية",
   "privacyNote": "لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.",
-  "gateTitle": "للكبار"
+  "gateTitle": "للكبار",
+  "progressRowMixed": "{name} · يخلطه مع {letter}"
 }

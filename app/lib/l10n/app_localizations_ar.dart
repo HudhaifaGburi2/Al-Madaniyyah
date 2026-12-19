@@ -454,4 +454,9 @@ class L10nAr extends L10n {
 
   @override
   String get gateTitle => 'للكبار';
+
+  @override
+  String progressRowMixed(String name, String letter) {
+    return '$name · يخلطه مع $letter';
+  }
 }

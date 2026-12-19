@@ -46,7 +46,7 @@ class StreakChip extends StatelessWidget {
             children: [
               Icon(Icons.local_fire_department_rounded, size: 28, color: practisedToday ? c.gold : c.inkMuted),
               const SizedBox(width: MdSpace.s2),
-              Text(mdDigits(days, md.locale), style: md.text.number.copyWith(fontSize: 22, height: 1, color: ink)),
+              Text(mdDigits(days, md.locale), style: md.text.number.copyWith(fontSize: md.text.heading.fontSize, height: 1, color: ink)),
               if (shieldAvailable)
                 Container(
                   margin: const EdgeInsetsDirectional.only(start: 6),

@@ -23,8 +23,17 @@ void main() {
     test('the check catches a literal colour in a screen', () {
       expect(literalColours({'lib/screens/a.dart': 'final c = Color(0xFF123456);'}), ['lib/screens/a.dart:1']);
     });
-    test('the app has none outside lib/design', () {
-      expect(literalColours(appSources()), isEmpty);
+    test('the app has none, lib/design included; only tokens.dart defines them', () {
+      expect(literalColours(appSources(includeDesign: true)..remove('lib/design/tokens.dart')), isEmpty);
+    });
+  });
+
+  group('G-04: type sizes come from the scale', () {
+    test('the check catches a literal font size', () {
+      expect(literalFontSizes({'lib/a.dart': 'style.copyWith(fontSize: 15)\nstyle.copyWith(fontSize: md.text.caption.fontSize)'}), ['lib/a.dart:1']);
+    });
+    test('the app has none; only md_theme.dart sets sizes', () {
+      expect(literalFontSizes(appSources(includeDesign: true)..remove('lib/design/md_theme.dart')), isEmpty);
     });
   });
 

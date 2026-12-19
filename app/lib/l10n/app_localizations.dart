@@ -808,6 +808,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'For grown-ups'**
   String get gateTitle;
+
+  /// A row in the parent's progress list: the sound's name and the sound it is mixed up with. One sentence so each language can order them.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · mixed with {letter}'**
+  String progressRowMixed(String name, String letter);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

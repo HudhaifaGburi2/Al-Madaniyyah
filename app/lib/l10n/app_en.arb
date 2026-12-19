@@ -315,5 +315,17 @@
   "donateNeedsMic": "Allow the microphone first.",
   "privacyTitle": "Privacy",
   "privacyNote": "No ads, no purchases and no tracking. Progress stays on this phone.",
-  "gateTitle": "For grown-ups"
+  "gateTitle": "For grown-ups",
+  "progressRowMixed": "{name} · mixed with {letter}",
+  "@progressRowMixed": {
+    "description": "A row in the parent's progress list: the sound's name and the sound it is mixed up with. One sentence so each language can order them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  }
 }

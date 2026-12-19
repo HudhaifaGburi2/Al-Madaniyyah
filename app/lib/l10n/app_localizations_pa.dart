@@ -446,6 +446,11 @@ class L10nPa extends L10n {
 
   @override
   String get gateTitle => 'For grown-ups';
+
+  @override
+  String progressRowMixed(String name, String letter) {
+    return '$name · mixed with $letter';
+  }
 }
 
 /// The translations for Panjabi Punjabi, using the Arabic script (`pa_Arab`).
