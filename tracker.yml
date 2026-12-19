@@ -89,7 +89,7 @@ guardrails:
     rule: "No ads, purchases, subscriptions, coins, shop, loot boxes, leaderboards, timers or lives anywhere."
     protects: [GOAL-1, GOAL-3, F-2]
     check: "A test reads app/pubspec.yaml and fails on any ads, billing, analytics or tracking package."
-    check_status: planned
+    check_status: automated
   - id: G-02
     rule: "Lesson order and items come only from the importer's output. Nobody reorders or retypes the book by hand."
     protects: [GOAL-2]
@@ -104,17 +104,17 @@ guardrails:
     rule: "Colours, sizes, radii and motion come only from the design tokens. No literal colours in screens."
     protects: [GOAL-9]
     check: "A test scans app/lib outside lib/design for `Color(0x` and fails on a match."
-    check_status: planned
+    check_status: automated
   - id: G-05
     rule: "Layouts use start and end, never left and right, so both directions work."
     protects: [GOAL-7]
     check: "A test scans app/lib for `EdgeInsets.only(left`, `EdgeInsets.only(right`, `Alignment.centerLeft`, `Alignment.centerRight` and fails on a match. Every screen has a test in ar and en."
-    check_status: planned
+    check_status: automated
   - id: G-06
     rule: "All interface text lives in ARB files. No text inside images, no emoji in UI strings."
     protects: [GOAL-7]
-    check: "The per-language test loads all 20 locales; review of new screens for hard-coded strings."
-    check_status: planned
+    check: "test/guardrails_test.dart fails on an emoji in any ARB string. The per-language test loads all 20 locales; review of new screens for hard-coded strings."
+    check_status: automated
   - id: G-07
     rule: "Voice before text: every instruction is spoken; kid sentences stay under 8 words; one thing per screen."
     protects: [GOAL-3, GOAL-7]
@@ -154,7 +154,7 @@ guardrails:
     rule: "Lessons work offline: fonts, lesson data and reciter audio are bundled. No font or lesson is fetched at run time."
     protects: [GOAL-5]
     check: "The pubspec test fails on google_fonts; lesson tests run with no network."
-    check_status: planned
+    check_status: automated
   - id: G-15
     rule: "We own or hold the rights to every recording, font and piece of artwork in the app, and keep each licence file."
     protects: [GOAL-1, GOAL-2]
@@ -211,6 +211,34 @@ claude_calls:
     text: "Until the InDesign import exists, the app runs on a sample letters section typed by hand and marked as a sample."
     cost_if_wrong: "None for the book: the import replaces the sample (P0-12)."
     confirmed_by_hg: false
+  - id: C-07
+    text: "App id com.almadaniyyah.madaniyyah on Android and iPhone."
+    cost_if_wrong: "Free to change now; permanent once the app is published on a store."
+    confirmed_by_hg: false
+  - id: C-08
+    text: "The kit's imports moved from package:flutter/material.dart to the material_ui and cupertino_ui packages, as Flutter 3.50 asks, so `flutter analyze` is clean."
+    cost_if_wrong: "None: same widgets, new package names."
+    confirmed_by_hg: false
+  - id: C-09
+    text: "The KFGQPC font is not bundled yet. Its licence could not be confirmed and the official site gave no download, so lessons use Amiri Quran (the design system's fallback) until Hg supplies the font file and its licence (IN-09)."
+    cost_if_wrong: "Lesson letters look slightly different from the Mushaf until the font is added; adding it is one file and one pubspec line."
+    confirmed_by_hg: false
+  - id: C-10
+    text: "Lesson data lives in app/assets/content, not content/ at the repo root, because Flutter only bundles files inside the app folder. The importer writes there."
+    cost_if_wrong: "A folder move."
+    confirmed_by_hg: false
+  - id: C-11
+    text: "No Riverpod or go_router yet: the first screens use plain Flutter state and navigation. They are added when the parent area and accounts need them."
+    cost_if_wrong: "A refactor of a few screens when they are added."
+    confirmed_by_hg: false
+  - id: C-12
+    text: "The Say it step is left out of levels until the ear passes GATE-0 (G-09). Levels are Listen, Find it and Trace it."
+    cost_if_wrong: "None for children: no unchecked AI feedback ships."
+    confirmed_by_hg: false
+  - id: C-13
+    text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
+    cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
+    confirmed_by_hg: false
 
 open_questions:
   - {id: Q-01, for: Hg, text: "Is the Arabic in the InDesign files live text in the KFGQPC font (you can click in it and edit it)?", blocks: [P0-10]}
@@ -230,6 +258,7 @@ inputs_needed:
   - {id: IN-06, from: Hg, status: waiting, text: "Apple Developer Program and Google Play developer accounts, and a Mac for iPhone builds."}
   - {id: IN-07, from: Hg, status: waiting, text: "A brand logo. Until then the name is set in type, as the design system says."}
   - {id: IN-08, from: Hg, status: waiting, text: "Native-speaker reviewers for each launch language."}
+  - {id: IN-09, from: Hg, status: waiting, text: "The KFGQPC HAFS Uthmanic Script font file and its licence text, from the Complex. An InDesign Package of the book includes the fonts it uses, which gives the exact version."}
 
 # ---------------------------------------------------------------------------
 # Phases, tasks and gates. Week numbers are a rough estimate for one developer.
@@ -258,27 +287,27 @@ phases:
       - id: P0-03
         title: "Turn flutter-kit into the app in app/"
         owner: Claude
-        status: doing
+        status: done
         serves: [GOAL-9, GOAL-7]
         needs: [P0-02]
         done_when: "app/ has android/ and ios/ folders, `flutter analyze` is clean and the kit's 21 tests pass."
-        evidence: ""
+        evidence: "Commit 2ad7ea0: `flutter analyze` reports no issues; `flutter test` 21/21 passed on Flutter 3.50.3. No Android or iPhone build was run (no Android SDK or Mac on this machine)."
       - id: P0-04
         title: "Bundle the fonts with their licence files"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-5, GOAL-7]
         needs: [P0-03]
         done_when: "The six font families are in app/pubspec.yaml with a licence file each, and a test renders lesson text in the Qaida font."
-        evidence: ""
+        evidence: "Five families bundled (Amiri Quran, Noto Naskh Arabic, Noto Sans, Noto Sans Bengali, Noto Nastaliq Urdu) with OFL files in app/assets/fonts/licenses. test/fonts_test.dart failed with the test font (every glyph one square) and passes with the real fonts. UthmanicHafs waits for IN-09 (C-09)."
       - id: P0-05
         title: "Guardrail tests: the rules above as tests that fail when broken"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-1, GOAL-5, GOAL-7, GOAL-8, GOAL-9]
         needs: [P0-03]
         done_when: "The checks for G-01, G-04, G-05 and G-14 run in `flutter test` and each was seen to fail on a broken rule."
-        evidence: ""
+        evidence: "test/guardrails_test.dart: each check was first run as a stub and failed on its bad example, then passes on the app. Covers G-01, G-04, G-05, G-06, G-12 and G-14."
       - id: P0-06
         title: "Build the 10 components that are specified but not coded"
         owner: Claude

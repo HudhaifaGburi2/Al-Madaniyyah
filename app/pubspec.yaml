@@ -63,6 +63,34 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # المدنية fonts, bundled so lessons work offline (no runtime font download).
+  # Licences: assets/fonts/licenses. Lesson text asks for UthmanicHafs first
+  # (KFGQPC HAFS Uthmanic Script, the Madinah Mushaf font) and falls back to
+  # AmiriQuran. UthmanicHafs is not bundled yet: add the file from the King Fahd
+  # Complex with its licence, then uncomment its entry (tracker IN-09).
+  fonts:
+    # - family: UthmanicHafs
+    #   fonts: [{asset: assets/fonts/UthmanicHafs_V22.ttf}]
+    - family: AmiriQuran
+      fonts: [{asset: assets/fonts/AmiriQuran-Regular.ttf}]
+    - family: NotoNaskhArabic
+      fonts:
+        - {asset: assets/fonts/NotoNaskhArabic-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/NotoNaskhArabic-SemiBold.ttf, weight: 600}
+        - {asset: assets/fonts/NotoNaskhArabic-Bold.ttf, weight: 700}
+    - family: NotoSans
+      fonts:
+        - {asset: assets/fonts/NotoSans-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/NotoSans-Medium.ttf, weight: 500}
+        - {asset: assets/fonts/NotoSans-Bold.ttf, weight: 700}
+        - {asset: assets/fonts/NotoSans-ExtraBold.ttf, weight: 800}
+    - family: NotoSansBengali
+      fonts:
+        - {asset: assets/fonts/NotoSansBengali-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/NotoSansBengali-Bold.ttf, weight: 700}
+    - family: NotoNastaliqUrdu
+      fonts: [{asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf}]
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -93,30 +121,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-
-# --- المدنية fonts (bundled so lessons work offline). Download the OFL files from
-# fonts.qurancomplex.gov.sa: KFGQPC HAFS Uthmanic Script (keep its licence file; don't modify it).
-# fonts.google.com: Amiri Quran, Noto Naskh Arabic, Noto Sans, Noto Sans Bengali, Noto Nastaliq Urdu.
-# Then uncomment under the `flutter:` key above:
-#  fonts:
-#    - family: UthmanicHafs
-#      fonts: [{asset: assets/fonts/UthmanicHafs_V22.ttf}]
-#    - family: AmiriQuran
-#      fonts: [{asset: assets/fonts/AmiriQuran-Regular.ttf}]
-#    - family: NotoNaskhArabic
-#      fonts:
-#        - {asset: assets/fonts/NotoNaskhArabic-Regular.ttf, weight: 400}
-#        - {asset: assets/fonts/NotoNaskhArabic-SemiBold.ttf, weight: 600}
-#        - {asset: assets/fonts/NotoNaskhArabic-Bold.ttf, weight: 700}
-#    - family: NotoSans
-#      fonts:
-#        - {asset: assets/fonts/NotoSans-Regular.ttf, weight: 400}
-#        - {asset: assets/fonts/NotoSans-Medium.ttf, weight: 500}
-#        - {asset: assets/fonts/NotoSans-Bold.ttf, weight: 700}
-#        - {asset: assets/fonts/NotoSans-ExtraBold.ttf, weight: 800}
-#    - family: NotoSansBengali
-#      fonts:
-#        - {asset: assets/fonts/NotoSansBengali-Regular.ttf, weight: 400}
-#        - {asset: assets/fonts/NotoSansBengali-Bold.ttf, weight: 700}
-#    - family: NotoNastaliqUrdu
-#      fonts: [{asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf}]
