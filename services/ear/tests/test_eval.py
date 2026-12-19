@@ -85,11 +85,11 @@ def test_an_ear_that_always_abstains_fails():
 
 # -- whole runs on synthetic data ---------------------------------------------------
 
-def make_dataset(folder: Path, flip: bool = False) -> Path:
+def make_dataset(folder: Path, flip: bool = False, items: tuple[str, ...] = ITEMS) -> Path:
     """Three synthetic 'children'. Each reads every test item correctly twice and the
     next item instead once (teacher: wrong); plus a silent clip (teacher: couldnt_hear)."""
     folder.mkdir(parents=True, exist_ok=True)
-    items = list(ITEMS)
+    items = list(items)
     rows = []
     for c in range(3):
         child = f"c{c + 1:02d}"
@@ -130,6 +130,21 @@ def test_whole_run_prints_a_clear_result_line_with_the_numbers(refs_dir, tmp_pat
     assert f"agreement {100 * s['agreement']:.1f}%" in line[0] and "wrong called right 0/21" in line[0]
     assert code == (0 if s["passed"] else 1)
     assert "Per item" in out and "letters/ba" in out
+
+
+def test_whole_run_can_pass(refs_dir, tmp_path, capsys):
+    # The gliding synthetic items only: the steady ones (alif, jim) are what the baseline
+    # cannot separate, which the previous test's FAIL shows.
+    labels = make_dataset(tmp_path / "data", items=("ba", "ta", "hha", "kha"))
+    out_json = tmp_path / "report.json"
+    code = main(["children", "--labels", str(labels), "--refs", str(refs_dir), "--min-clips", "10",
+                 "--min-wrong", "5", "--json", str(out_json)])
+    out = capsys.readouterr().out
+    s = json.loads(out_json.read_text())
+    assert code == 0 and s["passed"] and s["fail_reasons"] == []
+    assert s["clips"] == 3 * (4 * 3 + 1) and s["agreement"] >= 0.9
+    assert s["dangers"]["wrong_called_right"] == 0 and s["dangers"]["right_repeatedly_rejected"] == []
+    assert [x for x in out.splitlines() if x.startswith("GATE-0: ")][0].startswith("GATE-0: PASS  agreement ")
 
 
 def test_teacher_disagreeing_everywhere_fails(refs_dir, tmp_path, capsys):
