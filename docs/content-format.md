@@ -47,7 +47,9 @@ only bundles files inside the app folder.
 - `pages`: in book order. `number` is the printed page number. `image` is the page
   artwork exported from InDesign, for the page screen, and may be left out.
 - `items`: in book order on the page.
-  - `id`: unique within the section, stable across imports, so progress survives updates.
+  - `id`: unique within the section, stable across imports. A level's stars are kept under its
+    section, page and item ids, so a level whose items stay the same keeps its stars after an
+    update, and a level that changed starts fresh.
   - `text`: the Arabic, in the Uthmani encoding the lesson font expects (for example ٱ for hamzat al-wasl).
   - `kind`: `letter`, `syllable`, `word` or `ayah`.
   - `names`: the item's name per interface language code. English is the fallback.
@@ -60,9 +62,11 @@ or a box outside its page, and says which item is wrong.
 
 ## How the app uses it
 
-- Each page is split into levels of at most 3 items, as even as possible, in book order.
+- Each page is split into levels of at most 4 items, as even as possible, in book order.
 - A level is Listen and Find it for each item, then Trace it for each letter that
-  has strokes. Say it joins when the AI ear passes its gate (tracker G-09).
+  has strokes, then a review round of Find it (each item again, in a new order, at
+  least 4 Find it steps in all). Say it joins when the AI ear passes its gate (tracker G-09).
+- The sample's section id is `sample-letters`; a real import must never use it.
 - Find it offers the item and two others, taken first from the same level, then the
   same page, then the section.
 

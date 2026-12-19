@@ -97,12 +97,22 @@ void main() {
   });
 
   group('levels', () {
-    test('each page splits into levels of at most 3 items, as even as possible', () {
+    test('each page splits into levels of at most 4 items, as even as possible', () {
       final levels = buildLevels(Section.fromJson(_sectionJson()));
-      expect(levels.map((l) => l.items.length), [3, 2, 2, 1]);
-      expect(levels.map((l) => l.id), ['letters-1', 'letters-2', 'letters-3', 'letters-4']);
-      expect(levels.map((l) => l.pageId), ['p1', 'p1', 'p1', 'p2']);
-      expect(levels.map((l) => l.number), [1, 2, 3, 4]);
+      expect(levels.map((l) => l.items.length), [4, 3, 1]);
+      expect(levels.map((l) => l.pageId), ['p1', 'p1', 'p2']);
+      expect(levels.map((l) => l.number), [1, 2, 3]);
+    });
+
+    test('a level is known by its content, so a content update never marks unseen letters done', () {
+      final before = buildLevels(Section.fromJson(_sectionJson()));
+      expect(before.first.id, 'letters/p1/alif+ba+ta+tha');
+      // The teacher moves dal up to page 1: page 1's second level now holds other
+      // letters and must not inherit stars earned on the old ones.
+      final after = buildLevels(Section.fromJson(_sectionJson(pages: [_letters.sublist(0, 8), [['ra', 'ر', 'Ra']]])));
+      expect(after.first.items.map((i) => i.id), ['alif', 'ba', 'ta', 'tha']);
+      expect(after.first.id, before.first.id, reason: 'the same letters keep their stars');
+      expect(after[1].id, isNot(before[1].id), reason: 'different letters start fresh');
     });
   });
 
@@ -112,14 +122,19 @@ void main() {
     const strokes = {'ا': LetterStrokes(strokes: [[Offset(.5, .1), Offset(.5, .9)]], dots: [])};
     setUpAll(() {
       section = Section.fromJson(_sectionJson());
-      level = buildLevels(section).first; // alif, ba, ta
+      level = buildLevels(section).first; // alif, ba, ta, tha
     });
 
-    test('Listen then Find it for each item, then Trace it for letters that have strokes', () {
+    test('Listen then Find it for each item, Trace it for letters with strokes, then a review round', () {
       final steps = buildSteps(level, section, strokes, Random(1));
-      expect(steps.map((s) => '${s.runtimeType}:${s.item.id}'), [
-        'ListenStep:alif', 'FindStep:alif', 'ListenStep:ba', 'FindStep:ba', 'ListenStep:ta', 'FindStep:ta', 'TraceStep:alif',
+      final names = steps.map((s) => '${s.runtimeType}:${s.item.id}').toList();
+      expect(names.take(9), [
+        'ListenStep:alif', 'FindStep:alif', 'ListenStep:ba', 'FindStep:ba', 'ListenStep:ta', 'FindStep:ta',
+        'ListenStep:tha', 'FindStep:tha', 'TraceStep:alif',
       ]);
+      final review = steps.skip(9).toList();
+      expect(review.every((s) => s is FindStep), isTrue);
+      expect(review.map((s) => s.item.id).toSet(), {'alif', 'ba', 'ta', 'tha'}, reason: 'every letter comes back once');
     });
 
     test('Find it offers the item and two others from the section, all different', () {
@@ -133,6 +148,15 @@ void main() {
         }
       }
     });
+
+    for (final size in [1, 2, 3, 4]) {
+      test('a level of $size: one miss still earns 2 stars, none earns 3', () {
+        final s = Section.fromJson(_sectionJson(pages: [_letters.sublist(0, size), _letters.sublist(size)]));
+        final checked = buildSteps(buildLevels(s).first, s, strokes, Random(1)).where((x) => x.isChecked).length;
+        expect(starsFor(firstTryRight: checked, checked: checked), 3);
+        expect(starsFor(firstTryRight: checked - 1, checked: checked), 2);
+      });
+    }
   });
 
   group('stars', () {

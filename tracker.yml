@@ -255,6 +255,18 @@ claude_calls:
     text: "The palm does not sway at rest. The CompanionPlant README asks for a slight sway, but the design system's general rule is 'no looping background animation'; the general rule wins. It does grow in once when a stage is new."
     cost_if_wrong: "Add a slow sway in CompanionPlant (off under reduced motion)."
     confirmed_by_hg: false
+  - id: C-19
+    text: "A level holds at most 4 items (Listen, Find it and Trace it each, then a review round): about 15 steps, toward the plan's 5-minute levels. Real timing comes from the beta."
+    cost_if_wrong: "One constant, maxItemsPerLevel."
+    confirmed_by_hg: false
+  - id: C-20
+    text: "Hg's stars rule (90% / 70%) stays. Each level ends with a review round of Find it so it has at least 4 checked steps: then one miss always earns 2 stars (with 3 checked steps it gave 1). Tracing is not scored: the spec calls it forgiving."
+    cost_if_wrong: "minCheckedSteps and the review loop in steps.dart."
+    confirmed_by_hg: false
+  - id: C-21
+    text: "Stars are kept per level under its section, page and item ids, not its number. After a content update a level with the same items keeps its stars and a changed one starts fresh; a done level after an unfinished one keeps its stars and the first unfinished one glows. The sample's section id is sample-letters so a real import can never inherit sample progress."
+    cost_if_wrong: "Children replay levels after updates; or, if wrong the other way, levels show done that were never practised."
+    confirmed_by_hg: false
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."

@@ -68,8 +68,8 @@ void main() {
     testWidgets('map ($locale)', skip: skip, (tester) async {
       await phone(tester);
       final progress = ProgressStore.memory()
-        ..recordLevel('letters-1', 3)
-        ..recordLevel('letters-2', 2);
+        ..recordLevel(content.levelsFor('sample-letters')[0].id, 3)
+        ..recordLevel(content.levelsFor('sample-letters')[1].id, 2);
       await tester.pumpWidget(MadaniyyahApp(content: content, progress: progress, audio: RecordingAudio(), initialLocale: locale));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/map_${locale.languageCode}.png'));

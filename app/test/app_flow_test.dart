@@ -58,7 +58,8 @@ void main() {
 
   test('the content library loads the sample section, its levels and the draft strokes', () {
     expect(content.sections.single.items, hasLength(28));
-    expect(content.levelsFor('letters'), hasLength(12));
+    expect(content.sections.single.id, 'sample-letters', reason: 'never the id a real import will use');
+    expect(content.levelsFor('sample-letters'), hasLength(8));
     expect(content.strokes.keys, containsAll(['ا', 'ب', 'ت']));
   });
 
@@ -85,13 +86,14 @@ void main() {
       final seen = <String>[];
       String? lastHeard;
       var missedOnce = false;
-      for (var guard = 0; guard < 20 && find.text(t.levelDone).evaluate().isEmpty; guard++) {
+      for (var guard = 0; guard < 30 && find.text(t.levelDone).evaluate().isEmpty; guard++) {
         if (find.byType(LetterCard).evaluate().isNotEmpty) {
           lastHeard = tester.widget<LetterCard>(find.byType(LetterCard)).glyph;
           expect(audio.items.last, lastHeard, reason: 'the reciter plays once on entry');
           seen.add('listen:$lastHeard');
           await tester.tap(find.text(t.actionContinue));
         } else if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+          lastHeard = audio.items.last; // the child finds the letter the reciter just said
           seen.add('find:$lastHeard');
           final tiles = tester.widgetList<ChoiceTile>(find.byType(ChoiceTile)).toList();
           expect(tiles, hasLength(3));
@@ -120,11 +122,12 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      expect(seen, [
-        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'trace', 'trace', 'trace',
+      expect(seen.take(11), [
+        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'listen:ث', 'find:ث', 'trace', 'trace', 'trace',
       ]);
-      expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 1, reason: '2 of 3 right first try');
-      expect(progress.starsFor('letters-1'), 1);
+      expect(seen.skip(11).toSet(), {'find:ا', 'find:ب', 'find:ت', 'find:ث'}, reason: 'a review round brings each letter back');
+      expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 2, reason: '7 of 8 right first try');
+      expect(progress.starsFor(content.levelsFor('sample-letters').first.id), 2);
 
       // Leave the stars screen by its button in English and by the system back gesture in
       // Arabic: once the level is finished, back must go straight to the map.
@@ -136,8 +139,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LessonProgress), findsNothing);
       expect(find.byType(StarRow), findsNothing);
-      final one = mdDigits(1, mdLocaleFor(locale));
-      expect(find.bySemanticsLabel(t.levelDoneLabel('1', one, mdDigits(3, mdLocaleFor(locale)))), findsOneWidget);
+      final two = mdDigits(2, mdLocaleFor(locale));
+      expect(find.bySemanticsLabel(t.levelDoneLabel('1', two, mdDigits(3, mdLocaleFor(locale)))), findsOneWidget);
       expect(find.bySemanticsLabel(t.levelLabel('2')), findsOneWidget, reason: 'level 2 glows next');
     });
   }
@@ -170,8 +173,18 @@ void main() {
     await tester.tap(find.text(t.actionStop));
     await tester.pumpAndSettle();
     expect(find.byType(LessonProgress), findsNothing);
-    expect(progress.starsFor('letters-1'), isNull);
+    expect(progress.starsFor(content.levelsFor('sample-letters').first.id), isNull);
     expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
+  });
+
+  testWidgets('a level done after an unfinished one keeps its stars, and the unfinished one glows', (tester) async {
+    // Happens after a content update: level 1 now holds new letters, level 2 did not change.
+    final t = lookupL10n(const Locale('en'));
+    final levels = content.levelsFor('sample-letters');
+    await pumpApp(tester, const Locale('en'), ProgressStore.memory()..recordLevel(levels[1].id, 3));
+    expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget, reason: 'the first unfinished level glows');
+    expect(find.bySemanticsLabel(t.levelDoneLabel('2', '3', '3')), findsOneWidget);
+    expect(find.bySemanticsLabel(t.levelLockedLabel('3')), findsOneWidget);
   });
 
   testWidgets('the system back gesture mid-level asks first too, and a second back just closes the question', (tester) async {
@@ -196,7 +209,7 @@ void main() {
     await tester.tap(find.text(t.actionStop));
     await tester.pumpAndSettle();
     expect(find.byType(LessonProgress), findsNothing);
-    expect(progress.starsFor(content.levelsFor('letters').first.id), isNull);
+    expect(progress.starsFor(content.levelsFor('sample-letters').first.id), isNull);
   });
 
   testWidgets('the book pages open from the world band, in book order, and a tapped item plays', (tester) async {

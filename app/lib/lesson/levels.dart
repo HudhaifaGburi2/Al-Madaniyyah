@@ -1,15 +1,22 @@
 // A section's pages become numbered levels: each page is split into levels of
 // at most [maxItemsPerLevel] items, as even as possible, in book order.
+// A level is known by its content (section, page and item ids), not by its
+// place, so stars earned on some letters never pass to others after a content
+// update (tracker C-21).
 import 'package:flutter/foundation.dart';
 
 import '../content/model.dart';
 
-const maxItemsPerLevel = 3;
+/// About 15 steps, near the plan's 5-minute levels (tracker C-19).
+const maxItemsPerLevel = 4;
 
 @immutable
 class LevelPlan {
   const LevelPlan({required this.id, required this.number, required this.sectionId, required this.pageId, required this.items});
-  final String id, sectionId, pageId;
+
+  /// Where progress is kept: `section/page/item+item+…`.
+  final String id;
+  final String sectionId, pageId;
 
   /// 1-based number within the section, shown on the map node.
   final int number;
@@ -25,13 +32,13 @@ List<LevelPlan> buildLevels(Section section) {
     var start = 0;
     for (var g = 0; g < groups; g++) {
       final size = n ~/ groups + (g < n % groups ? 1 : 0);
-      final number = levels.length + 1;
+      final items = page.items.sublist(start, start + size);
       levels.add(LevelPlan(
-        id: '${section.id}-$number',
-        number: number,
+        id: '${section.id}/${page.id}/${items.map((i) => i.id).join('+')}',
+        number: levels.length + 1,
         sectionId: section.id,
         pageId: page.id,
-        items: page.items.sublist(start, start + size),
+        items: items,
       ));
       start += size;
     }
