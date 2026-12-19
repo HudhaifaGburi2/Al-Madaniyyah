@@ -443,7 +443,7 @@ def write_expected() -> Path:
     import tempfile
 
     sys.path.insert(0, str(HERE.parents[1]))
-    from importer.pipeline import Options, build, write
+    from importer.pipeline import build, write
 
     with tempfile.TemporaryDirectory() as tmp:
         app = Path(tmp) / "app"

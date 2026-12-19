@@ -458,6 +458,9 @@ def write(result: Result, opts: Options) -> dict:
     from .report import write_report
 
     written: dict = {"section": None, "index": None, "images": [], "refused": None}
+    # Check again here, whatever happened to the section since build().
+    result.errors = list(dict.fromkeys(result.errors + validate.check_section(result.section)))
+    result.report["validation"] = {"ok": not result.errors, "errors": result.errors}
     synthetic = result.report["inputs"]["synthetic"]
     if synthetic and opts.app_root is not None and (opts.app_root / "pubspec.yaml").exists():
         written["refused"] = ("this package is a synthetic test fixture: it is never written into the app "
