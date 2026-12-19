@@ -30,36 +30,44 @@ class StreakChip extends StatelessWidget {
       label: t.streakDays(days),
       value: shieldAvailable ? t.streakShieldReady : null,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          key: chipKey,
-          constraints: const BoxConstraints(minHeight: MdSize.tapParent),
-          padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s4, MdSpace.s2),
-          decoration: BoxDecoration(
-            color: practisedToday ? c.goldSoft : c.surfaceSunken,
-            borderRadius: BorderRadius.circular(MdRadius.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.local_fire_department_rounded, size: 28, color: practisedToday ? c.gold : c.inkMuted),
-              const SizedBox(width: MdSpace.s2),
-              Text(
-                mdDigits(days, md.locale),
-                style: md.text.number.copyWith(fontSize: md.text.heading.fontSize, height: 1, color: ink),
-              ),
-              if (shieldAvailable)
-                Container(
-                  margin: const EdgeInsetsDirectional.only(start: 6),
-                  padding: const EdgeInsetsDirectional.only(start: 10),
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(start: BorderSide(color: c.gold, width: 2)),
-                  ),
-                  child: Icon(Icons.shield_rounded, size: 22, color: c.sky),
+      // Focusable, and Enter or Space opens it, for a keyboard or a switch.
+      child: FocusableActionDetector(
+        enabled: onTap != null,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap?.call()),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => onTap?.call()),
+        },
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            key: chipKey,
+            constraints: const BoxConstraints(minHeight: MdSize.tapParent),
+            padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s4, MdSpace.s2),
+            decoration: BoxDecoration(
+              color: practisedToday ? c.goldSoft : c.surfaceSunken,
+              borderRadius: BorderRadius.circular(MdRadius.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.local_fire_department_rounded, size: 28, color: practisedToday ? c.gold : c.inkMuted),
+                const SizedBox(width: MdSpace.s2),
+                Text(
+                  mdDigits(days, md.locale),
+                  style: md.text.number.copyWith(fontSize: md.text.heading.fontSize, height: 1, color: ink),
                 ),
-            ],
+                if (shieldAvailable)
+                  Container(
+                    margin: const EdgeInsetsDirectional.only(start: 6),
+                    padding: const EdgeInsetsDirectional.only(start: 10),
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(start: BorderSide(color: c.gold, width: 2)),
+                    ),
+                    child: Icon(Icons.shield_rounded, size: 22, color: c.sky),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
