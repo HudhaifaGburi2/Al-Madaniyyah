@@ -110,25 +110,32 @@ class ParentScreen extends StatelessWidget {
     final md = MdTheme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: progress,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s3, MdSpace.s4, MdSpace.s7),
-            children: [
-              Row(
+        // On a tablet, a centred column as wide as the lesson column, so lines and
+        // switches stay together.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+            child: ListenableBuilder(
+              listenable: progress,
+              builder: (context, _) => ListView(
+                padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s3, MdSpace.s4, MdSpace.s7),
                 children: [
-                  MdCloseButton(key: closeKey, label: t.actionClose, onTap: () => Navigator.of(context).pop()),
-                  const SizedBox(width: MdSpace.s2),
-                  Expanded(child: Text(t.parentTitle, style: md.text.title)),
+                  Row(
+                    children: [
+                      MdCloseButton(key: closeKey, label: t.actionClose, onTap: () => Navigator.of(context).pop()),
+                      const SizedBox(width: MdSpace.s2),
+                      Expanded(child: Text(t.parentTitle, style: md.text.title)),
+                    ],
+                  ),
+                  const SizedBox(height: MdSpace.s4),
+                  _Children(progress: progress),
+                  const SizedBox(height: MdSpace.s6),
+                  _Progress(progress: progress, content: content, audio: audio),
+                  const SizedBox(height: MdSpace.s6),
+                  _Settings(progress: progress),
                 ],
               ),
-              const SizedBox(height: MdSpace.s4),
-              _Children(progress: progress),
-              const SizedBox(height: MdSpace.s6),
-              _Progress(progress: progress, content: content, audio: audio),
-              const SizedBox(height: MdSpace.s6),
-              _Settings(progress: progress),
-            ],
+            ),
           ),
         ),
       ),

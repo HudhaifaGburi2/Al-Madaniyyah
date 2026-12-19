@@ -10,10 +10,14 @@ import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/screens/map_screen.dart';
+import 'package:madaniyyah/screens/parent_screen.dart';
+import 'package:madaniyyah/design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
+import 'helpers/gate.dart';
 
 void main() {
   late ContentLibrary content;
@@ -32,7 +36,6 @@ void main() {
   });
 
   group('MapNode', () {
-
     Future<void> openMap(WidgetTester tester, {bool reduced = false}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.75;
@@ -173,5 +176,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(taps, 1);
     });
+  });
+
+  testWidgets('on a tablet the parent area is a centred column, as wide as the lesson column at most', (tester) async {
+    tester.view.physicalSize = const Size(1640, 2360);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MadaniyyahApp(
+        content: content,
+        progress: ProgressStore.memory(settings: const AppSettings(firstRunDone: true)),
+        initialLocale: en,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(MapScreen.parentKey));
+    await tester.pumpAndSettle();
+    await passGate(tester);
+    final list = tester.getRect(find.descendant(of: find.byType(ParentScreen), matching: find.byType(Scrollable)).first);
+    expect(list.width, lessThanOrEqualTo(MdSize.contentMaxWidth));
+    expect(list.center.dx, closeTo(410, 1));
   });
 }
