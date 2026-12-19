@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'audio/device_audio.dart';
+import 'audio/just_audio_backend.dart';
 import 'audio/lesson_audio.dart';
 import 'content/library.dart';
 import 'design/fallback_localizations.dart';
@@ -18,7 +20,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final content = await ContentLibrary.load(rootBundle); // bundled: lessons work offline
   final progress = await openSavedProgress(getApplicationSupportDirectory); // private to the app
-  runApp(MadaniyyahApp(content: content, progress: progress));
+  final audio = DeviceLessonAudio(
+    backend: JustAudioBackend(),
+    settings: progress.settingsListenable,
+    languageCode: () => mdAppLocale(
+      chosenTag: progress.settings.localeTag,
+      phoneLocales: WidgetsBinding.instance.platformDispatcher.locales,
+    ).locale.languageCode,
+  );
+  runApp(MadaniyyahApp(content: content, progress: progress, audio: audio));
 }
 
 class MadaniyyahApp extends StatefulWidget {
