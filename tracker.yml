@@ -243,6 +243,18 @@ claude_calls:
     text: "A level gives Find it 3 choices: the item and two others, first from the same level, then the same page, then the section."
     cost_if_wrong: "One constant (findChoices) and the picking order."
     confirmed_by_hg: false
+  - id: C-16
+    text: "Qaida text is raised inside its box by an amount chosen from its marks (0.4em bare, 0.2em less with marks above, 0.1em more with kasra), because Amiri Quran's tall ascent put bare letters at the bottom of the box and off its edge. Measured, and tested in test/qaida_text_test.dart."
+    cost_if_wrong: "Three numbers in MdQaidaStyle.inkLift; measure again when the KFGQPC font arrives (IN-09)."
+    confirmed_by_hg: false
+  - id: C-17
+    text: "The parent gate asks a sum of two numbers from 2 to 9 written in words in the UI language; the number pad reads 1 2 3 left to right in every language, in locale digits; a wrong answer gives a new sum; the 3-second hold is never shortened, even with reduced motion."
+    cost_if_wrong: "Small changes in parent_gate.dart."
+    confirmed_by_hg: false
+  - id: C-18
+    text: "The palm does not sway at rest. The CompanionPlant README asks for a slight sway, but the design system's general rule is 'no looping background animation'; the general rule wins. It does grow in once when a stage is new."
+    cost_if_wrong: "Add a slow sway in CompanionPlant (off under reduced motion)."
+    confirmed_by_hg: false
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
@@ -319,11 +331,11 @@ phases:
       - id: P0-06
         title: "Build the 10 components that are specified but not coded"
         owner: Claude
-        status: doing
+        status: done
         serves: [GOAL-9, GOAL-3, GOAL-6]
         needs: [P0-03]
         done_when: "LetterCard, MapNode, TracePad, CompanionPlant, BadgeSticker, StreakChip, LessonProgress, LanguagePicker, ParentGate and ParentProgress each match their README and have tests in ar and en."
-        evidence: "In progress. Done and tested in ar and en: LetterCard, LessonProgress, MapNode, TracePad (test/components_test.dart, test/tracing_test.dart)."
+        evidence: "All 10 built in app/lib/design/components and tested (test/components_test.dart, test/components_more_test.dart, test/tracing_test.dart), in ar and en where direction matters, light and dark for ParentProgress; pictures in app/test/goldens (parts_light, parts_dark, language_picker_ur). Left to their feature tasks: StreakChip tap to the 7-day strip (P1-05), the badge earning moment (P1-06), keeping the gate open 5 minutes (P1-10). The palm does not sway (C-18)."
       - id: P0-07
         title: "Add BookPage to the design system and build it"
         owner: Claude
@@ -438,7 +450,7 @@ phases:
       - {id: P1-02, title: "Say it, wired to the ear (or record-and-compare if GATE-0 fails)", owner: Claude, status: todo, serves: [GOAL-4], needs: [GATE-0], done_when: "A 1 to 3 second clip is recorded at 16 kHz mono, checked, and the child hears right, close or couldn't hear; offline shows the offline state.", evidence: ""}
       - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: todo, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: ""}
       - {id: P1-04, title: "Stars rule", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: ""}
-      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming. Tested.", evidence: ""}
+      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming; tapping the StreakChip opens the last 7 days (week start from the locale). Tested.", evidence: ""}
       - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: ""}
       - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: todo, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: ""}
       - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-15], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: ""}
@@ -448,7 +460,7 @@ phases:
       - {id: P1-12, title: "Microphone consent and donation opt-in", owner: Claude, status: todo, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees; donating recordings is a separate switch, off by default.", evidence: ""}
       - {id: P1-13, title: "Arabic and English text complete and reviewed", owner: "Claude + reviewer", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "No missing keys in ar or en; a native speaker has read both.", evidence: ""}
       - {id: P1-14, title: "Accessibility pass", owner: Claude, status: todo, serves: [GOAL-9], needs: [P0-15], done_when: "Contrast, labels on every glyph, focus ring, live regions, switch access in the parent area.", evidence: ""}
-      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: todo, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: ""}
+      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: doing, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: "Map, Listen, Find it (miss and right), Trace it and the parts sheet, in ar and en, phone size: app/test/goldens. Still to do: parent screens and a tablet size."}
       - {id: P1-16, title: "Builds on a real Android phone and a real iPhone", owner: "Claude + Hg", status: blocked, serves: [GOAL-9], needs: [IN-06], done_when: "Both builds install and play the letters world.", evidence: ""}
       - {id: P1-17, title: "Early test builds in TestFlight and Play internal testing", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P1-16], done_when: "Both stores accepted a test build.", evidence: ""}
       - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "Hg has approved the text.", evidence: ""}
@@ -513,6 +525,7 @@ risks:
   - {id: R-06, text: "A harakah sits differently in the app than in the book.", mitigation: "The check page shows both side by side.", watch: "P0-11"}
   - {id: R-07, text: "The recordings are long files, not one clip per item.", mitigation: "Cut them per item by script, with a teacher's check of each cut.", watch: "P0-13"}
   - {id: R-08, text: "iPhone builds need a Mac; the development machine is Linux.", mitigation: "A Mac or a hosted Mac build service, decided before P1-16.", watch: "P1-16"}
+  - {id: R-09, text: "A word with marks both above and below (كِتَابٌ) is taller (1.71em) than the 1.6em Qaida line box, so its marks paint just outside the box.", mitigation: "Harmless while no parent clips Qaida text; if the word worlds show clipping, raise the design system qaida line height for words.", watch: "P1-01"}
 
 parking_lot: []   # ideas that serve no current goal: {idea, raised_by, date}
 
@@ -520,3 +533,4 @@ change_log:
   - {date: 2026-12-19, by: Hg, change: "Lesson content comes from the InDesign files; the design system in this repo is used for every screen."}
   - {date: 2026-12-19, by: Hg, change: "Levels plus real pages; the three existing reciter recordings; AI tutoring, correcting and gamification confirmed."}
   - {date: 2026-12-19, by: Hg, change: "This tracker was asked for, to keep the work on the goal."}
+  - {date: 2026-12-19, by: Claude, change: "Components P0-06 done; rulings C-16 (Qaida text placement), C-17 (parent gate details), C-18 (no palm sway); risk R-09 (tall voweled words)."}

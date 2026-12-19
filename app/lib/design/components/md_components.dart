@@ -24,8 +24,11 @@ class QaidaText extends StatelessWidget {
     };
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Text(text, style: style, textAlign: TextAlign.center, semanticsLabel: semanticsLabel,
-          locale: const Locale('ar'), textScaler: TextScaler.noScaling),
+      child: Transform.translate(
+        offset: Offset(0, -MdQaidaStyle.inkLift(text) * style.fontSize!),
+        child: Text(text, style: style, textAlign: TextAlign.center, semanticsLabel: semanticsLabel,
+            locale: const Locale('ar'), textScaler: TextScaler.noScaling),
+      ),
     );
   }
 }

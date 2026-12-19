@@ -101,5 +101,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "companionLabel": "Your palm tree",
+  "badgeNotYet": "{title}, not yet",
+  "@badgeNotYet": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "streakShieldReady": "Streak shield ready",
+  "languageNote": "Lessons are always in Arabic. This changes the app's words and voice.",
+  "numberWord": "{n, select, 2{two} 3{three} 4{four} 5{five} 6{six} 7{seven} 8{eight} 9{nine} other{{n}}}",
+  "@numberWord": {
+    "description": "Small numbers in words for the parent gate, so a pre-reader cannot match digits.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "gateQuestion": "Grown-ups: what is {a} plus {b}?",
+  "@gateQuestion": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "actionOk": "OK",
+  "actionDelete": "Delete",
+  "weekTitle": "This week",
+  "tagMastered": "Mastered",
+  "tagPractise": "Practise",
+  "tagNew": "New",
+  "mixedWith": "mixed with {letter}",
+  "@mixedWith": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecordingsNote": "No recordings are kept, so there is nothing to play back."
 }

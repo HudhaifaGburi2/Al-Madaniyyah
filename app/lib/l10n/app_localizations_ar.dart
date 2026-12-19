@@ -127,4 +127,67 @@ class L10nAr extends L10n {
   String pageLabel(String number) {
     return 'صفحة $number';
   }
+
+  @override
+  String get companionLabel => 'نخلتك';
+
+  @override
+  String badgeNotYet(String title) {
+    return '$title، ليس بعد';
+  }
+
+  @override
+  String get streakShieldReady => 'درع السلسلة جاهز';
+
+  @override
+  String get languageNote =>
+      'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
+
+  @override
+  String numberWord(String n) {
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '2': 'اثنان',
+      '3': 'ثلاثة',
+      '4': 'أربعة',
+      '5': 'خمسة',
+      '6': 'ستة',
+      '7': 'سبعة',
+      '8': 'ثمانية',
+      '9': 'تسعة',
+      'other': '$n',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String gateQuestion(String a, String b) {
+    return 'للكبار: كم يساوي $a زائد $b؟';
+  }
+
+  @override
+  String get actionOk => 'تم';
+
+  @override
+  String get actionDelete => 'حذف';
+
+  @override
+  String get weekTitle => 'هذا الأسبوع';
+
+  @override
+  String get tagMastered => 'أتقنه';
+
+  @override
+  String get tagPractise => 'يحتاج تدريبًا';
+
+  @override
+  String get tagNew => 'جديد';
+
+  @override
+  String mixedWith(String letter) {
+    return 'يخلطه مع $letter';
+  }
+
+  @override
+  String get noRecordingsNote =>
+      'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
 }

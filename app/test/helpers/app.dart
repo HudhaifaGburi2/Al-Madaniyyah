@@ -10,10 +10,11 @@ import 'package:material_ui/material_ui.dart';
 
 const ar = Locale('ar'), en = Locale('en');
 
-Widget mdHarness(Widget child, {Locale locale = en}) => mdApp(Scaffold(body: Center(child: child)), locale: locale);
+Widget mdHarness(Widget child, {Locale locale = en, Brightness brightness = Brightness.light}) =>
+    mdApp(Scaffold(body: Center(child: child)), locale: locale, brightness: brightness);
 
 /// The app's MaterialApp around a whole screen.
-Widget mdApp(Widget home, {Locale locale = en}) => MaterialApp(
+Widget mdApp(Widget home, {Locale locale = en, Brightness brightness = Brightness.light}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: mdLocales.map((m) => m.locale),
@@ -24,14 +25,14 @@ Widget mdApp(Widget home, {Locale locale = en}) => MaterialApp(
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      theme: buildMdTheme(brightness: Brightness.light, locale: mdLocaleFor(locale)),
+      theme: buildMdTheme(brightness: brightness, locale: mdLocaleFor(locale)),
       home: home,
     );
 
-Future<void> pumpMd(WidgetTester tester, Widget child, {Locale locale = en}) async {
+Future<void> pumpMd(WidgetTester tester, Widget child, {Locale locale = en, Brightness brightness = Brightness.light}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(mdHarness(child, locale: locale));
+  await tester.pumpWidget(mdHarness(child, locale: locale, brightness: brightness));
   await tester.pumpAndSettle();
 }

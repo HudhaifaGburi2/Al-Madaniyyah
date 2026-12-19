@@ -122,4 +122,67 @@ class L10nTr extends L10n {
   String pageLabel(String number) {
     return 'Page $number';
   }
+
+  @override
+  String get companionLabel => 'Your palm tree';
+
+  @override
+  String badgeNotYet(String title) {
+    return '$title, not yet';
+  }
+
+  @override
+  String get streakShieldReady => 'Streak shield ready';
+
+  @override
+  String get languageNote =>
+      'Lessons are always in Arabic. This changes the app\'s words and voice.';
+
+  @override
+  String numberWord(String n) {
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '2': 'two',
+      '3': 'three',
+      '4': 'four',
+      '5': 'five',
+      '6': 'six',
+      '7': 'seven',
+      '8': 'eight',
+      '9': 'nine',
+      'other': '$n',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String gateQuestion(String a, String b) {
+    return 'Grown-ups: what is $a plus $b?';
+  }
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get weekTitle => 'This week';
+
+  @override
+  String get tagMastered => 'Mastered';
+
+  @override
+  String get tagPractise => 'Practise';
+
+  @override
+  String get tagNew => 'New';
+
+  @override
+  String mixedWith(String letter) {
+    return 'mixed with $letter';
+  }
+
+  @override
+  String get noRecordingsNote =>
+      'No recordings are kept, so there is nothing to play back.';
 }

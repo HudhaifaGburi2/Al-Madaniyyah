@@ -64,6 +64,27 @@ abstract final class MdQaidaStyle {
         color: c,
         leadingDistribution: TextLeadingDistribution.even,
       );
+  /// How far to raise Qaida [text], as a fraction of its font size, so it sits in the
+  /// middle of its box. Amiri Quran's ascent (1.815em) leaves room for stacked marks,
+  /// so at height 1.6 with even leading the baseline lands 1.38em down the 1.6em box
+  /// and a bare letter paints at the bottom, spilling out of it. Measured ink, from
+  /// the baseline: bare letters +0.36 to -0.26em (ب), marks above reach +1.16em
+  /// (dammatan), kasra -0.55em. Together that is more than the box, so the lift
+  /// depends on which marks the text has.
+  /// Measure again if the Qaida font changes (tracker IN-09): test/qaida_text_test.dart.
+  static double inkLift(String text) {
+    var lift = 0.4; // bare letters: ب sits a touch low, ا a touch high
+    if (_marksAbove.hasMatch(text)) lift -= 0.2;
+    if (_marksBelow.hasMatch(text)) lift += 0.1;
+    return lift;
+  }
+
+  /// Fathatan, dammatan, fatha, damma, shadda, sukun, maddah, hamza above, dagger alif.
+  static final _marksAbove = RegExp('[\u064B\u064C\u064E\u064F\u0651\u0652\u0653\u0654\u0670]');
+
+  /// Kasratan, kasra, hamza below.
+  static final _marksBelow = RegExp('[\u064D\u0650\u0655]');
+
   static TextStyle glyphXl(Color c) => _q(168, c); // one letter on the Listen card
   static TextStyle glyphLg(Color c) => _q(112, c); // a syllable / joined form
   static TextStyle glyphMd(Color c) => _q(64, c); // inside a choice tile

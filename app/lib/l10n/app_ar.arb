@@ -27,5 +27,19 @@
   "levelDone": "أنهيت المستوى!",
   "traceLabel": "ارسم {name}",
   "openBook": "صفحات الكتاب",
-  "pageLabel": "صفحة {number}"
+  "pageLabel": "صفحة {number}",
+  "companionLabel": "نخلتك",
+  "badgeNotYet": "{title}، ليس بعد",
+  "streakShieldReady": "درع السلسلة جاهز",
+  "languageNote": "الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.",
+  "numberWord": "{n, select, 2{اثنان} 3{ثلاثة} 4{أربعة} 5{خمسة} 6{ستة} 7{سبعة} 8{ثمانية} 9{تسعة} other{{n}}}",
+  "gateQuestion": "للكبار: كم يساوي {a} زائد {b}؟",
+  "actionOk": "تم",
+  "actionDelete": "حذف",
+  "weekTitle": "هذا الأسبوع",
+  "tagMastered": "أتقنه",
+  "tagPractise": "يحتاج تدريبًا",
+  "tagNew": "جديد",
+  "mixedWith": "يخلطه مع {letter}",
+  "noRecordingsNote": "لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله."
 }

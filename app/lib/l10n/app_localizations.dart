@@ -298,6 +298,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Page {number}'**
   String pageLabel(String number);
+
+  /// No description provided for @companionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your palm tree'**
+  String get companionLabel;
+
+  /// No description provided for @badgeNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, not yet'**
+  String badgeNotYet(String title);
+
+  /// No description provided for @streakShieldReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak shield ready'**
+  String get streakShieldReady;
+
+  /// No description provided for @languageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons are always in Arabic. This changes the app\'s words and voice.'**
+  String get languageNote;
+
+  /// Small numbers in words for the parent gate, so a pre-reader cannot match digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, select, 2{two} 3{three} 4{four} 5{five} 6{six} 7{seven} 8{eight} 9{nine} other{{n}}}'**
+  String numberWord(String n);
+
+  /// No description provided for @gateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Grown-ups: what is {a} plus {b}?'**
+  String gateQuestion(String a, String b);
+
+  /// No description provided for @actionOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get actionOk;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get actionDelete;
+
+  /// No description provided for @weekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get weekTitle;
+
+  /// No description provided for @tagMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get tagMastered;
+
+  /// No description provided for @tagPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get tagPractise;
+
+  /// No description provided for @tagNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get tagNew;
+
+  /// No description provided for @mixedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'mixed with {letter}'**
+  String mixedWith(String letter);
+
+  /// No description provided for @noRecordingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings are kept, so there is nothing to play back.'**
+  String get noRecordingsNote;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
