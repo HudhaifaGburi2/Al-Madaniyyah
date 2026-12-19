@@ -2,9 +2,12 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/audio/lesson_audio.dart';
 import 'package:madaniyyah/content/model.dart';
 import 'package:madaniyyah/design/components/book_page.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/l10n/app_localizations.dart';
+import 'package:madaniyyah/screens/page_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
@@ -63,9 +66,62 @@ void main() {
     expect(tapped, ['ta']);
   });
 
+  _zoomTests();
+
   test('the content format keeps an optional page size', () {
     final p = BookPage.fromJson({'id': 'p1', 'number': 1, 'size': [595, 842], 'items': <Object>[]});
     expect(p.size, const Size(595, 842));
     expect(BookPage.fromJson({'id': 'p2', 'number': 2, 'items': <Object>[]}).size, isNull);
+  });
+}
+
+/// Two pages with artwork paths. The files are not bundled, so this also shows the
+/// fallback a missing picture gets.
+Section _twoPages() {
+  BookPage page(int n) => BookPage(id: 'p$n', number: n, image: 'assets/pages/missing-$n.png', size: const Size(400, 600), items: [
+        Item(id: 'a$n', text: 'ب', kind: ItemKind.letter, names: const {'en': 'Ba'}, box: const PageBox(.05, .45, .1, .1)),
+      ]);
+  return Section(id: 's', order: 1, titleAr: 'x', sample: true, source: const ContentSource(kind: 'sample'), pages: [page(1), page(2)]);
+}
+
+Future<void> _pinch(WidgetTester tester, Offset c, double grow) async {
+  final a = await tester.startGesture(c - const Offset(0, 20), pointer: 1);
+  final b = await tester.startGesture(c + const Offset(0, 20), pointer: 2);
+  for (var i = 1; i <= 20; i++) {
+    await a.moveTo(c - Offset(0, 20 + grow * i / 20));
+    await b.moveTo(c + Offset(0, 20 + grow * i / 20));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await a.up();
+  await b.up();
+  await tester.pumpAndSettle();
+}
+
+void _zoomTests() {
+  testWidgets('a zoomed page pans with one finger instead of turning, and turns again once zoomed out', (tester) async {
+    final t = lookupL10n(en);
+    await pumpMd(tester, PageScreen(section: _twoPages(), audio: const SilentLessonAudio()));
+    final viewer = find.byType(InteractiveViewer).first;
+    final c = tester.getCenter(viewer);
+    Matrix4 m() => tester.widget<Transform>(find.descendant(of: viewer, matching: find.byType(Transform)).first).transform;
+
+    await _pinch(tester, c, 40);
+    expect(m().entry(0, 0), greaterThan(1.2), reason: 'pinched in');
+    final before = m().getTranslation().x;
+    await tester.dragFrom(c, const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(find.text(t.pageLabel('1')), findsOneWidget, reason: 'still on page 1');
+    expect(m().getTranslation().x, isNot(before), reason: 'the zoomed page moved under the finger');
+
+    await _pinch(tester, c, -18); // fingers together: back to the whole page
+    expect(m().entry(0, 0), lessThan(1.01));
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text(t.pageLabel('2')), findsOneWidget, reason: 'zoomed out, the page turns again');
+  });
+
+  testWidgets('a page whose picture is missing shows a sunken page, not a blank card', (tester) async {
+    await pumpMd(tester, PageScreen(section: _twoPages(), audio: const SilentLessonAudio()));
+    expect(find.byKey(BookPageView.missingImageKey), findsOneWidget);
   });
 }

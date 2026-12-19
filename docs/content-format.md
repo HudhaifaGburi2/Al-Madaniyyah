@@ -26,6 +26,7 @@ only bundles files inside the app folder.
       "id": "p1",
       "number": 1,
       "image": "assets/pages/letters/p1.webp",
+      "size": [595, 842],
       "items": [
         {
           "id": "ba",
@@ -45,7 +46,13 @@ only bundles files inside the app folder.
 - `sample`: `true` only for stand-in content typed by hand. Imported content is `false`.
 - `source`: where the section came from. `kind` is `indesign` or `sample`.
 - `pages`: in book order. `number` is the printed page number. `image` is the page
-  artwork exported from InDesign, for the page screen, and may be left out.
+  artwork exported from InDesign, for the page screen, and may be left out. `size` is
+  the printed page's width and height in any unit (points from InDesign are fine): it
+  gives the page its shape, so artwork is never stretched. Without it the page is A4.
+- Every folder that holds page pictures or recordings (for example
+  `assets/pages/letters/` and `assets/audio/letters/`) must be listed under `assets:` in
+  `app/pubspec.yaml`: Flutter does not include sub-folders by itself. A missing picture
+  shows a plain sunken page whose items can still be tapped.
 - `items`: in book order on the page.
   - `id`: unique within the section, stable across imports. A level's stars are kept under its
     section, page and item ids, so a level whose items stay the same keeps its stars after an

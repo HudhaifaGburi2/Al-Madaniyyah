@@ -10,7 +10,7 @@ import '../tokens.dart';
 import 'md_components.dart';
 
 class BookPageView extends StatefulWidget {
-  const BookPageView({super.key, required this.page, required this.onItemTap, this.image});
+  const BookPageView({super.key, required this.page, required this.onItemTap, this.image, this.onZoomChanged});
 
   final BookPage page;
 
@@ -18,6 +18,12 @@ class BookPageView extends StatefulWidget {
   /// shown as text in book order, so the screen still works before the import.
   final ImageProvider? image;
   final ValueChanged<Item> onItemTap;
+
+  /// Told when the child zooms in or back out, so the page screen can stop
+  /// turning pages while a zoomed page is being moved around.
+  final ValueChanged<bool>? onZoomChanged;
+
+  static const missingImageKey = Key('book-page-missing-image');
 
   /// Shape of a page whose size is unknown (A4).
   static const fallbackAspect = 1 / 1.4142;
@@ -28,6 +34,26 @@ class BookPageView extends StatefulWidget {
 
 class _BookPageViewState extends State<BookPageView> {
   String? _reading; // the last item tapped keeps a gold-soft backdrop
+  final _zoom = TransformationController();
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoom.addListener(() {
+      final zoomed = _zoom.value.entry(0, 0) > 1.01;
+      if (zoomed != _zoomed) {
+        _zoomed = zoomed;
+        widget.onZoomChanged?.call(zoomed);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
 
   void _tap(Item item) {
     setState(() => _reading = item.id);
@@ -39,11 +65,7 @@ class _BookPageViewState extends State<BookPageView> {
     final md = MdTheme.of(context);
     final c = md.colors;
     final locale = Localizations.localeOf(context);
-    final card = BoxDecoration(
-      color: c.surfaceRaised,
-      borderRadius: MdRadius.rMd,
-      boxShadow: MdShadow.card(Theme.of(context).brightness),
-    );
+    final card = BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rMd, boxShadow: MdShadow.card(Theme.of(context).brightness));
     final image = widget.image;
 
     if (image == null) {
@@ -83,12 +105,20 @@ class _BookPageViewState extends State<BookPageView> {
         child: ClipRRect(
           borderRadius: MdRadius.rMd,
           child: InteractiveViewer(
+            transformationController: _zoom,
             maxScale: 4,
             child: LayoutBuilder(
               builder: (context, box) => Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image(image: image, fit: BoxFit.fill, excludeFromSemantics: true),
+                  Image(
+                    image: image,
+                    fit: BoxFit.fill,
+                    excludeFromSemantics: true,
+                    // A missing picture still shows a page, and its items can still be tapped.
+                    errorBuilder: (context, error, stack) =>
+                        ColoredBox(key: BookPageView.missingImageKey, color: MdTheme.of(context).colors.surfaceSunken),
+                  ),
                   for (final item in widget.page.items)
                     if (item.box case final b?)
                       Positioned.fromRect(

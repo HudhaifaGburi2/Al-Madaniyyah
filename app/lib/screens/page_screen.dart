@@ -22,6 +22,7 @@ class PageScreen extends StatefulWidget {
 
 class _PageScreenState extends State<PageScreen> {
   int _index = 0;
+  bool _zoomed = false; // a zoomed page pans under the finger instead of turning
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +53,7 @@ class _PageScreenState extends State<PageScreen> {
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: PageView.builder(
+                  physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                   itemCount: pages.length,
                   onPageChanged: (i) => setState(() => _index = i),
                   itemBuilder: (context, i) => Center(
@@ -63,6 +65,7 @@ class _PageScreenState extends State<PageScreen> {
                           page: pages[i],
                           image: pages[i].image == null ? null : AssetImage(pages[i].image!),
                           onItemTap: widget.audio.playItem,
+                          onZoomChanged: (z) => setState(() => _zoomed = z),
                         ),
                       ),
                     ),
