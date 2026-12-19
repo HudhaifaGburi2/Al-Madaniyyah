@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/rendering.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/audio/lesson_audio.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
@@ -15,8 +16,10 @@ import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/lesson/steps.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/progress/rewards.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
+import 'package:madaniyyah/screens/sticker_moment_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
@@ -157,6 +160,15 @@ void main() {
       await tester.tap(tile(target));
       await tester.pumpAndSettle();
       expectAnnounced(tester, find.byType(FeedbackBanner), t.feedbackRight);
+      handle.dispose();
+    });
+
+    testWidgets('the sticker moment: contrast, labelled tap targets, and its heading is announced ($lang)', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpMd(tester, const StickerMomentScreen(sticker: Sticker.firstLevel, audio: SilentLessonAudio()), locale: locale);
+      await checkScreen(tester, glyphs: false);
+      final t = lookupL10n(locale);
+      expectAnnounced(tester, find.text(t.stickerNew), t.stickerNew);
       handle.dispose();
     });
 

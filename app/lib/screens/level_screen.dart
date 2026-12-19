@@ -511,7 +511,8 @@ class _TraceView extends StatefulWidget {
   final VoidCallback onDone;
 
   /// Moves on without tracing: offered after a few missed strokes or dot taps
-  /// (tracker P0-20), and at once with a screen reader or switch access.
+  /// (tracker P0-20), and at once with a screen reader. Whether switch access
+  /// counts as accessible navigation is checked on phones (P1-16).
   final VoidCallback onSkip;
 
   /// Missed strokes before Continue appears. Trace it does not count for stars.
@@ -543,7 +544,7 @@ class _TraceViewState extends State<_TraceView> {
           },
           onMiss: () => setState(() => _misses++),
         ),
-        // With a screen reader or switch access there are no strokes to miss, so
+        // With a screen reader there are no strokes to miss, so
         // Continue is there from the start.
         if (!_done && (_misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
           const SizedBox(height: MdSpace.s5),
