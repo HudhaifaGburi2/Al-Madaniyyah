@@ -133,7 +133,7 @@ void main() {
     audio.log.clear();
     await tester.tap(find.descendant(of: find.byType(ChoiceTile), matching: find.text(wrong)));
     await tester.pumpAndSettle();
-    expect(audio.log, ['stop', 'effect:tryAgain', 'item:$target']);
+    expect(audio.log, ['stop', 'effect:tryAgain', 'prompt:feedbackTryAgain', 'item:$target']);
   });
 
   testWidgets('each step stops what was playing and speaks its instruction', (tester) async {

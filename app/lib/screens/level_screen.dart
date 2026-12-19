@@ -176,6 +176,7 @@ class _LevelScreenState extends State<LevelScreen> {
   Future<void> _confirmClose() async {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
+    _sound.play([Sound.prompt('stopLevelQuestion')]);
     final stop = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: md.colors.surfaceRaised,
@@ -343,7 +344,7 @@ class _FindViewState extends State<_FindView> {
       _misses++;
       _firstWrong ??= choice.text;
     });
-    widget.sound.play([Sound.effect(SoundEffect.tryAgain), Sound.item(widget.step.item)]);
+    widget.sound.play([Sound.effect(SoundEffect.tryAgain), Sound.prompt('feedbackTryAgain'), Sound.item(widget.step.item)]);
   }
 
   @override
