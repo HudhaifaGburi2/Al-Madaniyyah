@@ -1,30 +1,47 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
-import 'design/components/md_components.dart';
+import 'audio/lesson_audio.dart';
+import 'content/library.dart';
 import 'design/fallback_localizations.dart';
 import 'design/locales.dart';
 import 'design/md_theme.dart';
-import 'design/tokens.dart';
 import 'l10n/app_localizations.dart';
+import 'progress/progress_store.dart';
+import 'screens/map_screen.dart';
 
-void main() => runApp(const MadaniyyahApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final content = await ContentLibrary.load(rootBundle); // bundled: lessons work offline
+  runApp(MadaniyyahApp(content: content));
+}
 
 class MadaniyyahApp extends StatefulWidget {
-  const MadaniyyahApp({super.key, this.initialLocale});
+  const MadaniyyahApp({super.key, required this.content, this.audio = const SilentLessonAudio(), this.progress, this.initialLocale});
+
+  final ContentLibrary content;
+  final LessonAudio audio;
+  final ProgressStore? progress;
+
+  /// The interface language. Null means the phone's language when it is one of
+  /// the 20, otherwise English. Lessons are always Arabic.
   final Locale? initialLocale;
+
   @override
   State<MadaniyyahApp> createState() => _MadaniyyahAppState();
 }
 
 class _MadaniyyahAppState extends State<MadaniyyahApp> {
-  late Locale _locale = widget.initialLocale ?? const Locale('ar');
+  late final ProgressStore _progress = widget.progress ?? ProgressStore.memory();
+  late final Locale _locale = widget.initialLocale ?? mdLocaleFor(WidgetsBinding.instance.platformDispatcher.locale).locale;
 
   @override
   Widget build(BuildContext context) {
     final meta = mdLocaleFor(_locale);
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (c) => L10n.of(c).appTitle,
       locale: _locale,
       supportedLocales: mdLocales.map((m) => m.locale),
@@ -37,85 +54,8 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> {
       ],
       theme: buildMdTheme(brightness: Brightness.light, locale: meta),
       darkTheme: buildMdTheme(brightness: Brightness.dark, locale: meta),
-      themeMode: ThemeMode.light, // kids' screens stay light; parent area may follow the system
-      home: _DemoLevel(onLocale: (l) => setState(() => _locale = l)),
-    );
-  }
-}
-
-class _DemoLevel extends StatefulWidget {
-  const _DemoLevel({required this.onLocale});
-  final ValueChanged<Locale> onLocale;
-  @override
-  State<_DemoLevel> createState() => _DemoLevelState();
-}
-
-class _DemoLevelState extends State<_DemoLevel> {
-  int? _picked;
-  MicState _mic = MicState.idle;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = L10n.of(context);
-    final md = MdTheme.of(context);
-    const choices = ['بَ', 'تَ', 'ثَ'];
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.appTitle),
-        actions: [
-          PopupMenuButton<Locale>(
-            icon: const Icon(Icons.translate_rounded),
-            onSelected: widget.onLocale,
-            itemBuilder: (_) => [
-              for (final m in mdLocales)
-                PopupMenuItem(value: m.locale, child: Text(m.nativeName, style: TextStyle(fontFamily: m.uiFont))),
-            ],
-          ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-          child: ListView(
-            padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-            children: [
-              Text(t.stepFindIt, style: md.text.title, textAlign: TextAlign.center),
-              const SizedBox(height: MdSpace.s5),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: MdSpace.s4,
-                runSpacing: MdSpace.s4,
-                children: [
-                  for (var i = 0; i < choices.length; i++)
-                    ChoiceTile(
-                      glyph: choices[i],
-                      state: _picked == null
-                          ? ChoiceState.idle
-                          : i == _picked
-                              ? (i == 0 ? ChoiceState.correct : ChoiceState.tryAgain)
-                              : ChoiceState.idle,
-                      onTap: () => setState(() => _picked = i),
-                    ),
-                ],
-              ),
-              const SizedBox(height: MdSpace.s6),
-              Center(
-                child: MicButton(
-                  state: _mic,
-                  semanticsLabel: t.micHint,
-                  onPressed: () => setState(() => _mic = MicState.values[(_mic.index + 1) % MicState.values.length]),
-                ),
-              ),
-              const SizedBox(height: MdSpace.s5),
-              const Center(child: StarRow(earned: 2)),
-              Text(t.starsEarned(2), textAlign: TextAlign.center, style: md.text.caption),
-              Text(mdDigits(t.streakDays(12), md.locale), textAlign: TextAlign.center, style: md.text.caption),
-              const SizedBox(height: MdSpace.s5),
-              ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: () {}),
-            ],
-          ),
-        ),
-      ),
+      themeMode: ThemeMode.light, // kids' screens stay light; the parent area may follow the system
+      home: MapScreen(content: widget.content, progress: _progress, audio: widget.audio),
     );
   }
 }

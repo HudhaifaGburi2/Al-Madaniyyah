@@ -73,4 +73,50 @@ class L10nAr extends L10n {
 
   @override
   String get parentGateHint => 'للكبار: اضغط مطوّلًا ثلاث ثوانٍ';
+
+  @override
+  String worldTitle(String number) {
+    return 'الدرس $number';
+  }
+
+  @override
+  String get sampleContent => 'محتوى تجريبي';
+
+  @override
+  String levelLabel(String number) {
+    return 'المستوى $number';
+  }
+
+  @override
+  String levelLockedLabel(String number) {
+    return 'المستوى $number، مقفل';
+  }
+
+  @override
+  String levelDoneLabel(String number, String stars, String total) {
+    return 'المستوى $number، $stars من $total نجوم';
+  }
+
+  @override
+  String get mapLocked => 'أنهِ المستوى المضيء أولًا';
+
+  @override
+  String get stopLevelQuestion => 'هل تريد إيقاف هذا المستوى؟';
+
+  @override
+  String get actionKeepGoing => 'أكمل';
+
+  @override
+  String get actionStop => 'توقف';
+
+  @override
+  String get actionClose => 'إغلاق';
+
+  @override
+  String get levelDone => 'أنهيت المستوى!';
+
+  @override
+  String traceLabel(String name) {
+    return 'ارسم $name';
+  }
 }

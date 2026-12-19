@@ -1,7 +1,9 @@
 {
   "@@locale": "en",
   "appTitle": "Al-Madaniyyah",
-  "@appTitle": {"description": "App name in Latin letters. Arabic-script locales use المدنية."},
+  "@appTitle": {
+    "description": "App name in Latin letters. Arabic-script locales use المدنية."
+  },
   "stepListen": "Listen",
   "stepFindIt": "Find it",
   "stepTraceIt": "Trace it",
@@ -13,8 +15,79 @@
   "actionContinue": "Continue",
   "actionListenAgain": "Listen again",
   "starsEarned": "{count, plural, =0{No stars yet} =1{1 star} other{{count} stars}}",
-  "@starsEarned": {"placeholders": {"count": {"type": "int"}}},
+  "@starsEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "streakDays": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
-  "@streakDays": {"placeholders": {"count": {"type": "int"}}},
-  "parentGateHint": "Grown-ups: press and hold for 3 seconds"
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentGateHint": "Grown-ups: press and hold for 3 seconds",
+  "worldTitle": "Lesson {number}",
+  "@worldTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleContent": "Sample content",
+  "@sampleContent": {
+    "description": "Marks stand-in lesson content that was typed by hand, not imported from the book."
+  },
+  "levelLabel": "Level {number}",
+  "@levelLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "levelLockedLabel": "Level {number}, locked",
+  "@levelLockedLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "levelDoneLabel": "Level {number}, {stars} of {total} stars",
+  "@levelDoneLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLocked": "Finish the glowing one first",
+  "@mapLocked": {
+    "description": "Spoken when a child taps a locked level."
+  },
+  "stopLevelQuestion": "Stop this level?",
+  "actionKeepGoing": "Keep going",
+  "actionStop": "Stop",
+  "actionClose": "Close",
+  "levelDone": "You did it!",
+  "traceLabel": "Trace {name}",
+  "@traceLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

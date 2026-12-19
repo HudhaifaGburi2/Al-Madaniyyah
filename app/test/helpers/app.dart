@@ -10,7 +10,11 @@ import 'package:material_ui/material_ui.dart';
 
 const ar = Locale('ar'), en = Locale('en');
 
-Widget mdHarness(Widget child, {Locale locale = en}) => MaterialApp(
+Widget mdHarness(Widget child, {Locale locale = en}) => mdApp(Scaffold(body: Center(child: child)), locale: locale);
+
+/// The app's MaterialApp around a whole screen.
+Widget mdApp(Widget home, {Locale locale = en}) => MaterialApp(
+      debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: mdLocales.map((m) => m.locale),
       localizationsDelegates: const [
@@ -21,7 +25,7 @@ Widget mdHarness(Widget child, {Locale locale = en}) => MaterialApp(
         GlobalWidgetsLocalizations.delegate,
       ],
       theme: buildMdTheme(brightness: Brightness.light, locale: mdLocaleFor(locale)),
-      home: Scaffold(body: Center(child: child)),
+      home: home,
     );
 
 Future<void> pumpMd(WidgetTester tester, Widget child, {Locale locale = en}) async {

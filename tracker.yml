@@ -235,6 +235,14 @@ claude_calls:
     text: "The Say it step is left out of levels until the ear passes GATE-0 (G-09). Levels are Listen, Find it and Trace it."
     cost_if_wrong: "None for children: no unchecked AI feedback ships."
     confirmed_by_hg: false
+  - id: C-14
+    text: "On the map the world's soft tint fills its title band only; the path sits on the plain background so the track and done stretches stay visible (a brand-soft done stretch would vanish on a brand-soft world)."
+    cost_if_wrong: "A background colour change."
+    confirmed_by_hg: false
+  - id: C-15
+    text: "A level gives Find it 3 choices: the item and two others, first from the same level, then the same page, then the section."
+    cost_if_wrong: "One constant (findChoices) and the picking order."
+    confirmed_by_hg: false
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
@@ -383,11 +391,11 @@ phases:
       - id: P0-15
         title: "Letters world playable end to end"
         owner: Claude
-        status: todo
+        status: doing
         serves: [GOAL-3, GOAL-9]
         needs: [P0-06, P0-07, P0-09]
         done_when: "Map, page screen, a level with Listen, Find it and Trace it, then stars. Runs in ar and en with tests."
-        evidence: ""
+        evidence: "Map, level (Listen, Find it, Trace it) and stars play end to end on the sample, in ar and en (test/app_flow_test.dart); screen pictures in app/test/goldens. Still missing: the page screen (P0-07)."
       - id: P0-16
         title: "Progress saved on the phone"
         owner: Claude

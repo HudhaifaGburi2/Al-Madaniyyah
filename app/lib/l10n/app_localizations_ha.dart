@@ -68,4 +68,50 @@ class L10nHa extends L10n {
 
   @override
   String get parentGateHint => 'Grown-ups: press and hold for 3 seconds';
+
+  @override
+  String worldTitle(String number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String get sampleContent => 'Sample content';
+
+  @override
+  String levelLabel(String number) {
+    return 'Level $number';
+  }
+
+  @override
+  String levelLockedLabel(String number) {
+    return 'Level $number, locked';
+  }
+
+  @override
+  String levelDoneLabel(String number, String stars, String total) {
+    return 'Level $number, $stars of $total stars';
+  }
+
+  @override
+  String get mapLocked => 'Finish the glowing one first';
+
+  @override
+  String get stopLevelQuestion => 'Stop this level?';
+
+  @override
+  String get actionKeepGoing => 'Keep going';
+
+  @override
+  String get actionStop => 'Stop';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get levelDone => 'You did it!';
+
+  @override
+  String traceLabel(String name) {
+    return 'Trace $name';
+  }
 }

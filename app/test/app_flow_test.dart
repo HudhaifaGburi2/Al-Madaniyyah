@@ -1,0 +1,175 @@
+// A child's path through the letters world, in Arabic and English:
+// map -> level 1 (Listen, Find it, Trace it) -> stars -> back on the map.
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/audio/lesson_audio.dart';
+import 'package:madaniyyah/content/library.dart';
+import 'package:madaniyyah/design/components/lesson_progress.dart';
+import 'package:madaniyyah/design/components/letter_card.dart';
+import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/design/locales.dart';
+import 'package:madaniyyah/l10n/app_localizations.dart';
+import 'package:madaniyyah/main.dart';
+import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/audio.dart';
+import 'helpers/fonts.dart';
+
+late ContentLibrary content;
+
+Future<RecordingAudio> pumpApp(WidgetTester tester, Locale locale, ProgressStore progress) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+  final audio = RecordingAudio();
+  await tester.pumpWidget(MadaniyyahApp(content: content, audio: audio, progress: progress, initialLocale: locale));
+  await tester.pumpAndSettle();
+  return audio;
+}
+
+Future<void> traceLetter(WidgetTester tester) async {
+  final pad = tester.getRect(find.byType(TracePad));
+  final letter = tester.widget<TracePad>(find.byType(TracePad)).letter;
+  Offset at(Offset u) => pad.topLeft + Offset(u.dx * pad.width, u.dy * pad.height);
+  for (final stroke in letter.strokes) {
+    final g = await tester.startGesture(at(stroke.first));
+    for (var i = 1; i < stroke.length; i++) {
+      for (var t = 1; t <= 10; t++) {
+        await g.moveTo(at(Offset.lerp(stroke[i - 1], stroke[i], t / 10)!));
+      }
+    }
+    await g.up();
+    await tester.pump();
+  }
+  for (final dot in letter.dots) {
+    await tester.tapAt(at(dot));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() async {
+    await loadMdFonts();
+    content = await ContentLibrary.load(rootBundle);
+  });
+
+  test('the content library loads the sample section, its levels and the draft strokes', () {
+    expect(content.sections.single.items, hasLength(28));
+    expect(content.levelsFor('letters'), hasLength(12));
+    expect(content.strokes.keys, containsAll(['ا', 'ب', 'ت']));
+  });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final t = lookupL10n(locale);
+
+    testWidgets('the map opens on world 1 with level 1 glowing and level 2 locked ($locale)', (tester) async {
+      await pumpApp(tester, locale, ProgressStore.memory());
+      expect(find.text(t.worldTitle('1')), findsOneWidget);
+      expect(find.text(t.sampleContent), findsOneWidget);
+      expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
+      expect(find.bySemanticsLabel(t.levelLockedLabel('2')), findsOneWidget);
+      expect(Directionality.of(tester.element(find.byType(Scaffold))), mdLocaleFor(locale).direction);
+    });
+
+    testWidgets('a child plays level 1 from Listen to stars and comes back to the map ($locale)', (tester) async {
+      final progress = ProgressStore.memory();
+      final audio = await pumpApp(tester, locale, progress);
+      await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonProgress), findsOneWidget);
+      expect(Directionality.of(tester.element(find.byType(LessonProgress))), mdLocaleFor(locale).direction);
+
+      final seen = <String>[];
+      String? lastHeard;
+      var missedOnce = false;
+      for (var guard = 0; guard < 20 && find.text(t.levelDone).evaluate().isEmpty; guard++) {
+        if (find.byType(LetterCard).evaluate().isNotEmpty) {
+          lastHeard = tester.widget<LetterCard>(find.byType(LetterCard)).glyph;
+          expect(audio.items.last, lastHeard, reason: 'the reciter plays once on entry');
+          seen.add('listen:$lastHeard');
+          await tester.tap(find.text(t.actionContinue));
+        } else if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+          seen.add('find:$lastHeard');
+          final tiles = tester.widgetList<ChoiceTile>(find.byType(ChoiceTile)).toList();
+          expect(tiles, hasLength(3));
+          if (!missedOnce) {
+            missedOnce = true;
+            final wrong = find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == tiles.firstWhere((c) => c.glyph != lastHeard).glyph);
+            final heardBefore = audio.items.length;
+            await tester.tap(wrong);
+            await tester.pumpAndSettle();
+            expect(tester.widget<ChoiceTile>(wrong).state, ChoiceState.tryAgain);
+            expect(audio.items.length, heardBefore + 1, reason: 'a wrong tap plays the reciter again');
+            expect(find.text(t.feedbackRight), findsNothing, reason: 'a wrong tap never ends the round');
+          }
+          await tester.tap(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == lastHeard));
+          await tester.pumpAndSettle();
+          expect(find.text(t.feedbackRight), findsOneWidget);
+          await tester.tap(find.text(t.actionContinue));
+        } else if (find.byType(TracePad).evaluate().isNotEmpty) {
+          seen.add('trace');
+          await traceLetter(tester);
+          expect(find.text(t.feedbackRight), findsOneWidget);
+          await tester.tap(find.text(t.actionContinue));
+        } else {
+          fail('no step on screen after ${seen.join(', ')}');
+        }
+        await tester.pumpAndSettle();
+      }
+
+      expect(seen, [
+        'listen:ا', 'find:ا', 'listen:ب', 'find:ب', 'listen:ت', 'find:ت', 'trace', 'trace', 'trace',
+      ]);
+      expect(tester.widget<StarRow>(find.byType(StarRow)).earned, 1, reason: '2 of 3 right first try');
+      expect(progress.starsFor('letters-1'), 1);
+
+      await tester.tap(find.text(t.actionContinue));
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonProgress), findsNothing);
+      final one = mdDigits(1, mdLocaleFor(locale));
+      expect(find.bySemanticsLabel(t.levelDoneLabel('1', one, mdDigits(3, mdLocaleFor(locale)))), findsOneWidget);
+      expect(find.bySemanticsLabel(t.levelLabel('2')), findsOneWidget, reason: 'level 2 glows next');
+    });
+  }
+
+  testWidgets('tapping a locked level says to finish the glowing one first', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    final audio = await pumpApp(tester, const Locale('en'), ProgressStore.memory());
+    await tester.tap(find.bySemanticsLabel(t.levelLockedLabel('2')));
+    await tester.pumpAndSettle();
+    expect(audio.prompts, ['mapLocked']);
+    expect(find.byType(LessonProgress), findsNothing);
+  });
+
+  testWidgets('closing a level asks first, and Stop goes back with nothing recorded', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    final progress = ProgressStore.memory();
+    await pumpApp(tester, const Locale('en'), progress);
+    await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel(t.actionClose));
+    await tester.pumpAndSettle();
+    expect(find.text(t.stopLevelQuestion), findsOneWidget);
+    await tester.tap(find.text(t.actionKeepGoing));
+    await tester.pumpAndSettle();
+    expect(find.byType(LessonProgress), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(t.actionClose));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.actionStop));
+    await tester.pumpAndSettle();
+    expect(find.byType(LessonProgress), findsNothing);
+    expect(progress.starsFor('letters-1'), isNull);
+    expect(find.bySemanticsLabel(t.levelLabel('1')), findsOneWidget);
+  });
+
+  test('the silent audio stands in until the reciters are matched', () async {
+    const audio = SilentLessonAudio();
+    await audio.playPrompt('mapLocked');
+    await audio.playEffect(SoundEffect.right);
+  });
+}

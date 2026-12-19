@@ -41,7 +41,7 @@ class LetterCard extends StatelessWidget {
     final md = MdTheme.of(context);
     final c = md.colors;
     return Container(
-      constraints: const BoxConstraints(maxWidth: 320),
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 320),
       padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s5, MdSpace.s4, MdSpace.s5, MdSpace.s5),
       decoration: BoxDecoration(
         color: c.surfaceRaised,
@@ -74,21 +74,34 @@ class LetterCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: MdSpace.s2),
-          Semantics(
-            button: true,
-            label: playLabel,
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: onPlay,
-              child: Container(
-                width: MdSize.tapKid,
-                height: MdSize.tapKid,
-                decoration: BoxDecoration(color: c.sky, shape: BoxShape.circle),
-                child: Icon(Icons.volume_up_rounded, size: MdSize.iconMd, color: c.onSky),
-              ),
-            ),
-          ),
+          PlayButton(label: playLabel, onTap: onPlay),
         ],
+      ),
+    );
+  }
+}
+
+/// The round sky button that plays the reciter again. Sky means sound and listening.
+class PlayButton extends StatelessWidget {
+  const PlayButton({super.key, required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MdTheme.of(context).colors;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: MdSize.tapKid,
+          height: MdSize.tapKid,
+          decoration: BoxDecoration(color: c.sky, shape: BoxShape.circle),
+          child: Icon(Icons.volume_up_rounded, size: MdSize.iconMd, color: c.onSky),
+        ),
       ),
     );
   }

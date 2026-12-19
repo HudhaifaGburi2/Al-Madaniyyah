@@ -214,6 +214,78 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Grown-ups: press and hold for 3 seconds'**
   String get parentGateHint;
+
+  /// No description provided for @worldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String worldTitle(String number);
+
+  /// Marks stand-in lesson content that was typed by hand, not imported from the book.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample content'**
+  String get sampleContent;
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelLabel(String number);
+
+  /// No description provided for @levelLockedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}, locked'**
+  String levelLockedLabel(String number);
+
+  /// No description provided for @levelDoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}, {stars} of {total} stars'**
+  String levelDoneLabel(String number, String stars, String total);
+
+  /// Spoken when a child taps a locked level.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the glowing one first'**
+  String get mapLocked;
+
+  /// No description provided for @stopLevelQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this level?'**
+  String get stopLevelQuestion;
+
+  /// No description provided for @actionKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going'**
+  String get actionKeepGoing;
+
+  /// No description provided for @actionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get actionStop;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
+  /// No description provided for @levelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You did it!'**
+  String get levelDone;
+
+  /// No description provided for @traceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trace {name}'**
+  String traceLabel(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
