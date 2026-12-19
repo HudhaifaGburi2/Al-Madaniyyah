@@ -445,7 +445,8 @@ class L10nAr extends L10n {
   String get privacyTitle => 'الخصوصية';
 
   @override
-  String get privacyNote => 'لا إعلانات ولا مشتريات ولا تتبّع. يبقى التقدّم على هذا الهاتف.';
+  String get privacyNote =>
+      'لا إعلانات ولا مشتريات ولا تتبّع. يُحفظ التقدّم على هذا الهاتف ولا يُرسَل إلينا، وقد تنسخه النسخة الاحتياطية لهاتفك.';
 
   @override
   String get gateTitle => 'للكبار';

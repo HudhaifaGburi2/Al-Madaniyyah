@@ -426,7 +426,8 @@ class L10nCkb extends L10n {
   String get privacyTitle => 'Privacy';
 
   @override
-  String get privacyNote => 'No ads, no purchases and no tracking. Progress stays on this phone.';
+  String get privacyNote =>
+      'No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone\'s own backup may copy it.';
 
   @override
   String get gateTitle => 'For grown-ups';

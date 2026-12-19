@@ -314,7 +314,7 @@
   "donateNote": "Off unless you turn it on. Clips are then kept without names to improve the speaking check, and you can withdraw at any time.",
   "donateNeedsMic": "Allow the microphone first.",
   "privacyTitle": "Privacy",
-  "privacyNote": "No ads, no purchases and no tracking. Progress stays on this phone.",
+  "privacyNote": "No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone's own backup may copy it.",
   "gateTitle": "For grown-ups",
   "progressRowMixed": "{name} · mixed with {letter}",
   "@progressRowMixed": {

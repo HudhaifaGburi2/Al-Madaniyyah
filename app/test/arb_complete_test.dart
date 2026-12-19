@@ -38,4 +38,10 @@ void main() {
       }
     }
   });
+
+  test('the privacy line in the parent area promises no more than the policy: a phone backup may copy progress (D-15)', () {
+    expect(en['privacyNote'] as String, contains('backup'));
+    expect(ar['privacyNote'] as String, contains('النسخة الاحتياطية'));
+    expect(en['privacyNote'] as String, isNot(contains('stays on this phone')));
+  });
 }

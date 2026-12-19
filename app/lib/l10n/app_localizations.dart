@@ -798,7 +798,7 @@ abstract class L10n {
   /// No description provided for @privacyNote.
   ///
   /// In en, this message translates to:
-  /// **'No ads, no purchases and no tracking. Progress stays on this phone.'**
+  /// **'No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone\'s own backup may copy it.'**
   String get privacyNote;
 
   /// No description provided for @gateTitle.
