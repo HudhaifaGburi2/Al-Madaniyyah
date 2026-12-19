@@ -327,19 +327,19 @@ phases:
       - id: P0-08
         title: "Lesson data format: what the importer writes and the app reads"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-2, GOAL-5]
         needs: [P0-03]
         done_when: "A written format (section, page, item, place on page, audio clips, source) and a tested loader."
-        evidence: ""
+        evidence: "docs/content-format.md; lib/content/model.dart parses and validates it (test/lesson_logic_test.dart: format version, repeated ids, boxes outside the page). Lives in app/assets/content (C-10)."
       - id: P0-09
         title: "Sample letters section, so the app is playable before the import"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-3]
         needs: [P0-08]
         done_when: "A content file marked as a sample that the loader reads."
-        evidence: ""
+        evidence: "app/assets/content/sample-letters.json: 28 letters, 4 pages of 7, marked sample: true, no artwork or recordings. Tested to load."
       - id: P0-10
         title: "Importer: InDesign Package to lesson data"
         owner: Claude
@@ -375,7 +375,7 @@ phases:
       - id: P0-14
         title: "Tracing strokes for every letter"
         owner: Claude
-        status: todo
+        status: doing
         serves: [GOAL-3]
         needs: [P0-06]
         done_when: "Ordered strokes and dots for all letters of the single-letters section, checked by the teacher for writing order."

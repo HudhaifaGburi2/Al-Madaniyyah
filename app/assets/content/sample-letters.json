@@ -1,0 +1,291 @@
+{
+ "format": 1,
+ "id": "letters",
+ "order": 1,
+ "title": {
+  "ar": "الحروف الهجائية"
+ },
+ "sample": true,
+ "source": {
+  "kind": "sample",
+  "note": "Stand-in typed by hand: the 28 letters in the usual order, 7 to a page. Replaced by the InDesign import of the book (tracker P0-12). Not checked by a teacher. No page artwork, places on the page or recordings yet."
+ },
+ "pages": [
+  {
+   "id": "sample-p1",
+   "number": 1,
+   "items": [
+    {
+     "id": "alif",
+     "text": "ا",
+     "kind": "letter",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     }
+    },
+    {
+     "id": "ba",
+     "text": "ب",
+     "kind": "letter",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     }
+    },
+    {
+     "id": "ta",
+     "text": "ت",
+     "kind": "letter",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     }
+    },
+    {
+     "id": "tha",
+     "text": "ث",
+     "kind": "letter",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     }
+    },
+    {
+     "id": "jim",
+     "text": "ج",
+     "kind": "letter",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     }
+    },
+    {
+     "id": "hha",
+     "text": "ح",
+     "kind": "letter",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     }
+    },
+    {
+     "id": "kha",
+     "text": "خ",
+     "kind": "letter",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample-p2",
+   "number": 2,
+   "items": [
+    {
+     "id": "dal",
+     "text": "د",
+     "kind": "letter",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     }
+    },
+    {
+     "id": "dhal",
+     "text": "ذ",
+     "kind": "letter",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     }
+    },
+    {
+     "id": "ra",
+     "text": "ر",
+     "kind": "letter",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     }
+    },
+    {
+     "id": "zay",
+     "text": "ز",
+     "kind": "letter",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     }
+    },
+    {
+     "id": "sin",
+     "text": "س",
+     "kind": "letter",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     }
+    },
+    {
+     "id": "shin",
+     "text": "ش",
+     "kind": "letter",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     }
+    },
+    {
+     "id": "sad",
+     "text": "ص",
+     "kind": "letter",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample-p3",
+   "number": 3,
+   "items": [
+    {
+     "id": "dad",
+     "text": "ض",
+     "kind": "letter",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     }
+    },
+    {
+     "id": "tta",
+     "text": "ط",
+     "kind": "letter",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     }
+    },
+    {
+     "id": "zza",
+     "text": "ظ",
+     "kind": "letter",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     }
+    },
+    {
+     "id": "ayn",
+     "text": "ع",
+     "kind": "letter",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     }
+    },
+    {
+     "id": "ghayn",
+     "text": "غ",
+     "kind": "letter",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     }
+    },
+    {
+     "id": "fa",
+     "text": "ف",
+     "kind": "letter",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     }
+    },
+    {
+     "id": "qaf",
+     "text": "ق",
+     "kind": "letter",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample-p4",
+   "number": 4,
+   "items": [
+    {
+     "id": "kaf",
+     "text": "ك",
+     "kind": "letter",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     }
+    },
+    {
+     "id": "lam",
+     "text": "ل",
+     "kind": "letter",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     }
+    },
+    {
+     "id": "mim",
+     "text": "م",
+     "kind": "letter",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     }
+    },
+    {
+     "id": "nun",
+     "text": "ن",
+     "kind": "letter",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     }
+    },
+    {
+     "id": "ha",
+     "text": "ه",
+     "kind": "letter",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     }
+    },
+    {
+     "id": "waw",
+     "text": "و",
+     "kind": "letter",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     }
+    },
+    {
+     "id": "ya",
+     "text": "ي",
+     "kind": "letter",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     }
+    }
+   ]
+  }
+ ]
+}

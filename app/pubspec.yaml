@@ -63,6 +63,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/content/
+
   # المدنية fonts, bundled so lessons work offline (no runtime font download).
   # Licences: assets/fonts/licenses. Lesson text asks for UthmanicHafs first
   # (KFGQPC HAFS Uthmanic Script, the Madinah Mushaf font) and falls back to
