@@ -155,7 +155,14 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
 }
 
 class _TracePainter extends CustomPainter {
-  _TracePainter({required this.session, required this.inked, required this.line, required this.colors, required this.hint, this.startPulse = 0});
+  _TracePainter({
+    required this.session,
+    required this.inked,
+    required this.line,
+    required this.colors,
+    required this.hint,
+    this.startPulse = 0,
+  });
 
   final TraceSession session;
   final List<List<Offset>> inked;

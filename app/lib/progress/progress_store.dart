@@ -141,6 +141,52 @@ const dailyLimitChoices = [0, 10, 15, 20];
 
 /// One child. Their progress is keyed by content ids (tracker C-21): levels by
 /// level id, items by `section/page/item`.
+/// Where a child stopped inside a level, kept for [ProgressStore.resumeWindow]
+/// so the level picks up at the same step (LessonProgress README). [seed]
+/// rebuilds the same steps and choices; [missed] holds item ids missed before the
+/// review round; [due] and [known] are the progress keys planned for it.
+@immutable
+class LevelResume {
+  const LevelResume({
+    required this.seed,
+    required this.index,
+    required this.firstTryRight,
+    required this.missed,
+    required this.due,
+    required this.known,
+  });
+
+  final int seed, index, firstTryRight;
+  final List<String> missed, due, known;
+
+  Map<String, Object?> toJson() => {'seed': seed, 'index': index, 'right': firstTryRight, 'missed': missed, 'due': due, 'known': known};
+
+  factory LevelResume.fromJson(Map<String, dynamic> j) {
+    List<String> strings(String k) => [for (final v in j[k] as List? ?? const []) v as String];
+    return LevelResume(
+      seed: (j['seed'] as num).toInt(),
+      index: (j['index'] as num).toInt(),
+      firstTryRight: (j['right'] as num? ?? 0).toInt(),
+      missed: strings('missed'),
+      due: strings('due'),
+      known: strings('known'),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is LevelResume &&
+      other.seed == seed &&
+      other.index == index &&
+      other.firstTryRight == firstTryRight &&
+      listEquals(other.missed, missed) &&
+      listEquals(other.due, due) &&
+      listEquals(other.known, known);
+
+  @override
+  int get hashCode => Object.hash(seed, index, firstTryRight, Object.hashAll(missed), Object.hashAll(due), Object.hashAll(known));
+}
+
 class ChildProfile {
   ChildProfile._(this.id, this.nickname, this.avatar);
 
@@ -156,6 +202,9 @@ class ChildProfile {
   /// Seconds played per day, for the daily time limit. Only recent days are kept.
   final Map<String, int> playSeconds = {};
 
+  /// Levels stopped part-way, by level id, with when they were stopped.
+  final Map<String, ({LevelResume level, DateTime savedAt})> resume = {};
+
   Map<String, Object?> toJson() => {
     'id': id,
     'nickname': nickname,
@@ -164,6 +213,9 @@ class ChildProfile {
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
     'play': playSeconds,
+    'resume': {
+      for (final MapEntry(:key, :value) in resume.entries) key: {...value.level.toJson(), 'at': value.savedAt.toIso8601String()},
+    },
   };
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) {
@@ -177,6 +229,11 @@ class ChildProfile {
     p.playSeconds.addAll({
       for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
     });
+    for (final MapEntry(:key, :value) in (j['resume'] as Map<String, dynamic>? ?? const {}).entries) {
+      final r = value as Map<String, dynamic>;
+      final at = DateTime.tryParse(r['at'] as String? ?? '');
+      if (at != null) p.resume[key] = (level: LevelResume.fromJson(r), savedAt: at);
+    }
     return p;
   }
 }
@@ -318,7 +375,8 @@ class ProgressStore extends ChangeNotifier {
       ..levels.clear()
       ..items.clear()
       ..days.clear()
-      ..playSeconds.clear();
+      ..playSeconds.clear()
+      ..resume.clear();
     _changed();
   }
 
@@ -354,6 +412,28 @@ class ProgressStore extends ChangeNotifier {
     final r = _active.items[itemKey] ?? const ItemRecord(box: 0, right: 0, missed: 0);
     _active.items[itemKey] = r.copyWith(traced: true);
     _changed();
+  }
+
+  /// How long a level stopped part-way is kept.
+  static const resumeWindow = Duration(hours: 24);
+
+  void saveResume(String levelId, LevelResume r) {
+    _active.resume[levelId] = (level: r, savedAt: now);
+    _changed();
+  }
+
+  /// Where the active child stopped in [levelId], if within [resumeWindow].
+  LevelResume? resumeFor(String levelId) {
+    final r = _active.resume[levelId];
+    if (r == null) return null;
+    if (now.difference(r.savedAt) < resumeWindow) return r.level;
+    _active.resume.remove(levelId);
+    _save();
+    return null;
+  }
+
+  void clearResume(String levelId) {
+    if (_active.resume.remove(levelId) != null) _changed();
   }
 
   void addPlayTime(Duration d) {

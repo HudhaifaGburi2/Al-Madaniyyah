@@ -54,7 +54,10 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   /// The most one level adds to the daily time, for a phone left on the table.
   static const maxLevelTime = Duration(minutes: 15);
 
-  late final Random _random = widget.random ?? Random();
+  /// Shuffles this level's choices. Saved with a part-done level so it resumes
+  /// with the same steps; tests pass their own seeded Random.
+  late final int _seed;
+  late final Random _random;
   late final SoundQueue _sound = SoundQueue(widget.audio);
   late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random);
   late final int _fixedCount = _steps.length;
@@ -85,7 +88,13 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     final items = widget.progress.active.items;
     final here = {for (final i in level.items) level.keyFor(i)};
     PlacedItem? place(String key) => widget.content.itemByKey(key);
-    if (widget.practice) {
+    final resume = widget.practice ? null : widget.progress.resumeFor(level.id);
+    _seed = resume?.seed ?? Random().nextInt(1 << 31);
+    _random = resume == null && widget.random != null ? widget.random! : Random(_seed);
+    if (resume != null) {
+      _due = [for (final k in resume.due) ?place(k)];
+      _known = [for (final k in resume.known) ?place(k)];
+    } else if (widget.practice) {
       _due = const [];
       _known = const [];
     } else {
@@ -104,12 +113,49 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
       _known = [for (final k in seen) ?place(k)].take(max(0, minCheckedSteps - level.items.length)).toList();
     }
     _reviewTotal = reviewCount(level, extra: _due.length);
-    _sound.play(_introFor(_steps.first));
+    if (resume != null && resume.index > 0 && resume.index < _total) {
+      _missedHere.addAll([for (final id in resume.missed) ?level.items.where((i) => i.id == id).firstOrNull]);
+      _firstTryRight = resume.firstTryRight;
+      if (resume.index >= _fixedCount) _planReview();
+      _index = resume.index;
+    }
+    _sound.play(_introFor(_steps[_index], startsReview: _index == _fixedCount));
+  }
+
+  void _planReview() => _steps.addAll(
+    buildReview(
+      level: widget.level,
+      section: widget.section,
+      missedHere: _missedHere,
+      due: _due,
+      known: _known,
+      count: _reviewTotal,
+      random: _random,
+    ),
+  );
+
+  /// Keeps where the child is, so the level resumes here within a day.
+  void _saveResume() {
+    if (widget.practice || _stars != null) return;
+    final index = _index + (_answered ? 1 : 0);
+    if (index == 0 || index >= _total) return;
+    widget.progress.saveResume(
+      widget.level.id,
+      LevelResume(
+        seed: _seed,
+        index: index,
+        firstTryRight: _firstTryRight,
+        missed: [for (final i in _missedHere) i.id],
+        due: [for (final p in _due) itemKey(p.section.id, p.page.id, p.item)],
+        known: [for (final p in _known) itemKey(p.section.id, p.page.id, p.item)],
+      ),
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _saveResume();
     _recordTime();
     _sound.stop();
     super.dispose();
@@ -122,6 +168,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     } else {
       _pauseClock();
       _sound.stop();
+      _saveResume(); // the phone may close the app while it is in the background
     }
   }
 
@@ -154,7 +201,8 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   /// Arabic text tapped first by mistake, if any.
   Future<void> _found(FindStep step, {required bool firstTry, String? mixedWith}) async {
     if (firstTry) _firstTryRight++;
-    if (!firstTry && !_missedHere.contains(step.item)) _missedHere.add(step.item);
+    // Misses before the review round shape it; later ones are saved as answers only.
+    if (!firstTry && _index < _fixedCount && !_missedHere.contains(step.item)) _missedHere.add(step.item);
     widget.progress.recordAnswer(step.key, firstTry: firstTry, mixedWith: mixedWith);
     await _celebrate();
   }
@@ -172,30 +220,22 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   void _next() {
     if (_index + 1 < _total) {
       final startsReview = _index + 1 == _fixedCount;
-      if (startsReview) {
-        _steps.addAll(
-          buildReview(
-            level: widget.level,
-            section: widget.section,
-            missedHere: _missedHere,
-            due: _due,
-            known: _known,
-            count: _reviewTotal,
-            random: _random,
-          ),
-        );
-      }
+      if (startsReview) _planReview();
       setState(() {
         _index++;
         _answered = false;
       });
+      _saveResume();
       _sound.play(_introFor(_steps[_index], startsReview: startsReview));
       return;
     }
     final checked = _steps.where((s) => s.isChecked).length;
     final stars = starsFor(firstTryRight: _firstTryRight, checked: checked);
     _recordTime();
-    if (!widget.practice) widget.progress.recordLevel(widget.level.id, stars);
+    if (!widget.practice) {
+      widget.progress.clearResume(widget.level.id);
+      widget.progress.recordLevel(widget.level.id, stars);
+    }
     _sound.play([Sound.effect(SoundEffect.stars), Sound.prompt('levelDone')]);
     setState(() => _stars = stars);
   }
