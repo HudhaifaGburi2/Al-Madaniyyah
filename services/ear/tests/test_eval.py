@@ -77,6 +77,40 @@ def test_pass_needs_agreement_enough_clips_and_enough_wrong_clips():
     assert s["agreement"] == pytest.approx(19 / 22) and not s["passed"]
 
 
+def test_a_reading_the_teacher_marked_close_and_the_ear_called_right_fails_the_gate():
+    # Q-12 as recommended (C-42): accepting what the teacher did not accept is G-08's case.
+    good = [row("right", "right")] * 18 + [row("wrong", "close")] * 2 + [row("close", "close")] * 9
+    assert summarise(good, [], SMALL)["passed"]
+    s = summarise(good + [row("close", "right")], [], SMALL)
+    assert s["agreement"] == pytest.approx(29 / 30)
+    assert s["dangers"]["close_or_unheard_called_right_rate"] == pytest.approx(0.1)
+    assert not s["passed"] and any("close or unheard called right 10.0%" in r for r in s["fail_reasons"])
+
+
+def test_a_reading_the_teacher_could_not_hear_and_the_ear_called_right_counts_too():
+    rows = [row("right", "right")] * 18 + [row("wrong", "close")] * 2 + [row("couldnt_hear", "couldnt_hear")] * 9
+    s = summarise(rows + [row("couldnt_hear", "right")], [], SMALL)
+    assert not s["passed"] and any("close or unheard called right" in r for r in s["fail_reasons"])
+
+
+def test_many_well_handled_close_clips_do_not_hide_a_wrong_reading_called_right():
+    rows = ([row("wrong", "right")] + [row("wrong", "close")] * 19 + [row("right", "right")] * 200
+            + [row("close", "close")] * 200)
+    s = summarise(rows, [], SMALL)
+    assert not s["passed"] and any("wrong called right 5.0%" in r for r in s["fail_reasons"])
+
+
+def test_every_limit_on_the_command_line_reaches_the_check(refs_dir, tmp_path, capsys):
+    labels = make_dataset(tmp_path / "data", items=("ba", "ta"))
+    out_json = tmp_path / "report.json"
+    main(["children", "--labels", str(labels), "--refs", str(refs_dir), "--min-agreement", "0.5",
+          "--max-wrong-called-right", "0.2", "--max-close-called-right", "0.3", "--max-repeated-rejections", "4",
+          "--min-clips", "7", "--min-wrong", "3", "--json", str(out_json)])
+    assert json.loads(out_json.read_text())["limits"] == {
+        "min_agreement": 0.5, "max_wrong_called_right": 0.2, "max_close_called_right": 0.3,
+        "max_repeated_rejections": 4, "min_clips": 7, "min_wrong": 3, "flag_child_rejections": 3}
+
+
 def test_an_ear_that_always_abstains_fails():
     rows = [row("right", "couldnt_hear")] * 10 + [row("wrong", "couldnt_hear")] * 10
     s = summarise(rows, [], SMALL)

@@ -335,7 +335,7 @@ verdict. The report shows:
 It ends with one line, for example:
 
 ```
-GATE-0: FAIL  agreement 80.3% (need 90.0%); wrong called right 0/21 = 0.0% (max 1.0%); right repeatedly rejected 6 (max 0); 66 clips
+GATE-0: FAIL  agreement 80.3% (need 90.0%); wrong called right 0/21 = 0.0% (max 1.0%); close or unheard called right 0.0% (max 1.0%); right repeatedly rejected 6 (max 0); 66 clips
   because: agreement 80.3% < 90.0%; 6 child-item pair(s) with a correct reading rejected twice or more (limit 0)
 ```
 
@@ -343,6 +343,10 @@ The exit code is 0 for PASS, 1 for FAIL and 2 for bad input. The default bar is:
 
 - agreement ≥ 90%;
 - wrong called right ≤ 1% of the teacher's wrong clips (with at least 20 such clips);
+- close or unheard called right ≤ 1% of the clips the teacher marked close or could not
+  hear (Q-12 as recommended, C-42). Accepting a reading the teacher did not accept is
+  G-08's case. It is a limit of its own, so many well-handled close clips cannot hide a
+  wrong reading called right;
 - no child and item with a correct reading rejected twice (when measurable);
 - at least 500 clips, which is half of IN-05's 20 children × 50 items;
 - every labelled clip checked. A clip that cannot be read (missing, not a 16 kHz mono
@@ -351,7 +355,7 @@ The exit code is 0 for PASS, 1 for FAIL and 2 for bad input. The default bar is:
 
 Each limit is a command-line option. Change one only on purpose, and write down why.
 The "about 90%" in G-09 is the tracker's; the other limits are this harness's reading
-of F-1. Confirm them with Hg.
+of F-1, built as Q-12 recommends. Confirm them with Hg.
 
 The tests (`tests/test_eval.py`) check the harness's arithmetic on hand-made rows,
 including that an ear which always abstains fails. They also run it end to end on a

@@ -68,6 +68,10 @@ class Row:
 class Limits:
     min_agreement: float = 0.90
     max_wrong_called_right: float = 0.01
+    max_close_called_right: float = 0.01
+    """Clips the teacher marked close or could not hear, called right: accepting what
+    the teacher did not accept is G-08's case (Q-12, C-42). Its own limit, so many
+    well-handled close clips cannot hide a wrong reading called right."""
     max_repeated_rejections: int = 0
     min_clips: int = 500
     min_wrong: int = 20
@@ -159,6 +163,8 @@ def summarise(rows: list[Row], skipped: list[str], limits: Limits) -> dict:
 
     agreement = _rate(agree, n)
     wcr_rate = _rate(wrong_right, by_teacher["wrong"])
+    unsure_right = confusion["close"][RIGHT] + confusion["couldnt_hear"][RIGHT]
+    ccr_rate = _rate(unsure_right, by_teacher["close"] + by_teacher["couldnt_hear"])
     reasons: list[str] = []
     if n < limits.min_clips:
         reasons.append(f"only {n} clips (need {limits.min_clips})")
@@ -169,6 +175,8 @@ def summarise(rows: list[Row], skipped: list[str], limits: Limits) -> dict:
                        "to measure wrong-called-right)")
     elif wcr_rate is not None and wcr_rate > limits.max_wrong_called_right:
         reasons.append(f"wrong called right {_pct(wcr_rate)} > {_pct(limits.max_wrong_called_right)}")
+    if ccr_rate is not None and ccr_rate > limits.max_close_called_right:
+        reasons.append(f"close or unheard called right {_pct(ccr_rate)} > {_pct(limits.max_close_called_right)}")
     if measurable and len(repeated) > limits.max_repeated_rejections:
         reasons.append(f"{len(repeated)} child-item pair(s) with a correct reading rejected twice or more "
                        f"(limit {limits.max_repeated_rejections})")
@@ -187,6 +195,7 @@ def summarise(rows: list[Row], skipped: list[str], limits: Limits) -> dict:
             "wrong_called_right": wrong_right, "wrong_called_right_rate": wcr_rate,
             "close_called_right": confusion["close"][RIGHT],
             "couldnt_hear_called_right": confusion["couldnt_hear"][RIGHT],
+            "close_or_unheard_called_right_rate": ccr_rate,
             "right_called_close": confusion["right"][CLOSE],
             "right_called_couldnt_hear": confusion["right"][COULDNT_HEAR],
             "right_not_accepted_rate": _rate(len(not_accepted), len(right_rows)),
@@ -229,8 +238,11 @@ def print_children(s: dict, out=print) -> None:  # type: ignore[no-untyped-def]
     wrong_n = s["teacher_labels"].get("wrong", 0)
     out(f"  wrong called right:        {d['wrong_called_right']} of {wrong_n} wrong clips "
         f"({_pct(d['wrong_called_right_rate'])}); limit {_pct(s['limits']['max_wrong_called_right'])}")
+    unsure_n = s["teacher_labels"].get("close", 0) + s["teacher_labels"].get("couldnt_hear", 0)
     out(f"  close called right:        {d['close_called_right']}")
-    out(f"  couldnt_hear called right: {d['couldnt_hear_called_right']}")
+    out(f"  couldnt_hear called right: {d['couldnt_hear_called_right']}  (together "
+        f"{_pct(d['close_or_unheard_called_right_rate'])} of {unsure_n} close or unheard clips; "
+        f"limit {_pct(s['limits']['max_close_called_right'])})")
     out(f"  right not accepted:        {d['right_called_close']} called close, {d['right_called_couldnt_hear']} "
         f"couldn't hear ({_pct(d['right_not_accepted_rate'])} of right clips)")
     if d["repeat_pairs_measurable"]:
@@ -255,6 +267,8 @@ def print_children(s: dict, out=print) -> None:  # type: ignore[no-untyped-def]
     summary = (f"agreement {_pct(s['agreement'])} (need {_pct(lim['min_agreement'])}); "
                f"wrong called right {d['wrong_called_right']}/{wrong_n} = {_pct(d['wrong_called_right_rate'])} "
                f"(max {_pct(lim['max_wrong_called_right'])}); "
+               f"close or unheard called right {_pct(d['close_or_unheard_called_right_rate'])} "
+               f"(max {_pct(lim['max_close_called_right'])}); "
                + (f"right repeatedly rejected {len(d['right_repeatedly_rejected'])} (max {lim['max_repeated_rejections']}); "
                   if d["repeat_pairs_measurable"] else "right repeatedly rejected NOT MEASURED; ")
                + f"{s['clips']} clips" + (f", {len(s['skipped'])} skipped" if s["skipped"] else ""))
@@ -345,6 +359,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--min-agreement", type=float, default=lim.min_agreement)
     c.add_argument("--max-wrong-called-right", type=float, default=lim.max_wrong_called_right,
                    help="highest share of teacher-wrong clips the ear may call right")
+    c.add_argument("--max-close-called-right", type=float, default=lim.max_close_called_right,
+                   help="share of clips the teacher marked close or could not hear that may be called right")
     c.add_argument("--max-repeated-rejections", type=int, default=lim.max_repeated_rejections)
     c.add_argument("--min-clips", type=int, default=lim.min_clips)
     c.add_argument("--min-wrong", type=int, default=lim.min_wrong,
@@ -369,8 +385,10 @@ def main(argv: list[str] | None = None) -> int:
             only = {x.strip() for x in args.children.split(",")} if args.children else None
             rows = read_labels(args.labels, only)
             done, skipped = run_children(rows, args.labels.parent, engine)
-            limits = Limits(args.min_agreement, args.max_wrong_called_right, args.max_repeated_rejections,
-                            args.min_clips, args.min_wrong)
+            limits = Limits(min_agreement=args.min_agreement, max_wrong_called_right=args.max_wrong_called_right,
+                            max_close_called_right=args.max_close_called_right,
+                            max_repeated_rejections=args.max_repeated_rejections, min_clips=args.min_clips,
+                            min_wrong=args.min_wrong)
             summary = summarise(done, skipped, limits)
             print_children(summary)
             code = 0 if summary["passed"] else 1
