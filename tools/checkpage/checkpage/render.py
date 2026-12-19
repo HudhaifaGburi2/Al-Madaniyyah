@@ -41,6 +41,13 @@ def _attr(v) -> str:
     return escape(str(v), quote=True)
 
 
+def _size(v) -> tuple[float, float]:
+    """A page size as two numbers; anything else (a hand-edited file) falls back to A4."""
+    if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0 for x in v):
+        return float(v[0]), float(v[1])
+    return 595.0, 842.0
+
+
 def _pct(v: float) -> str:
     return f"{v * 100:.3f}%"
 
@@ -103,24 +110,25 @@ def build_html(section: dict, report: dict | None, images: dict[str, str], font_
     if left_all:
         w('<div class="leftout"><h2>Not imported: needs a decision <span class="sub">لم يُستورد</span></h2><ul>')
         for p, n in left_all:
-            w(f'<li>Page {p["number"]}: <span class="qaida inline" dir="rtl" lang="ar">{escape(n["text"])}</span> '
+            w(f'<li>Page {escape(str(p["number"]))}: <span class="qaida inline" dir="rtl" lang="ar">{escape(n["text"])}</span> '
               f'({escape(CATEGORY_TEXT.get(n["category"], n["category"]))}) {escape(n.get("reason", ""))}</li>')
         w("</ul></div>")
     w("</header>")
 
     for page in section["pages"]:
         pid = page["id"]
-        size = page.get("size") or [595, 842]
+        size = _size(page.get("size"))
+        number = escape(str(page["number"]))
         img = images.get(pid)
         rp = rep_pages.get(pid, {})
         w(f'<section class="page" id="{_attr(pid)}">')
-        w(f'<h2>Page {page["number"]} <span class="sub">الصفحة {page["number"]}</span> <code>{escape(pid)}</code></h2>')
+        w(f'<h2>Page {number} <span class="sub">الصفحة {number}</span> <code>{escape(pid)}</code></h2>')
         for r in rp.get("r05", []):
             w(f'<p class="warn">R-05: {escape(r)}</p>')
         w('<div class="layout">')
         w(f'<figure class="book"><div class="sheet" style="aspect-ratio:{size[0]} / {size[1]}">')
         if img:
-            w(f'<img src="{_attr(img)}" alt="Book page {page["number"]}">')
+            w(f'<img src="{_attr(img)}" alt="Book page {number}">')
         else:
             w('<div class="noimg">No page picture</div>')
         for n, it in enumerate(page["items"], 1):
@@ -223,8 +231,10 @@ def write_check_page(inp: Inputs) -> Path:
         rel = page.get("image")
         if not rel or inp.app_root is None:
             continue
-        src = inp.app_root / rel
-        if src.exists():
+        root = inp.app_root.resolve()
+        src = (inp.app_root / rel).resolve()
+        # Only pictures inside the app are copied: this folder is sent to the teacher.
+        if not Path(rel).is_absolute() and src.is_relative_to(root) and src.is_file():
             (inp.out / "pages").mkdir(exist_ok=True)
             name = f"{page['id']}{src.suffix}"
             shutil.copy2(src, inp.out / "pages" / name)

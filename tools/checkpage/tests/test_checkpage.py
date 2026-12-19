@@ -102,3 +102,32 @@ def test_command_line(imported, tmp_path, capsys):
     # The app folder is found from the section's place (<app>/assets/content), so pictures are copied.
     assert (tmp_path / "cli" / "pages" / "p1.webp").exists()
     assert main([str(tmp_path / "missing.json")]) == 1
+
+
+def test_page_numbers_and_sizes_cannot_carry_markup(tmp_path):
+    # A hand-made section file: imported ones always have numbers here.
+    section = {"format": 1, "id": "esc2", "order": 1, "title": {"ar": "ع"}, "sample": False,
+               "source": {"kind": "indesign", "note": "n"},
+               "pages": [{"id": "p1", "number": "<i>1</i>", "size": ["1;background:url(x)", 2],
+                          "items": [{"id": "p1-x", "text": "ب", "kind": "letter", "box": [0.1, 0.1, 0.2, 0.2]}]}]}
+    path = tmp_path / "esc2.json"
+    path.write_text(json.dumps(section))
+    html = write_check_page(Inputs(path, tmp_path / "out")).read_text()
+    assert "<i>1</i>" not in html and "&lt;i&gt;" in html
+    assert "url(x)" not in html
+
+
+@pytest.mark.parametrize("image", ["/etc/hostname", "../outside.webp"])
+def test_only_page_pictures_inside_the_app_are_copied(tmp_path, image):
+    app = tmp_path / "app"
+    app.mkdir()
+    (tmp_path / "outside.webp").write_bytes(b"secret")
+    section = {"format": 1, "id": "img", "order": 1, "title": {"ar": "ع"}, "sample": False,
+               "source": {"kind": "indesign", "note": "n"},
+               "pages": [{"id": "p1", "number": 1, "image": image, "items": [{"id": "p1-x", "text": "ب", "kind": "letter"}]}]}
+    path = tmp_path / "img.json"
+    path.write_text(json.dumps(section))
+    out = tmp_path / "out"
+    html = write_check_page(Inputs(path, out, app_root=app)).read_text()
+    assert not (out / "pages").exists(), "a picture from outside the app was copied into the folder sent to the teacher"
+    assert "No page picture" in html

@@ -222,6 +222,19 @@ def test_dry_run_writes_only_the_review(small_section, app_dir, tmp_path):
     assert len([r for r in read_rows(tmp_path / "rv" / "review.csv") if r["status"] == "clip"]) == 3
 
 
+def test_a_one_item_file_that_may_hold_a_repeat_needs_a_look(small_section, app_dir, tmp_path, capsys):
+    r1 = tmp_path / "rec" / "reciter-1"
+    for item in ("alif", "ba", "ta", "ha", "hha", "tta"):
+        write_wav(r1 / f"{item}.wav", concat(silence(0.3), tone(300, 0.5), silence(0.3)))
+    args = [small_section, "--reciter", f"reciter-1={r1}", "--app-dir", app_dir, "--dry-run"]
+    assert run_cli(*args, "--review-dir", tmp_path / "rv1") == 0  # every item, one sound each: nothing to look at
+    write_wav(r1 / "ba.wav", concat(silence(0.3), tone(300, 0.5), silence(0.6), tone(300, 0.5), silence(0.3)))
+    capsys.readouterr()
+    assert run_cli(*args, "--review-dir", tmp_path / "rv2") == 1  # exit 0 promises nothing needs a look
+    out = capsys.readouterr().out
+    assert "listen for a repeat" in out and "ba" in out
+
+
 def test_ear_reference_copies_are_16k_mono_pcm_wav(small_section, app_dir, tmp_path):
     r1 = tmp_path / "rec" / "reciter-1"
     write_wav(r1 / "ba.wav", concat(silence(0.3), tone(300, 0.5), silence(0.3)))

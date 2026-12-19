@@ -86,12 +86,14 @@ class Result:
     new_audio: dict[str, dict[str, str]] = field(default_factory=dict)
     missing: list[Missing] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    to_listen: list[str] = field(default_factory=list)
+    """One-item files with more than one sound: the clip is cut, but may hold a repeat."""
     dry_run: bool = False
 
     @property
     def complete(self) -> bool:
         d = self.discovery
-        return not (self.refusals or self.failures or self.missing or d.unmatched or d.conflicts or d.errors)
+        return not (self.refusals or self.failures or self.missing or self.to_listen or d.unmatched or d.conflicts or d.errors)
 
 
 def run(section: Section, voices: list[str], discovery: Discovery, places: Places,
@@ -141,6 +143,7 @@ def _process(src: Source, section: Section, places: Places, settings: Settings,
         note = ""
         if len(analysis.sounds) > 1:
             note = f"{len(analysis.sounds)} sounds with pauses between them: listen for a repeat"
+            result.to_listen.append(f"{src.reciter}/{src.rel} ({src.items[0]}): {note}")
         _clip(src, src.items[0], 0, bounds, samples, section, places, settings, conflicted, result, dry_run, row, note)
         return
 

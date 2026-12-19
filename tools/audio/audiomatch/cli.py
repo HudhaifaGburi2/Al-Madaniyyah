@@ -2,7 +2,7 @@
 
 Exit status: 0 when every item has a clip from every voice and nothing needs a look;
 1 when the run finished but something is listed for attention (refused, unmatched,
-conflicting or missing); 2 when the input could not be used.
+conflicting, missing, or a one-item file that may hold a repeat); 2 when the input could not be used.
 """
 
 from __future__ import annotations
@@ -142,6 +142,10 @@ def _print_summary(result: pipeline.Result, sheets: dict[str, Path], written_jso
             out(f"{title}:")
             for x in lines:
                 out(f"  {x}")
+    if result.to_listen:
+        out("Cut, but listen first (one item, more than one sound):")
+        for x in result.to_listen:
+            out(f"  {x}")
     if result.refusals:
         out("Refused, not cut (the number of sounds is not the number of items):")
         for r in result.refusals:

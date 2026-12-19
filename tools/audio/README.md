@@ -53,8 +53,8 @@ cd tools/audio
 - The review sheet goes to `audio-review/<section id>/` (or `--review-dir`).
 
 Exit status: `0` when every item has a clip from every voice and nothing needs a look;
-`1` when the run finished but something is listed (refused, unmatched, conflicting or
-missing); `2` when the input could not be used.
+`1` when the run finished but something is listed (refused, unmatched, conflicting,
+missing, or a one-item file with more than one sound, which may hold a repeat); `2` when the input could not be used.
 
 ## Which file is which item
 
