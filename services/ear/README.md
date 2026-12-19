@@ -105,6 +105,7 @@ asserted exactly in the tests.
 | 200 | none | The check ran. Poor audio is a 200 with `couldnt_hear`, not an error |
 | 400 | `bad_request` | The section or item id is missing or malformed |
 | 404 | `unknown_item` | No reference clips for this section and item |
+| 408 | `too_slow` | The body did not arrive within `clip.read_seconds` (30 s). A slow upload cannot hold a connection open |
 | 413 | `too_large` | The body is over the limit, whether declared or streamed. Refused before parsing |
 | 415 | `unsupported_media_type` | The Content-Type is not WAV |
 | 415 | `unsupported_format` | The clip is WAV but not 16 kHz mono 16-bit PCM |
@@ -146,6 +147,23 @@ therefore a deployment and app setting, not something this code can enforce:
   Transport Security) block plain HTTP unless an exception is added. Do not add one.
 - Do not expose the container port directly to the internet without TLS in front.
 - `proxy_headers` is off and the client's address is never used or logged.
+
+## Who may call it, and how often
+
+Nothing in the code checks who is calling: the service must not be reachable by
+anyone with its address. Decide this with the backend (IN-12), before it is deployed:
+
+- **Callers.** Deploy with `--no-allow-unauthenticated`, so only the app's backend
+  (or an API gateway in front) can call it, and that gateway checks that requests come
+  from the real app (App Check on Android and iOS, or a token from the parent's
+  account). The app never holds a key for this service.
+- **Cost of one check.** Measured on the review machine: about 0.37 s of CPU for a 3 s
+  clip in a 308-item section. Set Cloud Run's `--concurrency` to the instance's CPUs (a
+  check is CPU-bound), `--max-instances` to cap the bill, and `--timeout` to a few
+  seconds. A per-install rate limit belongs at the gateway; a child taps the mic a few
+  times a minute, not more.
+- **Slow uploads** get 408 after `clip.read_seconds`, and a body over the limit gets 413
+  before parsing, so one connection holds at most one 128 KB buffer for 30 s.
 
 ## Privacy: what is guaranteed and how it is tested (G-10)
 

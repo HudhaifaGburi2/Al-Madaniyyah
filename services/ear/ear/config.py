@@ -25,6 +25,9 @@ class ClipConfig:
     """Larger request bodies are refused (413) before any parsing."""
     min_seconds: float = 0.25
     max_seconds: float = 3.1
+    read_seconds: float = 30.0
+    """The whole body must arrive within this; a slower upload gets 408, so it cannot
+    hold a connection and a buffer open (a 3 s clip is under 100 KB)."""
 
 
 @dataclass(frozen=True)

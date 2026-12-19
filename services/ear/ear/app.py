@@ -7,12 +7,17 @@ Privacy by construction (G-10). The clip:
 - is read from the request into one fixed-size buffer, refused past the size limit;
 - is parsed in memory (ear/wav.py), never handed to a file, temporary file or other
   program, never logged, never echoed in a response;
-- is wiped (the buffer and the samples overwritten with zeros) as soon as the check
-  ends, success or failure, and no reference to it is kept.
+- is wiped where we hold it: our buffer and the sample array are overwritten with
+  zeros as soon as the check ends, success or failure. Copies made on the way (the
+  server's body chunks, the filtered audio and spectra in ear/features.py) are
+  dropped, not overwritten: Python cannot clear them (README, "Honest limits").
+  No reference to any of them is kept.
 HTTPS is terminated by the host (Cloud Run) in front of this process.
 """
 
 from __future__ import annotations
+
+import asyncio
 
 import logging
 import os
@@ -143,11 +148,15 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         buf = bytearray(limit)  # one fixed buffer: never grown, so no stray copies are left behind
         try:
             length = 0
-            async for chunk in request.stream():
-                if length + len(chunk) > limit:
-                    return _error(413, "too_large")
-                buf[length:length + len(chunk)] = chunk
-                length += len(chunk)
+            try:
+                async with asyncio.timeout(engine.config.clip.read_seconds):
+                    async for chunk in request.stream():
+                        if length + len(chunk) > limit:
+                            return _error(413, "too_large")
+                        buf[length:length + len(chunk)] = chunk
+                        length += len(chunk)
+            except TimeoutError:
+                return _error(408, "too_slow")
             if length == 0:
                 return _error(422, "not_wav")
             verdict = await run_in_threadpool(check_buffer, engine, buf, length, key)

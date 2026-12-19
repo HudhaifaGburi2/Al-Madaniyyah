@@ -255,7 +255,7 @@ def test_the_buffer_is_wiped_when_parsing_fails(engine):
     assert not any(buf)
 
 
-def test_no_reference_to_the_clip_survives_the_request(engine, monkeypatch):
+def test_no_reference_to_the_samples_survives_the_request(engine, monkeypatch):
     refs: list[weakref.ref] = []
 
     class Spy:

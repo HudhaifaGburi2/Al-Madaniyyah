@@ -116,3 +116,31 @@ def test_built_in_telemetry_is_switched_off(engine):
     app = create_app(engine)
     assert {k: app._telemetry[k] for k in ("tracing", "metrics", "logs", "operation_spans", "auto_configure")} == {
         "tracing": False, "metrics": False, "logs": False, "operation_spans": False, "auto_configure": False}
+
+
+def test_a_clip_that_arrives_too_slowly_is_refused(engine, monkeypatch):
+    # A slow upload would hold a connection and a buffer open: the body must
+    # arrive within clip.read_seconds.
+    import asyncio
+    import dataclasses
+
+    import httpx
+
+    from ear.app import create_app
+    from synth import pad, reciter
+
+    monkeypatch.setattr(engine, "config", dataclasses.replace(
+        engine.config, clip=dataclasses.replace(engine.config.clip, read_seconds=0.2)))
+    body = wav(pad(reciter("ba", 0)))
+
+    async def slowly():
+        yield body[:1000]
+        await asyncio.sleep(0.6)
+        yield body[1000:]
+
+    async def send() -> httpx.Response:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(engine)), base_url="http://ear") as c:
+            return await c.post("/check?section=letters&item=ba", content=slowly(), headers={"Content-Type": "audio/wav"})
+
+    r = asyncio.run(send())
+    assert r.status_code == 408 and r.json() == {"error": "too_slow"}

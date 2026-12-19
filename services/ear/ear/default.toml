@@ -7,6 +7,7 @@ sample_rate = 16000      # the app records 16 kHz mono 16-bit PCM WAV
 max_bytes = 131072       # bigger bodies get 413 before parsing (3 s is 96,044 bytes)
 min_seconds = 0.25
 max_seconds = 3.1
+read_seconds = 30        # the body must arrive within this, else 408 (a slow upload holds a buffer)
 
 [quality]
 quiet_dbfs = -45.0       # loudest 30 ms below this: too quiet
