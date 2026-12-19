@@ -418,6 +418,13 @@ open_questions:
     recommended: "Yes. Calling a wrong reading right teaches the mistake (F-1), so that limit matters more than the overall figure; the others stop the gate passing on too little or hand-picked data."
     assumption: "Yes, as recommended."
     blocks: [P0-19]
+  - id: Q-13
+    for: Hg
+    text: "The parent area shows a Donate recordings switch that can be turned on once a grown-up agrees to the microphone, but this version records and sends nothing. Should it be hidden until donations work, or shown off with a 'coming in an update' note like Speaking checks?"
+    status: open
+    recommended: "Show it off and disabled, with the same 'coming in an update' note as Speaking checks, so a store reviewer never finds a switch that does nothing; enable it with P2-10."
+    assumption: "Left as built until Hg answers (docs/store-kids-audit.md item 4)."
+    blocks: [P2-14]
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -646,7 +653,7 @@ phases:
       - {id: P2-11, title: "Content packs", owner: Claude, status: blocked, serves: [GOAL-5], needs: [P2-01, IN-12], done_when: "Lessons ship in the app; updates arrive as downloadable packs.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
       - {id: P2-12, title: "Privacy policy in all 20 languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-8], needs: [P1-18, P2-05], done_when: "Published and linked behind the parent gate.", evidence: "Waits for the approved Arabic and English policy (P1-18) and the 20 languages (P2-05)."}
       - {id: P2-13, title: "Store listings and kids settings", owner: Hg, status: blocked, serves: [GOAL-8], needs: [IN-06], done_when: "Apple Kids Category and Google Designed for Families are set, with listings per language.", evidence: ""}
-      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: doing, serves: [GOAL-8], needs: [], done_when: "A written audit against the live rules with no open item.", evidence: "Audit being written in docs/store-kids-audit.md against the live Apple and Google rules."}
+      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: doing, serves: [GOAL-8], needs: [], done_when: "A written audit against the live rules with no open item.", evidence: "docs/store-kids-audit.md: Apple's and Google's kids pages read live on 2026-12-19 (URLs listed), with a table per store and 20 open items, each with an owner. Today the app meets the core rules: no ads, purchases, analytics or tracking packages (now also crash reporters and anything in pubspec.lock, test/guardrails_test.dart), no network code, no permissions in the main Android manifest, the gate before the parent area, consent switches off by default, targetSdk 36. Open: a privacy policy link in the app (needs the policy's address, P1-18), the donate switch (Q-13), template launcher icons (IN-07), release manifest and iOS privacy manifests at the first builds (P1-16), and Hg's store-console answers (P2-13). Not done while items stay open."}
       - {id: P2-15, title: "Submit to both stores", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P2-13, P2-14], done_when: "Both submissions are in review.", evidence: ""}
 
   - id: P3

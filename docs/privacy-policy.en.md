@@ -31,7 +31,7 @@ Only two things are ever sent to us, and only if you turn them on in the parent 
 
 The app does not send any of this to us. If your phone backs up apps to iCloud or Google, that backup may copy the progress file into your own account. Apple or Google handle that copy; we cannot see it. You can turn backup off in the phone's settings.
 
-Spoken instructions use your phone's own text-to-speech voice. The app gives it only the app's own instruction words, never anything about your child.
+Spoken instructions are recordings that come inside the app. The app does not use your phone's text-to-speech, and nothing is sent anywhere to speak them.
 
 ## The parent gate
 
