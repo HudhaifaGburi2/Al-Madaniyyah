@@ -2,6 +2,7 @@
 // map -> level 1 (Listen, Find it, Trace it) -> stars -> back on the map.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,8 +17,10 @@ import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/app.dart';
 import 'helpers/audio.dart';
 import 'helpers/fonts.dart';
 
@@ -235,6 +238,38 @@ void main() {
     final r = tester.getRect(glowing);
     expect(r.top, greaterThanOrEqualTo(0));
     expect(r.bottom, lessThanOrEqualTo(873), reason: 'the child sees the glowing level without searching');
+  });
+
+  testWidgets('Find it shows its tiles in the same order in Arabic and English (shapes, not reading order)', (tester) async {
+    Future<List<String>> tilesLeftToRight(Locale locale) async {
+      final section = content.sections.single;
+      await tester.pumpWidget(const SizedBox()); // a fresh level, not the previous one's state
+      await tester.pumpWidget(mdApp(
+        LevelScreen(
+          level: content.levelsFor(section.id).first,
+          section: section,
+          content: content,
+          progress: ProgressStore.memory(),
+          audio: const SilentLessonAudio(),
+          random: Random(7),
+        ),
+        locale: locale,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(lookupL10n(locale).actionContinue));
+      await tester.pumpAndSettle();
+      final tiles = find.byType(ChoiceTile).evaluate().toList()
+        ..sort((a, b) => tester.getCenter(find.byWidget(a.widget)).dx.compareTo(tester.getCenter(find.byWidget(b.widget)).dx));
+      return [for (final e in tiles) (e.widget as ChoiceTile).glyph];
+    }
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final english = await tilesLeftToRight(const Locale('en'));
+    final arabic = await tilesLeftToRight(const Locale('ar'));
+    expect(english, hasLength(3));
+    expect(arabic, english);
   });
 
   testWidgets('a level done after an unfinished one keeps its stars, and the unfinished one glows', (tester) async {

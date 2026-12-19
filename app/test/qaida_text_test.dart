@@ -12,13 +12,13 @@ import 'helpers/app.dart';
 import 'helpers/fonts.dart';
 
 /// Rows (as fractions of the box height) where the glyph's ink starts and ends.
-Future<(double, double)> inkRows(WidgetTester tester, String glyph) async {
+Future<(double, double)> inkRows(WidgetTester tester, String glyph, {QaidaSize size = QaidaSize.md}) async {
   final key = GlobalKey();
   await pumpMd(
     tester,
     RepaintBoundary(
       key: key,
-      child: ColoredBox(color: const Color(0xFFFFFFFF), child: QaidaText(glyph, size: QaidaSize.md, color: const Color(0xFF000000))),
+      child: ColoredBox(color: const Color(0xFFFFFFFF), child: QaidaText(glyph, size: size, color: const Color(0xFF000000))),
     ),
   );
   final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -55,4 +55,15 @@ void main() {
       expect((top + bottom) / 2, closeTo(.5, .15));
     });
   }
+
+  testWidgets('small Qaida text uses the 1.7 line height from the tokens, and stays centred', (tester) async {
+    await pumpMd(tester, const QaidaText('ب', size: QaidaSize.sm));
+    expect(tester.getSize(find.byType(QaidaText)).height, 40 * 1.7);
+    for (final glyph in ['ب', 'بَ', 'بِ', 'كَتَبَ']) {
+      final (top, bottom) = await inkRows(tester, glyph, size: QaidaSize.sm);
+      expect(top, greaterThan(0), reason: glyph);
+      expect(bottom, lessThan(1), reason: glyph);
+      expect((top + bottom) / 2, closeTo(.5, .15), reason: glyph);
+    }
+  });
 }

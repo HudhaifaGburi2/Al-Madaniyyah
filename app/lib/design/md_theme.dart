@@ -56,11 +56,11 @@ class MdTextStyles {
 
 /// Lesson content (Qaida letters, syllables, words). Always Arabic, always RTL, whatever the UI language.
 abstract final class MdQaidaStyle {
-  static TextStyle _q(double size, Color c) => TextStyle(
+  static TextStyle _q(double size, Color c, {double height = 1.6}) => TextStyle(
         fontFamily: MdFonts.quran,
         fontFamilyFallback: MdFonts.quranFallbacks,
         fontSize: size,
-        height: 1.6,
+        height: height,
         color: c,
         leadingDistribution: TextLeadingDistribution.even,
       );
@@ -88,7 +88,7 @@ abstract final class MdQaidaStyle {
   static TextStyle glyphXl(Color c) => _q(168, c); // one letter on the Listen card
   static TextStyle glyphLg(Color c) => _q(112, c); // a syllable / joined form
   static TextStyle glyphMd(Color c) => _q(64, c); // inside a choice tile
-  static TextStyle glyphSm(Color c) => _q(40, c); // words and short ayat lines
+  static TextStyle glyphSm(Color c) => _q(40, c, height: 1.7); // words and short ayat lines
 }
 
 class MdTheme extends ThemeExtension<MdTheme> {

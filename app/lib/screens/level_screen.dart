@@ -271,6 +271,8 @@ class _FindViewState extends State<_FindView> {
         PlayButton(label: t.actionListenAgain, onTap: () => widget.audio.playItem(target)),
         const SizedBox(height: MdSpace.s5),
         Wrap(
+          // Same tile order in every language: the child matches shapes, not reading order.
+          textDirection: TextDirection.ltr,
           alignment: WrapAlignment.center,
           spacing: MdSpace.s4,
           runSpacing: MdSpace.s4,

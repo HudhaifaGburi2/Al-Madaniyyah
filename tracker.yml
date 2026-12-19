@@ -271,6 +271,14 @@ claude_calls:
     text: "The app is not locked to portrait. Instead the trace pad takes the finger at once while tracing (no scrolling page can steal the stroke) and is never taller than half the screen, so Trace it works in phone landscape, split screen and tablets."
     cost_if_wrong: "Add a portrait lock in the Android manifest and iOS Info.plist if the beta shows landscape is confusing."
     confirmed_by_hg: false
+  - id: C-23
+    text: "Progress may be copied by the phone's own backup (Android allowBackup default, iOS Application Support). The app itself never sends it anywhere; it holds stars only, no name, voice or picture. Code comments say exactly that."
+    cost_if_wrong: "Set android:allowBackup=false and exclude progress.json from iOS backup; a child then loses stars on a new phone (Q-09)."
+    confirmed_by_hg: false
+  - id: C-24
+    text: "Rulings from the review's 'declined to judge' list: tracing stays forgiving in direction and shape until the teacher rules on it (Q-04); Find it may offer letters not yet heard in the level as other choices (C-15 stands: the child matches the heard one); a child who cannot trace needs a way past it (P0-20)."
+    cost_if_wrong: "Stricter tracing rules in lib/lesson/tracing.dart; a different choice pool in steps.dart."
+    confirmed_by_hg: false
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
@@ -285,6 +293,7 @@ open_questions:
   - {id: Q-06, for: Hg, text: "Music and illustrated faces: in or out? Today they are out.", blocks: []}
   - {id: Q-07, for: Hg, text: "Who builds the iPhone app? It needs a Mac and an Apple Developer account; this machine is Linux.", blocks: [P1-16]}
   - {id: Q-08, for: Hg, text: "The parent gate: a child mashing keys still guesses a sum about 1 time in 8 per 3-second hold. Enough for version 1, or add a cool-down after a few misses?", blocks: []}
+  - {id: Q-09, for: Hg, text: "May the phone's own cloud backup copy the child's stars (so they survive a new phone), or should progress stay on this phone only?", blocks: []}
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -352,7 +361,7 @@ phases:
         serves: [GOAL-9, GOAL-3, GOAL-6]
         needs: [P0-03]
         done_when: "LetterCard, MapNode, TracePad, CompanionPlant, BadgeSticker, StreakChip, LessonProgress, LanguagePicker, ParentGate and ParentProgress each match their README and have tests in ar and en."
-        evidence: "All 10 built in app/lib/design/components and tested (test/components_test.dart, test/components_more_test.dart, test/tracing_test.dart), in ar and en where direction matters, light and dark for ParentProgress; pictures in app/test/goldens (parts_light, parts_dark, language_picker_ur). Left to their feature tasks: StreakChip tap to the 7-day strip (P1-05), the badge earning moment (P1-06), keeping the gate open 5 minutes (P1-10). The palm does not sway (C-18)."
+        evidence: "All 10 built in app/lib/design/components and tested (test/components_test.dart, test/components_more_test.dart, test/tracing_test.dart, test/qaida_text_test.dart), in ar and en where direction matters, light and dark for ParentProgress; pictures in app/test/goldens. Left to their feature tasks: StreakChip tap to the 7-day strip (P1-05), the badge earning moment (P1-06), keeping the gate open 5 minutes (P1-10). Spec details still missing, in P0-20: MapNode pulse when the map opens, StarRow drop-in and chime and its screen-reader words, LessonProgress kept for 24 hours, ChoiceTile 160px on tablets, TracePad start-dot pulse. The palm does not sway (C-18)."
       - id: P0-07
         title: "Add BookPage to the design system and build it"
         owner: Claude
@@ -360,7 +369,7 @@ phases:
         serves: [GOAL-9, GOAL-2]
         needs: [P0-03]
         done_when: "A README in the design system and a tested widget: the real page, tap an item to hear it, zoom."
-        evidence: "Spec in Al-Madaniyyah-design-system/components/BookPage/README.md; BookPageView tested in ar and en (test/book_page_test.dart): taps play the item at the same place in every language, pages turn right to left, a page without artwork shows its items as text."
+        evidence: "Spec in Al-Madaniyyah-design-system/components/BookPage/README.md; BookPageView and the page screen tested (test/book_page_test.dart): taps play the item at the same place in every language, pages turn right to left, pinch zoom pans under one finger and pauses page turning, a missing picture shows a sunken page, a page without artwork shows its items as text."
       - id: P0-08
         title: "Lesson data format: what the importer writes and the app reads"
         owner: Claude
@@ -424,7 +433,7 @@ phases:
         serves: [GOAL-3, GOAL-9]
         needs: [P0-06, P0-07, P0-09]
         done_when: "Map, page screen, a level with Listen, Find it and Trace it, then stars. Runs in ar and en with tests."
-        evidence: "Map, page screen, level (Listen, Find it, Trace it) and stars, end to end on the sample in ar and en (test/app_flow_test.dart); screen pictures in app/test/goldens. Runs on sample content and silent audio until P0-12 and P0-13."
+        evidence: "Map, page screen, level (Listen, Find it, Trace it, review round) and stars, end to end on the sample in ar and en (test/app_flow_test.dart), including the back gesture, phone landscape and a second world; screen pictures in app/test/goldens. Runs on sample content and silent audio until P0-12 and P0-13; spoken prompts (G-07) come with P1-08."
       - id: P0-16
         title: "Progress saved on the phone"
         owner: Claude
@@ -432,7 +441,7 @@ phases:
         serves: [GOAL-5, GOAL-6]
         needs: [P0-15]
         done_when: "Stars and finished levels survive closing the app, with no network."
-        evidence: "lib/progress/progress_store.dart saves stars as JSON in the app support folder, written via a temporary file; a damaged file is kept aside and the child starts fresh. test/progress_test.dart: reopen, first launch, damaged file, no half-written file."
+        evidence: "lib/progress/progress_store.dart saves stars as JSON in the app support folder, written via a temporary file and kept per level content (C-21). A damaged or undecodable file is moved aside and the child starts fresh; a missing folder means play unsaved, never a stuck start. test/progress_test.dart."
       - id: P0-17
         title: "Ear service: set up and test on the reciters' recordings"
         owner: Claude
@@ -456,6 +465,14 @@ phases:
         serves: [GOAL-4]
         needs: [P0-17, P0-18, IN-04]
         done_when: "An agreement figure between the ear and the teacher."
+        evidence: ""
+      - id: P0-20
+        title: "Follow-ups from the first whole-branch review"
+        owner: Claude
+        status: todo
+        serves: [GOAL-3, GOAL-7, GOAL-9]
+        needs: []
+        done_when: "Each is fixed with a test or ruled on: (1) a child who cannot trace gets a way past Trace it after a few misses; (2) bad values in an item's names or audio, and repeated page or section ids, fail when content loads; (3) phones in a language whose text is not yet translated get English, not English laid out right to left, and pa-Guru is not mapped to Shahmukhi; (4) the spec details listed in P0-06; (5) LessonAudio gets stop(), the try-again sound and the reciter do not overlap, and levels play spoken prompts (with P1-08); (6) the colour guardrail also covers lib/design, literal font sizes become tokens, and parent_progress builds its row text from one ARB string; (7) tests check saves stay in order and atomic, and the Find it choice order (C-15); (8) the app name on the phone and CFBundleLocalizations; (9) the 1.5x text size cap; (10) the map opens with the world band in view."
         evidence: ""
 
   - id: P1
@@ -551,3 +568,4 @@ change_log:
   - {date: 2026-12-19, by: Hg, change: "Levels plus real pages; the three existing reciter recordings; AI tutoring, correcting and gamification confirmed."}
   - {date: 2026-12-19, by: Hg, change: "This tracker was asked for, to keep the work on the goal."}
   - {date: 2026-12-19, by: Claude, change: "Components P0-06 done; rulings C-16 (Qaida text placement), C-17 (parent gate details), C-18 (no palm sway); risk R-09 (tall voweled words)."}
+  - {date: 2026-12-19, by: Claude, change: "Whole-branch review: 8 important findings fixed with tests (back gesture, landscape tracing, reachable 2 stars, content-keyed progress, damaged progress file, map scroll, zoomed page pan, parent gate guessing), plus Find it tile order and glyph-sm line height; rulings C-19 to C-24; questions Q-08, Q-09; follow-ups P0-20."}
