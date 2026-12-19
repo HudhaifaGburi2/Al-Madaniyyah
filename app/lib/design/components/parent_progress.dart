@@ -65,7 +65,10 @@ class ParentProgress extends StatelessWidget {
                           width: MdSize.tapParent,
                           height: MdSize.tapParent,
                           decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
-                          child: FittedBox(child: QaidaText(row.glyph, size: QaidaSize.sm)),
+                          // The row's text says the name; the glyph is not read out bare.
+                          child: ExcludeSemantics(
+                            child: FittedBox(child: QaidaText(row.glyph, size: QaidaSize.sm)),
+                          ),
                         ),
                         const SizedBox(width: MdSpace.s3),
                         Expanded(

@@ -207,7 +207,10 @@ class ChoiceTile extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              QaidaText(glyph, size: QaidaSize.md, color: ink),
+              // The tile's label says the name; the glyph is not read out bare after it.
+              ExcludeSemantics(
+                child: QaidaText(glyph, size: QaidaSize.md, color: ink),
+              ),
               if (badge != null)
                 PositionedDirectional(
                   top: MdSpace.s2,

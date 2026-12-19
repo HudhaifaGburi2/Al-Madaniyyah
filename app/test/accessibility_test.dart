@@ -12,6 +12,7 @@ import 'package:madaniyyah/design/components/parent_gate.dart';
 import 'package:madaniyyah/design/focus_ring.dart';
 import 'package:madaniyyah/design/tokens.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
+import 'package:madaniyyah/lesson/steps.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
@@ -83,13 +84,16 @@ void main() {
 
   /// Every Qaida glyph on screen is announced by its name, never as bare
   /// Arabic text with no name.
-  void expectGlyphsNamed(WidgetTester tester) {
+  void expectGlyphsNamed(WidgetTester tester, {bool someShown = true}) {
     final glyphs = tester.widgetList<QaidaText>(find.byType(QaidaText)).toList();
-    expect(glyphs, isNotEmpty);
+    if (someShown) expect(glyphs, isNotEmpty);
     for (final g in glyphs) {
       final labels = _labelsUnder(tester.getSemantics(find.byWidget(g)));
       expect(labels, isNotEmpty, reason: '${g.text} has no name for screen readers');
-      expect(labels.map((l) => l.trim()), isNot(contains(g.text.trim())), reason: '${g.text} is read out as bare text');
+      // Flutter wraps text of the other direction in invisible bidi marks when it
+      // joins labels; strip them so a bare glyph is caught in every language.
+      final lines = [for (final l in labels) ...l.split('\n').map((x) => x.replaceAll(_bidiMarks, '').trim())];
+      expect(lines, isNot(contains(g.text.trim())), reason: '${g.text} is read out as bare text');
     }
   }
 
@@ -165,6 +169,40 @@ void main() {
       await _passGateByKeyboard(tester);
       expect(find.byType(ParentScreen), findsOneWidget);
       await checkScreen(tester, glyphs: false);
+      handle.dispose();
+    });
+  }
+
+  for (final locale in const [en, ar]) {
+    testWidgets('the book page, the sticker book and the parent area\'s progress name every glyph (${locale.languageCode})', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final store = await launch(tester, locale);
+      final t = lookupL10n(locale);
+      // Something missed, so the parent area lists it with what it was mixed with.
+      final section = content.sections.first, page = section.pages.first;
+      store.recordAnswer(itemKey(section.id, page.id, page.items[1]), firstTry: false, mixedWith: page.items[2].text);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel(t.openBook).first);
+      await tester.pumpAndSettle();
+      expectGlyphsNamed(tester);
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline)); // small items grow with zoom (BookPage README)
+      await tester.binding.handlePopRoute(); // Android back
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MapScreen.palmKey));
+      await tester.pumpAndSettle();
+      expectGlyphsNamed(tester, someShown: false); // today's stickers carry no letter
+      await tester.binding.handlePopRoute(); // Android back
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MapScreen.parentKey));
+      await tester.pumpAndSettle();
+      await _passGateByKeyboard(tester);
+      expectGlyphsNamed(tester);
       handle.dispose();
     });
   }
@@ -287,6 +325,8 @@ void main() {
     });
   });
 }
+
+final _bidiMarks = RegExp('[\u200E\u200F\u202A-\u202E\u2066-\u2069]');
 
 /// The words (labels and values) a screen reader finds at [node] and below it.
 List<String> _labelsUnder(SemanticsNode node) {
