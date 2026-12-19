@@ -456,6 +456,8 @@ class ProgressStore extends ChangeNotifier {
     final cutoff = addDays(today, -14);
     for (final p in _profiles) {
       p.playSeconds.removeWhere((day, _) => day.compareTo(cutoff) < 0);
+      // Where a level stopped is kept a day, even for a level never opened again.
+      p.resume.removeWhere((_, r) => now.difference(r.savedAt) >= resumeWindow);
     }
     final data = json.encode({
       'format': _formatVersion,

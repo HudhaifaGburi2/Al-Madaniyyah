@@ -162,4 +162,16 @@ void main() {
     expect(file.readAsStringSync(), good);
     expect((await reopen()).starsFor('s/p/l1'), 3);
   });
+
+  test('where a level stopped is kept a day: a level never opened again does not stay in the file', () async {
+    final store = await reopen();
+    store.saveResume('s/p/l1', const LevelResume(seed: 1, index: 2, firstTryRight: 1, missed: [], due: [], known: []));
+    await store.saved;
+    expect(file.readAsStringSync(), contains('s/p/l1'));
+    now = now.add(const Duration(hours: 25));
+    store.recordLevel('s/p/l2', 3); // any later save
+    await store.saved;
+    final saved = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+    expect(((saved['profiles'] as List).single as Map<String, dynamic>)['resume'], isEmpty);
+  });
 }
