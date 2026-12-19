@@ -71,31 +71,36 @@ class _MapScreenState extends State<MapScreen> {
                 ? MapNodeState.current
                 : MapNodeState.locked;
 
-            return ListView(
+            // Every world is built, not lazily, so the map can always scroll to the
+            // glowing level wherever it is (a few hundred nodes at most).
+            return SingleChildScrollView(
               reverse: true, // the child climbs from the first level at the bottom
               padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s5),
-              children: [
-                for (final (i, section) in widget.content.sections.indexed)
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-                      child: _World(
-                        number: i + 1,
-                        section: section,
-                        levels: widget.content.levelsFor(section.id),
-                        stateOf: stateOf,
-                        starsOf: (l) => widget.progress.starsFor(l.id) ?? 0,
-                        currentKey: _currentKey,
-                        onTap: (l) => stateOf(l) == MapNodeState.locked ? widget.audio.playPrompt('mapLocked') : _open(section, l),
-                        onOpenBook: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => PageScreen(section: section, audio: widget.audio),
+              child: Column(
+                verticalDirection: VerticalDirection.up,
+                children: [
+                  for (final (i, section) in widget.content.sections.indexed)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+                        child: _World(
+                          number: i + 1,
+                          section: section,
+                          levels: widget.content.levelsFor(section.id),
+                          stateOf: stateOf,
+                          starsOf: (l) => widget.progress.starsFor(l.id) ?? 0,
+                          currentKey: _currentKey,
+                          onTap: (l) => stateOf(l) == MapNodeState.locked ? widget.audio.playPrompt('mapLocked') : _open(section, l),
+                          onOpenBook: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PageScreen(section: section, audio: widget.audio),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             );
           },
         ),

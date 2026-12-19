@@ -1,9 +1,13 @@
 // A child's path through the letters world, in Arabic and English:
 // map -> level 1 (Listen, Find it, Trace it) -> stars -> back on the map.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/audio/lesson_audio.dart';
 import 'package:madaniyyah/content/library.dart';
+import 'package:madaniyyah/content/model.dart';
 import 'package:madaniyyah/design/components/lesson_progress.dart';
 import 'package:madaniyyah/design/components/letter_card.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
@@ -208,6 +212,29 @@ void main() {
     expect(pad.bottom, lessThanOrEqualTo(392), reason: 'the whole pad is on screen');
     await traceLetter(tester);
     expect(find.text(t.feedbackRight), findsOneWidget, reason: 'the stroke inked instead of scrolling the page');
+  });
+
+  testWidgets('with world 1 finished, the map opens scrolled to the glowing level in world 2', (tester) async {
+    final t = lookupL10n(const Locale('en'));
+    final raw = json.decode(File('assets/content/sample-letters.json').readAsStringSync()) as Map<String, dynamic>;
+    final two = ContentLibrary(
+      sections: [content.sections.single, Section.fromJson({...raw, 'id': 'second-world', 'order': 2})],
+      strokes: content.strokes,
+    );
+    final progress = ProgressStore.memory();
+    for (final l in two.levelsFor('sample-letters')) {
+      progress.recordLevel(l.id, 3);
+    }
+    tester.view.physicalSize = const Size(392, 873);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MadaniyyahApp(content: two, progress: progress, initialLocale: const Locale('en')));
+    await tester.pumpAndSettle();
+    final glowing = find.bySemanticsLabel(t.levelLabel('1'));
+    expect(glowing, findsOneWidget, reason: 'world 2 level 1 glows');
+    final r = tester.getRect(glowing);
+    expect(r.top, greaterThanOrEqualTo(0));
+    expect(r.bottom, lessThanOrEqualTo(873), reason: 'the child sees the glowing level without searching');
   });
 
   testWidgets('a level done after an unfinished one keeps its stars, and the unfinished one glows', (tester) async {
