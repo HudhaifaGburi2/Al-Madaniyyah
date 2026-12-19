@@ -30,7 +30,7 @@ cd services/ear
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python --require-hashes -r requirements.txt -r requirements-dev.txt
 # or: python3.11 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
-.venv/bin/python -m pytest -q                 # 130 tests, about a minute
+.venv/bin/python -m pytest -q                 # 129 tests, about a minute
 EAR_REFS_DIR=refs .venv/bin/python -m ear     # serves on http://0.0.0.0:8080
 ```
 
