@@ -4,8 +4,10 @@
 //
 // - The reciter: the item's clip for the chosen voice (D-10), or the first voice
 //   that has one. Never muted (D-12).
-// - Prompts: assets/audio/prompts/<language>/<key>.m4a in the app's language
-//   only; a missing file is silence, never another language's voice.
+// - Prompts: assets/audio/prompts/<language>/<key>.m4a in the app's language.
+//   When that recording is missing, the English voice says it, while the
+//   screen shows the words in the app's language (tracker P2-06); when English
+//   is missing too, it is silence. No other language stands in.
 // - Effects: assets/audio/effects/<name>.wav with the design system's
 //   vibration (medium on right and stars, none on try again); both follow the
 //   parent's Sound effects switch.
@@ -59,8 +61,10 @@ class DeviceLessonAudio implements LessonAudio {
 
   @override
   Future<void> playPrompt(String key) async {
-    final path = promptPath(languageCode(), key);
-    if (await backend.hasAsset(path)) await backend.playAsset(path);
+    for (final language in {languageCode(), 'en'}) {
+      final path = promptPath(language, key);
+      if (await backend.hasAsset(path)) return backend.playAsset(path);
+    }
   }
 
   /// The soft tap of a released ChunkyButton (wired through MdButtonSound). The

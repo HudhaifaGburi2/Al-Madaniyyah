@@ -108,13 +108,26 @@ void main() {
     expect(backend.over, hasLength(1));
   });
 
-  test('a prompt plays in the app\'s language, and only in it', () async {
+  test('a prompt plays in the app\'s language; an English screen never hears the Arabic one', () async {
     await audio().playPrompt('stepListen');
     expect(backend.played, ['assets/audio/prompts/ar/stepListen.m4a']);
     language = 'en';
     await audio().playPrompt('stepListen');
     await audio().playPrompt('stepFindIt');
     expect(backend.played, hasLength(1), reason: 'no English file yet: silence, not the Arabic one');
+  });
+
+  test('a language whose recording is missing hears the English voice, with its own words on screen (P2-06)', () async {
+    backend.assets.add('assets/audio/prompts/en/stepFindIt.m4a');
+    language = 'ar';
+    await audio().playPrompt('stepFindIt');
+    language = 'ur';
+    await audio().playPrompt('stepFindIt');
+    await audio().playPrompt('levelDone');
+    expect(backend.played, [
+      'assets/audio/prompts/en/stepFindIt.m4a',
+      'assets/audio/prompts/en/stepFindIt.m4a',
+    ], reason: 'no English file for levelDone either: silence');
   });
 
   test('stop stops the player', () async {
