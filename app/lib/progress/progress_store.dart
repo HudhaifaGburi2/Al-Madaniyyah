@@ -187,16 +187,16 @@ int _cleanAvatar(Object? a) => a is num ? a.toInt().clamp(0, avatarCount - 1) : 
 
 class ProgressStore extends ChangeNotifier {
   /// Progress that is not saved: for tests and previews.
-  // ignore: prefer_initializing_formals
   ProgressStore.memory({DateTime Function()? clock, AppSettings settings = const AppSettings()})
       : _storage = null,
-        _clock = clock ?? DateTime.now,
-        _settings = settings {
+        _clock = clock ?? DateTime.now {
+    _settings = settings;
     _profiles.add(ChildProfile._('p1', '', 0));
     _active = _profiles.first;
   }
 
-  ProgressStore._(this._storage, this._clock, List<ChildProfile> profiles, String? activeId, this._settings) {
+  ProgressStore._(this._storage, this._clock, List<ChildProfile> profiles, String? activeId, AppSettings settings) {
+    _settings = settings;
     _profiles.addAll(profiles.isEmpty ? [ChildProfile._('p1', '', 0)] : profiles);
     _active = _profiles.firstWhere((p) => p.id == activeId, orElse: () => _profiles.first);
   }
@@ -236,7 +236,7 @@ class ProgressStore extends ChangeNotifier {
   final DateTime Function() _clock;
   final List<ChildProfile> _profiles = [];
   late ChildProfile _active;
-  AppSettings _settings;
+  AppSettings _settings = const AppSettings();
   Future<void> _saving = Future.value();
 
   /// Completes when every change so far is written.
