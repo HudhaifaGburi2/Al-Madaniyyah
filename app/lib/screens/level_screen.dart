@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/lesson_audio.dart';
+import '../audio/sound_queue.dart';
 import '../content/library.dart';
 import '../content/model.dart';
 import '../design/components/lesson_progress.dart';
@@ -51,6 +52,7 @@ class LevelScreen extends StatefulWidget {
 
 class _LevelScreenState extends State<LevelScreen> {
   late final Random _random = widget.random ?? Random();
+  late final SoundQueue _sound = SoundQueue(widget.audio);
   late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random);
   late final int _fixedCount = _steps.length;
   late final DateTime _start; // set when the level opens, for the daily time limit
@@ -95,13 +97,25 @@ class _LevelScreenState extends State<LevelScreen> {
       _known = [for (final k in seen) ?place(k)].take(max(0, minCheckedSteps - level.items.length)).toList();
     }
     _reviewTotal = reviewCount(level, extra: _due.length);
+    _sound.play(_introFor(_steps.first));
   }
 
   @override
   void dispose() {
-    widget.audio.stop();
+    _sound.stop();
     super.dispose();
   }
+
+  /// What the child hears when a step opens: its instruction, then the reciter.
+  /// The first review question is announced first.
+  List<Sound> _introFor(LessonStep step, {bool startsReview = false}) => [
+    if (startsReview) Sound.prompt('reviewTime'),
+    ...switch (step) {
+      ListenStep() => [Sound.prompt('stepListen'), Sound.item(step.item)],
+      FindStep() => [Sound.prompt('stepFindIt'), Sound.item(step.item)],
+      TraceStep() => [Sound.prompt('stepTraceIt')],
+    },
+  ];
 
   void _recordTime() {
     if (_timeRecorded) return;
@@ -125,15 +139,13 @@ class _LevelScreenState extends State<LevelScreen> {
 
   Future<void> _celebrate() async {
     setState(() => _answered = true);
-    await widget.audio.stop();
-    await widget.audio.playEffect(SoundEffect.right);
-    await widget.audio.playPrompt('feedbackRight');
+    await _sound.play([Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
   }
 
   void _next() {
-    widget.audio.stop();
     if (_index + 1 < _total) {
-      if (_index + 1 == _fixedCount) {
+      final startsReview = _index + 1 == _fixedCount;
+      if (startsReview) {
         _steps.addAll(
           buildReview(
             level: widget.level,
@@ -145,19 +157,19 @@ class _LevelScreenState extends State<LevelScreen> {
             random: _random,
           ),
         );
-        widget.audio.playPrompt('reviewTime');
       }
       setState(() {
         _index++;
         _answered = false;
       });
+      _sound.play(_introFor(_steps[_index], startsReview: startsReview));
       return;
     }
     final checked = _steps.where((s) => s.isChecked).length;
     final stars = starsFor(firstTryRight: _firstTryRight, checked: checked);
     _recordTime();
     if (!widget.practice) widget.progress.recordLevel(widget.level.id, stars);
-    widget.audio.playEffect(SoundEffect.stars).then((_) => widget.audio.playPrompt('levelDone'));
+    _sound.play([Sound.effect(SoundEffect.stars), Sound.prompt('levelDone')]);
     setState(() => _stars = stars);
   }
 
@@ -227,13 +239,13 @@ class _LevelScreenState extends State<LevelScreen> {
                       child: KeyedSubtree(
                         key: ValueKey(_index),
                         child: switch (step) {
-                          ListenStep() => _ListenView(step: step, audio: widget.audio, onContinue: _next),
+                          ListenStep() => _ListenView(step: step, sound: _sound, onContinue: _next),
                           FindStep() => _FindView(
                             step: step,
-                            audio: widget.audio,
+                            sound: _sound,
                             onSolved: (firstTry, mixedWith) => _found(step, firstTry: firstTry, mixedWith: mixedWith),
                           ),
-                          TraceStep() => _TraceView(step: step, audio: widget.audio, onDone: () => _traced(step), onSkip: _next),
+                          TraceStep() => _TraceView(step: step, onDone: () => _traced(step), onSkip: _next),
                         },
                       ),
                     ),
@@ -257,9 +269,9 @@ class _LevelScreenState extends State<LevelScreen> {
 }
 
 class _ListenView extends StatefulWidget {
-  const _ListenView({required this.step, required this.audio, required this.onContinue});
+  const _ListenView({required this.step, required this.sound, required this.onContinue});
   final ListenStep step;
-  final LessonAudio audio;
+  final SoundQueue sound;
   final VoidCallback onContinue;
 
   @override
@@ -267,21 +279,12 @@ class _ListenView extends StatefulWidget {
 }
 
 class _ListenViewState extends State<_ListenView> {
+  // The level plays the instruction, then the recording once; no auto-advance.
   int _plays = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    // The instruction, then the recording once; no auto-advance.
-    widget.audio.playPrompt('stepListen').then((_) {
-      if (mounted) _play();
-    });
-  }
-
-  Future<void> _play() async {
+  void _play() {
     setState(() => _plays++);
-    await widget.audio.stop();
-    await widget.audio.playItem(widget.step.item);
+    widget.sound.play([Sound.item(widget.step.item)]);
   }
 
   @override
@@ -310,9 +313,9 @@ class _ListenViewState extends State<_ListenView> {
 }
 
 class _FindView extends StatefulWidget {
-  const _FindView({required this.step, required this.audio, required this.onSolved});
+  const _FindView({required this.step, required this.sound, required this.onSolved});
   final FindStep step;
-  final LessonAudio audio;
+  final SoundQueue sound;
   final void Function(bool firstTry, String? mixedWith) onSolved;
 
   @override
@@ -326,15 +329,7 @@ class _FindViewState extends State<_FindView> {
 
   String? _firstWrong;
 
-  @override
-  void initState() {
-    super.initState();
-    widget.audio.playPrompt('stepFindIt').then((_) {
-      if (mounted) widget.audio.playItem(widget.step.item);
-    });
-  }
-
-  Future<void> _tap(Item choice) async {
+  void _tap(Item choice) {
     if (_solved) return;
     if (choice.id == widget.step.item.id) {
       setState(() => _solved = true);
@@ -348,9 +343,7 @@ class _FindViewState extends State<_FindView> {
       _misses++;
       _firstWrong ??= choice.text;
     });
-    await widget.audio.stop();
-    await widget.audio.playEffect(SoundEffect.tryAgain);
-    await widget.audio.playItem(widget.step.item);
+    widget.sound.play([Sound.effect(SoundEffect.tryAgain), Sound.item(widget.step.item)]);
   }
 
   @override
@@ -369,7 +362,7 @@ class _FindViewState extends State<_FindView> {
       children: [
         Text(t.stepFindIt, style: md.text.title, textAlign: TextAlign.center),
         const SizedBox(height: MdSpace.s4),
-        PlayButton(label: t.actionListenAgain, onTap: () => widget.audio.stop().then((_) => widget.audio.playItem(target))),
+        PlayButton(label: t.actionListenAgain, onTap: () => widget.sound.play([Sound.item(target)])),
         const SizedBox(height: MdSpace.s5),
         Wrap(
           // Same tile order in every language: the child matches shapes, not reading order.
@@ -392,9 +385,8 @@ class _FindViewState extends State<_FindView> {
 }
 
 class _TraceView extends StatefulWidget {
-  const _TraceView({required this.step, required this.audio, required this.onDone, required this.onSkip});
+  const _TraceView({required this.step, required this.onDone, required this.onSkip});
   final TraceStep step;
-  final LessonAudio audio;
   final VoidCallback onDone;
 
   /// Moves on without tracing: offered after a few missed strokes (tracker P0-20).
@@ -410,12 +402,6 @@ class _TraceView extends StatefulWidget {
 class _TraceViewState extends State<_TraceView> {
   int _misses = 0;
   bool _done = false;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.audio.playPrompt('stepTraceIt');
-  }
 
   @override
   Widget build(BuildContext context) {

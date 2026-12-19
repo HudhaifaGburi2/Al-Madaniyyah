@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/audio/lesson_audio.dart';
 import 'package:madaniyyah/content/model.dart';
 
@@ -31,4 +34,60 @@ class RecordingAudio implements LessonAudio {
 
   @override
   Future<void> stop() async => log.add('stop');
+}
+
+/// Like a real player: each sound keeps playing until the test finishes it with
+/// [finish] or the app calls [stop]. Starting a sound while another is still
+/// playing is recorded in [overlaps], which should stay empty.
+class PlayingAudio implements LessonAudio {
+  final log = <String>[];
+  final overlaps = <String>[];
+  String? _playing;
+  Completer<void>? _done;
+
+  bool get isPlaying => _playing != null;
+
+  /// The text of the last item the reciter said.
+  String get lastItem => log.lastWhere((e) => e.startsWith('item:')).substring(5);
+
+  Future<void> _start(String what) {
+    if (_playing != null) overlaps.add('$what over $_playing');
+    log.add(what);
+    _playing = what;
+    final done = _done = Completer<void>();
+    return done.future;
+  }
+
+  void _end() {
+    final done = _done;
+    _playing = null;
+    _done = null;
+    done?.complete();
+  }
+
+  /// The sound playing now reaches its end.
+  void finish() => _end();
+
+  /// Lets every sound in the queue play to its end.
+  Future<void> drain(WidgetTester tester) async {
+    for (var i = 0; i < 20 && isPlaying; i++) {
+      finish();
+      await tester.pump();
+    }
+  }
+
+  @override
+  Future<void> playItem(Item item) => _start('item:${item.text}');
+
+  @override
+  Future<void> playPrompt(String key) => _start('prompt:$key');
+
+  @override
+  Future<void> playEffect(SoundEffect effect) => _start('effect:${effect.name}');
+
+  @override
+  Future<void> stop() async {
+    log.add('stop');
+    _end();
+  }
 }

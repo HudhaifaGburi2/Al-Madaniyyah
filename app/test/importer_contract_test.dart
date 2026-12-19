@@ -9,7 +9,6 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/content/model.dart';
-import 'package:madaniyyah/lesson/levels.dart';
 import 'package:madaniyyah/lesson/steps.dart';
 
 const _expected = '../tools/importer/tests/fixtures/expected/section.json';
