@@ -16,6 +16,9 @@ import 'helpers/app.dart';
 import 'helpers/audio.dart';
 
 void main() {
+  late ContentLibrary content;
+  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+
   group('ChoiceTile', () {
     for (final (name, size, side) in const [('phone', Size(1080, 2400), 136.0), ('tablet', Size(2048, 2732), 160.0)]) {
       testWidgets('is ${side.toInt()}px on a $name', (tester) async {
@@ -29,8 +32,6 @@ void main() {
   });
 
   group('MapNode', () {
-    late ContentLibrary content;
-    setUpAll(() async => content = await ContentLibrary.load(rootBundle));
 
     Future<void> openMap(WidgetTester tester, {bool reduced = false}) async {
       tester.view.physicalSize = const Size(1080, 2400);
@@ -40,12 +41,14 @@ void main() {
         tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       }
-      await tester.pumpWidget(MadaniyyahApp(
-        content: content,
-        audio: RecordingAudio(),
-        progress: ProgressStore.memory(settings: const AppSettings(firstRunDone: true)),
-        initialLocale: const Locale('en'),
-      ));
+      await tester.pumpWidget(
+        MadaniyyahApp(
+          content: content,
+          audio: RecordingAudio(),
+          progress: ProgressStore.memory(settings: const AppSettings(firstRunDone: true)),
+          initialLocale: const Locale('en'),
+        ),
+      );
     }
 
     double currentScale(WidgetTester tester) {
@@ -104,7 +107,12 @@ void main() {
   });
 
   group('TracePad', () {
-    const ba = LetterStrokes(strokes: [[Offset(.8, .5), Offset(.2, .5)]], dots: [Offset(.5, .75)]);
+    const ba = LetterStrokes(
+      strokes: [
+        [Offset(.8, .5), Offset(.2, .5)],
+      ],
+      dots: [Offset(.5, .75)],
+    );
 
     testWidgets('the start dot pulses a few times when a stroke is waiting, then rests', (tester) async {
       await pumpMd(tester, TracePad(letter: ba, semanticsLabel: 'Trace Ba', onComplete: () {}), settle: false);
@@ -120,6 +128,50 @@ void main() {
       await pumpMd(tester, TracePad(letter: ba, semanticsLabel: 'Trace Ba', onComplete: () {}), settle: false);
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group('ChunkyButton', () {
+    testWidgets('makes its soft tap when released, not when pressed, and never when it cannot be pressed', (tester) async {
+      var taps = 0, presses = 0;
+      Widget button({required bool enabled}) => MdButtonSound(
+        onRelease: () => taps++,
+        child: ChunkyButton(label: 'Continue', onPressed: enabled ? () => presses++ : null),
+      );
+      await tester.pumpWidget(mdHarness(button(enabled: true)));
+      final gesture = await tester.startGesture(tester.getCenter(find.byType(ChunkyButton)));
+      await tester.pump();
+      expect(taps, 0, reason: 'not on press');
+      await gesture.up();
+      await tester.pump();
+      expect((taps, presses), (1, 1));
+      await tester.pumpWidget(mdHarness(button(enabled: false)));
+      await tester.tap(find.byType(ChunkyButton));
+      await tester.pump();
+      expect(taps, 1);
+    });
+
+    testWidgets('the app passes its button sound down to every screen', (tester) async {
+      var taps = 0;
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MadaniyyahApp(
+          content: content,
+          audio: RecordingAudio(),
+          progress: ProgressStore.memory(settings: const AppSettings(firstRunDone: true)),
+          initialLocale: const Locale('en'),
+          onButtonRelease: () => taps++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(lookupL10n(en).levelLabel('1')));
+      await tester.pumpAndSettle();
+      expect(taps, 0, reason: 'a map node is not a ChunkyButton');
+      await tester.tap(find.widgetWithText(ChunkyButton, 'Continue'));
+      await tester.pumpAndSettle();
+      expect(taps, 1);
     });
   });
 }

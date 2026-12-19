@@ -46,6 +46,19 @@ enum QaidaSize { xl, lg, md, sm }
 enum ChunkyTone { brand, sky, gold, neutral }
 
 /// The main kid button: a solid block with a darker bottom edge that sinks when pressed.
+/// The soft tap a ChunkyButton makes when released (design system: ChunkyButton
+/// and Motion, sound and haptics). The design layer does not play sound itself:
+/// the app puts this above every screen and decides what it plays.
+class MdButtonSound extends InheritedWidget {
+  const MdButtonSound({super.key, required this.onRelease, required super.child});
+  final VoidCallback onRelease;
+
+  static VoidCallback? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<MdButtonSound>()?.onRelease;
+
+  @override
+  bool updateShouldNotify(MdButtonSound old) => old.onRelease != onRelease;
+}
+
 class ChunkyButton extends StatefulWidget {
   const ChunkyButton({
     super.key,
@@ -91,6 +104,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
             ? (_) {
                 setState(() => _down = false);
                 HapticFeedback.lightImpact();
+                MdButtonSound.maybeOf(context)?.call();
                 widget.onPressed!();
               }
             : null,

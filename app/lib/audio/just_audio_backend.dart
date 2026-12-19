@@ -1,6 +1,7 @@
 // The phone's player for DeviceLessonAudio: one just_audio player (MIT licence;
-// plays bundled files only and sends nothing), so two clips can never sound at
-// once. A clip that cannot be played is silence, never a crash in a level.
+// plays bundled files only and sends nothing) for voices and effects, so two of
+// them can never sound at once, and a second one only for a button's 50ms tap.
+// A clip that cannot be played is silence, never a crash in a level.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -9,6 +10,7 @@ import 'device_audio.dart';
 
 class JustAudioBackend implements AudioBackend {
   final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _taps = AudioPlayer();
   Set<String>? _assets;
 
   /// Bumped by every play and stop, so a clip that was cut off does not pause
@@ -33,6 +35,20 @@ class JustAudioBackend implements AudioBackend {
       if (turn == _turn) await _player.pause();
     } on PlayerInterruptedException {
       // Another clip or a stop came first: nothing to do.
+    } on Exception catch (e) {
+      debugPrint('Could not play $path: $e');
+    }
+  }
+
+  @override
+  Future<void> playOver(String path) async {
+    try {
+      await _taps.setAsset(path);
+      await _taps.seek(Duration.zero);
+      await _taps.play();
+      await _taps.pause();
+    } on PlayerInterruptedException {
+      // A newer tap came first.
     } on Exception catch (e) {
       debugPrint('Could not play $path: $e');
     }

@@ -8,6 +8,7 @@ import 'audio/device_audio.dart';
 import 'audio/just_audio_backend.dart';
 import 'audio/lesson_audio.dart';
 import 'content/library.dart';
+import 'design/components/md_components.dart';
 import 'design/fallback_localizations.dart';
 import 'design/locales.dart';
 import 'design/md_theme.dart';
@@ -28,11 +29,18 @@ Future<void> main() async {
       phoneLocales: WidgetsBinding.instance.platformDispatcher.locales,
     ).locale.languageCode,
   );
-  runApp(MadaniyyahApp(content: content, progress: progress, audio: audio));
+  runApp(MadaniyyahApp(content: content, progress: progress, audio: audio, onButtonRelease: audio.buttonTap));
 }
 
 class MadaniyyahApp extends StatefulWidget {
-  const MadaniyyahApp({super.key, required this.content, this.audio = const SilentLessonAudio(), this.progress, this.initialLocale});
+  const MadaniyyahApp({
+    super.key,
+    required this.content,
+    this.audio = const SilentLessonAudio(),
+    this.progress,
+    this.initialLocale,
+    this.onButtonRelease,
+  });
 
   final ContentLibrary content;
   final LessonAudio audio;
@@ -42,6 +50,9 @@ class MadaniyyahApp extends StatefulWidget {
   /// Null means the family's choice, else the phone's language when it is
   /// ready, otherwise English (tracker D-11). Lessons are always Arabic.
   final Locale? initialLocale;
+
+  /// The soft tap every ChunkyButton makes when released; none when null.
+  final VoidCallback? onButtonRelease;
 
   @override
   State<MadaniyyahApp> createState() => _MadaniyyahAppState();
@@ -77,7 +88,11 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> {
           themeMode: ThemeMode.light, // kids' screens stay light
           // The phone's text size is honoured up to 1.5x; layouts wrap above
           // that rather than clip (design system README).
-          builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!),
+          builder: (context, child) {
+            final scaled = MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!);
+            final tap = widget.onButtonRelease;
+            return tap == null ? scaled : MdButtonSound(onRelease: tap, child: scaled);
+          },
           home: settings.firstRunDone
               ? MapScreen(content: widget.content, progress: _progress, audio: widget.audio)
               : FirstRunScreen(progress: _progress, current: meta, audio: widget.audio),

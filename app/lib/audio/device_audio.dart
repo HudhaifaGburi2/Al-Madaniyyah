@@ -6,8 +6,11 @@
 //   that has one. Never muted (D-12).
 // - Prompts: assets/audio/prompts/<language>/<key>.m4a in the app's language
 //   only; a missing file is silence, never another language's voice.
-// - Effects: assets/audio/effects/<name>.wav with a light vibration; both
-//   follow the parent's Sound effects switch.
+// - Effects: assets/audio/effects/<name>.wav with the design system's
+//   vibration (medium on right and stars, none on try again); both follow the
+//   parent's Sound effects switch.
+// - A button's soft tap: on its own channel, so it never cuts the reciter or a
+//   prompt and a stop between steps never cuts it.
 import 'package:flutter/foundation.dart';
 
 import '../content/model.dart';
@@ -22,6 +25,12 @@ enum Haptic { light, medium }
 abstract interface class AudioBackend {
   Future<bool> hasAsset(String path);
   Future<void> playAsset(String path);
+
+  /// A very short sound on a channel of its own: it stops nothing and
+  /// [stopAll] does not stop it.
+  Future<void> playOver(String path);
+
+  /// Stops what [playAsset] is playing.
   Future<void> stopAll();
   Future<void> haptic(Haptic kind);
 }
@@ -38,7 +47,7 @@ class DeviceLessonAudio implements LessonAudio {
   static String promptPath(String language, String key) => 'assets/audio/prompts/$language/$key.m4a';
   static String effectPath(SoundEffect effect) => 'assets/audio/effects/${effect.name}.wav';
 
-  static const _haptics = {SoundEffect.right: Haptic.light, SoundEffect.tryAgain: Haptic.light, SoundEffect.stars: Haptic.medium};
+  static const _haptics = {SoundEffect.right: Haptic.medium, SoundEffect.stars: Haptic.medium};
 
   @override
   Future<void> playItem(Item item) async {
@@ -54,8 +63,17 @@ class DeviceLessonAudio implements LessonAudio {
     if (await backend.hasAsset(path)) await backend.playAsset(path);
   }
 
+  /// The soft tap of a released ChunkyButton (wired through MdButtonSound). The
+  /// button gives its own light vibration.
+  Future<void> buttonTap() async {
+    if (!settings.value.effectsOn) return;
+    final path = effectPath(SoundEffect.tap);
+    if (await backend.hasAsset(path)) await backend.playOver(path);
+  }
+
   @override
   Future<void> playEffect(SoundEffect effect) async {
+    if (effect == SoundEffect.tap) return buttonTap();
     if (!settings.value.effectsOn) return;
     final haptic = _haptics[effect];
     if (haptic != null) backend.haptic(haptic);

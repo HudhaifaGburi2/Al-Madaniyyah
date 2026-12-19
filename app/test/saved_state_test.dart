@@ -148,4 +148,18 @@ void main() {
     expect(again.settings.dailyLimitMinutes, 20);
     expect([for (var s = 1; s <= 3; s++) again.starsFor('s/p/l$s')], [1, 2, 3]);
   });
+
+  test('a save that cannot be written in full leaves the last good save whole', () async {
+    final store = await reopen();
+    store.recordLevel('s/p/l1', 3);
+    await store.saved;
+    final good = file.readAsStringSync();
+    // The next save cannot finish (here its scratch file cannot be made, as when
+    // the phone dies mid-write): the file on disk must be the old one, untouched.
+    Directory('${file.path}.tmp').createSync();
+    store.recordLevel('s/p/l2', 2);
+    await store.saved;
+    expect(file.readAsStringSync(), good);
+    expect((await reopen()).starsFor('s/p/l1'), 3);
+  });
 }

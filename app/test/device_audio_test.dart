@@ -13,6 +13,7 @@ class FakeBackend implements AudioBackend {
   FakeBackend(this.assets);
   final Set<String> assets;
   final played = <String>[];
+  final over = <String>[];
   final haptics = <Haptic>[];
   int stops = 0;
 
@@ -23,6 +24,9 @@ class FakeBackend implements AudioBackend {
   Future<void> playAsset(String path) async => played.add(path);
 
   @override
+  Future<void> playOver(String path) async => over.add(path);
+
+  @override
   Future<void> stopAll() async => stops++;
 
   @override
@@ -30,7 +34,12 @@ class FakeBackend implements AudioBackend {
 }
 
 void main() {
-  const ba = Item(id: 'ba', text: 'ب', kind: ItemKind.letter, audio: {'r1': 'assets/audio/letters/r1/ba.m4a', 'r2': 'assets/audio/letters/r2/ba.m4a'});
+  const ba = Item(
+    id: 'ba',
+    text: 'ب',
+    kind: ItemKind.letter,
+    audio: {'r1': 'assets/audio/letters/r1/ba.m4a', 'r2': 'assets/audio/letters/r2/ba.m4a'},
+  );
   late FakeBackend backend;
   late ValueNotifier<AppSettings> settings;
   var language = 'ar';
@@ -71,14 +80,32 @@ void main() {
     expect(backend.played, isEmpty);
   });
 
-  test('effects play with a light vibration, and both stop when the parent turns effects off', () async {
+  test('effects play with their vibration, and both stop when the parent turns effects off', () async {
     await audio().playEffect(SoundEffect.right);
     expect(backend.played, ['assets/audio/effects/right.wav']);
-    expect(backend.haptics, [Haptic.light]);
+    expect(backend.haptics, [Haptic.medium]);
     settings.value = settings.value.copyWith(effectsOn: false);
     await audio().playEffect(SoundEffect.stars);
     expect(backend.played, hasLength(1));
     expect(backend.haptics, hasLength(1));
+  });
+
+  test('vibration follows the design system: medium on right and on stars, none on try again', () async {
+    for (final e in [SoundEffect.right, SoundEffect.tryAgain, SoundEffect.stars]) {
+      await audio().playEffect(e);
+    }
+    expect(backend.haptics, [Haptic.medium, Haptic.medium]);
+  });
+
+  test('a button\'s soft tap plays on its own channel, so it never cuts the reciter, and follows the switch', () async {
+    await audio().buttonTap();
+    expect(backend.over, ['assets/audio/effects/tap.wav']);
+    expect(backend.played, isEmpty);
+    expect(backend.stops, 0);
+    expect(backend.haptics, isEmpty, reason: 'the button gives its own light vibration');
+    settings.value = settings.value.copyWith(effectsOn: false);
+    await audio().buttonTap();
+    expect(backend.over, hasLength(1));
   });
 
   test('a prompt plays in the app\'s language, and only in it', () async {
