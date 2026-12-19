@@ -1,13 +1,24 @@
-// The child's progress, saved on this phone so it survives closing the app
-// (tracker P0-16). The app never sends it anywhere; the phone's own backup may
-// copy it (tracker C-23). Stars only; one child for now (profiles come with the
-// parent area, P1-11).
+// Everything the app keeps, saved on this phone so it survives closing the app
+// (tracker P0-16): up to 4 child profiles, each with stars, item history and
+// practice days, and the family's settings. The app never sends it anywhere;
+// the phone's own backup may copy it (tracker D-15). Nicknames only: no real
+// names, photos or anything else about the child (G-12).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-const _formatVersion = 1;
+import 'days.dart';
+import 'review.dart';
+
+const _formatVersion = 2;
+
+/// A family has at most this many child profiles (tracker P1-11).
+const maxProfiles = 4;
+const maxNicknameLength = 12;
+
+/// How many different avatars a profile can pick from.
+const avatarCount = 8;
 
 /// Where progress is kept between launches.
 abstract interface class ProgressStorage {
@@ -41,24 +52,175 @@ class FileProgressStorage implements ProgressStorage {
   }
 }
 
+/// The family's choices, set in the parent area.
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.localeTag,
+    this.effectsOn = true,
+    this.speakingOn = false,
+    this.micConsent = false,
+    this.donateRecordings = false,
+    this.dailyLimitMinutes = 0,
+    this.voice,
+    this.firstRunDone = false,
+  });
+
+  /// The interface language picked by the family; null follows the phone.
+  final String? localeTag;
+
+  /// Sound effects and haptics. The reciter is never muted.
+  final bool effectsOn;
+
+  /// Say it, the speaking check. Needs [micConsent].
+  final bool speakingOn;
+  final bool micConsent;
+
+  /// Keep the child's clips to improve the ear. Off unless a parent turns it on.
+  final bool donateRecordings;
+
+  /// 0 means no limit; otherwise 10, 15 or 20 minutes a day.
+  final int dailyLimitMinutes;
+
+  /// The chosen reciter; null is the default voice (tracker D-10).
+  final String? voice;
+  final bool firstRunDone;
+
+  AppSettings copyWith({
+    String? localeTag,
+    bool? effectsOn,
+    bool? speakingOn,
+    bool? micConsent,
+    bool? donateRecordings,
+    int? dailyLimitMinutes,
+    String? voice,
+    bool? firstRunDone,
+  }) =>
+      AppSettings(
+        localeTag: localeTag ?? this.localeTag,
+        effectsOn: effectsOn ?? this.effectsOn,
+        speakingOn: speakingOn ?? this.speakingOn,
+        micConsent: micConsent ?? this.micConsent,
+        donateRecordings: donateRecordings ?? this.donateRecordings,
+        dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
+        voice: voice ?? this.voice,
+        firstRunDone: firstRunDone ?? this.firstRunDone,
+      );
+
+  Map<String, Object?> toJson() => {
+        if (localeTag != null) 'locale': localeTag,
+        'effects': effectsOn,
+        'speaking': speakingOn,
+        'micConsent': micConsent,
+        'donate': donateRecordings,
+        'dailyLimit': dailyLimitMinutes,
+        if (voice != null) 'voice': voice,
+        'firstRunDone': firstRunDone,
+      };
+
+  factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
+        localeTag: j['locale'] as String?,
+        effectsOn: j['effects'] as bool? ?? true,
+        speakingOn: j['speaking'] as bool? ?? false,
+        micConsent: j['micConsent'] as bool? ?? false,
+        donateRecordings: j['donate'] as bool? ?? false,
+        dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
+        voice: j['voice'] as String?,
+        firstRunDone: j['firstRunDone'] as bool? ?? false,
+      );
+}
+
+/// Off, or minutes a day (the plan: 10, 15 or 20).
+const dailyLimitChoices = [0, 10, 15, 20];
+
+/// One child. Their progress is keyed by content ids (tracker C-21): levels by
+/// level id, items by `section/page/item`.
+class ChildProfile {
+  ChildProfile._(this.id, this.nickname, this.avatar);
+
+  final String id;
+  String nickname;
+  int avatar;
+  final Map<String, int> levels = {};
+  final Map<String, ItemRecord> items = {};
+
+  /// Days on which the child finished a level, as 'YYYY-MM-DD'.
+  final Set<String> days = {};
+
+  /// Seconds played per day, for the daily time limit. Only recent days are kept.
+  final Map<String, int> playSeconds = {};
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'nickname': nickname,
+        'avatar': avatar,
+        'levels': levels,
+        'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
+        'days': (days.toList()..sort()),
+        'play': playSeconds,
+      };
+
+  factory ChildProfile.fromJson(Map<String, dynamic> j) {
+    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']));
+    p.levels.addAll(_levels(j['levels']));
+    p.items.addAll({
+      for (final MapEntry(:key, :value) in (j['items'] as Map<String, dynamic>? ?? const {}).entries)
+        key: ItemRecord.fromJson(value as Map<String, dynamic>),
+    });
+    p.days.addAll([for (final d in j['days'] as List? ?? const []) d as String]);
+    p.playSeconds.addAll({
+      for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
+    });
+    return p;
+  }
+}
+
+Map<String, int> _levels(Object? j) =>
+    (j as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(k, (v as num).toInt().clamp(1, 3)));
+
+String _cleanNickname(String s) {
+  final t = s.trim();
+  return t.length > maxNicknameLength ? t.substring(0, maxNicknameLength) : t;
+}
+
+int _cleanAvatar(Object? a) => a is num ? a.toInt().clamp(0, avatarCount - 1) : 0;
+
 class ProgressStore extends ChangeNotifier {
   /// Progress that is not saved: for tests and previews.
-  ProgressStore.memory() : _storage = null;
-
-  ProgressStore._(this._storage, Map<String, int> stars) {
-    _stars.addAll(stars);
+  // ignore: prefer_initializing_formals
+  ProgressStore.memory({DateTime Function()? clock, AppSettings settings = const AppSettings()})
+      : _storage = null,
+        _clock = clock ?? DateTime.now,
+        _settings = settings {
+    _profiles.add(ChildProfile._('p1', '', 0));
+    _active = _profiles.first;
   }
 
-  /// Loads saved progress. A missing file means a first launch; a damaged one
-  /// is kept aside and the child starts fresh rather than the app failing.
-  static Future<ProgressStore> open(ProgressStorage storage) async {
+  ProgressStore._(this._storage, this._clock, List<ChildProfile> profiles, String? activeId, this._settings) {
+    _profiles.addAll(profiles.isEmpty ? [ChildProfile._('p1', '', 0)] : profiles);
+    _active = _profiles.firstWhere((p) => p.id == activeId, orElse: () => _profiles.first);
+  }
+
+  /// Loads saved progress. A missing file means a first launch; a damaged one,
+  /// or one from a newer version of the app, is kept aside and the child starts
+  /// fresh rather than the app failing.
+  static Future<ProgressStore> open(ProgressStorage storage, {DateTime Function()? clock}) async {
+    final now = clock ?? DateTime.now;
     try {
       final raw = await storage.read(); // inside the try: bytes that are not UTF-8 throw here
-      if (raw == null) return ProgressStore._(storage, const {});
+      if (raw == null) return ProgressStore._(storage, now, const [], null, const AppSettings());
       final j = json.decode(raw) as Map<String, dynamic>;
-      if (j['format'] != _formatVersion) throw FormatException('progress format ${j['format']}');
-      final levels = (j['levels'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toInt().clamp(1, 3)));
-      return ProgressStore._(storage, levels);
+      switch (j['format']) {
+        case 1: // stars only, from before profiles: they become the first child's
+          final p = ChildProfile._('p1', '', 0)..levels.addAll(_levels(j['levels']));
+          return ProgressStore._(storage, now, [p], null, const AppSettings(firstRunDone: true));
+        case _formatVersion:
+          final profiles = [for (final p in j['profiles'] as List) ChildProfile.fromJson(p as Map<String, dynamic>)].take(maxProfiles).toList();
+          final settings = AppSettings.fromJson(j['settings'] as Map<String, dynamic>? ?? const {});
+          return ProgressStore._(storage, now, profiles, j['active'] as String?, settings);
+        default:
+          throw FormatException('progress format ${j['format']}');
+      }
     } catch (e) {
       debugPrint('Progress could not be read, starting fresh: $e');
       try {
@@ -66,27 +228,108 @@ class ProgressStore extends ChangeNotifier {
       } catch (e) {
         debugPrint('Could not keep the damaged progress aside: $e');
       }
-      return ProgressStore._(storage, const {});
+      return ProgressStore._(storage, now, const [], null, const AppSettings());
     }
   }
 
   final ProgressStorage? _storage;
-  final Map<String, int> _stars = {};
+  final DateTime Function() _clock;
+  final List<ChildProfile> _profiles = [];
+  late ChildProfile _active;
+  AppSettings _settings;
   Future<void> _saving = Future.value();
 
   /// Completes when every change so far is written.
   Future<void> get saved => _saving;
 
+  DateTime get now => _clock();
+  String get today => dayKey(_clock());
+
+  // Settings -----------------------------------------------------------------
+
+  AppSettings get settings => _settings;
+
+  void updateSettings(AppSettings Function(AppSettings) change) {
+    _settings = change(_settings);
+    _changed();
+  }
+
+  // Profiles -----------------------------------------------------------------
+
+  List<ChildProfile> get profiles => List.unmodifiable(_profiles);
+  ChildProfile get active => _active;
+  bool get canAddProfile => _profiles.length < maxProfiles;
+
+  ChildProfile addProfile({required String nickname, required int avatar}) {
+    if (!canAddProfile) throw StateError('A family has at most $maxProfiles profiles');
+    var n = _profiles.length + 1;
+    while (_profiles.any((p) => p.id == 'p$n')) {
+      n++;
+    }
+    final p = ChildProfile._('p$n', _cleanNickname(nickname), _cleanAvatar(avatar));
+    _profiles.add(p);
+    _changed();
+    return p;
+  }
+
+  void editProfile(String id, {String? nickname, int? avatar}) {
+    final p = _profiles.firstWhere((p) => p.id == id);
+    if (nickname != null) p.nickname = _cleanNickname(nickname);
+    if (avatar != null) p.avatar = _cleanAvatar(avatar);
+    _changed();
+  }
+
+  /// Deletes a child's profile and all its progress. The last one stays.
+  void removeProfile(String id) {
+    if (_profiles.length == 1) throw StateError('The last profile cannot be removed');
+    _profiles.removeWhere((p) => p.id == id);
+    if (_active.id == id) _active = _profiles.first;
+    _changed();
+  }
+
+  void switchTo(String id) {
+    _active = _profiles.firstWhere((p) => p.id == id);
+    _changed();
+  }
+
+  // The active child's progress ------------------------------------------------
+
   /// Stars for a finished level, or null if it was never finished.
-  int? starsFor(String levelId) => _stars[levelId];
+  int? starsFor(String levelId) => _active.levels[levelId];
 
-  bool isDone(String levelId) => _stars.containsKey(levelId);
+  bool isDone(String levelId) => _active.levels.containsKey(levelId);
 
-  /// A replay can raise stars but never lower them.
+  /// A replay can raise stars but never lower them. Finishing a level is what
+  /// makes today a practice day for the streak.
   void recordLevel(String levelId, int stars) {
-    final best = _stars[levelId];
-    if (best != null && best >= stars) return;
-    _stars[levelId] = stars;
+    final best = _active.levels[levelId];
+    if (best == null || stars > best) _active.levels[levelId] = stars;
+    _active.days.add(today);
+    _changed();
+  }
+
+  /// One checked answer for an item, keyed `section/page/item`.
+  void recordAnswer(String itemKey, {required bool firstTry}) {
+    _active.items[itemKey] = answer(_active.items[itemKey], firstTry: firstTry, today: today);
+    _changed();
+  }
+
+  void recordTrace(String itemKey) {
+    final r = _active.items[itemKey] ?? const ItemRecord(box: 0, right: 0, missed: 0);
+    _active.items[itemKey] = r.copyWith(traced: true);
+    _changed();
+  }
+
+  void addPlayTime(Duration d) {
+    _active.playSeconds.update(today, (s) => s + d.inSeconds, ifAbsent: () => d.inSeconds);
+    _changed();
+  }
+
+  Duration get playedToday => Duration(seconds: _active.playSeconds[today] ?? 0);
+
+  // Saving -------------------------------------------------------------------
+
+  void _changed() {
     notifyListeners();
     _save();
   }
@@ -94,7 +337,16 @@ class ProgressStore extends ChangeNotifier {
   void _save() {
     final storage = _storage;
     if (storage == null) return;
-    final data = json.encode({'format': _formatVersion, 'levels': _stars});
+    final cutoff = addDays(today, -14);
+    for (final p in _profiles) {
+      p.playSeconds.removeWhere((day, _) => day.compareTo(cutoff) < 0);
+    }
+    final data = json.encode({
+      'format': _formatVersion,
+      'active': _active.id,
+      'settings': _settings.toJson(),
+      'profiles': [for (final p in _profiles) p.toJson()],
+    });
     // One write at a time, in order.
     _saving = _saving.then((_) => storage.write(data)).catchError((Object e) {
       debugPrint('Could not save progress: $e');
@@ -102,15 +354,14 @@ class ProgressStore extends ChangeNotifier {
   }
 }
 
-
 /// Opens the saved progress in the app's private [folder]. Start-up never fails
 /// because of it: if the folder cannot be found the child plays on, unsaved.
-Future<ProgressStore> openSavedProgress(Future<Directory> Function() folder) async {
+Future<ProgressStore> openSavedProgress(Future<Directory> Function() folder, {DateTime Function()? clock}) async {
   try {
     final dir = await folder();
-    return await ProgressStore.open(FileProgressStorage(File('${dir.path}/progress.json')));
+    return await ProgressStore.open(FileProgressStorage(File('${dir.path}/progress.json')), clock: clock);
   } catch (e) {
     debugPrint('Progress will not be saved this time: $e');
-    return ProgressStore.memory();
+    return ProgressStore.memory(clock: clock);
   }
 }
