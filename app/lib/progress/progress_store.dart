@@ -20,6 +20,13 @@ const maxNicknameLength = 12;
 /// How many different avatars a profile can pick from.
 const avatarCount = 8;
 
+/// How long the parent area stays open after the gate is passed.
+const parentGateWindow = Duration(minutes: 5);
+
+/// The microphone is reachable only after a grown-up agreed in the parent area
+/// and turned speaking checks on (tracker G-11, P1-12).
+bool canUseMicrophone(AppSettings s) => s.micConsent && s.speakingOn;
+
 /// Where progress is kept between launches.
 abstract interface class ProgressStorage {
   Future<String?> read();
@@ -259,6 +266,16 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  // The parent gate --------------------------------------------------------
+
+  DateTime? _gateOpenUntil;
+
+  /// Once passed, the gate stays open for [parentGateWindow] (tracker P1-10).
+  /// Not saved: closing the app closes it.
+  bool get parentGateOpen => _gateOpenUntil != null && _clock().isBefore(_gateOpenUntil!);
+
+  void parentGatePassed() => _gateOpenUntil = _clock().add(parentGateWindow);
+
   // Profiles -----------------------------------------------------------------
 
   List<ChildProfile> get profiles => List.unmodifiable(_profiles);
@@ -292,6 +309,19 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
+  /// Clears a child's nickname, picture and all their progress, keeping the profile.
+  void resetProfile(String id) {
+    final p = _profiles.firstWhere((p) => p.id == id);
+    p
+      ..nickname = ''
+      ..avatar = 0
+      ..levels.clear()
+      ..items.clear()
+      ..days.clear()
+      ..playSeconds.clear();
+    _changed();
+  }
+
   void switchTo(String id) {
     _active = _profiles.firstWhere((p) => p.id == id);
     _changed();
@@ -313,9 +343,10 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
-  /// One checked answer for an item, keyed `section/page/item`.
-  void recordAnswer(String itemKey, {required bool firstTry}) {
-    _active.items[itemKey] = answer(_active.items[itemKey], firstTry: firstTry, today: today);
+  /// One checked answer for an item, keyed `section/page/item`. [mixedWith] is
+  /// the Arabic text the child picked instead, when they missed.
+  void recordAnswer(String itemKey, {required bool firstTry, String? mixedWith}) {
+    _active.items[itemKey] = answer(_active.items[itemKey], firstTry: firstTry, today: today, mixedWith: mixedWith);
     _changed();
   }
 

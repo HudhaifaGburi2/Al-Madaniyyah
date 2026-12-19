@@ -24,6 +24,25 @@ class ContentLibrary {
 
   List<LevelPlan> levelsFor(String sectionId) => _levels[sectionId] ?? const [];
 
+  /// The item saved under a progress key `section/page/item`, if the content still has it.
+  ({Section section, BookPage page, Item item})? itemByKey(String key) {
+    final parts = key.split('/');
+    if (parts.length != 3) return null;
+    for (final s in sections) {
+      if (s.id != parts[0]) continue;
+      for (final p in s.pages) {
+        if (p.id != parts[1]) continue;
+        for (final i in p.items) {
+          if (i.id == parts[2]) return (section: s, page: p, item: i);
+        }
+      }
+    }
+    return null;
+  }
+
+  /// The progress key for an item: `section/page/item`.
+  static String keyOf(String sectionId, String pageId, Item item) => '$sectionId/$pageId/${item.id}';
+
   static const _root = 'assets/content';
 
   static Future<ContentLibrary> load(AssetBundle bundle) async {

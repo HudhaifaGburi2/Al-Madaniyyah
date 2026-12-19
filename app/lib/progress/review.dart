@@ -16,7 +16,7 @@ const masteredBox = 4;
 
 @immutable
 class ItemRecord {
-  const ItemRecord({required this.box, required this.right, required this.missed, this.lastSeen, this.lastMiss, this.due, this.lastUp, this.traced = false});
+  const ItemRecord({required this.box, required this.right, required this.missed, this.lastSeen, this.lastMiss, this.due, this.lastUp, this.mixedWith, this.traced = false});
 
   final int box, right, missed;
   final String? lastSeen, lastMiss, due;
@@ -24,11 +24,14 @@ class ItemRecord {
   /// The day the item last moved up a box.
   final String? lastUp;
 
+  /// The item the child last picked instead of this one (its Arabic text).
+  final String? mixedWith;
+
   /// The child has traced this letter at least once.
   final bool traced;
 
   ItemRecord copyWith({bool? traced}) =>
-      ItemRecord(box: box, right: right, missed: missed, lastSeen: lastSeen, lastMiss: lastMiss, due: due, lastUp: lastUp, traced: traced ?? this.traced);
+      ItemRecord(box: box, right: right, missed: missed, lastSeen: lastSeen, lastMiss: lastMiss, due: due, lastUp: lastUp, mixedWith: mixedWith, traced: traced ?? this.traced);
 
   Map<String, Object?> toJson() => {
         'box': box,
@@ -38,6 +41,7 @@ class ItemRecord {
         if (lastMiss != null) 'miss': lastMiss,
         if (due != null) 'due': due,
         if (lastUp != null) 'up': lastUp,
+        if (mixedWith != null) 'mixedWith': mixedWith,
         if (traced) 'traced': true,
       };
 
@@ -49,6 +53,7 @@ class ItemRecord {
         lastMiss: j['miss'] as String?,
         due: j['due'] as String?,
         lastUp: j['up'] as String?,
+        mixedWith: j['mixedWith'] as String?,
         traced: j['traced'] == true,
       );
 
@@ -62,17 +67,18 @@ class ItemRecord {
       other.lastMiss == lastMiss &&
       other.due == due &&
       other.lastUp == lastUp &&
+      other.mixedWith == mixedWith &&
       other.traced == traced;
 
   @override
-  int get hashCode => Object.hash(box, right, missed, lastSeen, lastMiss, due, lastUp, traced);
+  int get hashCode => Object.hash(box, right, missed, lastSeen, lastMiss, due, lastUp, mixedWith, traced);
 }
 
 /// The record after one checked answer.
-ItemRecord answer(ItemRecord? r, {required bool firstTry, required String today}) {
+ItemRecord answer(ItemRecord? r, {required bool firstTry, required String today, String? mixedWith}) {
   r ??= const ItemRecord(box: 0, right: 0, missed: 0);
   if (!firstTry) {
-    return ItemRecord(box: 0, right: r.right, missed: r.missed + 1, lastSeen: today, lastMiss: today, due: addDays(today, 1), lastUp: r.lastUp, traced: r.traced);
+    return ItemRecord(box: 0, right: r.right, missed: r.missed + 1, lastSeen: today, lastMiss: today, due: addDays(today, 1), lastUp: r.lastUp, mixedWith: mixedWith ?? r.mixedWith, traced: r.traced);
   }
   // Moves up once a day: answering the same item three times in one level is not three days of practice.
   final movedToday = r.lastUp == today;
@@ -85,6 +91,7 @@ ItemRecord answer(ItemRecord? r, {required bool firstTry, required String today}
     lastMiss: r.lastMiss,
     due: box >= masteredBox ? null : addDays(today, reviewGaps[box]),
     lastUp: movedToday ? r.lastUp : today,
+    mixedWith: r.mixedWith,
     traced: r.traced,
   );
 }

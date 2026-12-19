@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../audio/lesson_audio.dart';
 import '../content/library.dart';
 import '../content/model.dart';
+import '../design/components/companion_plant.dart';
 import '../design/components/map_node.dart';
+import '../design/components/md_components.dart';
+import '../design/components/streak_chip.dart';
 import '../design/components/round_buttons.dart';
 import '../design/locales.dart';
 import '../design/md_theme.dart';
@@ -13,14 +16,21 @@ import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/levels.dart';
 import '../progress/progress_store.dart';
+import '../progress/rewards.dart';
 import 'level_screen.dart';
 import 'page_screen.dart';
+import 'parent_screen.dart';
+import 'sticker_book_screen.dart';
+import 'week_sheet.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.content, required this.progress, required this.audio});
   final ContentLibrary content;
   final ProgressStore progress;
   final LessonAudio audio;
+
+  static const parentKey = Key('map-parent');
+  static const palmKey = Key('map-palm');
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -41,7 +51,91 @@ class _MapScreenState extends State<MapScreen> {
     Scrollable.ensureVisible(ctx, alignment: .5, duration: MdMotion.of(context, MdMotion.standard), curve: MdMotion.enter);
   }
 
+  int? _lastStage;
+
+  RewardFacts _facts() =>
+      rewardFactsFor(widget.progress, widget.content, firstDayOfWeek: MaterialLocalizations.of(context).firstDayOfWeekIndex);
+
+  bool get _restTime {
+    final limit = widget.progress.settings.dailyLimitMinutes;
+    return limit > 0 && widget.progress.playedToday >= Duration(minutes: limit);
+  }
+
+  /// The daily time limit is up: a calm stop, no countdown, and only a grown-up can change it.
+  Future<void> _showRest() async {
+    final t = L10n.of(context);
+    final md = MdTheme.of(context);
+    widget.audio.playPrompt('restBody');
+    final ask = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: md.colors.surfaceRaised,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(MdRadius.xl))),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(MdSpace.s5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(t.restTitle, style: md.text.display, textAlign: TextAlign.center),
+              const SizedBox(height: MdSpace.s3),
+              Text(t.restBody, style: md.text.bodyKid, textAlign: TextAlign.center),
+              const SizedBox(height: MdSpace.s5),
+              ChunkyButton(label: t.actionAskGrownUp, tone: ChunkyTone.neutral, onPressed: () => Navigator.pop(context, true)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ask == true && mounted) await _openParent();
+  }
+
+  Future<void> _openParent() => openParentArea(context, progress: widget.progress, content: widget.content, audio: widget.audio);
+
+  Widget _header(BuildContext context) {
+    final t = L10n.of(context);
+    final facts = _facts();
+    final stage = facts.palmStage;
+    final grew = _lastStage != null && stage > _lastStage!;
+    _lastStage = stage;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s2, MdSpace.s3, 0),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            height: 80,
+            child: FittedBox(
+              child: CompanionPlant(
+                key: MapScreen.palmKey,
+                stage: stage,
+                justGrew: grew,
+                semanticsLabel: t.companionLabel,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StickerBookScreen(facts: _facts()))),
+              ),
+            ),
+          ),
+          const SizedBox(width: MdSpace.s3),
+          StreakChip(
+            days: facts.streak.count,
+            shieldAvailable: facts.streak.shieldReady,
+            practisedToday: facts.streak.practisedToday,
+            onTap: () => showWeekSheet(context, _facts().streak),
+          ),
+          const Spacer(),
+          IconButton(
+            key: MapScreen.parentKey,
+            tooltip: t.parentAreaButton,
+            constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
+            icon: Icon(Icons.lock_rounded, color: MdTheme.of(context).colors.inkMuted),
+            onPressed: _openParent,
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _open(Section section, LevelPlan level) async {
+    if (_restTime) return _showRest();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -73,7 +167,7 @@ class _MapScreenState extends State<MapScreen> {
 
             // Every world is built, not lazily, so the map can always scroll to the
             // glowing level wherever it is (a few hundred nodes at most).
-            return SingleChildScrollView(
+            final map = SingleChildScrollView(
               reverse: true, // the child climbs from the first level at the bottom
               padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s5),
               child: Column(
@@ -101,6 +195,12 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                 ],
               ),
+            );
+            return Column(
+              children: [
+                _header(context),
+                Expanded(child: map),
+              ],
             );
           },
         ),

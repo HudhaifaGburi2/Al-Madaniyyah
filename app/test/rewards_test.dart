@@ -34,7 +34,7 @@ void main() {
     now = DateTime(2026, 12, 19, 10);
     store = ProgressStore.memory(clock: () => now);
   });
-  Set<Badge> earned() => earnedBadges(rewardFactsFor(store, content, firstDayOfWeek: 1));
+  Set<Sticker> earned() => earnedStickers(rewardFactsFor(store, content, firstDayOfWeek: 1));
   void finish(String sectionId, {int stars = 3}) {
     for (final l in content.levelsFor(sectionId)) {
       store.recordLevel(l.id, stars);
@@ -42,8 +42,8 @@ void main() {
   }
 
   test('the sticker book holds about 15 badges in the three families', () {
-    expect(Badge.values.length, inInclusiveRange(12, 18));
-    expect(Badge.values.map((b) => b.family).toSet(), hasLength(3));
+    expect(Sticker.values.length, inInclusiveRange(12, 18));
+    expect(Sticker.values.map((b) => b.family).toSet(), hasLength(3));
   });
 
   test('a new child has earned nothing and the palm is a seed', () {
@@ -53,12 +53,12 @@ void main() {
 
   test('finishing levels and worlds earns the Qaida badges', () {
     store.recordLevel(content.levelsFor('letters').first.id, 1);
-    expect(earned(), {Badge.firstLevel});
+    expect(earned(), {Sticker.firstLevel});
     finish('letters');
-    expect(earned(), containsAll({Badge.firstLevel, Badge.firstWorld, Badge.allLetters}));
-    expect(earned(), isNot(contains(Badge.firstWord)));
+    expect(earned(), containsAll({Sticker.firstLevel, Sticker.firstWorld, Sticker.allLetters}));
+    expect(earned(), isNot(contains(Sticker.firstWord)));
     finish('words');
-    expect(earned(), containsAll({Badge.firstWord, Badge.wholeBook}));
+    expect(earned(), containsAll({Sticker.firstWord, Sticker.wholeBook}));
   });
 
   test('the palm grows with each finished world and is full when the book is done', () {
@@ -89,12 +89,12 @@ void main() {
       store.recordAnswer('letters/p1/letters-ب', firstTry: true);
       day = addDays(day, 1);
     }
-    expect(earned(), contains(Badge.mixupFixed));
+    expect(earned(), contains(Sticker.mixupFixed));
     for (var i = 0; i < 10; i++) {
       store.recordTrace('letters/p1/l$i');
     }
-    expect(earned(), contains(Badge.traced10));
-    expect(earned(), isNot(contains(Badge.mastered10)));
+    expect(earned(), contains(Sticker.traced10));
+    expect(earned(), isNot(contains(Sticker.mastered10)));
   });
 
   test('habit badges come from practice days, the best streak and a used shield, and stay earned', () {
@@ -105,10 +105,10 @@ void main() {
       store.recordLevel('letters/p1/x$i', 2);
       day = addDays(day, 1);
     }
-    expect(earned(), containsAll({Badge.streak3, Badge.streak7, Badge.shieldSaved}));
-    expect(earned(), isNot(contains(Badge.days10)));
+    expect(earned(), containsAll({Sticker.streak3, Sticker.streak7, Sticker.shieldSaved}));
+    expect(earned(), isNot(contains(Sticker.days10)));
     now = dayDate(addDays(day, 10)).add(const Duration(hours: 10)); // a long break
     expect(rewardFactsFor(store, content, firstDayOfWeek: 1).streak.count, 0);
-    expect(earned(), containsAll({Badge.streak3, Badge.streak7}), reason: 'a badge is never taken away');
+    expect(earned(), containsAll({Sticker.streak3, Sticker.streak7}), reason: 'a badge is never taken away');
   });
 }

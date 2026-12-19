@@ -28,6 +28,7 @@ class LevelScreen extends StatefulWidget {
     required this.progress,
     required this.audio,
     this.random,
+    this.practice = false,
   });
 
   final LevelPlan level;
@@ -38,6 +39,10 @@ class LevelScreen extends StatefulWidget {
 
   /// Shuffles the Find it choices. Tests pass a seeded one.
   final Random? random;
+
+  /// Practise together from the parent area: answers count for review, but no
+  /// stars are recorded for a level.
+  final bool practice;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -65,7 +70,7 @@ class _LevelScreenState extends State<LevelScreen> {
       return;
     }
     final stars = starsFor(firstTryRight: _firstTryRight, checked: _steps.where((s) => s.isChecked).length);
-    widget.progress.recordLevel(widget.level.id, stars);
+    if (!widget.practice) widget.progress.recordLevel(widget.level.id, stars);
     widget.audio.playEffect(SoundEffect.stars);
     setState(() => _stars = stars);
   }
