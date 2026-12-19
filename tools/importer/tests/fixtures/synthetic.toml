@@ -1,0 +1,17 @@
+# Import rules for the SYNTHETIC test package (not book content). Shows each kind of rule.
+split = "frame"
+
+[classify]
+madd = "syllable"
+
+[[style]]
+paragraph = "Qaida Row"
+split = "token"
+
+[[style]]
+paragraph = "Qaida Column"
+split = "paragraph"
+
+[[style]]
+paragraph = "Fixture Note"
+ignore = true
