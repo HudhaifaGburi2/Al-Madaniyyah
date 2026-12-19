@@ -109,32 +109,41 @@ class ParentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        // On a tablet, a centred column as wide as the lesson column, so lines and
-        // switches stay together.
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-            child: ListenableBuilder(
-              listenable: progress,
-              builder: (context, _) => ListView(
-                padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s3, MdSpace.s4, MdSpace.s7),
-                children: [
-                  Row(
-                    children: [
-                      MdCloseButton(key: closeKey, label: t.actionClose, onTap: () => Navigator.of(context).pop()),
-                      const SizedBox(width: MdSpace.s2),
-                      Expanded(child: Text(t.parentTitle, style: md.text.title)),
-                    ],
-                  ),
-                  const SizedBox(height: MdSpace.s4),
-                  _Children(progress: progress),
-                  const SizedBox(height: MdSpace.s6),
-                  _Progress(progress: progress, content: content, audio: audio),
-                  const SizedBox(height: MdSpace.s6),
-                  _Settings(progress: progress),
-                ],
+    // Leaving the parent area, by Close, the back gesture or Practise together,
+    // shuts the gate: the child's screen comes back, and the next visit asks again
+    // (ParentGate README; Q-14 as recommended, C-44). Sheets and dialogs on top do
+    // not leave it.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) progress.closeParentGate();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          // On a tablet, a centred column as wide as the lesson column, so lines and
+          // switches stay together.
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+              child: ListenableBuilder(
+                listenable: progress,
+                builder: (context, _) => ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s3, MdSpace.s4, MdSpace.s7),
+                  children: [
+                    Row(
+                      children: [
+                        MdCloseButton(key: closeKey, label: t.actionClose, onTap: () => Navigator.of(context).pop()),
+                        const SizedBox(width: MdSpace.s2),
+                        Expanded(child: Text(t.parentTitle, style: md.text.title)),
+                      ],
+                    ),
+                    const SizedBox(height: MdSpace.s4),
+                    _Children(progress: progress),
+                    const SizedBox(height: MdSpace.s6),
+                    _Progress(progress: progress, content: content, audio: audio),
+                    const SizedBox(height: MdSpace.s6),
+                    _Settings(progress: progress),
+                  ],
+                ),
               ),
             ),
           ),

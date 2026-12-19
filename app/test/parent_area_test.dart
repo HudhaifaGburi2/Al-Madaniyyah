@@ -61,20 +61,31 @@ void main() {
     expect(find.byType(ParentScreen), findsOneWidget);
   });
 
-  testWidgets('the gate stays open for 5 minutes, then asks again', (tester) async {
+  // Q-14 as recommended (C-44), and the ParentGate README: the gate closes when the
+  // child's screen returns, so a child cannot walk back in within the 5 minutes.
+  testWidgets('closing the parent area shuts the gate: the next visit asks again at once', (tester) async {
     await launch(tester);
     await openParentArea(tester);
     await tester.tap(find.byKey(ParentScreen.closeKey));
     await tester.pumpAndSettle();
+    expect(store.parentGateOpen, isFalse);
 
-    now = now.add(const Duration(minutes: 4));
+    now = now.add(const Duration(minutes: 1));
     await tester.tap(find.byKey(MapScreen.parentKey));
     await tester.pumpAndSettle();
-    expect(find.byType(ParentScreen), findsOneWidget, reason: 'still inside the 5 minutes');
-    await tester.tap(find.byKey(ParentScreen.closeKey));
-    await tester.pumpAndSettle();
+    expect(find.byType(ParentGate), findsOneWidget, reason: 'one minute later, the gate asks again');
+    expect(find.byType(ParentScreen), findsNothing);
+  });
 
-    now = now.add(const Duration(minutes: 2));
+  testWidgets('leaving the parent area with the back gesture shuts the gate too', (tester) async {
+    await launch(tester);
+    await openParentArea(tester);
+    expect(find.byType(ParentScreen), findsOneWidget);
+    await tester.binding.handlePopRoute(); // Android back, or the iOS edge swipe
+    await tester.pumpAndSettle();
+    expect(find.byType(MapScreen), findsOneWidget);
+
+    now = now.add(const Duration(minutes: 1));
     await tester.tap(find.byKey(MapScreen.parentKey));
     await tester.pumpAndSettle();
     expect(find.byType(ParentGate), findsOneWidget);

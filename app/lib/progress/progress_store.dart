@@ -363,8 +363,9 @@ class ProgressStore extends ChangeNotifier {
 
   DateTime? _gateOpenUntil;
 
-  /// Once passed, the gate stays open for [parentGateWindow] (tracker P1-10).
-  /// Not saved: closing the app closes it.
+  /// Once passed, the gate stays open for [parentGateWindow] (tracker P1-10), but
+  /// leaving the parent area shuts it (C-44), so in practice it is asked on every
+  /// visit. Not saved: closing the app closes it.
   bool get parentGateOpen => _gateOpenUntil != null && _clock().isBefore(_gateOpenUntil!);
 
   void parentGatePassed() => _gateOpenUntil = _clock().add(parentGateWindow);
