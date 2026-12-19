@@ -3,8 +3,8 @@
 Each picture is the printed page only (the PDF's TrimBox: no bleed or crop marks), so the
 item boxes, which are fractions of that same rectangle, line up with it. Default size:
 1600 pixels wide, WebP quality 80. A phone shows a page about 1080 to 1290 pixels wide,
-so 1600 stays sharp at full width and when zoomed in a little, while a page of letters
-stays near 100 to 300 KB.
+so 1600 stays sharp at full width and when zoomed in a little. The synthetic test pages
+are about 20 KB each; real illustrated pages will be larger and should be measured.
 """
 from __future__ import annotations
 

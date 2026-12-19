@@ -61,6 +61,11 @@ def test_style_rules_choose_split_per_paragraph_style(main_import):
     assert len(ignored) == 2
 
 
+def test_the_example_config_is_valid():
+    cfg = load_config(MAIN.parents[2] / "examples" / "importer.toml")
+    assert cfg.split == "frame" and cfg.madd == "ask"
+
+
 def test_config_typos_are_refused(tmp_path):
     bad = tmp_path / "bad.toml"
     bad.write_text('splitt = "token"\n')

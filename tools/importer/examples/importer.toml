@@ -1,0 +1,36 @@
+# Example import rules. Copy this next to the package, change the style names to the ones
+# `python -m importer <package> --inspect` lists, and pass it with --config.
+# Every setting is optional. Unknown settings are refused, so a typo cannot be ignored silently.
+
+# How text becomes items, for frames and table cells no style rule below covers:
+#   "frame"     one item per text frame, and one per table cell (the default)
+#   "paragraph" one item per paragraph
+#   "token"     one item per run of text between spaces, tabs or line breaks
+split = "frame"
+
+[classify]
+# One letter with a harakah followed by a madd letter (بَا بُو بِي):
+#   "ask" leaves it out and lists it in the report (the default), or "syllable", or "word".
+madd = "ask"
+# Extra parts of font names that mean "this font is Arabic", for the R-05 check
+# (Latin codes set in an Arabic font are an old non-Unicode font).
+arabic_fonts = []
+
+# Style rules, first match wins. `paragraph` or `character` (or both) name an InDesign
+# style by its name ("Letters") or its group path ("Qaida:Letters").
+#   split  - a split rule for paragraphs in this style
+#   kind   - "letter", "syllable", "word" or "ayah"; still checked against the text
+#   ignore - true to leave text in this style out (headings, page numbers, instructions)
+
+# [[style]]
+# paragraph = "Letters row"
+# split = "token"
+
+# [[style]]
+# paragraph = "Ayah"
+# split = "paragraph"
+# kind = "ayah"
+
+# [[style]]
+# paragraph = "Lesson heading"
+# ignore = true
