@@ -115,7 +115,7 @@ The earlier note cites the User Data policy as answer/13316080; this audit read 
 
 ## Open items
 
-Items 2, 3 and 4 are done and item 17 is dropped (D-16); 16 remain open.
+Items 2, 3, 4 and 14 are done and item 17 is dropped (D-16); 15 remain open.
 
 Owner Claude means a change in the repo. Owner Hg means a store console, a legal fact, an account or a decision.
 
@@ -135,7 +135,7 @@ Owner Claude means a change in the repo. Owner Hg means a store console, a legal
     - Is agreeing in the parent area enough consent under COPPA and GDPR?
     - Do the server host, the sync provider and the AI summary provider count as "third parties" under Apple 1.3?
     - Does a sign-in email fit Apple 5.1.4?
-14. **Answer Q-10, the backup scope.** Owner: Hg (P1-18). `android:allowBackup` is not set in `app/android/app/src/main/AndroidManifest.xml`, so Android's default backup applies, and iOS backs up the support folder. The policy text depends on the answer.
+14. **Done (Q-10 answered as recommended, D-15 widened, 2026-12-19).** **Answer Q-10, the backup scope.** Owner: Hg (P1-18). `android:allowBackup` is not set in `app/android/app/src/main/AndroidManifest.xml`, so Android's default backup applies, and iOS backs up the support folder. The policy text depends on the answer.
 15. **Reword P2-13 in `tracker.yml`.** Owner: Claude, once Hg agrees. Google's pages now say "Families policy" and "Target audience and content", not "Designed for Families".
 16. **Meet the microphone rules when P1-02 ships.** Owner: Claude (P1-02, G-10, G-11). The list:
     - Add `NSMicrophoneUsageDescription` in each language.

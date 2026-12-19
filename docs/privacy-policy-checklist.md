@@ -87,7 +87,7 @@ Each is a `[[HG: ...]]` placeholder, identical in both languages.
 
 Settle these before the text is final.
 
-1. **Backup scope.** Asked as Q-10 in tracker.yml. D-15 says the phone's backup may copy the child's stars, but the saved file now also holds nicknames, avatars, which items were missed, practice days and settings, and Android's and iOS's default backups copy the whole file. The policy text already describes the whole file. Recommended answer: widen D-15 to the whole file. It stays in the parent's own iCloud or Google account, and excluding it would lose a child's progress when the phone is replaced.
+1. **Settled (Q-10, 2026-12-19): D-15 now covers the whole file.** **Backup scope.** Asked as Q-10 in tracker.yml. D-15 says the phone's backup may copy the child's stars, but the saved file now also holds nicknames, avatars, which items were missed, practice days and settings, and Android's and iOS's default backups copy the whole file. The policy text already describes the whole file. Recommended answer: widen D-15 to the whole file. It stays in the parent's own iCloud or Google account, and excluding it would lose a child's progress when the phone is replaced.
 2. **Deleting on-phone data in the app.** Settled: the parent area can delete a child (with a question first) and start a child's progress again (P1-11). Both policy texts now say so.
 3. **Settled by D-16:** there are no donated clips, so nothing to find or delete.
 4. **Do nicknames and avatars sync with accounts?** If they do, add them to Accounts (later) and declare "Name" in Data safety.
