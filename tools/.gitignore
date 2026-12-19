@@ -1,0 +1,10 @@
+# Python tooling for the content pipeline (tools/importer, tools/checkpage).
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+
+# Check pages are written for the teacher and sent, not committed.
+checkpage/out/

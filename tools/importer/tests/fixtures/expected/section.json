@@ -1,0 +1,269 @@
+{
+ "format": 1,
+ "id": "synthetic-test",
+ "order": 1,
+ "title": {
+  "ar": "اختبار مصطنع"
+ },
+ "sample": false,
+ "source": {
+  "kind": "indesign",
+  "file": "SYNTHETIC-qaida-test.idml",
+  "note": "SYNTHETIC TEST FIXTURE, not book content. Imported 2026-12-19 from SYNTHETIC-qaida-test.idml with boxes and pictures from SYNTHETIC-qaida-test.pdf"
+ },
+ "pages": [
+  {
+   "id": "p1",
+   "number": 1,
+   "image": "assets/pages/synthetic-test/p1.webp",
+   "size": [
+    420.0,
+    595.0
+   ],
+   "items": [
+    {
+     "id": "p1-alif",
+     "text": "ا",
+     "kind": "letter",
+     "box": [
+      0.7982,
+      0.1197,
+      0.0227,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-ba",
+     "text": "ب",
+     "kind": "letter",
+     "box": [
+      0.4632,
+      0.1214,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-ta",
+     "text": "ت",
+     "kind": "letter",
+     "box": [
+      0.1537,
+      0.1197,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-ba-fatha",
+     "text": "بَ",
+     "kind": "syllable",
+     "box": [
+      0.7728,
+      0.3214,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-ta-kasra",
+     "text": "تِ",
+     "kind": "syllable",
+     "box": [
+      0.4632,
+      0.3214,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-tha-damma",
+     "text": "ثُ",
+     "kind": "syllable",
+     "box": [
+      0.1537,
+      0.3197,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-sin-fatha",
+     "text": "سَ",
+     "kind": "syllable",
+     "box": [
+      0.5659,
+      0.5229,
+      0.0868,
+      0.103
+     ]
+    },
+    {
+     "id": "p1-shin-fatha",
+     "text": "شَ",
+     "kind": "syllable",
+     "box": [
+      0.4601,
+      0.5229,
+      0.0868,
+      0.103
+     ]
+    },
+    {
+     "id": "p1-sad-fatha",
+     "text": "صَ",
+     "kind": "syllable",
+     "box": [
+      0.3473,
+      0.5229,
+      0.0939,
+      0.103
+     ]
+    },
+    {
+     "id": "p1-ba-fatha-alif",
+     "text": "بَا",
+     "kind": "syllable",
+     "box": [
+      0.7844,
+      0.708,
+      0.0503,
+      0.1145
+     ]
+    },
+    {
+     "id": "p1-ba-tatweel",
+     "text": "بـ",
+     "kind": "letter",
+     "box": [
+      0.4769,
+      0.708,
+      0.0462,
+      0.1145
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "number": 2,
+   "image": "assets/pages/synthetic-test/p2.webp",
+   "size": [
+    420.0,
+    595.0
+   ],
+   "items": [
+    {
+     "id": "p2-kaf-fatha-ta-fatha-ba-fatha",
+     "text": "كَتَبَ",
+     "kind": "word",
+     "box": [
+      0.7126,
+      0.1513,
+      0.0986,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-qaf-fatha-lam-fatha-mim-dammatan",
+     "text": "قَلَمٌ",
+     "kind": "word",
+     "box": [
+      0.4631,
+      0.1513,
+      0.0739,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-ba-fatha-alif-ba-dammatan",
+     "text": "بَابٌ",
+     "kind": "word",
+     "box": [
+      0.1979,
+      0.1513,
+      0.0805,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-jim-fatha",
+     "text": "جَ",
+     "kind": "syllable",
+     "box": [
+      0.7422,
+      0.2689,
+      0.0394,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-dal-damma",
+     "text": "دُ",
+     "kind": "syllable",
+     "box": [
+      0.4872,
+      0.2689,
+      0.0256,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-ra-kasra",
+     "text": "رِ",
+     "kind": "syllable",
+     "box": [
+      0.2261,
+      0.2689,
+      0.0239,
+      0.0744
+     ]
+    },
+    {
+     "id": "p2-ba",
+     "text": "ب",
+     "kind": "letter",
+     "box": [
+      0.7728,
+      0.4391,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p2-ba-2",
+     "text": "ب",
+     "kind": "letter",
+     "box": [
+      0.5347,
+      0.4391,
+      0.0735,
+      0.1145
+     ]
+    },
+    {
+     "id": "p2-mim-fatha",
+     "text": "مَ",
+     "kind": "syllable",
+     "box": [
+      0.2171,
+      0.4389,
+      0.0419,
+      0.103
+     ]
+    },
+    {
+     "id": "p2-nun-fatha",
+     "text": "نَ",
+     "kind": "syllable",
+     "box": [
+      0.213,
+      0.5357,
+      0.0502,
+      0.103
+     ]
+    }
+   ]
+  }
+ ]
+}
