@@ -185,6 +185,12 @@ class L10nRu extends L10n {
   String get stickerBook => 'Sticker book';
 
   @override
+  String get stickerNew => 'A new sticker!';
+
+  @override
+  String get actionPutInBook => 'Put it in my book';
+
+  @override
   String stickerCount(String earned, String total) {
     return '$earned of $total';
   }

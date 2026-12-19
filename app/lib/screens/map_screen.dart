@@ -21,6 +21,7 @@ import 'level_screen.dart';
 import 'page_screen.dart';
 import 'parent_screen.dart';
 import 'sticker_book_screen.dart';
+import 'sticker_moment_screen.dart';
 import 'week_sheet.dart';
 
 class MapScreen extends StatefulWidget {
@@ -136,13 +137,30 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _open(Section section, LevelPlan level) async {
     if (_restTime) return _showRest();
+    final before = earnedStickers(_facts());
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
             LevelScreen(level: level, section: section, content: widget.content, progress: widget.progress, audio: widget.audio),
       ),
     );
-    if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+    if (!mounted) return;
+    // A sticker earned in this level gets its moment, once; never more than one
+    // per level (BadgeSticker README). Any others are already in the book.
+    final after = earnedStickers(_facts());
+    final fresh = [
+      for (final s in Sticker.values)
+        if (after.contains(s) && !before.contains(s)) s,
+    ];
+    if (fresh.isNotEmpty) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => StickerMomentScreen(sticker: fresh.first, audio: widget.audio),
+        ),
+      );
+      if (!mounted) return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
   }
 
   @override

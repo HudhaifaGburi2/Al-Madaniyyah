@@ -152,6 +152,10 @@
   "actionStart": "Start",
   "parentAreaButton": "For grown-ups",
   "stickerBook": "Sticker book",
+  "stickerNew": "A new sticker!",
+  "@stickerNew": {"description": "Heading of the full-screen moment when a sticker is earned."},
+  "actionPutInBook": "Put it in my book",
+  "@actionPutInBook": {"description": "The one button on the sticker moment; closes it."},
   "stickerCount": "{earned} of {total}",
   "@stickerCount": {
     "placeholders": {

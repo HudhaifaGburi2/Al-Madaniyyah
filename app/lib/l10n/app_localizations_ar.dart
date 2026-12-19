@@ -202,6 +202,12 @@ class L10nAr extends L10n {
   String get stickerBook => 'دفتر الملصقات';
 
   @override
+  String get stickerNew => 'ملصق جديد!';
+
+  @override
+  String get actionPutInBook => 'ضعه في دفتري';
+
+  @override
   String stickerCount(String earned, String total) {
     return '$earned من $total';
   }

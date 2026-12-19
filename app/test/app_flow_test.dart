@@ -18,6 +18,8 @@ import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
+import 'package:madaniyyah/progress/rewards.dart';
+import 'package:madaniyyah/screens/sticker_moment_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
@@ -150,6 +152,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LessonProgress), findsNothing);
       expect(find.byType(StarRow), findsNothing);
+      // The first level earns the first sticker: its moment, then the map.
+      expect(tester.widget<StickerMomentScreen>(find.byType(StickerMomentScreen)).sticker, Sticker.firstLevel);
+      await tester.tap(find.text(t.actionPutInBook));
+      await tester.pumpAndSettle();
       final two = mdDigits(2, mdLocaleFor(locale));
       expect(find.bySemanticsLabel(t.levelDoneLabel('1', two, mdDigits(3, mdLocaleFor(locale)))), findsOneWidget);
       expect(find.bySemanticsLabel(t.levelLabel('2')), findsOneWidget, reason: 'level 2 glows next');

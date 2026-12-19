@@ -46,6 +46,8 @@
   "actionStart": "ابدأ",
   "parentAreaButton": "للكبار",
   "stickerBook": "دفتر الملصقات",
+  "stickerNew": "ملصق جديد!",
+  "actionPutInBook": "ضعه في دفتري",
   "stickerCount": "{earned} من {total}",
   "restTitle": "وقت الراحة",
   "restBody": "عُد غدًا لتنمو نخلتك.",

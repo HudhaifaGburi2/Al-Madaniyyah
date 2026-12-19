@@ -405,6 +405,18 @@ abstract class L10n {
   /// **'Sticker book'**
   String get stickerBook;
 
+  /// Heading of the full-screen moment when a sticker is earned.
+  ///
+  /// In en, this message translates to:
+  /// **'A new sticker!'**
+  String get stickerNew;
+
+  /// The one button on the sticker moment; closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it in my book'**
+  String get actionPutInBook;
+
   /// No description provided for @stickerCount.
   ///
   /// In en, this message translates to:
