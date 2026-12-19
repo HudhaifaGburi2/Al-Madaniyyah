@@ -82,10 +82,17 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
   }
 
   void _tap(TraceSession s, Offset p) {
-    if (s.tapDot(p)) setState(() {});
+    if (s.tapDot(p)) {
+      setState(() {});
+    } else if (!s.complete) {
+      // A tap that finds no dot counts like a missed stroke, so a child who does
+      // not see the dot still reaches Continue (C-31).
+      widget.onMiss?.call();
+    }
     _maybeDone(s);
   }
 
+  Offset? _dragFrom;
   bool _reported = false;
   void _maybeDone(TraceSession s) {
     if (s.complete && !_reported) {
@@ -129,6 +136,18 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
                     TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
                       () => TapGestureRecognizer(debugOwner: this),
                       (r) => r.onTapUp = (d) => _tap(s, d.localPosition),
+                    ),
+                  // A small drag on a dot is still a tap on it; anywhere else it is a miss.
+                  if (s.tracingDone)
+                    PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+                      () => PanGestureRecognizer(debugOwner: this),
+                      (r) => r
+                        ..onStart = ((d) => _dragFrom = d.localPosition)
+                        ..onEnd = ((_) {
+                          final from = _dragFrom;
+                          _dragFrom = null;
+                          if (from != null) _tap(s, from);
+                        }),
                     ),
                 },
                 child: AnimatedBuilder(

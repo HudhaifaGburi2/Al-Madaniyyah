@@ -21,13 +21,19 @@ import 'helpers/audio.dart';
 const _src = ContentSource(kind: 'sample');
 
 Section _section(ItemKind kind, List<String> texts) => Section(
-      id: 'syl',
-      order: 1,
-      titleAr: 'syl',
-      sample: true,
-      source: _src,
-      pages: [BookPage(id: 'p1', number: 1, items: [for (final t in texts) Item(id: 'i-$t', text: t, kind: kind)])],
-    );
+  id: 'syl',
+  order: 1,
+  titleAr: 'syl',
+  sample: true,
+  source: _src,
+  pages: [
+    BookPage(
+      id: 'p1',
+      number: 1,
+      items: [for (final t in texts) Item(id: 'i-$t', text: t, kind: kind)],
+    ),
+  ],
+);
 
 void main() {
   var now = DateTime(2026, 12, 19, 10);
@@ -44,17 +50,19 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final section = content.sections.single;
-    await tester.pumpWidget(mdApp(
-      LevelScreen(
-        level: content.levelsFor(section.id).first,
-        section: section,
-        content: content,
-        progress: store,
-        audio: audio,
-        random: Random(7),
-        practice: practice,
+    await tester.pumpWidget(
+      mdApp(
+        LevelScreen(
+          level: content.levelsFor(section.id).first,
+          section: section,
+          content: content,
+          progress: store,
+          audio: audio,
+          random: Random(7),
+          practice: practice,
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
@@ -75,7 +83,12 @@ void main() {
     await tapContinue(tester);
   }
 
-  final syllables = ContentLibrary(sections: [_section(ItemKind.syllable, ['بَ', 'بِ', 'بُ', 'تَ'])], strokes: const {});
+  final syllables = ContentLibrary(
+    sections: [
+      _section(ItemKind.syllable, ['بَ', 'بِ', 'بُ', 'تَ']),
+    ],
+    strokes: const {},
+  );
 
   testWidgets('a miss is saved with what it was mixed with, and comes back first in the review', (tester) async {
     await open(tester, syllables);
@@ -103,12 +116,34 @@ void main() {
   });
 
   testWidgets('an item missed yesterday on another page comes back in today\'s review', (tester) async {
-    final twoPages = ContentLibrary(sections: [
-      Section(id: 'syl', order: 1, titleAr: 'syl', sample: true, source: _src, pages: [
-        BookPage(id: 'p1', number: 1, items: [for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
-        BookPage(id: 'p2', number: 2, items: [for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
-      ]),
-    ], strokes: const {});
+    final twoPages = ContentLibrary(
+      sections: [
+        Section(
+          id: 'syl',
+          order: 1,
+          titleAr: 'syl',
+          sample: true,
+          source: _src,
+          pages: [
+            BookPage(
+              id: 'p1',
+              number: 1,
+              items: [
+                for (final t in ['بَ', 'بِ', 'بُ', 'تَ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+              ],
+            ),
+            BookPage(
+              id: 'p2',
+              number: 2,
+              items: [
+                for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+              ],
+            ),
+          ],
+        ),
+      ],
+      strokes: const {},
+    );
     now = DateTime(2026, 12, 18, 10);
     store.recordAnswer('syl/p2/i-جِ', firstTry: false);
     now = DateTime(2026, 12, 19, 10);
@@ -182,26 +217,59 @@ void main() {
   });
 
   testWidgets('Practise together across pages saves each answer under its own page', (tester) async {
-    final twoPages = ContentLibrary(sections: [
-      Section(id: 'syl', order: 1, titleAr: 'syl', sample: true, source: _src, pages: [
-        BookPage(id: 'p1', number: 1, items: [for (final t in ['بَ', 'بِ', 'بُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
-        BookPage(id: 'p2', number: 2, items: [for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable)]),
-      ]),
-    ], strokes: const {});
+    final twoPages = ContentLibrary(
+      sections: [
+        Section(
+          id: 'syl',
+          order: 1,
+          titleAr: 'syl',
+          sample: true,
+          source: _src,
+          pages: [
+            BookPage(
+              id: 'p1',
+              number: 1,
+              items: [
+                for (final t in ['بَ', 'بِ', 'بُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+              ],
+            ),
+            BookPage(
+              id: 'p2',
+              number: 2,
+              items: [
+                for (final t in ['جَ', 'جِ', 'جُ']) Item(id: 'i-$t', text: t, kind: ItemKind.syllable),
+              ],
+            ),
+          ],
+        ),
+      ],
+      strokes: const {},
+    );
     final section = twoPages.sections.single;
     final picked = [section.pages[0].items[1], section.pages[1].items[2]];
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(mdApp(LevelScreen(
-      level: LevelPlan(id: 'practice', number: 1, sectionId: 'syl', pageId: 'p1', items: picked, itemKeys: const ['syl/p1/i-بِ', 'syl/p2/i-جُ']),
-      section: section,
-      content: twoPages,
-      progress: store,
-      audio: audio,
-      random: Random(7),
-      practice: true,
-    )));
+    await tester.pumpWidget(
+      mdApp(
+        LevelScreen(
+          level: LevelPlan(
+            id: 'practice',
+            number: 1,
+            sectionId: 'syl',
+            pageId: 'p1',
+            items: picked,
+            itemKeys: const ['syl/p1/i-بِ', 'syl/p2/i-جُ'],
+          ),
+          section: section,
+          content: twoPages,
+          progress: store,
+          audio: audio,
+          random: Random(7),
+          practice: true,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     while (find.byType(ChoiceTile).evaluate().isNotEmpty || find.text('Continue').evaluate().isNotEmpty) {
       if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
@@ -217,8 +285,17 @@ void main() {
 
   testWidgets('after a few missed strokes, Continue lets the child move past Trace it', (tester) async {
     final letters = ContentLibrary(
-      sections: [_section(ItemKind.letter, ['ب'])],
-      strokes: const {'ب': LetterStrokes(strokes: [[Offset(.8, .5), Offset(.2, .5)]], dots: [])},
+      sections: [
+        _section(ItemKind.letter, ['ب']),
+      ],
+      strokes: const {
+        'ب': LetterStrokes(
+          strokes: [
+            [Offset(.8, .5), Offset(.2, .5)],
+          ],
+          dots: [],
+        ),
+      },
     );
     await open(tester, letters);
     await tapContinue(tester); // Listen
@@ -235,5 +312,63 @@ void main() {
     await tapContinue(tester);
     expect(find.byType(TracePad), findsNothing);
     expect(store.active.items['syl/p1/i-ب']!.traced, isFalse, reason: 'skipping is not tracing');
+  });
+
+  testWidgets('a child who traced the strokes but keeps missing the dot can still move on', (tester) async {
+    final letters = ContentLibrary(
+      sections: [
+        _section(ItemKind.letter, ['ب']),
+      ],
+      strokes: const {
+        'ب': LetterStrokes(
+          strokes: [
+            [Offset(.8, .5), Offset(.2, .5)],
+          ],
+          dots: [Offset(.5, .85)],
+        ),
+      },
+    );
+    await open(tester, letters);
+    await tapContinue(tester); // Listen
+    await find_(tester); // Find it
+    final pad = tester.getRect(find.byType(TracePad));
+    Offset at(double x, double y) => pad.topLeft + Offset(x * pad.width, y * pad.height);
+    await tester.dragFrom(at(.8, .5), at(.2, .5) - at(.8, .5)); // the stroke, traced well
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsNothing);
+    // Pokes and a drag, all far from the dot.
+    await tester.tapAt(at(.1, .1));
+    await tester.pumpAndSettle();
+    await tester.tapAt(at(.9, .15));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(at(.15, .2), const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget, reason: 'missed dot taps count like missed strokes (C-31)');
+    await tapContinue(tester);
+    expect(find.byType(TracePad), findsNothing);
+    expect(store.active.items['syl/p1/i-ب']!.traced, isFalse);
+  });
+
+  testWidgets('with a screen reader or switch access, Trace it offers Continue at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final letters = ContentLibrary(
+      sections: [
+        _section(ItemKind.letter, ['ب']),
+      ],
+      strokes: const {
+        'ب': LetterStrokes(
+          strokes: [
+            [Offset(.8, .5), Offset(.2, .5)],
+          ],
+          dots: [],
+        ),
+      },
+    );
+    await open(tester, letters);
+    await tapContinue(tester); // Listen
+    await find_(tester); // Find it
+    expect(find.byType(TracePad), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget, reason: 'a finger stroke is the only way to miss, so these children would be stuck');
   });
 }
