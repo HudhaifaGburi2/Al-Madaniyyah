@@ -75,6 +75,9 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> {
           theme: buildMdTheme(brightness: Brightness.light, locale: meta),
           darkTheme: buildMdTheme(brightness: Brightness.dark, locale: meta),
           themeMode: ThemeMode.light, // kids' screens stay light
+          // The phone's text size is honoured up to 1.5x; layouts wrap above
+          // that rather than clip (design system README).
+          builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!),
           home: settings.firstRunDone
               ? MapScreen(content: widget.content, progress: _progress, audio: widget.audio)
               : FirstRunScreen(progress: _progress, current: meta, audio: widget.audio),

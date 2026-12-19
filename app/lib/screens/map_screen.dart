@@ -166,25 +166,19 @@ class _MapScreenState extends State<MapScreen> {
                 : MapNodeState.locked;
 
             // Every world is built, not lazily, so the map can always scroll to the
-            // glowing level wherever it is (a few hundred nodes at most).
-            final map = SingleChildScrollView(
-              reverse: true, // the child climbs from the first level at the bottom
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s5),
-              child: Column(
-                verticalDirection: VerticalDirection.up,
-                children: [
-                  for (final (i, section) in widget.content.sections.indexed)
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-                        child: _World(
+            // glowing level wherever it is (a few hundred nodes at most). The map
+            // climbs upward from level 1, so each world's band comes first and
+            // stays pinned at the bottom edge while its levels scroll.
+            final map = CustomScrollView(
+              reverse: true,
+              slivers: [
+                for (final (i, section) in widget.content.sections.indexed)
+                  SliverMainAxisGroup(
+                    slivers: [
+                      PinnedHeaderSliver(
+                        child: _WorldBand(
                           number: i + 1,
                           section: section,
-                          levels: widget.content.levelsFor(section.id),
-                          stateOf: stateOf,
-                          starsOf: (l) => widget.progress.starsFor(l.id) ?? 0,
-                          currentKey: _currentKey,
-                          onTap: (l) => stateOf(l) == MapNodeState.locked ? widget.audio.playPrompt('mapLocked') : _open(section, l),
                           onOpenBook: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => PageScreen(section: section, audio: widget.audio),
@@ -192,9 +186,29 @@ class _MapScreenState extends State<MapScreen> {
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+                              child: _World(
+                                number: i + 1,
+                                section: section,
+                                levels: widget.content.levelsFor(section.id),
+                                stateOf: stateOf,
+                                starsOf: (l) => widget.progress.starsFor(l.id) ?? 0,
+                                currentKey: _currentKey,
+                                onTap: (l) => stateOf(l) == MapNodeState.locked ? widget.audio.playPrompt('mapLocked') : _open(section, l),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: MdSpace.s5)),
+              ],
             );
             return Column(
               children: [
@@ -218,7 +232,6 @@ class _World extends StatelessWidget {
     required this.starsOf,
     required this.currentKey,
     required this.onTap,
-    required this.onOpenBook,
   });
 
   final int number;
@@ -228,7 +241,6 @@ class _World extends StatelessWidget {
   final int Function(LevelPlan) starsOf;
   final GlobalKey currentKey;
   final ValueChanged<LevelPlan> onTap;
-  final VoidCallback onOpenBook;
 
   /// Zig-zag across the column. The path does not mirror in RTL; only labels do.
   static const _zigzag = [0.0, 0.6, 0.0, -0.6];
@@ -239,90 +251,117 @@ class _World extends StatelessWidget {
     final md = MdTheme.of(context);
     final c = md.colors;
     final t = L10n.of(context);
-    final tints = [c.brandSoft, c.skySoft, c.goldSoft, c.coralSoft];
     String digits(int n) => mdDigits(n, md.locale);
     // Rows top to bottom: the last level first, so level 1 sits at the bottom.
     final rows = levels.reversed.toList();
     double xOf(LevelPlan l) => _zigzag[(l.number - 1) % _zigzag.length];
 
-    return Column(
-      children: [
-        SizedBox(
-          height: rows.length * _rowHeight,
-          child: Stack(
+    return SizedBox(
+      height: rows.length * _rowHeight,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _PathPainter(
+                xs: [for (final l in rows) xOf(l)],
+                done: [for (final l in rows) stateOf(l) == MapNodeState.done],
+                rowHeight: _rowHeight,
+                track: c.surfaceSunken,
+                doneTrack: c.brandSoft,
+              ),
+            ),
+          ),
+          Column(
             children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _PathPainter(
-                    xs: [for (final l in rows) xOf(l)],
-                    done: [for (final l in rows) stateOf(l) == MapNodeState.done],
-                    rowHeight: _rowHeight,
-                    track: c.surfaceSunken,
-                    doneTrack: c.brandSoft,
+              for (final l in rows)
+                SizedBox(
+                  height: _rowHeight,
+                  child: Align(
+                    alignment: Alignment(xOf(l), -1),
+                    child: MapNode(
+                      key: stateOf(l) == MapNodeState.current ? currentKey : null,
+                      index: l.number,
+                      state: stateOf(l),
+                      stars: starsOf(l),
+                      semanticsLabel: switch (stateOf(l)) {
+                        MapNodeState.done => t.levelDoneLabel(digits(l.number), digits(starsOf(l)), digits(3)),
+                        MapNodeState.locked => t.levelLockedLabel(digits(l.number)),
+                        _ => t.levelLabel(digits(l.number)),
+                      },
+                      onTap: () => onTap(l),
+                    ),
                   ),
                 ),
-              ),
-              Column(
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A world's band: its number, the Arabic lesson name and the book button. It
+/// stays pinned at the bottom of the map while that world's levels scroll, so a
+/// child always sees where they are (tracker P0-20 item 10).
+class _WorldBand extends StatelessWidget {
+  const _WorldBand({required this.number, required this.section, required this.onOpenBook});
+
+  final int number;
+  final Section section;
+  final VoidCallback onOpenBook;
+
+  @override
+  Widget build(BuildContext context) {
+    final md = MdTheme.of(context);
+    final c = md.colors;
+    final t = L10n.of(context);
+    final tints = [c.brandSoft, c.skySoft, c.goldSoft, c.coralSoft];
+    String digits(int n) => mdDigits(n, md.locale);
+    // A backdrop in the page colour, so levels scrolling under the pinned band
+    // never show through its sides.
+    return ColoredBox(
+      color: c.surface,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s5, MdSpace.s3, MdSpace.s5, MdSpace.s3),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsetsDirectional.all(MdSpace.s4),
+              decoration: BoxDecoration(color: tints[(number - 1) % tints.length], borderRadius: MdRadius.rMd),
+              child: Row(
                 children: [
-                  for (final l in rows)
-                    SizedBox(
-                      height: _rowHeight,
-                      child: Align(
-                        alignment: Alignment(xOf(l), -1),
-                        child: MapNode(
-                          key: stateOf(l) == MapNodeState.current ? currentKey : null,
-                          index: l.number,
-                          state: stateOf(l),
-                          stars: starsOf(l),
-                          semanticsLabel: switch (stateOf(l)) {
-                            MapNodeState.done => t.levelDoneLabel(digits(l.number), digits(starsOf(l)), digits(3)),
-                            MapNodeState.locked => t.levelLockedLabel(digits(l.number)),
-                            _ => t.levelLabel(digits(l.number)),
-                          },
-                          onTap: () => onTap(l),
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: MdSpace.s2,
+                      runSpacing: MdSpace.s1,
+                      children: [
+                        Text(t.worldTitle(digits(number)), style: md.text.heading),
+                        Text('·', style: md.text.heading),
+                        // The Arabic lesson name is shown in every UI language, as its own RTL run.
+                        Text(
+                          section.titleAr,
+                          textDirection: TextDirection.rtl,
+                          style: md.text.heading.copyWith(
+                            fontFamily: MdFonts.arabic,
+                            height: md.text.heading.height! * (md.locale.isRtl ? 1 : 1.25),
+                          ),
                         ),
-                      ),
+                        if (section.sample) Text(t.sampleContent, style: md.text.caption.copyWith(color: c.ink)),
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: MdSpace.s3),
+                  MdRoundButton(icon: Icons.menu_book_rounded, label: t.openBook, onTap: onOpenBook),
                 ],
               ),
-            ],
+            ),
           ),
         ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsetsDirectional.all(MdSpace.s4),
-          decoration: BoxDecoration(color: tints[(number - 1) % tints.length], borderRadius: MdRadius.rMd),
-          child: Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: MdSpace.s2,
-                  runSpacing: MdSpace.s1,
-                  children: [
-                    Text(t.worldTitle(digits(number)), style: md.text.heading),
-                    Text('·', style: md.text.heading),
-                    // The Arabic lesson name is shown in every UI language, as its own RTL run.
-                    Text(
-                      section.titleAr,
-                      textDirection: TextDirection.rtl,
-                      style: md.text.heading.copyWith(
-                        fontFamily: MdFonts.arabic,
-                        height: md.text.heading.height! * (md.locale.isRtl ? 1 : 1.25),
-                      ),
-                    ),
-                    if (section.sample) Text(t.sampleContent, style: md.text.caption.copyWith(color: c.ink)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: MdSpace.s3),
-              MdRoundButton(icon: Icons.menu_book_rounded, label: t.openBook, onTap: onOpenBook),
-            ],
-          ),
-        ),
-        const SizedBox(height: MdSpace.s6),
-      ],
+      ),
     );
   }
 }

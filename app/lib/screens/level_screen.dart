@@ -320,22 +320,39 @@ class _ListenViewState extends State<_ListenView> {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
     final item = widget.step.item;
+    // On a short, wide screen (a phone on its side) the card is one size smaller
+    // and sits beside the button, so both fit without scrolling (tracker P0-20).
+    final screen = MediaQuery.sizeOf(context);
+    final sideways = screen.width > screen.height && screen.height < 600;
+    final title = Text(t.stepListen, style: md.text.title, textAlign: TextAlign.center);
+    final card = LetterCard(
+      glyph: item.text,
+      semanticsLabel: item.nameFor(Localizations.localeOf(context)),
+      size: switch ((item.kind == ItemKind.letter, sideways)) {
+        (true, false) => QaidaSize.xl,
+        (true, true) || (false, false) => QaidaSize.lg,
+        (false, true) => QaidaSize.md,
+      },
+      playLabel: t.actionListenAgain,
+      playCount: _plays,
+      onPlay: _play,
+    );
+    final next = ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: widget.onContinue);
+    if (sideways) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          card,
+          const SizedBox(width: MdSpace.s6),
+          Flexible(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [title, const SizedBox(height: MdSpace.s5), next]),
+          ),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(t.stepListen, style: md.text.title, textAlign: TextAlign.center),
-        const SizedBox(height: MdSpace.s5),
-        LetterCard(
-          glyph: item.text,
-          semanticsLabel: item.nameFor(Localizations.localeOf(context)),
-          size: item.kind == ItemKind.letter ? QaidaSize.xl : QaidaSize.lg,
-          playLabel: t.actionListenAgain,
-          playCount: _plays,
-          onPlay: _play,
-        ),
-        const SizedBox(height: MdSpace.s6),
-        ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: widget.onContinue),
-      ],
+      children: [title, const SizedBox(height: MdSpace.s5), card, const SizedBox(height: MdSpace.s6), next],
     );
   }
 }
