@@ -97,14 +97,16 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     if (resume != null) {
       _due = [for (final k in resume.due) ?place(k)];
       _known = [for (final k in resume.known) ?place(k)];
-    } else if (widget.practice) {
-      _due = const [];
-      _known = const [];
     } else {
-      _due = [
-        for (final k in dueItems(items, widget.progress.today))
-          if (!here.contains(k)) ?place(k),
-      ].take(2).toList();
+      // Practice is already a review: nothing due from elsewhere is added, but
+      // letters the child knows still mix in, so one missed letter is not asked
+      // four times.
+      _due = widget.practice
+          ? const []
+          : [
+              for (final k in dueItems(items, widget.progress.today))
+                if (!here.contains(k)) ?place(k),
+            ].take(2).toList();
       final dueKeys = {for (final p in _due) itemKey(p.section.id, p.page.id, p.item)};
       // Met before, most recent first, this world first.
       final seen = items.keys.where((k) => !here.contains(k) && !dueKeys.contains(k)).toList()

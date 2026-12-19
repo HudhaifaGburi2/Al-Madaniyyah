@@ -194,6 +194,54 @@ void main() {
     expect(store.active.items, isNotEmpty);
   });
 
+  testWidgets('practising one missed letter mixes in letters the child knows, so it is not asked again and again', (tester) async {
+    final section = syllables.sections.single;
+    // Met before (yesterday): بَ, بُ and تَ. Missed and practised now: بِ.
+    now = DateTime(2026, 12, 18, 10);
+    for (final t in ['بَ', 'بُ', 'تَ']) {
+      store.recordAnswer('syl/p1/i-$t', firstTry: true);
+    }
+    store.recordAnswer('syl/p1/i-بِ', firstTry: false);
+    now = DateTime(2026, 12, 19, 10);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      mdApp(
+        LevelScreen(
+          level: LevelPlan(
+            id: 'practice',
+            number: 0,
+            sectionId: 'syl',
+            pageId: 'p1',
+            items: [section.pages.single.items[1]],
+            itemKeys: const ['syl/p1/i-بِ'],
+          ),
+          section: section,
+          content: syllables,
+          progress: store,
+          audio: audio,
+          random: Random(7),
+          practice: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final asked = <String>[];
+    while (find.byType(ChoiceTile).evaluate().isNotEmpty || find.text('Continue').evaluate().isNotEmpty) {
+      if (find.byType(ChoiceTile).evaluate().isNotEmpty) {
+        asked.add(audio.items.last);
+        await find_(tester);
+      } else {
+        await tapContinue(tester);
+      }
+      if (find.text('You did it!').evaluate().isNotEmpty) break;
+    }
+    expect(asked.where((t) => t == 'بِ').length, lessThan(asked.length), reason: 'asked: $asked');
+    expect(asked.toSet().length, greaterThan(1), reason: 'asked: $asked');
+    expect(store.active.levels, isEmpty, reason: 'practice still earns no level stars');
+  });
+
   testWidgets('time asleep in the middle of a level does not count toward the daily limit', (tester) async {
     await open(tester, syllables);
     now = now.add(const Duration(minutes: 2));
