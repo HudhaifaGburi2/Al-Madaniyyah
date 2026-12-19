@@ -321,6 +321,12 @@ abstract class L10n {
   /// **'Lessons are always in Arabic. This changes the app\'s words and voice.'**
   String get languageNote;
 
+  /// No description provided for @languageFollowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the phone'**
+  String get languageFollowPhone;
+
   /// Small numbers in words for the parent gate, so a pre-reader cannot match digits.
   ///
   /// In en, this message translates to:

@@ -143,6 +143,9 @@ class L10nAr extends L10n {
   String get languageNote => 'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
 
   @override
+  String get languageFollowPhone => 'مثل لغة الهاتف';
+
+  @override
   String numberWord(String n) {
     String _temp0 = intl.Intl.selectLogic(n, {
       '2': 'اثنان',

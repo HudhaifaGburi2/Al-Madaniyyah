@@ -59,9 +59,25 @@ class MadaniyyahApp extends StatefulWidget {
   State<MadaniyyahApp> createState() => _MadaniyyahAppState();
 }
 
-class _MadaniyyahAppState extends State<MadaniyyahApp> {
+class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserver {
   // Without a saved store (tests, previews) the first run is already done.
   late final ProgressStore _progress = widget.progress ?? ProgressStore.memory(settings: const AppSettings(firstRunDone: true));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// With no language picked the app follows the phone's, even while it runs.
+  @override
+  void didChangeLocales(List<Locale>? locales) => setState(() {});
 
   @override
   Widget build(BuildContext context) {

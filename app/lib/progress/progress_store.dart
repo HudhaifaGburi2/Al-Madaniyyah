@@ -109,8 +109,10 @@ class AppSettings {
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
+    bool followPhone = false,
   }) => AppSettings(
-    localeTag: localeTag ?? this.localeTag,
+    // followPhone clears the family's choice: the phone's language decides again.
+    localeTag: followPhone ? null : localeTag ?? this.localeTag,
     effectsOn: effectsOn ?? this.effectsOn,
     speakingOn: speakingOn ?? this.speakingOn,
     micConsent: micConsent ?? this.micConsent,

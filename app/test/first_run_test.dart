@@ -49,6 +49,18 @@ void main() {
     expect(store.settings.localeTag, 'ar');
   });
 
+  testWidgets('Start without picking keeps following the phone, and the app changes when the phone does', (tester) async {
+    final store = ProgressStore.memory();
+    await launch(tester, store, [const Locale('en', 'US')]);
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(store.settings.firstRunDone, isTrue);
+    expect(store.settings.localeTag, isNull, reason: 'nothing was picked: the phone decides');
+    tester.platformDispatcher.localesTestValue = [const Locale('ar', 'EG')];
+    await tester.pumpAndSettle();
+    expect(Directionality.of(tester.element(find.byType(MapScreen))), TextDirection.rtl);
+  });
+
   testWidgets('after the first run the app opens on the map in the chosen language', (tester) async {
     final store = ProgressStore.memory(settings: const AppSettings(firstRunDone: true, localeTag: 'ar'));
     await launch(tester, store, [const Locale('en')]);

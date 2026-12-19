@@ -196,6 +196,28 @@ void main() {
     expect(Directionality.of(tester.element(find.byType(ParentScreen))), TextDirection.rtl);
   });
 
+  testWidgets('the language can go back to following the phone', (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('ar', 'EG')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await launch(tester);
+    expect(Directionality.of(tester.element(find.byType(MapScreen))), TextDirection.ltr, reason: 'English was picked');
+    await openParentArea(tester);
+    await scrollTo(tester, find.byKey(ParentScreen.followPhoneKey));
+    expect(tester.widget<SwitchListTile>(find.byKey(ParentScreen.followPhoneKey)).value, isFalse);
+    await tester.tap(find.byKey(ParentScreen.followPhoneKey));
+    await tester.pumpAndSettle();
+    expect(store.settings.localeTag, isNull);
+    expect(Directionality.of(tester.element(find.byType(ParentScreen))), TextDirection.rtl, reason: 'the phone is in Arabic');
+    expect(tester.widget<SwitchListTile>(find.byKey(ParentScreen.followPhoneKey)).value, isTrue);
+
+    final english = find.text('English').first; // its own name and its English name are the same word
+    await scrollTo(tester, english);
+    await tester.tap(english);
+    await tester.pumpAndSettle();
+    expect(store.settings.localeTag, 'en', reason: 'picking a language stops following the phone');
+    expect(tester.widget<SwitchListTile>(find.byKey(ParentScreen.followPhoneKey)).value, isFalse);
+  });
+
   testWidgets('speaking checks need a grown-up to agree to the microphone first', (tester) async {
     await launch(tester);
     await openParentArea(tester);

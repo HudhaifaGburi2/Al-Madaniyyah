@@ -102,6 +102,7 @@ class ParentScreen extends StatelessWidget {
   static const effectsKey = Key('parent-effects');
   static const speakingKey = Key('parent-speaking');
   static const donateKey = Key('parent-donate');
+  static const followPhoneKey = Key('parent-follow-phone');
   static Key editKey(String profileId) => Key('parent-edit-$profileId');
 
   @override
@@ -550,6 +551,13 @@ class _Settings extends StatelessWidget {
         ),
         const SizedBox(height: MdSpace.s5),
         _Heading(t.languageTitle),
+        SwitchListTile(
+          key: ParentScreen.followPhoneKey,
+          value: s.localeTag == null,
+          // Off keeps the language shown now; picking one below turns it off too.
+          onChanged: (v) => _set((x) => v ? x.copyWith(followPhone: true) : x.copyWith(localeTag: current.tag)),
+          title: Text(t.languageFollowPhone),
+        ),
         SizedBox(
           height: 56.0 * mdReadyLocales.length + 120,
           child: LanguagePicker(

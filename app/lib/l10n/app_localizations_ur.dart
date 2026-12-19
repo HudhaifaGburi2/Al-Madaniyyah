@@ -126,6 +126,9 @@ class L10nUr extends L10n {
   String get languageNote => 'Lessons are always in Arabic. This changes the app\'s words and voice.';
 
   @override
+  String get languageFollowPhone => 'Same as the phone';
+
+  @override
   String numberWord(String n) {
     String _temp0 = intl.Intl.selectLogic(n, {
       '2': 'two',
