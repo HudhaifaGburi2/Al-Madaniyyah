@@ -190,7 +190,7 @@ decisions:
   - {id: D-12, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "No background music and no illustrated faces in version 1. Short sound effects stay."}
   - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
-  - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing."}
+  - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing.", note: "The saved file now also holds nicknames, pictures, missed items and settings: Q-10 asks whether this still holds."}
 
 claude_calls:
   - id: C-01
@@ -281,6 +281,7 @@ claude_calls:
     text: "Progress may be copied by the phone's own backup (Android allowBackup default, iOS Application Support). The app itself never sends it anywhere; it holds stars only, no name, voice or picture. Code comments say exactly that."
     cost_if_wrong: "Set android:allowBackup=false and exclude progress.json from iOS backup; a child then loses stars on a new phone (Q-09)."
     confirmed_by_hg: true
+    note: "Out of date since format 2 (e3b79a1): the file holds nicknames, pictures, item history and settings too. Q-10."
   - id: C-24
     text: "Rulings from the review's 'declined to judge' list: tracing stays forgiving in direction and shape until the teacher rules on it (Q-04); Find it may offer letters not yet heard in the level as other choices (C-15 stands: the child matches the heard one); a child who cannot trace needs a way past it (P0-20)."
     cost_if_wrong: "Stricter tracing rules in lib/lesson/tracing.dart; a different choice pool in steps.dart."
@@ -288,6 +289,30 @@ claude_calls:
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
+    confirmed_by_hg: false
+  - id: C-25
+    text: "State stays in plain Flutter (ChangeNotifier and ValueNotifier) with one JSON file per phone, format 2; no Riverpod, go_router or Drift. The parent area did not need them (extends C-11)."
+    cost_if_wrong: "Moving ProgressStore behind a provider and the routes to go_router: a few screens."
+    confirmed_by_hg: false
+  - id: C-27
+    text: "The palm has 5 stages (seed to full palm). It is a seed with nothing finished and full only when every world is finished; in between it takes ceil(4 x finished / worlds), at most stage 3, so with few worlds each one still shows growth."
+    cost_if_wrong: "palmStageFor in lib/progress/rewards.dart; one test."
+    confirmed_by_hg: false
+  - id: C-28
+    text: "15 stickers in three families. Qaida: first level, first world, every letter met, 3 stars on 10 levels, the whole book. Reading: first word, 10 mastered, 50 mastered, a mix-up fixed, 10 letters traced. Habit: 3-, 7- and 30-day streaks, a day saved by the shield, 10 practice days. Each is earned by practice, none by spending or by time alone."
+    cost_if_wrong: "The Sticker list in lib/progress/rewards.dart and its ARB titles."
+    confirmed_by_hg: false
+  - id: C-29
+    text: "The daily time limit is checked when a level opens: a level already started is finished, never cut off. When time is up the child sees a calm rest screen with no countdown and Ask a grown-up, which leads to the parent gate. Time counts from opening a level to leaving it; the next day starts fresh."
+    cost_if_wrong: "MapScreen._open and the rest sheet; LevelScreen._recordTime."
+    confirmed_by_hg: false
+  - id: C-30
+    text: "The review round is planned when the child reaches it: what was missed in this level first (once each), then up to 2 items due from earlier days with choices from their own page, then each of this level's items once before any twice. A level of fewer than 4 items borrows letters the child already met, this world first, so it never asks one letter four times."
+    cost_if_wrong: "buildReview in lib/lesson/steps.dart and LevelScreen.initState."
+    confirmed_by_hg: false
+  - id: C-31
+    text: "After 3 strokes that miss, Trace it shows Continue. Skipping is not saved as traced and Trace it never counts for stars."
+    cost_if_wrong: "_TraceView.missesBeforeSkip in lib/screens/level_screen.dart."
     confirmed_by_hg: false
 
 open_questions:
@@ -348,6 +373,13 @@ open_questions:
     status: answered
     answer: "Allow it (D-15): it holds stars only, in the parent's own backup, and the privacy policy says so."
     blocks: []
+  - id: Q-10
+    for: Hg
+    text: "The saved file now holds each child's nickname and picture choice, which sounds they missed, practice days and settings, not only stars. May the phone's own backup still copy it?"
+    status: open
+    recommended: "Yes: widen D-15 to the whole file. It stays in the parent's own iCloud or Google account, the app sends nothing, and excluding it would lose every child's progress on a new phone. The privacy policy already describes the whole file."
+    assumption: "Yes, as recommended. If not: set android:allowBackup=false and exclude the file from iOS backup."
+    blocks: [P1-18]
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -447,7 +479,7 @@ phases:
         serves: [GOAL-2]
         needs: [IN-01, P0-08]
         done_when: "Run on the sample section, it writes every item with its text, page and place, and reports anything it could not read."
-        evidence: ""
+        evidence: "Built, waiting for the real package (IN-01). tools/importer (merged at 567130e): IDML plus PDF to section files, page pictures and a report of anything not read (R-05, R-06); 104 tests on synthetic packages, and its parser read five real InDesign IDML exports correctly (Latin script). app/test/importer_contract_test.dart loads its expected output with the app's own rules and plays it. Item kinds and the letter-plus-madd rule are Claude's until the teacher confirms (tools/importer/README.md)."
       - id: P0-11
         title: "Check page: each imported item in the app font beside the book page"
         owner: Claude
@@ -455,7 +487,7 @@ phases:
         serves: [GOAL-2]
         needs: [P0-10]
         done_when: "A teacher can open it and mark each item right or wrong."
-        evidence: ""
+        evidence: "Built, waiting for a real import and the teacher: tools/checkpage writes a folder (HTML, page pictures, the font) to zip and send; 6 tests; checked by eye in headless Chrome on screen and printed only."
       - id: P0-12
         title: "Import the single-letters section and get the teacher's approval"
         owner: "Claude + teacher"
@@ -475,11 +507,11 @@ phases:
       - id: P0-14
         title: "Tracing strokes for every letter"
         owner: Claude
-        status: doing
+        status: blocked
         serves: [GOAL-3]
-        needs: [P0-06]
+        needs: [P0-06, IN-04]
         done_when: "Ordered strokes and dots for all letters of the single-letters section, checked by the teacher for writing order."
-        evidence: ""
+        evidence: "Drawn for all 28 letters (merged at 054e3c3), traced along Amiri Quran's centre line: test/strokes_test.dart checks every letter has strokes and the right dots, and that a finger following each guide finishes it on a 280px pad. docs/strokes-contact-sheet.png shows each letter with numbered strokes and dots. Waiting for the teacher: 17 letters are marked Check on the sheet for writing order (ث ش dot order; ج ح خ; ع غ; ص ض; ط ظ body first; ف ق و م ه loops; ك). Redraw when UthmanicHafs is bundled (IN-09). What Trace it does not yet check is P1-20."
       - id: P0-15
         title: "Letters world playable end to end"
         owner: Claude
@@ -523,11 +555,11 @@ phases:
       - id: P0-20
         title: "Follow-ups from the first whole-branch review"
         owner: Claude
-        status: todo
+        status: doing
         serves: [GOAL-3, GOAL-7, GOAL-9]
         needs: []
         done_when: "Each is fixed with a test or ruled on: (1) a child who cannot trace gets a way past Trace it after a few misses; (2) bad values in an item's names or audio, and repeated page or section ids, fail when content loads; (3) phones in a language whose text is not yet translated get English, not English laid out right to left, and pa-Guru is not mapped to Shahmukhi; (4) the spec details listed in P0-06; (5) LessonAudio gets stop(), the try-again sound and the reciter do not overlap, and levels play spoken prompts (with P1-08); (6) the colour guardrail also covers lib/design, literal font sizes become tokens, and parent_progress builds its row text from one ARB string; (7) tests check saves stay in order and atomic, and the Find it choice order (C-15); (8) the app name on the phone and CFBundleLocalizations; (9) the 1.5x text size cap; (10) the map opens with the world band in view; (11) in phone landscape the Listen step's Continue button is below the fold; (12) a 1-item level repeats one letter four times in Find it (C-20)."
-        evidence: ""
+        evidence: "Done: (1) Continue after 3 missed strokes, not saved as traced (573d97b, test/level_play_test.dart); (2) content checks at load (d8a841c, test/content_validation_test.dart), plus a section with no items is refused (1b0f391); (3) English and left to right for untranslated languages, Punjabi Shahmukhi only for Pakistan (d8a841c, test/locale_choice_test.dart); (12) review round mixes in known letters for small levels (573d97b, test/level_review_test.dart). (5) stop() and the order of sounds are in (573d97b); proving no overlap with a real player is still open. Still to do: (4), (6), (7), (8), (9), (10), (11)."
 
   - id: P1
     name: Letters MVP
@@ -536,23 +568,24 @@ phases:
     tasks:
       - {id: P1-01, title: "Import Qaida sections 2 and 3 with teacher approval", owner: "Claude + teacher", status: blocked, serves: [GOAL-2], needs: [IN-03, IN-04, P0-12], done_when: "Both sections play in the app and are signed.", evidence: ""}
       - {id: P1-02, title: "Say it, wired to the ear (or record-and-compare if GATE-0 fails)", owner: Claude, status: todo, serves: [GOAL-4], needs: [GATE-0], done_when: "A 1 to 3 second clip is recorded at 16 kHz mono, checked, and the child hears right, close or couldn't hear; offline shows the offline state.", evidence: ""}
-      - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: todo, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: ""}
-      - {id: P1-04, title: "Stars rule", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: ""}
-      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming; tapping the StreakChip opens the last 7 days (week start from the locale). Tested.", evidence: ""}
-      - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: ""}
-      - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: todo, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: ""}
-      - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-15], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: ""}
-      - {id: P1-09, title: "First run: language picker, then the map", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-06], done_when: "The phone's language is chosen when it is one of the 20; switching applies at once.", evidence: ""}
-      - {id: P1-10, title: "Parent gate", owner: Claude, status: todo, serves: [GOAL-8], needs: [P0-06], done_when: "Hold 3 seconds, then a sum in words; stays open 5 minutes. Tested.", evidence: ""}
-      - {id: P1-11, title: "Parent area", owner: Claude, status: todo, serves: [GOAL-6], needs: [P1-10, P0-16], done_when: "Up to 4 profiles with nickname and avatar; progress with the top 3 missed sounds; time limit, language, sound and speaking switches.", evidence: ""}
-      - {id: P1-12, title: "Microphone consent and donation opt-in", owner: Claude, status: todo, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees; donating recordings is a separate switch, off by default.", evidence: ""}
+      - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: done, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: "Missed items come back first in the level's review round, items due from earlier days (up to 2, from their own page) follow, and each item moves up at most one box a day; mastered items leave the due list. test/review_test.dart (9), test/level_review_test.dart (7), test/level_play_test.dart: a miss is saved with what it was mixed with and comes back first; an item missed yesterday on another page comes back today (fails when due items are dropped). Commit 573d97b. Rules: C-30."}
+      - {id: P1-04, title: "Stars rule", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: "lib/lesson/scoring.dart; test/lesson_logic_test.dart group \"stars\" (90% is 3, 70% is 2, else 1; a replay never lowers stars) and a level of 1 to 4 items where one miss is still 2 stars; test/level_play_test.dart ends a real level with one miss at 2 stars."}
+      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming; tapping the StreakChip opens the last 7 days (week start from the locale). Tested.", evidence: "lib/progress/streak.dart; test/streak_test.dart (9): one missed day uses the shield once a week, a lost streak restarts at 1 with no message, the week starts on the locale's first day; test/map_rewards_test.dart: the chip opens this week, Arabic starts on Saturday. Mutation checks on the shield week, today not yet over and the week start each fail a test. Commit 7cd0582."}
+      - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: "lib/progress/rewards.dart: the palm grows with finished worlds (C-27) and 15 stickers in three families, each earned by practice (C-28); test/rewards_test.dart (7), test/map_rewards_test.dart (sticker book, palm grows). Commit 7cd0582."}
+      - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: doing, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: "Hooks in: the level calls right, try again, stars and stop between steps; effects are a setting. Real playback, haptics and the effect sounds are next."}
+      - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: doing, serves: [GOAL-7], needs: [P0-15], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: "Every step speaks its instruction key, and Well done, Review time and the end of the level are spoken (573d97b). Playing real voices waits on Q-11 and the recordings."}
+      - {id: P1-09, title: "First run: language picker, then the map", owner: Claude, status: done, serves: [GOAL-7], needs: [P0-06], done_when: "The phone's language is chosen when it is one of the 20; switching applies at once.", evidence: "lib/screens/first_run_screen.dart; test/first_run_test.dart (4) and test/locale_choice_test.dart (6): the phone's language is picked when it is ready, switching applies at once. Only ready languages are offered (D-11: ar and en today). Commit d8a841c."}
+      - {id: P1-10, title: "Parent gate", owner: Claude, status: done, serves: [GOAL-8], needs: [P0-06], done_when: "Hold 3 seconds, then a sum in words; stays open 5 minutes. Tested.", evidence: "Hold 3 seconds, then a sum in words; it stays open 5 minutes and speaks its hint. test/parent_area_test.dart (gate needed, 5-minute window). Commit 7cd0582."}
+      - {id: P1-11, title: "Parent area", owner: Claude, status: done, serves: [GOAL-6], needs: [P1-10, P0-16], done_when: "Up to 4 profiles with nickname and avatar; progress with the top 3 missed sounds; time limit, language, sound and speaking switches.", evidence: "lib/screens/parent_screen.dart; test/parent_area_test.dart: up to 4 children with nickname and faceless picture (ProfileAvatar), switch and delete with a question; top 3 missed sounds with what each is mixed with, and Practise together; daily limit, sound effects, speaking checks and language applied at once. The limit is checked when a level opens (C-29). Commit 7cd0582."}
+      - {id: P1-12, title: "Microphone consent and donation opt-in", owner: Claude, status: done, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees; donating recordings is a separate switch, off by default.", evidence: "The speaking switch asks a grown-up to agree first; donating is its own switch, off by default and disabled until then; withdrawing turns both off. canUseMicrophone() is the one check P1-02 must use. test/parent_area_test.dart. Commit 7cd0582. No microphone code exists yet (P1-02)."}
       - {id: P1-13, title: "Arabic and English text complete and reviewed", owner: "Claude + reviewer", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "No missing keys in ar or en; a native speaker has read both.", evidence: ""}
       - {id: P1-14, title: "Accessibility pass", owner: Claude, status: todo, serves: [GOAL-9], needs: [P0-15], done_when: "Contrast, labels on every glyph, focus ring, live regions, switch access in the parent area.", evidence: ""}
-      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: doing, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: "Map, Listen, Find it (miss and right), Trace it and the parts sheet, in ar and en, phone size: app/test/goldens. Still to do: parent screens and a tablet size."}
+      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: doing, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: "Map (with the palm, streak and grown-ups button), Listen, Find it (miss and right), Trace it and the parts sheet, in ar and en, phone size: app/test/goldens. Still to do: parent screens and a tablet size."}
       - {id: P1-16, title: "Builds on a real Android phone and a real iPhone", owner: "Claude + Hg", status: blocked, serves: [GOAL-9], needs: [IN-06], done_when: "Both builds install and play the letters world.", evidence: ""}
       - {id: P1-17, title: "Early test builds in TestFlight and Play internal testing", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P1-16], done_when: "Both stores accepted a test build.", evidence: ""}
-      - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "Hg has approved the text.", evidence: ""}
+      - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: doing, serves: [GOAL-8], needs: [], done_when: "Hg has approved the text.", evidence: "Drafts in docs/privacy-policy.en.md and .ar.md with docs/privacy-policy-checklist.md (merged at 6f3dde5). Facts only Hg has are [[HG: ...]] placeholders; open points in the checklist, backup scope as Q-10."}
       - {id: P1-19, title: "Beta with 10 families", owner: Hg, status: blocked, serves: [GOAL-3, GOAL-6], needs: [P1-17], done_when: "10 families have used it and reported back.", evidence: ""}
+      - {id: P1-20, title: "Trace it checks enough to count as traced", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-14], done_when: "A single touch never finishes a letter (today it finishes ه and the mark of ك, and nearly د and ذ); side-by-side dots are separate targets; only a finished trace counts toward the traced sticker. Tested.", evidence: ""}
 
   - id: P2
     name: Full Qaida
