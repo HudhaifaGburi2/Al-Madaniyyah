@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 
 from . import images
@@ -67,6 +69,10 @@ def main(argv: list[str] | None = None) -> int:
         written = write(result, opts)
     except (ImportError_, ConfigError, IndexError_, images.RenderError, ValueError, OSError) as e:
         print(f"import stopped: {e}", file=sys.stderr)
+        return 1
+    except (zipfile.BadZipFile, ElementTree.ParseError, KeyError, ZeroDivisionError) as e:
+        print(f"import stopped: the package could not be read ({type(e).__name__}: {e}); "
+              "make it again with InDesign's File > Package, with Include IDML ticked", file=sys.stderr)
         return 1
 
     s = result.report["summary"]

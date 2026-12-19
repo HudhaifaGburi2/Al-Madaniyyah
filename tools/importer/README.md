@@ -33,12 +33,16 @@ Python 3.11 and `pdftoppm` (poppler-utils) are needed. From `tools/importer`:
 
 ```sh
 uv venv .venv --python 3.11
-uv pip install --python .venv/bin/python -r requirements-dev.txt -e . -e ../checkpage
+uv pip install --python .venv/bin/python --require-hashes -r requirements-dev.txt
+uv pip install --python .venv/bin/python --no-deps -e . -e ../checkpage
 ```
 
-Plain `python3.11 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -e . -e ../checkpage`
-works too. `requirements.txt` holds what the importer needs to run; `requirements-dev.txt`
-adds the tests and the fixture generator. All of it is MIT, BSD, Apache or HPND
+Plain `python3.11 -m venv .venv`, then `.venv/bin/pip install --require-hashes -r requirements-dev.txt`
+and `.venv/bin/pip install --no-deps -e . -e ../checkpage`, works too. Every download is checked
+against its pinned hash; the two local packages go in on their own, since pip does not hash
+folders. `requirements.txt` holds what the importer needs to run; `requirements-dev.txt` adds
+the tests and the fixture generator. Both are compiled from `requirements*.in` with
+`uv pip compile --generate-hashes` (the command is at the top of each `.in` file). All of it is MIT, BSD, Apache or HPND
 licensed. PyMuPDF (AGPL) is not used. `.venv/` is gitignored.
 
 ## 3. Running it

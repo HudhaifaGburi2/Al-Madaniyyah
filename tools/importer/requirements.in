@@ -1,0 +1,10 @@
+# Runtime dependencies of the importer, pinned. All permissively licensed.
+# Compile: uv pip compile requirements.in --python-version 3.11 --generate-hashes -o requirements.txt
+pdfplumber==0.11.11      # MIT: character boxes from the PDF
+pdfminer.six==20260107   # MIT: PDF parsing under pdfplumber
+pypdfium2==5.15.2        # Apache-2.0 / BSD-3-Clause: pulled in by pdfplumber
+pillow==13.0.0           # MIT-CMU: PNG to WebP for page pictures
+charset-normalizer==3.5.3  # MIT: pdfminer dependency
+cryptography==51.0.1     # Apache-2.0 / BSD: pdfminer dependency (encrypted PDFs)
+cffi==2.1.1              # MIT: cryptography dependency
+pycparser==3.12          # BSD-3-Clause: cffi dependency

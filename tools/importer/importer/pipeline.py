@@ -1,6 +1,8 @@
 """From an InDesign package to a section file, page pictures and an import report."""
 from __future__ import annotations
 
+import re
+
 import datetime as _dt
 import hashlib
 import json
@@ -139,7 +141,14 @@ def page_number(page: Page) -> tuple[int, str | None]:
 
 # ---- build -----------------------------------------------------------------------------------
 
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+"""The ids tools/audio and the ear accept; the section id also names files and asset folders."""
+
+
 def build(opts: Options) -> Result:
+    if not SAFE_ID.match(opts.section_id):
+        raise ImportError_(f"--section-id {opts.section_id!r}: use ASCII letters, digits, dots, dashes or underscores, "
+                           "starting with a letter or digit (it names the section's file and asset folder)")
     if opts.section_id == validate.SAMPLE_ID:
         raise ImportError_(f'"{validate.SAMPLE_ID}" is the hand-typed sample\'s id; choose another --section-id')
     if not opts.title_ar.strip():
@@ -279,10 +288,12 @@ def build(opts: Options) -> Result:
             if box is None:
                 rp["not_imported"].append(_left_out(u, "unplaced", box_note or "box is off the page"))
                 continue
-            key = arabic.id_key(u.text)
-            occurrences[key] += 1
-            k = occurrences[key]
-            iid = f"{pid}-{arabic.slug(u.text)}" + (f"-{k}" if k > 1 else "")
+            # Numbered by the id itself, so two texts that spell to the same slug
+            # (جأ and جاء) get their own ids instead of a duplicate.
+            slug = arabic.slug(u.text)
+            occurrences[slug] += 1
+            k = occurrences[slug]
+            iid = f"{pid}-{slug}" + (f"-{k}" if k > 1 else "")
             item = {"id": iid, "text": u.text, "kind": u.kind, "box": box}
             items.append(item)
             notes = u.notes + (u.estimate_notes if u.box_source != "pdf" else [])
@@ -512,8 +523,9 @@ def write(result: Result, opts: Options) -> dict:
         else:
             assert opts.out is not None
             sec_path = opts.out / f"{opts.section_id}.json"
-            _atomic_write(sec_path, contentindex.dumps(result.section, like=sec_path))
+            # The index first: if it is broken, nothing is written.
             index, change = contentindex.merged_index(opts.out, sec_path.name, opts.order)
+            _atomic_write(sec_path, contentindex.dumps(result.section, like=sec_path))
             idx_path = opts.out / "index.json"
             _atomic_write(idx_path, contentindex.dumps(index, like=idx_path))
             written["section"], written["index"] = str(sec_path), change

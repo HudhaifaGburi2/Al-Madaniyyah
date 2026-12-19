@@ -33,6 +33,8 @@ def _str_map(v, where: str, errors: list[str]) -> None:
         return
     if not isinstance(v, dict) or any(not isinstance(k, str) or not isinstance(x, str) for k, x in v.items()):
         errors.append(f"{where} must map text to text")
+    elif any(not k or not x.strip() for k, x in v.items()):
+        errors.append(f"{where} has an empty entry, which the app refuses")
 
 
 def check_section(j: dict, app_root: Path | None = None, imported: bool = True) -> list[str]:

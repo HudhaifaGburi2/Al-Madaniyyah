@@ -75,7 +75,8 @@ jobs:
         working-directory: tools/importer
         run: |
           uv venv .venv --python 3.11
-          uv pip install --python .venv/bin/python -r requirements-dev.txt -e . -e ../checkpage
+          uv pip install --python .venv/bin/python --require-hashes -r requirements-dev.txt
+          uv pip install --python .venv/bin/python --no-deps -e . -e ../checkpage
           .venv/bin/python -m pytest -q
           cd ../checkpage && ../importer/.venv/bin/python -m pytest -q
       - name: Audio matcher
