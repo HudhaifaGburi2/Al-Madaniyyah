@@ -101,7 +101,6 @@ class ParentScreen extends StatelessWidget {
   static const addChildKey = Key('parent-add-child');
   static const effectsKey = Key('parent-effects');
   static const speakingKey = Key('parent-speaking');
-  static const donateKey = Key('parent-donate');
   static const followPhoneKey = Key('parent-follow-phone');
   static Key editKey(String profileId) => Key('parent-edit-$profileId');
 
@@ -541,24 +540,13 @@ class _Settings extends StatelessWidget {
                     children: [
                       Text(t.micConsentGiven, style: md.text.body),
                       TextButton(
-                        // Withdrawing turns off the speaking checks and donating with it.
-                        onPressed: () => _set((x) => x.copyWith(micConsent: false, speakingOn: false, donateRecordings: false)),
+                        // Withdrawing turns off the speaking checks with it.
+                        onPressed: () => _set((x) => x.copyWith(micConsent: false, speakingOn: false)),
                         child: Text(t.withdrawConsent),
                       ),
                     ],
                   ),
                 ),
-              // Donating comes with P2-10. Until then the switch is shown off and cannot
-              // be turned on, so it never promises what this version does not do
-              // (Q-13 as recommended, C-43). P2-10 brings back: value s.donateRecordings,
-              // on only after the microphone consent, with t.donateNote / t.donateNeedsMic.
-              SwitchListTile(
-                key: ParentScreen.donateKey,
-                value: false,
-                onChanged: null,
-                title: Text(t.donateTitle),
-                subtitle: Text(t.donateNotReady),
-              ),
             ],
           ),
         ),

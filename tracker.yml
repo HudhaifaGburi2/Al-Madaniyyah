@@ -131,9 +131,9 @@ guardrails:
     check: "GATE-0."
     check_status: manual
   - id: G-10
-    rule: "A child's clip is sent over HTTPS, checked in memory and deleted as soon as the check finishes. Nothing is stored unless the parent opts in to donate."
+    rule: "A child's clip is sent over HTTPS, checked in memory and deleted as soon as the check finishes. Nothing is stored (D-16: no donations)."
     protects: [GOAL-8, F-3]
-    check: "An ear-service test proves no clip is written to disk or logs; donation needs its own switch."
+    check: "An ear-service test proves no clip is written to disk or logs, and the app has no way to keep one."
     check_status: planned
   - id: G-11
     rule: "The parent agrees before the microphone is first used. The parent gate stands in front of the parent area, any outside link and sign-in."
@@ -191,6 +191,7 @@ decisions:
   - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
   - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing.", note: "The saved file now also holds nicknames, pictures, missed items and settings: Q-10 asks whether this still holds."}
+  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Supersedes C-43 and the donation exception in G-10. The ear is still improved after launch, from recordings gathered another way (Q-15)."}
 
 claude_calls:
   - id: C-01
@@ -353,19 +354,20 @@ claude_calls:
   - id: C-41
     text: "The app's language follows the phone until a grown-up picks one. First run's Start without a pick saves no language; the parent area has a 'Same as the phone' switch that clears the pick; picking a language turns it off. While the app runs it follows a change of the phone's language."
     cost_if_wrong: "AppSettings.copyWith(followPhone:), first_run_screen.dart, the switch in parent_screen.dart, didChangeLocales in main.dart."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-42
     text: "GATE-0 also fails when more than 1% of the clips the teacher marked close or could not hear are called right (Q-12 as recommended). It is a limit of its own, not pooled with wrong called right, so many well-handled close clips cannot hide a wrong reading called right."
     cost_if_wrong: "Limits.max_close_called_right in services/ear/eval/gate0.py, and --max-close-called-right."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-43
     text: "Until donations work (P2-10), the Donate recordings switch is shown off and cannot be turned on, with a note that this version records and keeps nothing; a saved choice to donate still shows off; the microphone consent no longer offers donating (Q-13 as recommended)."
     cost_if_wrong: "The donate SwitchListTile in parent_screen.dart; donateNotReady and micConsentBody in the ARB files."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
+    superseded_by: D-16
   - id: C-44
     text: "Leaving the parent area (Close, the back gesture, Practise together) shuts the gate, as the ParentGate README says it closes when the child's screen returns (Q-14 as recommended). Nothing else reads the 5-minute window, so in practice the gate is asked on every visit."
     cost_if_wrong: "The PopScope in ParentScreen.build; ProgressStore.closeParentGate."
-    confirmed_by_hg: false
+    confirmed_by_hg: true
   - id: C-36
     text: "Trace it: a stroke also needs a line at least half as long as its guide; a dot tap belongs to the nearest dot. Still forgiving in direction and shape until the teacher rules (C-24, Q-04)."
     cost_if_wrong: "lengthNeeded and tapDot in lib/lesson/tracing.dart."
@@ -446,24 +448,34 @@ open_questions:
   - id: Q-12
     for: Hg
     text: "The ear's GATE-0 check (services/ear) adds limits to 'about 90% agreement with a teacher': a wrong reading called right at most 1% of the time (with at least 20 wrong clips), no child's correct reading of an item rejected twice, at least 500 clips, and any clip that cannot be checked fails the gate. Keep these?"
-    status: open
+    status: answered
+    answer: "Yes, with the extra limit (Hg confirmed C-42, 2026-12-19)."
     recommended: "Yes, and add one more: a clip the teacher marks close (or could not judge) that the ear calls right counts like a wrong one called right, since that is exactly G-08's case; today the harness counts it but does not fail on it. Calling a wrong reading right teaches the mistake (F-1), so these limits matter more than the overall figure; the others stop the gate passing on too little or hand-picked data."
-    assumption: "Built as recommended (C-42): the GATE-0 harness fails when close or unheard clips are called right, as a limit of its own."
-    blocks: [P0-19]
+    assumption: "Built (C-42): the GATE-0 harness fails when close or unheard clips are called right, as a limit of its own."
+    blocks: []
   - id: Q-14
     for: Hg
     text: "Once a grown-up passes the gate, it stays open 5 minutes (P1-10), even after they close the parent area: a child who taps the grown-ups button in that time walks straight in. Practise together already shuts it (C-37). Should closing the parent area shut it too?"
-    status: open
+    status: answered
+    answer: "Yes (Hg confirmed C-44, 2026-12-19)."
     recommended: "Yes: shut the gate when the parent area is closed, and keep the 5 minutes only while the grown-up is still inside (for example coming back from a sheet). The window saves a grown-up one sum; a child alone with the phone inside the parent area can delete a sibling's progress."
     assumption: "Built as recommended (C-44): leaving the parent area shuts the gate, as the ParentGate README already says."
     blocks: []
   - id: Q-13
     for: Hg
     text: "The parent area shows a Donate recordings switch that can be turned on once a grown-up agrees to the microphone, but this version records and sends nothing. Should it be hidden until donations work, or shown off with a 'coming in an update' note like Speaking checks?"
-    status: open
+    status: answered
+    answer: "Neither: no donations at all (D-16). The switch is removed."
     recommended: "Show it off and disabled, with the same 'coming in an update' note as Speaking checks, so a store reviewer never finds a switch that does nothing; enable it with P2-10."
-    assumption: "Built as recommended (C-43): shown off and disabled with a note (docs/store-kids-audit.md item 4 done)."
-    blocks: [P2-14]
+    assumption: "Built as recommended (C-43), then removed by D-16."
+    blocks: []
+  - id: Q-15
+    for: Hg
+    text: "With no donated recordings (D-16), what does the ear learn from after launch (P3-02)? GATE-0's clips (IN-05) are for the one test and are deleted after it."
+    status: open
+    recommended: "Teacher-led recording sessions, a few times a year, with each parent's written consent, run like GATE-0's (IN-05): children read the items aloud with the teacher, who labels each clip. The clips stay with the project, are used only to tune and test the ear, and are deleted on a fixed date. The app itself never keeps a clip."
+    assumption: "Not started until Hg answers; P3-02 waits."
+    blocks: [P3-02]
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -477,7 +489,7 @@ inputs_needed:
   - {id: IN-09, from: Hg, status: waiting, text: "The KFGQPC HAFS Uthmanic Script font file and its licence text, from the Complex. An InDesign Package of the book includes the fonts it uses, which gives the exact version."}
   - {id: IN-10, from: Hg, status: waiting, text: "The 15 voice prompts recorded in Arabic and in English, as docs/prompt-recording-script.md describes (one m4a per line, named by its key)."}
   - {id: IN-11, from: Hg, status: waiting, text: "GitHub Actions able to run: the account's billing or spending limit stops every job before it starts, so .github/workflows/checks.yml (tests, Android build, tools) has never run."}
-  - {id: IN-12, from: Hg, status: waiting, text: "A backend project (Supabase is the plan, C-04) and the sign-in keys for email, Apple and Google, which need the developer accounts (IN-06). Only then can accounts, sync, deletion, donations, packs and the weekly note be built against something real."}
+  - {id: IN-12, from: Hg, status: waiting, text: "A backend project (Supabase is the plan, C-04) and the sign-in keys for email, Apple and Google, which need the developer accounts (IN-06). Only then can accounts, sync, deletion, packs and the weekly note be built against something real."}
   - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
 
 # ---------------------------------------------------------------------------
@@ -690,11 +702,11 @@ phases:
       - {id: P2-07, title: "Weekly parent summary", owner: Claude, status: blocked, serves: [GOAL-6], needs: [P2-08, IN-12], done_when: "A scheduled job writes a short note in the parent's language from progress numbers only.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
       - {id: P2-08, title: "Optional accounts and sync", owner: Claude, status: blocked, serves: [GOAL-6], needs: [P1-11, IN-12], done_when: "Sign-in with email, Apple or Google behind the parent gate; without an account everything stays on the phone.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
       - {id: P2-09, title: "Account deletion inside the app", owner: Claude, status: blocked, serves: [GOAL-8], needs: [P2-08, IN-12], done_when: "A parent can delete the account and its data from the parent area.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
-      - {id: P2-10, title: "Donated recordings: opt in, store, delete", owner: Claude, status: blocked, serves: [GOAL-8, GOAL-4], needs: [P1-12, IN-12], done_when: "Donations are stored only after opt-in and can be deleted from the parent area.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
+      - {id: P2-10, title: "Donated recordings: opt in, store, delete", owner: Claude, status: dropped, serves: [GOAL-8, GOAL-4], needs: [], done_when: "Donations are stored only after opt-in and can be deleted from the parent area.", evidence: "Dropped by Hg on 2026-12-19 (D-16): no donations. The switch is removed from the app."}
       - {id: P2-11, title: "Content packs", owner: Claude, status: blocked, serves: [GOAL-5], needs: [P2-01, IN-12], done_when: "Lessons ship in the app; updates arrive as downloadable packs.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
       - {id: P2-12, title: "Privacy policy in all 20 languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-8], needs: [P1-18, P2-05], done_when: "Published and linked behind the parent gate.", evidence: "Waits for the approved Arabic and English policy (P1-18) and the 20 languages (P2-05)."}
       - {id: P2-13, title: "Store listings and kids settings", owner: Hg, status: blocked, serves: [GOAL-8], needs: [IN-06], done_when: "Apple Kids Category and Google Designed for Families are set, with listings per language.", evidence: ""}
-      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: blocked, serves: [GOAL-8], needs: [IN-13, Q-13, IN-07, P1-16, P2-13], done_when: "A written audit against the live rules with no open item.", evidence: "Written; its open items wait on Hg (IN-13, Q-13, IN-07, P2-13) and the first release builds (P1-16). docs/store-kids-audit.md: Apple's and Google's kids pages read live on 2026-12-19 (URLs listed), with a table per store and 20 items, each with an owner; 3 are fixed (f65abf9, f5b0391), 17 remain open. Today the app meets the core rules: no ads, purchases, analytics or tracking packages (now also crash reporters and anything in pubspec.lock, test/guardrails_test.dart), no network code, no permissions in the main Android manifest, the gate before the parent area, consent switches off by default, targetSdk 36. Open: a privacy policy link in the app (needs the policy's address, P1-18), Hg confirming the donate switch as built (Q-13, C-43), template launcher icons (IN-07), release manifest and iOS privacy manifests at the first builds (P1-16), and Hg's store-console answers (P2-13). Not done while items stay open."}
+      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: blocked, serves: [GOAL-8], needs: [IN-13, IN-07, P1-16, P2-13], done_when: "A written audit against the live rules with no open item.", evidence: "Written; its open items wait on Hg (IN-13, IN-07, P2-13) and the first release builds (P1-16). docs/store-kids-audit.md: Apple's and Google's kids pages read live on 2026-12-19 (URLs listed), with a table per store and 20 items, each with an owner; 3 are fixed (f65abf9, f5b0391), 17 remain open. Today the app meets the core rules: no ads, purchases, analytics or tracking packages (now also crash reporters and anything in pubspec.lock, test/guardrails_test.dart), no network code, no permissions in the main Android manifest, the gate before the parent area, consent switches off by default, targetSdk 36. Open: a privacy policy link in the app (needs the policy's address, P1-18), template launcher icons (IN-07), release manifest and iOS privacy manifests at the first builds (P1-16), and Hg's store-console answers (P2-13). Not done while items stay open."}
       - {id: P2-15, title: "Submit to both stores", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P2-13, P2-14], done_when: "Both submissions are in review.", evidence: ""}
 
   - id: P3
@@ -703,7 +715,7 @@ phases:
     gate: null
     tasks:
       - {id: P3-01, title: "Release on both stores", owner: Hg, status: blocked, serves: [GOAL-1], needs: [GATE-2], done_when: "The app is live and free on both stores.", evidence: ""}
-      - {id: P3-02, title: "Tune the ear on donated recordings", owner: Claude, status: blocked, serves: [GOAL-4], needs: [P2-10], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0.", evidence: "Waits for donated recordings (P2-10), which wait on a backend (IN-12)."}
+      - {id: P3-02, title: "Tune the ear on children's recordings", owner: Claude, status: blocked, serves: [GOAL-4], needs: [Q-15], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0.", evidence: "Was 'on donated recordings'; with no donations (D-16) it waits for Hg to say where the recordings come from (Q-15)."}
       - {id: P3-03, title: "More languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-7], needs: [P2-05], done_when: "Each new language is data only: one locale entry, one ARB file, its voice prompts.", evidence: "Waits for P2-05. Adding a language is already data only: one entry in lib/design/locales.dart and one ARB file."}
       - {id: P3-04, title: "Ear on the phone", owner: Claude, status: blocked, serves: [GOAL-4, GOAL-5, GOAL-8], needs: [P3-02], done_when: "The speaking check works with no network on a mid-range phone.", evidence: "Waits for P3-02."}
 
@@ -750,3 +762,4 @@ change_log:
   - {date: 2026-12-19, by: Claude, change: "Fresh-context review of the branch (app, tools, ear) and one fix pass, each fix test-first: Trace it never strands a child at the dots or with a screen reader; Practise together ends on the map with the gate shut; a level is saved on its last answer; Stop no longer errors during dispose; the parent's missed sounds skip ones the book no longer has; the privacy line matches the policy; the sticker moment is built; importer and ear fixes (C-37 to C-40). Store audit P2-14 written (docs/store-kids-audit.md); Q-13 asks about the donate switch. Minors deferred in P1-21."}
   - {date: 2026-12-19, by: Claude, change: "P1-21 done: the 15 items deferred from the review fixed, each test-first (saved state, streak chip focus, practice borrows known letters, language follows the phone (C-41), dots pulse; importer, audio tool, check page and ear polish)."}
   - {date: 2026-12-19, by: Claude, change: "Open questions Q-12, Q-13 and Q-14 built as their recommended answers (Hg asked for Claude's recommended answers), as rulings C-42 to C-44 for Hg to confirm; the questions stay open until Hg does. Q-10 and Q-11 already hold as recommended and need no change. P1-10's done_when reworded to the ParentGate README."}
+  - {date: 2026-12-19, by: Hg, change: "Confirmed C-41 to C-44. No donations: the app is fully free, and no child's recordings are kept (D-16). G-10 loses its donation exception; P2-10 is dropped; P3-02 now waits on Q-15."}

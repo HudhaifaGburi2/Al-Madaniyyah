@@ -789,30 +789,6 @@ abstract class L10n {
   /// **'Withdraw consent'**
   String get withdrawConsent;
 
-  /// No description provided for @donateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Donate recordings'**
-  String get donateTitle;
-
-  /// No description provided for @donateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Off unless you turn it on. Clips are then kept without names to improve the speaking check, and you can withdraw at any time.'**
-  String get donateNote;
-
-  /// No description provided for @donateNeedsMic.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow the microphone first.'**
-  String get donateNeedsMic;
-
-  /// No description provided for @donateNotReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in this version: nothing is recorded or kept. Donating will come in an update.'**
-  String get donateNotReady;
-
   /// No description provided for @privacyTitle.
   ///
   /// In en, this message translates to:

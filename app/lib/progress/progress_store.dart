@@ -74,7 +74,6 @@ class AppSettings {
     this.effectsOn = true,
     this.speakingOn = false,
     this.micConsent = false,
-    this.donateRecordings = false,
     this.dailyLimitMinutes = 0,
     this.voice,
     this.firstRunDone = false,
@@ -90,9 +89,6 @@ class AppSettings {
   final bool speakingOn;
   final bool micConsent;
 
-  /// Keep the child's clips to improve the ear. Off unless a parent turns it on.
-  final bool donateRecordings;
-
   /// 0 means no limit; otherwise 10, 15 or 20 minutes a day.
   final int dailyLimitMinutes;
 
@@ -105,7 +101,6 @@ class AppSettings {
     bool? effectsOn,
     bool? speakingOn,
     bool? micConsent,
-    bool? donateRecordings,
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
@@ -116,7 +111,6 @@ class AppSettings {
     effectsOn: effectsOn ?? this.effectsOn,
     speakingOn: speakingOn ?? this.speakingOn,
     micConsent: micConsent ?? this.micConsent,
-    donateRecordings: donateRecordings ?? this.donateRecordings,
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
     voice: voice ?? this.voice,
     firstRunDone: firstRunDone ?? this.firstRunDone,
@@ -127,7 +121,6 @@ class AppSettings {
     'effects': effectsOn,
     'speaking': speakingOn,
     'micConsent': micConsent,
-    'donate': donateRecordings,
     'dailyLimit': dailyLimitMinutes,
     if (voice != null) 'voice': voice,
     'firstRunDone': firstRunDone,
@@ -138,7 +131,6 @@ class AppSettings {
     effectsOn: j['effects'] as bool? ?? true,
     speakingOn: j['speaking'] as bool? ?? false,
     micConsent: j['micConsent'] as bool? ?? false,
-    donateRecordings: j['donate'] as bool? ?? false,
     dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
     voice: j['voice'] as String?,
     firstRunDone: j['firstRunDone'] as bool? ?? false,

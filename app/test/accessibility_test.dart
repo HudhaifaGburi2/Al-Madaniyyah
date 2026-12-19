@@ -165,7 +165,11 @@ void main() {
 
     testWidgets('the sticker moment: contrast, labelled tap targets, and its heading is announced ($lang)', (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpMd(tester, const StickerMomentScreen(sticker: Sticker.firstLevel, audio: SilentLessonAudio()), locale: locale);
+      await pumpMd(
+        tester,
+        const StickerMomentScreen(sticker: Sticker.firstLevel, audio: SilentLessonAudio()),
+        locale: locale,
+      );
       await checkScreen(tester, glyphs: false);
       final t = lookupL10n(locale);
       expectAnnounced(tester, find.text(t.stickerNew), t.stickerNew);
@@ -273,8 +277,7 @@ void main() {
       await tester.tap(find.byKey(MapScreen.parentKey));
       await tester.pumpAndSettle();
       await _passGateByKeyboard(tester);
-      // Every control that can be used now (the donate switch stays off until a
-      // grown-up agrees to the microphone, so it is not in the Tab order yet).
+      // Every control that can be used now (a disabled one is not in the Tab order).
       final controls = [
         ...tester.elementList(
           find.descendant(

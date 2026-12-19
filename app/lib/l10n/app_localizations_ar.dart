@@ -442,18 +442,6 @@ class L10nAr extends L10n {
   String get withdrawConsent => 'سحب الموافقة';
 
   @override
-  String get donateTitle => 'التبرع بالتسجيلات';
-
-  @override
-  String get donateNote => 'مغلق ما لم تفعّله. عندها تُحفظ المقاطع دون أسماء لتحسين التحقق من النطق، ويمكنك الانسحاب في أي وقت.';
-
-  @override
-  String get donateNeedsMic => 'اسمح باستخدام الميكروفون أولًا.';
-
-  @override
-  String get donateNotReady => 'ليس في هذا الإصدار: لا يُسجَّل شيء ولا يُحفظ. سيأتي التبرع في تحديث لاحق.';
-
-  @override
   String get privacyTitle => 'الخصوصية';
 
   @override

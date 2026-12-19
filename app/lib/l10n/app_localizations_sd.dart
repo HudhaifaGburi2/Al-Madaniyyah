@@ -422,19 +422,6 @@ class L10nSd extends L10n {
   String get withdrawConsent => 'Withdraw consent';
 
   @override
-  String get donateTitle => 'Donate recordings';
-
-  @override
-  String get donateNote =>
-      'Off unless you turn it on. Clips are then kept without names to improve the speaking check, and you can withdraw at any time.';
-
-  @override
-  String get donateNeedsMic => 'Allow the microphone first.';
-
-  @override
-  String get donateNotReady => 'Not in this version: nothing is recorded or kept. Donating will come in an update.';
-
-  @override
   String get privacyTitle => 'Privacy';
 
   @override

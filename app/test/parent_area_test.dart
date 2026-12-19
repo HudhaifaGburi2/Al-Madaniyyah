@@ -1,7 +1,9 @@
 // The parent area behind the gate (tracker P1-10, P1-11, P1-12): the gate stays
 // open 5 minutes; up to 4 children with a nickname and a picture; progress with
 // the top 3 missed sounds; time limit, language, sound and speaking switches;
-// the microphone only after a grown-up agrees, and donating as its own switch.
+// the microphone only after a grown-up agrees. No donations (D-16).
+import 'dart:io';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
@@ -230,19 +232,24 @@ void main() {
     expect(tester.widget<SwitchListTile>(find.byKey(ParentScreen.followPhoneKey)).value, isFalse);
   });
 
-  testWidgets('a saved choice to donate still shows off: this version records nothing', (tester) async {
-    store = ProgressStore.memory(
-      clock: () => now,
-      settings: const AppSettings(firstRunDone: true, localeTag: 'en', micConsent: true, speakingOn: true, donateRecordings: true),
-    );
-    await launch(tester);
-    await openParentArea(tester);
-    await scrollTo(tester, find.byKey(ParentScreen.donateKey));
-    final donate = tester.widget<SwitchListTile>(find.byKey(ParentScreen.donateKey));
-    expect((donate.value, donate.onChanged), (false, null));
+  // D-16: no donations. The app is fully free and never keeps a child's recordings.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('the parent area has no donate switch: no recordings are ever kept ($lang)', (tester) async {
+      store.updateSettings((s) => s.copyWith(localeTag: lang));
+      await launch(tester);
+      await openParentArea(tester);
+      await scrollTo(tester, find.byKey(ParentScreen.followPhoneKey)); // the settings card is just above
+      expect(find.byKey(ParentScreen.speakingKey), findsOneWidget);
+      expect(find.textContaining(lang == 'en' ? 'Donat' : 'تبرع'), findsNothing);
+    });
+  }
+
+  test('no string in the app offers donating', () {
+    expect(File('lib/l10n/app_en.arb').readAsStringSync().toLowerCase(), isNot(contains('donat')));
+    expect(File('lib/l10n/app_ar.arb').readAsStringSync(), isNot(contains('تبرع')));
   });
 
-  testWidgets('the microphone consent does not offer donating, which this version does not have', (tester) async {
+  testWidgets('the microphone consent says nothing is kept, and offers no donating', (tester) async {
     expect(lookupL10n(const Locale('en')).micConsentBody, isNot(contains('donate')));
     expect(lookupL10n(const Locale('ar')).micConsentBody, isNot(contains('تبرع')));
   });
@@ -251,9 +258,6 @@ void main() {
     await launch(tester);
     await openParentArea(tester);
     await scrollTo(tester, find.byKey(ParentScreen.speakingKey));
-    expect(store.settings.donateRecordings, isFalse);
-    final donate = tester.widget<Switch>(find.descendant(of: find.byKey(ParentScreen.donateKey), matching: find.byType(Switch)));
-    expect(donate.onChanged, isNull, reason: 'donating needs the microphone first');
 
     await tester.tap(find.byKey(ParentScreen.speakingKey));
     await tester.pumpAndSettle();
@@ -269,27 +273,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.settings.micConsent, isTrue);
     expect(store.settings.speakingOn, isTrue);
-    expect(store.settings.donateRecordings, isFalse, reason: 'agreeing to the microphone does not donate anything');
-
-    // Donating is not in this version (Q-13 as recommended, C-43): the switch stays off
-    // and cannot be turned on, with a note, even after the microphone is allowed.
-    await scrollTo(tester, find.byKey(ParentScreen.donateKey));
-    final after = tester.widget<SwitchListTile>(find.byKey(ParentScreen.donateKey));
-    expect((after.value, after.onChanged), (false, null));
-    expect(
-      find.descendant(of: find.byKey(ParentScreen.donateKey), matching: find.text(lookupL10n(const Locale('en')).donateNotReady)),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(ParentScreen.donateKey));
-    await tester.pumpAndSettle();
-    expect(store.settings.donateRecordings, isFalse);
 
     await scrollTo(tester, find.text('Withdraw consent'));
     await tester.tap(find.text('Withdraw consent'));
     await tester.pumpAndSettle();
     expect(store.settings.micConsent, isFalse);
     expect(store.settings.speakingOn, isFalse);
-    expect(store.settings.donateRecordings, isFalse);
   });
 
   test('the microphone can be used only with consent and speaking on', () {

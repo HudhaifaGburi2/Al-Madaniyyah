@@ -54,7 +54,6 @@ void main() {
     expect(store.settings.effectsOn, isTrue);
     expect(store.settings.speakingOn, isFalse);
     expect(store.settings.micConsent, isFalse);
-    expect(store.settings.donateRecordings, isFalse, reason: 'donating is off until a parent turns it on (G-10)');
     expect(store.settings.dailyLimitMinutes, 0);
   });
 
@@ -127,6 +126,32 @@ void main() {
     final store = await reopen();
     expect(store.profiles, hasLength(1));
     expect(File('${file.path}.damaged').readAsStringSync(), contains('"format":99'));
+  });
+
+  test('an older file that chose to donate still opens, and the next save drops that choice (D-16)', () async {
+    file.writeAsStringSync(
+      json.encode({
+        'format': 2,
+        'profiles': [
+          {
+            'id': 'p1',
+            'nickname': 'Sara',
+            'avatar': 0,
+            'levels': {'s/p/a': 2},
+          },
+        ],
+        'active': 'p1',
+        'settings': {'firstRunDone': true, 'mic': true, 'donate': true},
+      }),
+    );
+    final store = await reopen();
+    expect(store.starsFor('s/p/a'), 2);
+    expect(store.settings.firstRunDone, isTrue);
+    store.recordLevel('s/p/b', 3);
+    await store.saved;
+    final saved = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+    expect((saved['settings'] as Map<String, dynamic>).containsKey('donate'), isFalse);
+    expect(dir.listSync().whereType<File>().where((f) => f.path.contains('.damaged')), isEmpty, reason: 'not damaged, just older');
   });
 
   test('a second damaged file never replaces the first rescue copy', () async {
