@@ -2,6 +2,8 @@
 // button to hear the reciter again (design system: LetterCard).
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../md_theme.dart';
 import '../tokens.dart';
 import 'md_components.dart';
@@ -85,5 +87,5 @@ class PlayButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => MdRoundButton(icon: Icons.volume_up_rounded, label: label, onTap: onTap);
+  Widget build(BuildContext context) => MdRoundButton(icon: MdIcons.volume, label: label, onTap: onTap);
 }

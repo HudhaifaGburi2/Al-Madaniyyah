@@ -1,5 +1,8 @@
-// المدنية design tokens. Mirrors tokens.json in the design system.
-// Change values in the design system first, then here, so the two stay equal.
+// المدنية design tokens. The values come from MOBILE_DESIGN_SYSTEM.md (docs/), the
+// design system Hg chose on 2026-12-23: green is the brand, gold is honour, white
+// cards on a flat light ground. Change values there first, then here.
+// Where the system's value is too pale for a child to read or see (3:1 for lines and
+// icons, 4.5:1 for words), the nearest darker shade stands in, and says so.
 import 'package:flutter/widgets.dart';
 
 /// Colour tokens for one theme (light or dark).
@@ -45,64 +48,64 @@ class MdColorTokens {
   final Color danger, locked, lockedInk, focus, scrim;
 
   static const light = MdColorTokens(
-    surface: Color(0xFFFBF6EC),
+    surface: Color(0xFFFAFAFA),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFF3EBDC),
-    ink: Color(0xFF2A2420),
-    inkMuted: Color(0xFF6B5E52),
-    line: Color(0xFFE4D8C4),
-    lineStrong: Color(0xFF9A8A74),
-    brand: Color(0xFF1B7353),
-    brandStrong: Color(0xFF12553D),
-    brandSoft: Color(0xFFD5EDE2),
+    surfaceSunken: Color(0xFFF5F5F5),
+    ink: Color(0xFF212121),
+    inkMuted: Color(0xFF616161),
+    line: Color(0xFFE0E0E0),
+    lineStrong: Color(0xFF757575), // edges of things to tap; the system's #9E9E9E is under 3:1
+    brand: Color(0xFF1B5E20),
+    brandStrong: Color(0xFF003300),
+    brandSoft: Color(0xFFE8F1E9),
     onBrand: Color(0xFFFFFFFF),
-    gold: Color(0xFFF2B233),
-    goldInk: Color(0xFF7A5200),
-    goldSoft: Color(0xFFFCEBC2),
-    onGold: Color(0xFF2A2420),
-    sky: Color(0xFF2A6FB8),
-    skyStrong: Color(0xFF1F5A99),
-    skySoft: Color(0xFFDCEAF8),
+    gold: Color(0xFFF9A825),
+    goldInk: Color(0xFF8A5000), // words on the gold tint; the system's #B26A00 is under 4.5:1
+    goldSoft: Color(0xFFFEF3D8),
+    onGold: Color(0xFF212121),
+    sky: Color(0xFF1976D2),
+    skyStrong: Color(0xFF0D47A1),
+    skySoft: Color(0xFFE3EEFB),
     onSky: Color(0xFFFFFFFF),
-    coral: Color(0xFFE2683C),
-    coralInk: Color(0xFFA8401C),
-    coralSoft: Color(0xFFFBE2D6),
-    onCoral: Color(0xFF2A2420),
-    danger: Color(0xFFB3261E),
-    locked: Color(0xFFCBBFAE),
-    lockedInk: Color(0xFF584D43),
-    focus: Color(0xFF2A6FB8),
-    scrim: Color(0x802A2420),
+    coral: Color(0xFFFFA000),
+    coralInk: Color(0xFF8A5000),
+    coralSoft: Color(0xFFFFF3DC),
+    onCoral: Color(0xFF212121),
+    danger: Color(0xFFD32F2F),
+    locked: Color(0xFFE0E0E0),
+    lockedInk: Color(0xFF616161),
+    focus: Color(0xFF1976D2),
+    scrim: Color(0x80000000),
   );
 
   static const dark = MdColorTokens(
-    surface: Color(0xFF15201B),
-    surfaceRaised: Color(0xFF1F2C26),
-    surfaceSunken: Color(0xFF101814),
-    ink: Color(0xFFF4EEE3),
-    inkMuted: Color(0xFFB9AE9F),
-    line: Color(0xFF2E3B35),
-    lineStrong: Color(0xFF6F8279),
-    brand: Color(0xFF5CC79A),
-    brandStrong: Color(0xFF86DDB7),
-    brandSoft: Color(0xFF1F3B30),
-    onBrand: Color(0xFF0E1A15),
-    gold: Color(0xFFF5BF4F),
-    goldInk: Color(0xFFF5BF4F),
-    goldSoft: Color(0xFF3A3020),
-    onGold: Color(0xFF2A2420),
-    sky: Color(0xFF7DB4EE),
-    skyStrong: Color(0xFFA9CEF5),
-    skySoft: Color(0xFF1D3047),
-    onSky: Color(0xFF0E1A15),
-    coral: Color(0xFFF08A62),
-    coralInk: Color(0xFFF4A07E),
-    coralSoft: Color(0xFF432A20),
-    onCoral: Color(0xFF0E1A15),
-    danger: Color(0xFFFF8A80),
-    locked: Color(0xFF3F4A44),
-    lockedInk: Color(0xFFA89C8C),
-    focus: Color(0xFF7DB4EE),
+    surface: Color(0xFF121212),
+    surfaceRaised: Color(0xFF1E1E1E),
+    surfaceSunken: Color(0xFF0A0A0A),
+    ink: Color(0xFFFFFFFF),
+    inkMuted: Color(0xFFBDBDBD),
+    line: Color(0xFF333333),
+    lineStrong: Color(0xFF8A8A8A),
+    brand: Color(0xFF81C784),
+    brandStrong: Color(0xFFA5D6A7),
+    brandSoft: Color(0xFF1B3A1E),
+    onBrand: Color(0xFF0A1F0B),
+    gold: Color(0xFFF9A825),
+    goldInk: Color(0xFFF9C25F),
+    goldSoft: Color(0xFF3A2E12),
+    onGold: Color(0xFF212121),
+    sky: Color(0xFF90CAF9),
+    skyStrong: Color(0xFFBBDEFB),
+    skySoft: Color(0xFF16304A),
+    onSky: Color(0xFF0A1A2A),
+    coral: Color(0xFFFFB74D),
+    coralInk: Color(0xFFFFC873),
+    coralSoft: Color(0xFF3A2A10),
+    onCoral: Color(0xFF212121),
+    danger: Color(0xFFEF9A9A),
+    locked: Color(0xFF424242),
+    lockedInk: Color(0xFFBDBDBD),
+    focus: Color(0xFF90CAF9),
     scrim: Color(0x99000000),
   );
 
@@ -147,43 +150,72 @@ abstract final class MdSpace {
 }
 
 abstract final class MdRadius {
-  static const double sm = 12, md = 20, lg = 28, xl = 40, pill = 999;
+  /// sm: small details; md: buttons and inputs; lg: cards and tiles; xl: hero cards and sheets.
+  static const double sm = 4, md = 8, lg = 12, xl = 16, pill = 999;
   static const BorderRadius rSm = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius rMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius rLg = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius rXl = BorderRadius.all(Radius.circular(xl));
 }
 
-/// Shadows (tokens.json `shadow`). Kid buttons use [MdSize.pressDepth] instead.
+/// Soft shadows; white cards have a shadow and no border.
 abstract final class MdShadow {
-  /// shadow-card: raised cards and sheets.
-  static List<BoxShadow> card(Brightness b) => b == Brightness.light
-      ? const [
-          BoxShadow(color: Color(0x0F2A2420), offset: Offset(0, 2)),
-          BoxShadow(color: Color(0x142A2420), offset: Offset(0, 8), blurRadius: 24),
-        ]
-      : const [
-          BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2)),
-          BoxShadow(color: Color(0x59000000), offset: Offset(0, 8), blurRadius: 24),
-        ];
+  /// Cards (md): 0 2 6 at 12%.
+  static List<BoxShadow> card(Brightness b) => [
+    BoxShadow(color: Color(b == Brightness.light ? 0x1F000000 : 0x66000000), offset: const Offset(0, 2), blurRadius: 6),
+  ];
+
+  /// Buttons and small cards (sm): 0 1 2 at 10%.
+  static const List<BoxShadow> small = [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2)];
+
+  /// Bars and sheets over the page (lg): 0 4 14 at 15%.
+  static const List<BoxShadow> large = [BoxShadow(color: Color(0x26000000), offset: Offset(0, 4), blurRadius: 14)];
 
   /// shadow-glow: the ring around the next level on the map.
   static List<BoxShadow> glow(Brightness b) => b == Brightness.light
-      ? const [BoxShadow(color: Color(0x59F2B233), spreadRadius: 8)]
-      : const [BoxShadow(color: Color(0x4DF5BF4F), spreadRadius: 8)];
+      ? const [BoxShadow(color: Color(0x59F9A825), spreadRadius: 8)]
+      : const [BoxShadow(color: Color(0x4DF9A825), spreadRadius: 8)];
 }
 
 /// Fixed sizes. Kid screens never use a tap target smaller than [tapKid].
 abstract final class MdSize {
   static const double tapKid = 64, tapParent = 48;
-  static const double micButton = 128, choiceTile = 136, choiceTileTablet = 160, mapNode = 88;
+  static const double micButton = 128, choiceTile = 136, choiceTileTablet = 160, letterTile = 104;
 
   /// A tablet: the shorter side is at least this wide.
   static const double tabletShortestSide = 600;
   static bool isTablet(Size screen) => screen.shortestSide >= tabletShortestSide;
-  static const double pressDepth = 6; // the "3D" bottom edge of chunky buttons
   static const double iconSm = 24, iconMd = 32, iconLg = 48;
   static const double contentMaxWidth = 560; // tablets: centre the lesson column
+}
+
+/// The only gradients: green, for banners, heroes and medallions.
+abstract final class MdGradient {
+  static const green = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [Color(0xFF1B5E20), Color(0xFF003300)],
+  );
+  static const softGreen = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [Color(0xFF2E7D32), Color(0xFF003300)],
+  );
+}
+
+/// The palm grove: the opening walk, the hill of gates and the place a child
+/// draws in. Pale, so words and letters in front always stand out.
+abstract final class MdGrove {
+  static const sky = Color(0xFFF1F6F1);
+  static const farHill = Color(0xFFDCE9DD);
+  static const nearHill = Color(0xFFC5DCC7);
+  static const ground = Color(0xFFB2CFB5);
+  static const path = Color(0xFFF7EBD0);
+  static const trunk = Color(0xFFB08D57), trunkMark = Color(0xFF8F6F40);
+  static const frond = Color(0xFF2E7D32), frondLight = Color(0xFF4CAF50), frondFar = Color(0xFF9CC5A0);
+  static const date = Color(0xFFF9A825);
+  static const wood = Color(0xFF8D6A3B), woodDark = Color(0xFF6B4E28), woodLight = Color(0xFFB08D57);
+  static const wall = Color(0xFFEAD9B5), wallEdge = Color(0xFFD2BC8E);
 }
 
 /// Motion. Every animation must check [MdMotion.reduced] first.
@@ -192,9 +224,9 @@ abstract final class MdMotion {
   static const Duration quick = Duration(milliseconds: 180);
   static const Duration standard = Duration(milliseconds: 280);
   static const Duration celebrate = Duration(milliseconds: 700);
+  static const double pressedOpacity = .75; // touch feedback is opacity, not colour or movement
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
-  static const Curve bounce = Curves.elasticOut;
 
   /// True when the OS asks for less motion. Then show the end state at once.
   static bool reduced(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -206,9 +238,11 @@ abstract final class MdMotion {
 abstract final class MdFonts {
   static const quran = 'UthmanicHafs'; // lesson content only: KFGQPC HAFS Uthmanic Script (Madinah Mushaf)
   static const quranFallback = 'AmiriQuran';
-  static const arabic = 'NotoNaskhArabic'; // UI in Arabic-script languages
+  static const cairo = 'Cairo'; // headings and body, wherever it has the language's letters
+  static const tajawal = 'Tajawal'; // captions and dense text
+  static const arabic = 'NotoNaskhArabic'; // Arabic-script languages Cairo does not cover
   static const nastaliq = 'NotoNastaliqUrdu'; // optional Urdu UI style
-  static const sans = 'NotoSans'; // Latin + Cyrillic UI
+  static const sans = 'NotoSans'; // Cyrillic, and Latin letters Cairo lacks
   static const bengali = 'NotoSansBengali';
 
   /// Fallback order so a mixed string (e.g. an Arabic letter inside French text) always renders.

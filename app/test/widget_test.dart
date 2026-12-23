@@ -1,13 +1,13 @@
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/main.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   for (final m in mdLocales) {
     testWidgets('${m.tag} loads and lays out ${m.direction.name}', (tester) async {

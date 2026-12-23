@@ -74,6 +74,7 @@ class AppSettings {
     this.effectsOn = true,
     this.speakingOn = false,
     this.micConsent = false,
+    this.voiceAsked = false,
     this.dailyLimitMinutes = 0,
     this.voice,
     this.firstRunDone = false,
@@ -89,6 +90,9 @@ class AppSettings {
   final bool speakingOn;
   final bool micConsent;
 
+  /// A parent has answered the voice question on the opening page, yes or no; it is not asked there again.
+  final bool voiceAsked;
+
   /// 0 means no limit; otherwise 10, 15 or 20 minutes a day.
   final int dailyLimitMinutes;
 
@@ -101,6 +105,7 @@ class AppSettings {
     bool? effectsOn,
     bool? speakingOn,
     bool? micConsent,
+    bool? voiceAsked,
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
@@ -111,6 +116,7 @@ class AppSettings {
     effectsOn: effectsOn ?? this.effectsOn,
     speakingOn: speakingOn ?? this.speakingOn,
     micConsent: micConsent ?? this.micConsent,
+    voiceAsked: voiceAsked ?? this.voiceAsked,
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
     voice: voice ?? this.voice,
     firstRunDone: firstRunDone ?? this.firstRunDone,
@@ -121,6 +127,7 @@ class AppSettings {
     'effects': effectsOn,
     'speaking': speakingOn,
     'micConsent': micConsent,
+    'voiceAsked': voiceAsked,
     'dailyLimit': dailyLimitMinutes,
     if (voice != null) 'voice': voice,
     'firstRunDone': firstRunDone,
@@ -131,6 +138,7 @@ class AppSettings {
     effectsOn: j['effects'] as bool? ?? true,
     speakingOn: j['speaking'] as bool? ?? false,
     micConsent: j['micConsent'] as bool? ?? false,
+    voiceAsked: j['voiceAsked'] as bool? ?? false,
     dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
     voice: j['voice'] as String?,
     firstRunDone: j['firstRunDone'] as bool? ?? false,
@@ -194,11 +202,17 @@ class ChildProfile {
   final String id;
   String nickname;
   int avatar;
+
+  /// Arabic speaks to a girl and a boy differently (ارسمي, ارسم). Null when not said.
+  bool? girl;
   final Map<String, int> levels = {};
   final Map<String, ItemRecord> items = {};
 
   /// Days on which the child finished a level, as 'YYYY-MM-DD'.
   final Set<String> days = {};
+
+  /// Family sessions finished, by the id of the row's first level.
+  final Set<String> families = {};
 
   /// Seconds played per day, for the daily time limit. Only recent days are kept.
   final Map<String, int> playSeconds = {};
@@ -210,9 +224,11 @@ class ChildProfile {
     'id': id,
     'nickname': nickname,
     'avatar': avatar,
+    if (girl != null) 'girl': girl,
     'levels': levels,
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
+    if (families.isNotEmpty) 'families': families.toList(),
     'play': playSeconds,
     'resume': {
       for (final MapEntry(:key, :value) in resume.entries) key: {...value.level.toJson(), 'at': value.savedAt.toIso8601String()},
@@ -220,12 +236,14 @@ class ChildProfile {
   };
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) {
-    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']));
+    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']))
+      ..girl = j['girl'] as bool?;
     p.levels.addAll(_levels(j['levels']));
     p.items.addAll({
       for (final MapEntry(:key, :value) in (j['items'] as Map<String, dynamic>? ?? const {}).entries)
         key: ItemRecord.fromJson(value as Map<String, dynamic>),
     });
+    p.families.addAll([for (final f in j['families'] as List? ?? const []) f as String]);
     p.days.addAll([for (final d in j['days'] as List? ?? const []) d as String]);
     p.playSeconds.addAll({
       for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
@@ -371,22 +389,23 @@ class ProgressStore extends ChangeNotifier {
   ChildProfile get active => _active;
   bool get canAddProfile => _profiles.length < maxProfiles;
 
-  ChildProfile addProfile({required String nickname, required int avatar}) {
+  ChildProfile addProfile({required String nickname, required int avatar, bool? girl}) {
     if (!canAddProfile) throw StateError('A family has at most $maxProfiles profiles');
     var n = _profiles.length + 1;
     while (_profiles.any((p) => p.id == 'p$n')) {
       n++;
     }
-    final p = ChildProfile._('p$n', _cleanNickname(nickname), _cleanAvatar(avatar));
+    final p = ChildProfile._('p$n', _cleanNickname(nickname), _cleanAvatar(avatar))..girl = girl;
     _profiles.add(p);
     _changed();
     return p;
   }
 
-  void editProfile(String id, {String? nickname, int? avatar}) {
+  void editProfile(String id, {String? nickname, int? avatar, bool? girl}) {
     final p = _profiles.firstWhere((p) => p.id == id);
     if (nickname != null) p.nickname = _cleanNickname(nickname);
     if (avatar != null) p.avatar = _cleanAvatar(avatar);
+    if (girl != null) p.girl = girl;
     _changed();
   }
 
@@ -444,6 +463,10 @@ class ProgressStore extends ChangeNotifier {
     final r = _active.items[itemKey] ?? const ItemRecord(box: 0, right: 0, missed: 0);
     _active.items[itemKey] = r.copyWith(traced: true);
     _changed();
+  }
+
+  void recordFamily(String rowId) {
+    if (_active.families.add(rowId)) _changed();
   }
 
   /// How long a level stopped part-way is kept.

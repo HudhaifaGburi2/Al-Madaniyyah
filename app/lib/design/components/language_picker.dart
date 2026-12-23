@@ -2,6 +2,8 @@
 // Lessons stay Arabic; this changes the app's words and voice.
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../locales.dart';
 import '../md_theme.dart';
@@ -32,11 +34,11 @@ class LanguagePicker extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: c.surfaceRaised,
-              borderRadius: MdRadius.rMd,
-              border: Border.all(color: c.line, width: 1.5),
+              borderRadius: MdRadius.rLg,
+              boxShadow: MdShadow.card(Theme.of(context).brightness),
             ),
             child: ClipRRect(
-              borderRadius: MdRadius.rMd,
+              borderRadius: MdRadius.rLg,
               child: ListView.separated(
                 itemCount: locales.length,
                 separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: c.line),
@@ -74,7 +76,7 @@ class LanguagePicker extends StatelessWidget {
                               Text(m.englishName, style: md.text.caption),
                               if (on) ...[
                                 const SizedBox(width: MdSpace.s3),
-                                Icon(Icons.check_rounded, size: MdSize.iconSm, color: c.brandStrong),
+                                Icon(MdIcons.check, size: MdSize.iconSm, color: c.brandStrong),
                               ],
                             ],
                           ),

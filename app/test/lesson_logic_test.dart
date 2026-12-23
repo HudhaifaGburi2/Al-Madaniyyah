@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -70,17 +69,6 @@ void main() {
       ((json['pages'] as List)[0]['items'] as List)[0]['box'] = [0.1, 0.2, 0.3, 0.4];
       final box = Section.fromJson(json).items.single.box!;
       expect([box.left, box.top, box.width, box.height], [0.1, 0.2, 0.3, 0.4]);
-    });
-
-    test('the bundled sample is marked as a sample and holds the 28 letters from alif to ya', () {
-      final index = json.decode(File('assets/content/index.json').readAsStringSync()) as Map<String, dynamic>;
-      final files = (index['sections'] as List).cast<String>();
-      expect(files, ['sample-letters.json']);
-      final s = Section.fromJson(json.decode(File('assets/content/${files.single}').readAsStringSync()) as Map<String, dynamic>);
-      expect(s.sample, isTrue);
-      expect(s.source.kind, 'sample');
-      expect(s.items.map((i) => i.text).join(), 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي');
-      expect(s.items.every((i) => i.names.containsKey('en') && i.names.containsKey('ar')), isTrue);
     });
 
     test('letter strokes parse, and ب has one stroke and one dot inside the square', () {

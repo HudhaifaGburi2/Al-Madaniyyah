@@ -67,11 +67,21 @@ flutter:
 
   assets:
     - assets/content/
+    - assets/pages/bab1/
+    # Bab 1, lesson 1: the letters' names, cut from the reciter's recording.
+    - assets/audio/bab1-lesson1/
+    # The sheikh's basmala and lines said about one letter (lib/audio/lines.dart).
+    - assets/audio/lines/ar/
+    - assets/audio/lines/en/
     # Sound effects, made by tools/sounds/make_effects.sh (tracker P1-07).
     - assets/audio/effects/
     # Spoken prompts, one recording per line and language (docs/prompt-recording-script.md).
     - assets/audio/prompts/ar/
     - assets/audio/prompts/en/
+    # The AI tutor's lines and their recordings (services/tutor).
+    - assets/tutor/
+    - assets/audio/tutor/
+    - assets/audio/tutor/names/
 
   # المدنية fonts, bundled so lessons work offline (no runtime font download).
   # Licences: assets/fonts/licenses. Lesson text asks for UthmanicHafs first
@@ -83,6 +93,18 @@ flutter:
     #   fonts: [{asset: assets/fonts/UthmanicHafs_V22.ttf}]
     - family: AmiriQuran
       fonts: [{asset: assets/fonts/AmiriQuran-Regular.ttf}]
+    - family: Cairo
+      fonts:
+        - {asset: assets/fonts/Cairo-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/Cairo-SemiBold.ttf, weight: 600}
+        - {asset: assets/fonts/Cairo-Bold.ttf, weight: 700}
+    - family: Tajawal
+      fonts:
+        - {asset: assets/fonts/Tajawal-Regular.ttf, weight: 400}
+        - {asset: assets/fonts/Tajawal-Medium.ttf, weight: 500}
+        - {asset: assets/fonts/Tajawal-Bold.ttf, weight: 700}
+    - family: Ionicons
+      fonts: [{asset: assets/fonts/Ionicons.ttf}]
     - family: NotoNaskhArabic
       fonts:
         - {asset: assets/fonts/NotoNaskhArabic-Regular.ttf, weight: 400}

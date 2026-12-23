@@ -3,7 +3,6 @@
 // a teacher helping in another language sees the same screen.
 import 'dart:math';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
@@ -13,10 +12,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   Future<List<String>> tilesLeftToRight(WidgetTester tester, Locale locale) async {
     tester.view.physicalSize = const Size(1080, 2400);

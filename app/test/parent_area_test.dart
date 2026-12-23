@@ -4,7 +4,6 @@
 // the microphone only after a grown-up agrees. No donations (D-16).
 import 'dart:io';
 
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
@@ -20,10 +19,11 @@ import 'package:madaniyyah/screens/parent_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/gate.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
   var now = DateTime(2026, 12, 19, 10);
   late ProgressStore store;
   setUp(() {
@@ -261,7 +261,7 @@ void main() {
 
     await tester.tap(find.byKey(ParentScreen.speakingKey));
     await tester.pumpAndSettle();
-    expect(find.text('Allow the microphone?'), findsOneWidget);
+    expect(find.text("May we use your child's voice?"), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(store.settings.micConsent, isFalse);

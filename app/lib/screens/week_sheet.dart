@@ -4,6 +4,8 @@
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -76,9 +78,9 @@ class WeekStrip extends StatelessWidget {
                                 border: d.isToday ? Border.all(color: c.brandStrong, width: 3) : null,
                               ),
                               child: d.practised
-                                  ? Icon(Icons.local_fire_department_rounded, color: c.gold, size: 24)
+                                  ? Icon(MdIcons.flame, color: c.gold, size: 24)
                                   : d.shielded
-                                  ? Icon(Icons.shield_rounded, color: c.sky, size: 22)
+                                  ? Icon(MdIcons.shield, color: c.sky, size: 22)
                                   : null,
                             ),
                           ],

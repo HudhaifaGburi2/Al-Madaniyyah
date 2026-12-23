@@ -122,7 +122,7 @@ class _TracePadState extends State<TracePad> with TickerProviderStateMixin {
           child: SizedBox.square(
             dimension: side,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: md.colors.surfaceSunken, borderRadius: MdRadius.rXl),
+              decoration: BoxDecoration(color: md.colors.surfaceSunken, borderRadius: MdRadius.rLg),
               child: RawGestureDetector(
                 behavior: HitTestBehavior.opaque,
                 gestures: {

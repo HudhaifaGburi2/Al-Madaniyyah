@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
+import 'helpers/content.dart';
 
 const _src = ContentSource(kind: 'sample');
 
@@ -171,6 +172,7 @@ void main() {
       audio = RecordingAudio();
       await tester.pumpWidget(MadaniyyahApp(content: content, progress: store, audio: audio));
       await tester.pumpAndSettle();
+      await openLesson(tester);
       await tester.tap(find.bySemanticsLabel(lookupL10n(const Locale('en')).levelLabel('1')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue').last); // Listen

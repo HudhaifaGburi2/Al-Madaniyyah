@@ -2,6 +2,7 @@
 // sound effects. The silent version stands in until the reciters' recordings are
 // matched to items (tracker P0-13, C-13); no text-to-speech or outside clips.
 import '../content/model.dart';
+import 'lines.dart';
 
 enum SoundEffect { tap, right, tryAgain, stars }
 
@@ -11,6 +12,12 @@ abstract interface class LessonAudio {
 
   /// A spoken instruction or feedback line in the UI language, by ARB key.
   Future<void> playPrompt(String key);
+
+  /// A line about one letter or to one child; see lines.dart.
+  Future<void> playLine(SpokenLine line);
+
+  /// Clips of one spoken sentence, in order; one that is not in the app yet is skipped.
+  Future<void> playClips(List<String> paths);
 
   /// A short effect. A parent setting may mute effects, never the reciter.
   Future<void> playEffect(SoundEffect effect);
@@ -27,6 +34,12 @@ class SilentLessonAudio implements LessonAudio {
 
   @override
   Future<void> playPrompt(String key) async {}
+
+  @override
+  Future<void> playLine(SpokenLine line) async {}
+
+  @override
+  Future<void> playClips(List<String> paths) async {}
 
   @override
   Future<void> playEffect(SoundEffect effect) async {}

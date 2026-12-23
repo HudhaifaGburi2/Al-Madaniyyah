@@ -3,11 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/strokes.dart';
 import 'package:madaniyyah/design/components/lesson_progress.dart';
 import 'package:madaniyyah/design/components/letter_card.dart';
-import 'package:madaniyyah/design/components/map_node.dart';
+import 'package:madaniyyah/design/components/letter_tile.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/trace_pad.dart';
 import 'package:madaniyyah/design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:madaniyyah/design/icons.dart';
 
 import 'helpers/app.dart';
 import 'helpers/fonts.dart';
@@ -82,36 +83,39 @@ void main() {
     });
   });
 
-  group('MapNode', () {
-    testWidgets('a done node shows its number in the locale digits and its stars', (tester) async {
+  group('LetterTile', () {
+    testWidgets('a done letter shows its stars', (tester) async {
       await pumpMd(
         tester,
-        MapNode(index: 4, state: MapNodeState.done, stars: 2, semanticsLabel: 'Level 4', onTap: () {}),
-        locale: const Locale('fa'),
+        SizedBox(width: 90, child: LetterTile(glyphs: const ['ب'], state: LevelState.done, stars: 2, semanticsLabel: 'Ba', onTap: () {})),
       );
-      expect(find.text('۴'), findsOneWidget);
-      expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
-      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.text('ب'), findsOneWidget);
+      expect(find.byIcon(MdIcons.star), findsNWidgets(2));
+      expect(find.byIcon(MdIcons.starOutline), findsOneWidget);
     });
 
-    testWidgets('the current node shows play, locked shows a lock, and both take taps', (tester) async {
+    testWidgets('the next letter shows play, a waiting one shows a lock, and both take taps', (tester) async {
       final taps = <String>[];
       await pumpMd(
         tester,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MapNode(index: 1, state: MapNodeState.current, semanticsLabel: 'Level 1', onTap: () => taps.add('current')),
-            MapNode(index: 2, state: MapNodeState.locked, semanticsLabel: 'Level 2', onTap: () => taps.add('locked')),
-          ],
+        SizedBox(
+          width: 90,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LetterTile(glyphs: const ['ا'], state: LevelState.current, semanticsLabel: 'Alif', onTap: () => taps.add('current')),
+              const SizedBox(height: 20),
+              LetterTile(glyphs: const ['ب'], state: LevelState.locked, semanticsLabel: 'Ba', onTap: () => taps.add('locked')),
+            ],
+          ),
         ),
       );
-      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Level 1'));
-      await tester.tap(find.bySemanticsLabel('Level 2'));
+      expect(find.byIcon(MdIcons.play), findsOneWidget);
+      expect(find.byIcon(MdIcons.lock), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Alif'));
+      await tester.tap(find.bySemanticsLabel('Ba'));
       expect(taps, ['current', 'locked']);
-      expect(tester.getSize(find.bySemanticsLabel('Level 1')).width, greaterThanOrEqualTo(MdSize.mapNode));
+      expect(tester.getSize(find.byType(LetterTile).first).shortestSide, greaterThanOrEqualTo(MdSize.tapKid));
     });
   });
 

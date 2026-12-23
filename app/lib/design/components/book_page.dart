@@ -65,7 +65,7 @@ class _BookPageViewState extends State<BookPageView> {
     final md = MdTheme.of(context);
     final c = md.colors;
     final locale = Localizations.localeOf(context);
-    final card = BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rMd, boxShadow: MdShadow.card(Theme.of(context).brightness));
+    final card = BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rLg, boxShadow: MdShadow.card(Theme.of(context).brightness));
     final image = widget.image;
 
     if (image == null) {
@@ -103,7 +103,7 @@ class _BookPageViewState extends State<BookPageView> {
       child: DecoratedBox(
         decoration: card,
         child: ClipRRect(
-          borderRadius: MdRadius.rMd,
+          borderRadius: MdRadius.rLg,
           child: InteractiveViewer(
             transformationController: _zoom,
             maxScale: 4,
@@ -158,7 +158,7 @@ class _Spot extends StatelessWidget {
           duration: MdMotion.of(context, MdMotion.quick),
           decoration: BoxDecoration(
             color: reading ? c.goldSoft.withValues(alpha: child == null ? .55 : 1) : c.goldSoft.withValues(alpha: 0),
-            borderRadius: MdRadius.rSm,
+            borderRadius: MdRadius.rMd,
           ),
           child: child,
         ),

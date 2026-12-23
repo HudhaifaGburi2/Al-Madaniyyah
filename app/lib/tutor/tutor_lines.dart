@@ -1,0 +1,46 @@
+// Every sentence the tutor can say, written in advance from the Qaida and kept in
+// services/tutor/tutor/lines.py; assets/tutor/lines.json is made from it. The app
+// has no other source of tutor speech, so nothing outside the Qaida can be said.
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+/// One line to say: the words to show, and the clips to play in this order.
+/// A clip that is not in the app yet is silence, with the words still on screen.
+class TutorSpeech {
+  const TutorSpeech(this.text, this.clips);
+  final String text;
+  final List<String> clips;
+}
+
+class TutorLines {
+  TutorLines.fromJson(String source) : _lines = (jsonDecode(source) as Map<String, dynamic>);
+
+  static const asset = 'assets/tutor/lines.json';
+  static const clipFolder = 'assets/audio/tutor/';
+
+  static Future<TutorLines> load([AssetBundle? bundle]) async => TutorLines.fromJson(await (bundle ?? rootBundle).loadString(asset));
+
+  final Map<String, dynamic> _lines;
+
+  /// Throws an [ArgumentError] for a line or letter that does not exist.
+  TutorSpeech say(String id, {String? letter, String? name, bool girl = false}) {
+    final key = [id, girl ? 'f' : 'm', ?letter].join('.');
+    final line = _lines[key] as Map<String, dynamic>?;
+    if (line == null) throw ArgumentError('No tutor line $key');
+    final called = (name ?? '').trim();
+    final clips = [
+      for (final c in line['clips'] as List)
+        if (!(c as String).contains('{name}'))
+          '$clipFolder$c'
+        else if (called.isNotEmpty)
+          clipFolder + c.replaceFirst('{name}', _fileName(called)),
+    ];
+    final text = called.isEmpty ? line['text'] as String : (line['named'] as String).replaceFirst('{name}', called);
+    return TutorSpeech(text, clips);
+  }
+
+  /// The recorder names a file without vowel marks (services/tutor/tutor/record.py).
+  static String _fileName(String name) =>
+      name.replaceAll(RegExp('[\u0610-\u061a\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ');
+}

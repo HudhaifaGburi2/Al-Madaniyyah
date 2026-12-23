@@ -3,6 +3,8 @@
 // spoken title waits for recordings (C-26); the words are on screen.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../audio/lesson_audio.dart';
 import '../design/components/badge_sticker.dart';
 import '../design/components/md_components.dart';
@@ -23,7 +25,7 @@ class StickerMomentScreen extends StatefulWidget {
 
 class _StickerMomentScreenState extends State<StickerMomentScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _grow = AnimationController(vsync: this);
-  late final Animation<double> _scale = CurvedAnimation(parent: _grow, curve: MdMotion.bounce);
+  late final Animation<double> _scale = CurvedAnimation(parent: _grow, curve: MdMotion.enter);
   bool _started = false;
 
   @override
@@ -71,7 +73,7 @@ class _StickerMomentScreenState extends State<StickerMomentScreen> with SingleTi
                     ),
                   ),
                   const SizedBox(height: MdSpace.s7),
-                  ChunkyButton(label: t.actionPutInBook, icon: Icons.check_rounded, onPressed: () => Navigator.of(context).pop()),
+                  ChunkyButton(label: t.actionPutInBook, icon: MdIcons.check, onPressed: () => Navigator.of(context).pop()),
                 ],
               ),
             ),

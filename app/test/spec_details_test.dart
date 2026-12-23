@@ -1,10 +1,9 @@
 // Details from the design system's component specs (tracker P0-20 item 4).
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/content/strokes.dart';
 import 'package:madaniyyah/design/components/trace_pad.dart';
-import 'package:madaniyyah/design/components/map_node.dart';
+import 'package:madaniyyah/design/components/letter_tile.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
@@ -18,10 +17,11 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
 import 'helpers/gate.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   group('ChoiceTile', () {
     for (final (name, size, side) in const [('phone', Size(1080, 2400), 136.0), ('tablet', Size(2048, 2732), 160.0)]) {
@@ -35,7 +35,7 @@ void main() {
     }
   });
 
-  group('MapNode', () {
+  group('The lesson', () {
     Future<void> openMap(WidgetTester tester, {bool reduced = false}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.75;
@@ -52,19 +52,21 @@ void main() {
           initialLocale: const Locale('en'),
         ),
       );
+      await tester.pumpAndSettle();
+      await openLesson(tester, settle: false);
     }
 
     double currentScale(WidgetTester tester) {
-      final node = find.byWidgetPredicate((w) => w is MapNode && w.state == MapNodeState.current);
+      final node = find.byWidgetPredicate((w) => w is LetterTile && w.state == LevelState.current);
       final scale = find.ancestor(of: node, matching: find.byType(ScaleTransition)).first;
       return tester.widget<ScaleTransition>(scale).scale.value;
     }
 
-    testWidgets('the glowing node pulses once when the map opens, then rests', (tester) async {
+    testWidgets('the glowing letter pulses once when the lesson opens, then rests', (tester) async {
       await openMap(tester);
       await tester.pump();
       final scales = <double>[];
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 24; i++) {
         await tester.pump(const Duration(milliseconds: 60));
         scales.add(currentScale(tester));
       }
@@ -75,7 +77,7 @@ void main() {
 
     testWidgets('with reduced motion it does not pulse', (tester) async {
       await openMap(tester, reduced: true);
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 24; i++) {
         await tester.pump(const Duration(milliseconds: 60));
         expect(currentScale(tester), 1);
       }
@@ -169,9 +171,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await openLesson(tester);
       await tester.tap(find.bySemanticsLabel(lookupL10n(en).levelLabel('1')));
       await tester.pumpAndSettle();
-      expect(taps, 0, reason: 'a map node is not a ChunkyButton');
+      expect(taps, 0, reason: 'a letter is not a ChunkyButton');
       await tester.tap(find.widgetWithText(ChunkyButton, 'Continue'));
       await tester.pumpAndSettle();
       expect(taps, 1);

@@ -1,6 +1,8 @@
 // Round icon buttons used across kid screens.
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../md_theme.dart';
 import '../tokens.dart';
 
@@ -68,7 +70,7 @@ class MdCloseButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: c.lineStrong, width: 2),
               ),
-              child: Icon(Icons.close_rounded, size: MdSize.iconSm, color: c.ink),
+              child: Icon(MdIcons.close, size: MdSize.iconSm, color: c.ink),
             ),
           ),
         ),

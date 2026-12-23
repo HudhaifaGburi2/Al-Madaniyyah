@@ -68,7 +68,8 @@ RewardFacts rewardFactsFor(ProgressStore store, ContentLibrary content, {require
   return RewardFacts(
     levelsDone: allLevels.where((l) => store.isDone(l.id)).length,
     worldsDone: worlds.where((w) => w.every((l) => store.isDone(l.id))).length,
-    totalWorlds: worlds.length,
+    // Lessons and babs still to come count too, so the first lesson is not "the whole book".
+    totalWorlds: max(worlds.length, content.babs.fold(0, (n, b) => n + max(1, b.lessons.length))),
     allLettersDone: letterLevels.isNotEmpty && letterLevels.every((l) => store.isDone(l.id)),
     wordLevelDone: allLevels.any((l) => store.isDone(l.id) && l.items.any((i) => i.kind == ItemKind.word)),
     threeStarLevels: p.levels.values.where((s) => s == 3).length,

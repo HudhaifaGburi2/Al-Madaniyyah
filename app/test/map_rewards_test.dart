@@ -1,5 +1,4 @@
 // The map's palm, streak and time limit (tracker P1-05, P1-06, P1-11).
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/badge_sticker.dart';
@@ -15,10 +14,11 @@ import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/sticker_book_screen.dart';
 import 'package:madaniyyah/screens/week_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
   var now = DateTime(2026, 12, 19, 10); // a Saturday
   late ProgressStore store;
   setUp(() {
@@ -91,6 +91,7 @@ void main() {
     store.updateSettings((s) => s.copyWith(dailyLimitMinutes: 10));
     store.addPlayTime(const Duration(minutes: 10));
     await launch(tester);
+    await openLesson(tester);
     await tester.tap(find.bySemanticsLabel('Level 1'));
     await tester.pumpAndSettle();
     expect(find.byType(LevelScreen), findsNothing);
@@ -106,6 +107,7 @@ void main() {
     store.addPlayTime(const Duration(minutes: 10));
     now = DateTime(2026, 12, 20, 9);
     await launch(tester);
+    await openLesson(tester);
     await tester.tap(find.bySemanticsLabel('Level 1'));
     await tester.pumpAndSettle();
     expect(find.byType(LevelScreen), findsOneWidget);

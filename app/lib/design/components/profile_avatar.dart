@@ -2,6 +2,8 @@
 // from nature and the book, never faces, people or mascots (tracker G-16).
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../../progress/progress_store.dart' show avatarCount;
 import '../md_theme.dart';
 import '../tokens.dart';
@@ -16,14 +18,14 @@ class ProfileAvatar extends StatelessWidget {
   static Key choiceKey(int i) => Key('avatar-choice-$i');
 
   static const icons = [
-    Icons.star_rounded,
-    Icons.nightlight_round,
-    Icons.eco_rounded,
-    Icons.water_drop_rounded,
-    Icons.wb_sunny_rounded,
-    Icons.menu_book_rounded,
-    Icons.local_florist_rounded,
-    Icons.landscape_rounded,
+    MdIcons.star,
+    MdIcons.moon,
+    MdIcons.leaf,
+    MdIcons.water,
+    MdIcons.sunny,
+    MdIcons.book,
+    MdIcons.flower,
+    MdIcons.image,
   ];
 
   @override

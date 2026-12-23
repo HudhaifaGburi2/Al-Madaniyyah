@@ -46,7 +46,7 @@ const toConfirm = {
   'ق': 'head loop clockwise',
   'ك': 'body, then the small mark',
   'م': 'head loop anticlockwise',
-  'ه': 'from the top, down the left side',
+  'ه\u200D': 'the two-eyed form of page 15, in one stroke',
   'و': 'head loop clockwise',
 };
 
@@ -56,7 +56,7 @@ void main() {
   testWidgets('contact sheet of the Trace it strokes', skip: out == null, (tester) async {
     await loadMdFonts();
     final strokes = LetterStrokes.parseFile(File('assets/content/strokes.json').readAsStringSync());
-    final sample = json.decode(File('assets/content/sample-letters.json').readAsStringSync()) as Map<String, dynamic>;
+    final sample = json.decode(File('assets/content/bab1-letters.json').readAsStringSync()) as Map<String, dynamic>;
     final items = [
       for (final page in sample['pages'] as List)
         for (final item in (page as Map<String, dynamic>)['items'] as List)

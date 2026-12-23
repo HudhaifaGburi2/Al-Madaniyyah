@@ -1,0 +1,538 @@
+{
+ "format": 1,
+ "id": "bab1-letters",
+ "order": 1,
+ "title": {
+  "ar": "الحروف الهجائية"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/15.jpg",
+  "note": "Typed from the printed page 15 (Bab 1, lesson 1) and checked against it. The teacher has not signed it off yet."
+ },
+ "itemsPerLevel": 1,
+ "method": {
+  "listen": 3,
+  "draw": 10,
+  "reviewDraw": 2,
+  "family": true
+ },
+ "pages": [
+  {
+   "id": "p15",
+   "number": 15,
+   "image": "assets/pages/bab1/p15.webp",
+   "size": [
+    2008,
+    2835
+   ],
+   "items": [
+    {
+     "id": "alif",
+     "text": "ا",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/alif.m4a"
+     },
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [
+      0.6938,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "ba",
+     "text": "ب",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ba.m4a"
+     },
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [
+      0.5002,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "ta",
+     "text": "ت",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ta.m4a"
+     },
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [
+      0.3066,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "tha",
+     "text": "ث",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/tha.m4a"
+     },
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [
+      0.1129,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "jim",
+     "text": "ج",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/jim.m4a"
+     },
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [
+      0.6293,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "hha",
+     "text": "ح",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/hha.m4a"
+     },
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [
+      0.3711,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "kha",
+     "text": "خ",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/kha.m4a"
+     },
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [
+      0.1129,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "dal",
+     "text": "د",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/dal.m4a"
+     },
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [
+      0.6938,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "dhal",
+     "text": "ذ",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/dhal.m4a"
+     },
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [
+      0.5002,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "ra",
+     "text": "ر",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ra.m4a"
+     },
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [
+      0.3066,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "zay",
+     "text": "ز",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/zay.m4a"
+     },
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [
+      0.1129,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "sin",
+     "text": "س",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/sin.m4a"
+     },
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [
+      0.6938,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "shin",
+     "text": "ش",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/shin.m4a"
+     },
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [
+      0.5002,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "sad",
+     "text": "ص",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/sad.m4a"
+     },
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [
+      0.3066,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "dad",
+     "text": "ض",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/dad.m4a"
+     },
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [
+      0.1129,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "tta",
+     "text": "ط",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/tta.m4a"
+     },
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [
+      0.6938,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "zza",
+     "text": "ظ",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/zza.m4a"
+     },
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [
+      0.5002,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "ayn",
+     "text": "ع",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ayn.m4a"
+     },
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [
+      0.3066,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "ghayn",
+     "text": "غ",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ghayn.m4a"
+     },
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [
+      0.1129,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "fa",
+     "text": "ف",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/fa.m4a"
+     },
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [
+      0.6938,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "qaf",
+     "text": "ق",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/qaf.m4a"
+     },
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [
+      0.5002,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "kaf",
+     "text": "ك",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/kaf.m4a"
+     },
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [
+      0.3066,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "lam",
+     "text": "ل",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/lam.m4a"
+     },
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [
+      0.1129,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "mim",
+     "text": "م",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/mim.m4a"
+     },
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [
+      0.6938,
+      0.7536,
+      0.1936,
+      0.0979
+     ]
+    },
+    {
+     "id": "nun",
+     "text": "ن",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/nun.m4a"
+     },
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [
+      0.5002,
+      0.7536,
+      0.1936,
+      0.0979
+     ]
+    },
+    {
+     "id": "ha",
+     "text": "ه\u200d",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ha.m4a"
+     },
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [
+      0.3711,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    },
+    {
+     "id": "waw",
+     "text": "و",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/waw.m4a"
+     },
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [
+      0.242,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    },
+    {
+     "id": "ya",
+     "text": "ي",
+     "kind": "letter",
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson1/ya.m4a"
+     },
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [
+      0.1129,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    }
+   ]
+  }
+ ]
+}

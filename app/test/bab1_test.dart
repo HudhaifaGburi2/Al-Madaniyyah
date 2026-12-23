@@ -1,0 +1,469 @@
+// The journey Hg asked for (2026-12-23): the opening walk with the basmala, the
+// child's name and the gate; the hill of 13 babs; and lesson 1 of Bab 1, one letter
+// at a time, each drawn ten times with praise by name.
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/audio/device_audio.dart';
+import 'package:madaniyyah/audio/lines.dart';
+import 'package:madaniyyah/content/library.dart';
+import 'package:madaniyyah/content/model.dart';
+import 'package:madaniyyah/design/components/letter_tile.dart';
+import 'package:madaniyyah/design/components/md_components.dart';
+import 'package:madaniyyah/design/components/trace_pad.dart';
+import 'package:madaniyyah/design/grove/breeze.dart';
+import 'package:madaniyyah/design/grove/palm.dart';
+import 'package:madaniyyah/l10n/app_localizations.dart';
+import 'package:madaniyyah/main.dart';
+import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/screens/family_screen.dart';
+import 'package:madaniyyah/screens/level_screen.dart';
+import 'package:madaniyyah/screens/map_screen.dart';
+import 'package:madaniyyah/screens/opening_screen.dart';
+import 'package:madaniyyah/screens/parent_screen.dart';
+import 'package:madaniyyah/tutor/tutor_lines.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app.dart';
+import 'helpers/audio.dart';
+import 'helpers/content.dart';
+import 'helpers/fonts.dart';
+import 'helpers/gate.dart';
+
+void main() {
+  late ContentLibrary content;
+  late TutorLines tutor;
+  final t = lookupL10n(ar);
+  setUpAll(() async {
+    await loadMdFonts();
+    content = await ContentLibrary.load(rootBundle);
+    tutor = await TutorLines.load(rootBundle);
+  });
+
+  late ProgressStore store;
+  late RecordingAudio audio;
+  var now = DateTime(2026, 12, 23, 9);
+
+  Future<void> launch(WidgetTester tester, {String name = '', bool opening = false, bool settle = true}) async {
+    OpeningScreen.enabled = opening;
+    addTearDown(() => OpeningScreen.enabled = false);
+    now = DateTime(2026, 12, 23, 9);
+    store = ProgressStore.memory(
+      clock: () => now,
+      settings: const AppSettings(firstRunDone: true, localeTag: 'ar'),
+    );
+    if (name.isNotEmpty) store.editProfile('p1', nickname: name);
+    audio = RecordingAudio();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MadaniyyahApp(content: content, progress: store, audio: audio, tutorLines: tutor));
+    if (settle) await tester.pumpAndSettle();
+  }
+
+  Future<void> draw(WidgetTester tester) async {
+    final pad = tester.getRect(find.byType(TracePad));
+    final letter = tester.widget<TracePad>(find.byType(TracePad)).letter;
+    Offset at(Offset u) => pad.topLeft + Offset(u.dx * pad.width, u.dy * pad.height);
+    for (final s in letter.strokes) {
+      final g = await tester.startGesture(at(s.first));
+      for (var i = 1; i < s.length; i++) {
+        for (var k = 1; k <= 8; k++) {
+          await g.moveTo(at(Offset.lerp(s[i - 1], s[i], k / 8)!));
+        }
+      }
+      await g.up();
+      await tester.pump();
+    }
+    for (final d in letter.dots) {
+      await tester.tapAt(at(d));
+      await tester.pump();
+    }
+  }
+
+  group('content', () {
+    test('the book\'s 13 babs, with only the first open, and its 5 lessons with only the first ready', () {
+      expect(content.babs.map((b) => b.number), [for (var i = 1; i <= 13; i++) i]);
+      expect(content.babs.where((b) => b.ready).map((b) => b.number), [1]);
+      expect(content.babs.first.lessons.map((l) => l.sectionId != null), [true, false, false, false, false]);
+    });
+
+    test('lesson 1 is page 15: 28 letters in the book\'s order, each a stage of its own, drawn 10 times', () {
+      final s = content.sections.single;
+      expect(s.sample, isFalse);
+      expect(s.items.map((i) => i.text.replaceAll('\u200d', '')).join(), 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي');
+      expect(content.levelsFor(s.id), hasLength(28));
+      expect(s.method.draw, 10);
+      expect(s.method.listen, 3);
+      expect(s.items.every((i) => i.box != null && i.names.containsKey('ar') && content.strokes.containsKey(i.text)), isTrue);
+    });
+
+    test('a bab that names a lesson file that is not there fails at load', () {
+      expect(
+        () => ContentLibrary(
+          sections: content.sections,
+          strokes: const {},
+          babs: const [
+            Bab(
+              number: 1,
+              nameAr: 'أ',
+              titleAr: 'ب',
+              lessons: [BabLesson(number: 1, titleAr: 'ج', sectionId: 'nope')],
+            ),
+          ],
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('a teaching number that makes no sense fails at load', () {
+      expect(() => TeachingMethod.fromJson({'draw': 0}, 'x'), throwsFormatException);
+      expect(() => TeachingMethod.fromJson({'draw': '10'}, 'x'), throwsFormatException);
+    });
+  });
+
+  group('the opening', () {
+    testWidgets('the basmala, the walk, the name, a parent\'s turn, then the gate opens on the hill', (tester) async {
+      await launch(tester, opening: true, settle: false);
+      expect(audio.log, ['line:basmala']);
+      expect(find.text(basmalaText), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(t.openingAskName), findsNothing, reason: 'still walking');
+      await tester.pumpAndSettle();
+      expect(find.text(t.openingAskName), findsOneWidget);
+
+      await tester.enterText(find.byKey(OpeningScreen.nameKey), 'مريم');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.childGirl));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.actionContinue));
+      await tester.pumpAndSettle();
+      expect(store.active.nickname, 'مريم');
+      expect(store.active.girl, isTrue);
+
+      // The parent has not answered: the voice stays off, and the child goes in all the same.
+      expect(find.text(t.voiceAskTitle), findsOneWidget);
+      await tester.tap(find.byKey(OpeningScreen.openKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(MapScreen), findsOneWidget);
+      expect(canUseMicrophone(store.settings), isFalse);
+    });
+
+    testWidgets('only a grown-up past the gate can agree to the voice, and then it is not asked again', (tester) async {
+      await launch(tester, name: 'يوسف', opening: true);
+      await tester.tap(find.byKey(OpeningScreen.voiceKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(GateScreen), findsOneWidget);
+      expect(find.text(t.micConsentTitle), findsNothing);
+      await passGate(tester);
+      expect(find.text(t.micConsentBody), findsOneWidget);
+      await tester.tap(find.text(t.actionAgree));
+      await tester.pumpAndSettle();
+      expect(store.settings.micConsent, isTrue);
+      expect(find.text(t.voiceAskTitle), findsNothing);
+      expect(find.text(t.openingWelcome('يوسف')), findsOneWidget);
+    });
+
+    testWidgets('a parent who says no is not asked again, and nothing is turned on', (tester) async {
+      await launch(tester, name: 'يوسف', opening: true);
+      await tester.tap(find.byKey(OpeningScreen.voiceKey));
+      await tester.pumpAndSettle();
+      await passGate(tester);
+      await tester.tap(find.text(t.actionNotNow));
+      await tester.pumpAndSettle();
+      expect(store.settings.voiceAsked, isTrue);
+      expect(store.settings.micConsent, isFalse);
+      expect(find.text(t.voiceAskTitle), findsNothing);
+    });
+
+    testWidgets('a tap skips the walk', (tester) async {
+      await launch(tester, name: 'يوسف', opening: true, settle: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tapAt(const Offset(200, 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(OpeningScreen.openKey), findsOneWidget);
+    });
+
+    testWidgets('coming back after half an hour is a new session with the basmala; a short break is not', (tester) async {
+      await launch(tester, name: 'يوسف', opening: true);
+      await tester.tap(find.byKey(OpeningScreen.openKey));
+      await tester.pumpAndSettle();
+      Future<void> away(Duration d) async {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        now = now.add(d);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+      }
+
+      await away(const Duration(minutes: 5));
+      expect(find.byType(MapScreen), findsOneWidget);
+      await tester.tap(find.byKey(MapScreen.continueKey)); // a level left open
+      await tester.pumpAndSettle();
+      await away(const Duration(minutes: 31));
+      expect(find.byType(OpeningScreen), findsOneWidget);
+      expect(find.byType(LevelScreen), findsNothing);
+      expect(audio.log.where((e) => e == 'line:basmala'), hasLength(2));
+    });
+  });
+
+  testWidgets('a gate that is not ready says it opens soon', (tester) async {
+    await launch(tester);
+    await tester.tap(find.byKey(MapScreen.gateKey(2)));
+    await tester.pump();
+    expect(find.text(t.gateSoonNote), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('alif: listen, find, then ten drawings, each asked and praised by name, before ba', (tester) async {
+    await launch(tester, name: 'يوسف');
+    expect(find.text(t.nextLetter('ألف')), findsOneWidget);
+    await tester.tap(find.byKey(MapScreen.continueKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.actionContinue));
+    await tester.pumpAndSettle();
+    expect(find.text('أين الألف؟'), findsOneWidget);
+    expect(audio.log, containsAllInOrder(['line:findLetter:alif', 'item:ا']));
+    await tester.tap(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == 'ا'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.actionContinue));
+    await tester.pumpAndSettle();
+
+    for (var n = 1; n <= 10; n++) {
+      expect(find.text('ارسم حرف الألف يا يوسف'), findsOneWidget);
+      expect(find.bySemanticsLabel(t.stickerCount('${n - 1}', '10')), findsOneWidget, reason: 'drawing $n');
+      expect(audio.log.last, 'line:drawLetter:alif:يوسف');
+      await draw(tester);
+      expect(audio.log.last, 'line:praiseDraw:يوسف');
+      if (n < 10) expect(find.byType(FeedbackBanner), findsNothing, reason: 'the next pad comes by itself');
+      await tester.pumpAndSettle();
+    }
+    expect(find.descendant(of: find.byType(FeedbackBanner), matching: find.text('بارك الله فيك يا يوسف، أحسنت')), findsOneWidget);
+    await tester.tap(find.text(t.actionContinue));
+    await tester.pumpAndSettle();
+
+    for (var guard = 0; guard < 6 && find.byType(ChoiceTile).evaluate().isNotEmpty; guard++) {
+      await tester.tap(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == audio.items.last));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.actionContinue));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(t.levelDone), findsOneWidget);
+    await tester.tap(find.text(t.nextLetter('باء')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.actionPutInBook)); // the first sticker
+    await tester.pumpAndSettle();
+    expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).level.items.single.id, 'ba');
+  });
+
+  testWidgets('leaving after some drawings comes back to the same one', (tester) async {
+    await launch(tester);
+    final level = content.levelsFor('bab1-letters').first;
+    store.saveResume(level.id, const LevelResume(seed: 1, index: 5, firstTryRight: 1, missed: [], due: [], known: []));
+    await tester.tap(find.byKey(MapScreen.continueKey));
+    await tester.pumpAndSettle();
+    expect(find.text('ارسم حرف الألف'), findsOneWidget);
+    expect(find.bySemanticsLabel(t.stickerCount('3', '10')), findsOneWidget);
+    await draw(tester);
+    await tester.pumpAndSettle();
+    expect(store.resumeFor(level.id)!.index, 6);
+  });
+
+  testWidgets('a child who cannot follow the strokes can leave all the drawings of that letter', (tester) async {
+    await launch(tester);
+    store.saveResume(
+      content.levelsFor('bab1-letters').first.id,
+      const LevelResume(seed: 1, index: 2, firstTryRight: 1, missed: [], due: [], known: []),
+    );
+    await tester.tap(find.byKey(MapScreen.continueKey));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.timedDrag(find.byType(TracePad), const Offset(60, 0), const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text(t.actionContinue));
+    await tester.tap(find.text(t.actionContinue));
+    await tester.pumpAndSettle();
+    expect(find.byType(TracePad), findsNothing);
+    expect(find.byType(ChoiceTile), findsWidgets);
+  });
+
+  group('the family session', () {
+    Future<void> openRow(WidgetTester tester, {String name = ''}) async {
+      await launch(tester, name: name);
+      for (final l in content.levelsFor('bab1-letters').take(4)) {
+        store.recordLevel(l.id, 3);
+      }
+      await tester.pumpAndSettle();
+      await openLesson(tester);
+      expect(find.text(t.familySession), findsOneWidget, reason: 'only the finished row');
+      await tester.ensureVisible(find.text(t.familySession));
+      await tester.tap(find.text(t.familySession));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('reads the row with the family, then goes over it again', (tester) async {
+      await openRow(tester);
+      expect(find.byType(FamilyScreen), findsOneWidget);
+      await answer(tester, t.familyYes); // a grown-up is here
+      for (var i = 0; i < 4; i++) {
+        await answer(tester, t.familyYes);
+      }
+      await answer(tester, t.familyYes); // drawn
+      expect(find.text(t.familyYes), findsNothing);
+      await answer(tester, t.actionContinue);
+      expect(store.active.families, {'bab1-letters/p15/alif'});
+      final review = tester.widget<LevelScreen>(find.byType(LevelScreen));
+      expect(review.practice, isTrue);
+      expect(review.level.items.map((i) => i.id), ['alif', 'ba', 'ta', 'tha']);
+    });
+
+    testWidgets('a letter to read again is said by the reciter first', (tester) async {
+      await openRow(tester);
+      await answer(tester, t.familyYes);
+      audio.log.clear();
+      await answer(tester, t.familyNo);
+      expect(audio.log.last, 'item:ا');
+    });
+
+    testWidgets('no grown-up: it waits for another day, and nothing is held up', (tester) async {
+      await openRow(tester);
+      await answer(tester, t.familyNo);
+      await answer(tester, t.familyNo);
+      await answer(tester, t.actionContinue);
+      expect(store.active.families, isEmpty);
+      expect(find.byType(LevelScreen), findsNothing);
+      expect(tester.widgetList<LetterTile>(find.byType(LetterTile)).toList()[4].state, LevelState.current);
+    });
+
+    testWidgets('the last letter of a row leads to it', (tester) async {
+      await launch(tester);
+      final levels = content.levelsFor('bab1-letters');
+      for (final l in levels.take(3)) {
+        store.recordLevel(l.id, 3);
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MapScreen.continueKey));
+      await tester.pumpAndSettle();
+      final level = tester.widget<LevelScreen>(find.byType(LevelScreen));
+      expect(level.level.items.single.id, 'tha');
+      expect(level.nextLabel, t.nextLetter(t.familySession));
+    });
+  });
+
+  testWidgets('the lesson is laid out as page 15, from the right', (tester) async {
+    await launch(tester);
+    await openLesson(tester);
+    final tiles = tester.widgetList<LetterTile>(find.byType(LetterTile)).toList();
+    expect(tiles, hasLength(28));
+    Rect at(int i) => tester.getRect(find.byWidget(tiles[i]));
+    expect([for (var i = 1; i < 4; i++) at(i).top], everyElement(at(0).top));
+    expect(at(0).left, greaterThan(at(1).left));
+    expect(at(4).top, greaterThan(at(3).top), reason: 'ج starts the second row');
+    expect([for (var i = 24; i < 28; i++) at(i).top], everyElement(at(23).top), reason: 'five letters in the last row');
+  });
+
+  test('small letters are drawn big, in the middle, with every point on the pad', () {
+    for (final MapEntry(key: letter, value: s) in content.strokes.entries) {
+      final f = s.fitted();
+      final all = [...f.strokes.expand((x) => x), ...f.dots];
+      expect(all.every((p) => p.dx >= .1 && p.dx <= .9 && p.dy >= .1 && p.dy <= .9), isTrue, reason: letter);
+    }
+  });
+
+  group('the breeze', () {
+    Future<bool> moves(WidgetTester tester, {required bool reduced}) async {
+      Breeze.enabled = true;
+      addTearDown(() => Breeze.enabled = false);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Breeze(child: SwayingPalm(height: 200)),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final moving = tester.binding.hasScheduledFrame;
+      await tester.pumpWidget(const SizedBox());
+      return moving;
+    }
+
+    testWidgets('sways the palms', (tester) async => expect(await moves(tester, reduced: false), isTrue));
+    testWidgets('stops when the phone asks for less motion', (tester) async => expect(await moves(tester, reduced: true), isFalse));
+  });
+
+  group('lines', () {
+    const alif = Item(id: 'alif', text: 'ا', kind: ItemKind.letter);
+    Future<List<String>> play(SpokenLine line, Set<String> files, {TutorLines? tutor, String language = 'en'}) async {
+      final backend = _Files(files);
+      await DeviceLessonAudio(
+        backend: backend,
+        settings: ValueNotifier(const AppSettings()),
+        languageCode: () => language,
+        tutorLines: tutor,
+      ).playLine(line);
+      return backend.played;
+    }
+
+    test('the basmala is the sheikh\'s Arabic recording in every language, and silent until it is there', () async {
+      expect(await play(const SpokenLine(LineKey.basmala), {}), isEmpty);
+      expect(await play(const SpokenLine(LineKey.basmala), {'assets/audio/lines/ar/basmala.mp3'}), ['assets/audio/lines/ar/basmala.mp3']);
+    });
+
+    test('the letter\'s own recording comes first, then the general one, then the old prompt', () async {
+      const line = SpokenLine(LineKey.drawLetter, item: alif, childName: 'Yusuf');
+      const own = 'assets/audio/lines/en/drawLetter_alif.m4a',
+          all = 'assets/audio/lines/en/drawLetter.m4a',
+          old = 'assets/audio/prompts/en/stepTraceIt.m4a';
+      expect(await play(line, {own, all, old}), [own]);
+      expect(await play(line, {all, old}), [all]);
+      expect(await play(line, {old}), [old]);
+    });
+
+    test('in Arabic the tutor\'s own clip comes before those, and is skipped until it is recorded', () async {
+      final tutor = await TutorLines.load(rootBundle);
+      const line = SpokenLine(LineKey.findLetter, item: alif);
+      const own = 'assets/audio/lines/ar/findLetter_alif.m4a';
+      final clip = tutor.speechFor(line)!.clips.first;
+      expect(await play(line, {own, clip}, tutor: tutor, language: 'ar'), [clip]);
+      expect(await play(line, {own}, tutor: tutor, language: 'ar'), [own]);
+      expect(await play(line, {clip}, tutor: tutor), isEmpty);
+    });
+
+    test('every letter of lesson 1 has the reciter\'s recording', () async {
+      final section = Section.fromJson(jsonDecode(await rootBundle.loadString('assets/content/bab1-letters.json')) as Map<String, dynamic>);
+      for (final item in section.pages.single.items) {
+        final path = item.audio.values.single;
+        expect((await rootBundle.load(path)).lengthInBytes, greaterThan(5000), reason: path);
+      }
+    });
+  });
+}
+
+class _Files implements AudioBackend {
+  _Files(this.files);
+  final Set<String> files;
+  final played = <String>[];
+
+  @override
+  Future<bool> hasAsset(String path) async => files.contains(path);
+  @override
+  Future<void> playAsset(String path) async => played.add(path);
+  @override
+  Future<void> playFile(String path) async => played.add('file:$path');
+  @override
+  Future<void> playOver(String path) async {}
+  @override
+  Future<void> stopAll() async {}
+  @override
+  Future<void> haptic(Haptic kind) async {}
+}

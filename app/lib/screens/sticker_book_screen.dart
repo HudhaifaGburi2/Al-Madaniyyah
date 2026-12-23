@@ -2,6 +2,8 @@
 // practice; ones not yet earned show as a dashed outline, never as a lock to buy.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../design/components/badge_sticker.dart';
 import '../design/components/companion_plant.dart';
 import '../design/components/round_buttons.dart';
@@ -30,21 +32,21 @@ String stickerTitle(L10n t, Sticker b) => switch (b) {
 };
 
 IconData stickerIcon(Sticker b) => switch (b) {
-  Sticker.firstLevel => Icons.flag_rounded,
-  Sticker.firstWorld => Icons.map_rounded,
-  Sticker.allLetters => Icons.abc_rounded,
-  Sticker.threeStarsTen => Icons.star_rounded,
-  Sticker.wholeBook => Icons.menu_book_rounded,
-  Sticker.firstWord => Icons.auto_stories_rounded,
-  Sticker.mastered10 => Icons.hearing_rounded,
-  Sticker.mastered50 => Icons.graphic_eq_rounded,
-  Sticker.mixupFixed => Icons.compare_arrows_rounded,
-  Sticker.traced10 => Icons.gesture_rounded,
-  Sticker.streak3 => Icons.local_fire_department_rounded,
-  Sticker.streak7 => Icons.calendar_view_week_rounded,
-  Sticker.streak30 => Icons.calendar_month_rounded,
-  Sticker.shieldSaved => Icons.shield_rounded,
-  Sticker.days10 => Icons.event_available_rounded,
+  Sticker.firstLevel => MdIcons.flag,
+  Sticker.firstWorld => MdIcons.map,
+  Sticker.allLetters => MdIcons.text,
+  Sticker.threeStarsTen => MdIcons.star,
+  Sticker.wholeBook => MdIcons.book,
+  Sticker.firstWord => MdIcons.book,
+  Sticker.mastered10 => MdIcons.ear,
+  Sticker.mastered50 => MdIcons.pulse,
+  Sticker.mixupFixed => MdIcons.swap,
+  Sticker.traced10 => MdIcons.brush,
+  Sticker.streak3 => MdIcons.flame,
+  Sticker.streak7 => MdIcons.calendarOutline,
+  Sticker.streak30 => MdIcons.calendar,
+  Sticker.shieldSaved => MdIcons.shield,
+  Sticker.days10 => MdIcons.calendar,
 };
 
 class StickerBookScreen extends StatelessWidget {

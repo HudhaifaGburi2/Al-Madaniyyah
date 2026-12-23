@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../md_theme.dart';
 import '../tokens.dart';
@@ -36,13 +38,13 @@ class BadgeSticker extends StatelessWidget {
       BadgeFamily.habit => (c.sky, c.skySoft, c.skyStrong),
     };
     final Widget centre = !earned
-        ? Icon(Icons.lock_rounded, size: 44, color: c.lockedInk)
+        ? Icon(MdIcons.lock, size: 44, color: c.lockedInk)
         : glyph != null
         ? FittedBox(
             fit: BoxFit.scaleDown,
             child: QaidaText(glyph!, size: QaidaSize.sm, color: ink),
           )
-        : Icon(icon ?? Icons.star_rounded, size: 44, color: ink);
+        : Icon(icon ?? MdIcons.star, size: 44, color: ink);
 
     return Semantics(
       label: earned ? title : t.badgeNotYet(title),

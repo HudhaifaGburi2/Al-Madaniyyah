@@ -4,7 +4,10 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../audio/lesson_audio.dart';
+import '../audio/lines.dart';
 import '../audio/sound_queue.dart';
 import '../content/library.dart';
 import '../content/model.dart';
@@ -12,6 +15,9 @@ import '../design/components/lesson_progress.dart';
 import '../design/components/letter_card.dart';
 import '../design/components/md_components.dart';
 import '../design/components/trace_pad.dart';
+import '../design/grove/breeze.dart';
+import '../design/grove/grove_backdrop.dart';
+import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -31,6 +37,7 @@ class LevelScreen extends StatefulWidget {
     required this.audio,
     this.random,
     this.practice = false,
+    this.nextLabel,
   });
 
   final LevelPlan level;
@@ -46,11 +53,14 @@ class LevelScreen extends StatefulWidget {
   /// stars are recorded for a level.
   final bool practice;
 
+  /// What follows, offered on the stars screen ("Next: Ba"); popping with true asks for it.
+  final String? nextLabel;
+
   @override
   State<LevelScreen> createState() => _LevelScreenState();
 }
 
-class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
+class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   /// The most one level adds to the daily time, for a phone left on the table.
   static const maxLevelTime = Duration(minutes: 15);
 
@@ -75,6 +85,18 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   late final int _reviewTotal;
   final List<Item> _missedHere = [];
   int _index = 0;
+
+  /// The praise between two drawings of a letter, with the dates falling. Its words need
+  /// time to be read, so it lasts as long under reduced motion.
+  late final AnimationController _praise = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1900),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  bool _praising = false;
+
+  String get _childName => widget.progress.active.nickname;
+  bool get _girl => widget.progress.active.girl == true;
   int _firstTryRight = 0;
   bool _answered = false;
   bool _timeRecorded = false;
@@ -146,7 +168,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   /// Keeps where the child is, so the level resumes here within a day.
   void _saveResume({bool notify = true}) {
     if (widget.practice || _finalStars != null) return;
-    final index = _index + (_answered ? 1 : 0);
+    final index = _index + (_answered || _praising ? 1 : 0);
     if (index == 0 || index >= _total) return;
     widget.progress.saveResume(
       widget.level.id,
@@ -170,6 +192,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     _saveResume(notify: false);
     _recordTime(notify: false);
     _sound.stop();
+    _praise.dispose();
     super.dispose();
   }
 
@@ -197,8 +220,12 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     if (startsReview) Sound.prompt('reviewTime'),
     ...switch (step) {
       ListenStep() => [Sound.prompt('stepListen'), Sound.item(step.item)],
+      FindStep() when step.item.kind == ItemKind.letter => [
+        Sound.line(SpokenLine(LineKey.findLetter, item: step.item)),
+        Sound.item(step.item),
+      ],
       FindStep() => [Sound.prompt('stepFindIt'), Sound.item(step.item)],
-      TraceStep() => [Sound.prompt('stepTraceIt')],
+      TraceStep() => [Sound.line(SpokenLine(LineKey.drawLetter, item: step.item, childName: _childName, girl: _girl))],
     },
   ];
 
@@ -221,13 +248,27 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
 
   Future<void> _traced(TraceStep step) async {
     widget.progress.recordTrace(step.key);
-    await _celebrate();
+    if (step.round == step.rounds) return _celebrate(drawing: true);
+    // The same letter again: praise, then a clean pad, with no button in between.
+    setState(() => _praising = true);
+    final said = _sound.play(_praiseSounds);
+    await _praise.forward(from: 0).orCancel.catchError((_) {});
+    await said;
+    if (!mounted) return;
+    _praising = false;
+    _next();
   }
 
-  Future<void> _celebrate() async {
+  List<Sound> get _praiseSounds => [
+    Sound.effect(SoundEffect.right),
+    Sound.line(SpokenLine(LineKey.praiseDraw, childName: _childName, girl: _girl)),
+  ];
+
+  Future<void> _celebrate({bool drawing = false}) async {
+    if (drawing) _praise.forward(from: 0);
     setState(() => _answered = true);
     if (_index + 1 >= _total) _finish(); // the last answer finishes the level, before Continue
-    await _sound.play([Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
+    await _sound.play(drawing ? _praiseSounds : [Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
   }
 
   void _next() {
@@ -239,7 +280,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
         _answered = false;
       });
       _saveResume();
-      _sound.play(_introFor(_steps[_index], startsReview: startsReview));
+      if (_since != null) _sound.play(_introFor(_steps[_index], startsReview: startsReview)); // silent in the background
       return;
     }
     final stars = _finish();
@@ -293,6 +334,24 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     }
   }
 
+  String get _who => _girl ? 'girl' : 'boy';
+
+  String _drawText(L10n t, TraceStep step) {
+    final name = step.item.calledFor(Localizations.localeOf(context));
+    return _childName.isEmpty ? t.drawLetter(_who, name) : t.drawLetterFor(_who, name, _childName);
+  }
+
+  String _praiseText(L10n t) => _childName.isEmpty ? t.praiseDraw(_who) : t.praiseDrawFor(_who, _childName);
+
+  /// A child who cannot follow the strokes is never kept: skipping one drawing skips
+  /// the rest of that letter's.
+  void _skipDrawing() {
+    while (_index + 1 < _fixedCount && _steps[_index + 1] is TraceStep && _steps[_index + 1].key == _steps[_index].key) {
+      _index++;
+    }
+    _next();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
@@ -300,7 +359,12 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
     if (stars != null) {
       return Scaffold(
         body: SafeArea(
-          child: _LevelComplete(stars: stars, onContinue: () => Navigator.of(context).pop()),
+          child: _LevelComplete(
+            stars: stars,
+            nextLabel: widget.nextLabel,
+            onNext: () => Navigator.of(context).pop(true),
+            onContinue: () => Navigator.of(context).pop(),
+          ),
         ),
       );
     }
@@ -314,7 +378,10 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
         if (!didPop) _confirmClose();
       },
       child: Scaffold(
-        body: SafeArea(
+        body: _InGrove(
+          drawing: step is TraceStep,
+          cheer: _praise,
+          cheering: _praising || (_answered && step is TraceStep),
           child: Column(
             children: [
               Padding(
@@ -330,13 +397,20 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
                       child: KeyedSubtree(
                         key: ValueKey(_index),
                         child: switch (step) {
-                          ListenStep() => _ListenView(step: step, sound: _sound, onContinue: _next),
+                          ListenStep() => _ListenView(step: step, times: widget.section.method.listen, sound: _sound, onContinue: _next),
                           FindStep() => _FindView(
                             step: step,
                             sound: _sound,
                             onSolved: (firstTry, mixedWith) => _found(step, firstTry: firstTry, mixedWith: mixedWith),
                           ),
-                          TraceStep() => _TraceView(step: step, onDone: () => _traced(step), onSkip: _next),
+                          TraceStep() => _TraceView(
+                            step: step,
+                            praise: _praiseText(t),
+                            praising: _praising,
+                            title: _drawText(t, step),
+                            onDone: () => _traced(step),
+                            onSkip: _skipDrawing,
+                          ),
                         },
                       ),
                     ),
@@ -349,7 +423,12 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
                   duration: MdMotion.of(context, MdMotion.standard),
                   curve: MdMotion.enter,
                   builder: (context, offset, child) => FractionalTranslation(translation: offset, child: child),
-                  child: FeedbackBanner(kind: FeedbackKind.right, message: t.feedbackRight, actionLabel: t.actionContinue, onAction: _next),
+                  child: FeedbackBanner(
+                    kind: FeedbackKind.right,
+                    message: step is TraceStep ? _praiseText(t) : t.feedbackRight,
+                    actionLabel: t.actionContinue,
+                    onAction: _next,
+                  ),
                 ),
             ],
           ),
@@ -359,9 +438,63 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver {
   }
 }
 
+/// While drawing, the child sits in the palm grove; the other steps are on the plain ground.
+class _InGrove extends StatelessWidget {
+  const _InGrove({required this.drawing, required this.cheer, required this.cheering, required this.child});
+  final bool drawing, cheering;
+  final Animation<double> cheer;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (drawing)
+        Breeze(
+          child: GroveBackdrop(cheer: cheer, cheering: cheering),
+        ),
+      SafeArea(child: child),
+    ],
+  );
+}
+
+/// Small dates that fill as the child goes: times heard, or drawings done.
+class _DateCount extends StatelessWidget {
+  const _DateCount({required this.done, required this.total});
+  final int done, total;
+
+  @override
+  Widget build(BuildContext context) {
+    final md = MdTheme.of(context);
+    return Semantics(
+      label: L10n.of(context).stickerCount(mdDigits(done, md.locale), mdDigits(total, md.locale)),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: MdSpace.s2,
+        runSpacing: MdSpace.s1,
+        children: [
+          for (var i = 0; i < total; i++)
+            AnimatedContainer(
+              duration: MdMotion.of(context, MdMotion.standard),
+              width: 16,
+              height: 20,
+              decoration: ShapeDecoration(
+                shape: OvalBorder(side: BorderSide(color: i < done ? md.colors.goldInk : md.colors.lineStrong, width: 1.5)),
+                color: i < done ? md.colors.gold : md.colors.surfaceRaised,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ListenView extends StatefulWidget {
-  const _ListenView({required this.step, required this.sound, required this.onContinue});
+  const _ListenView({required this.step, required this.times, required this.sound, required this.onContinue});
   final ListenStep step;
+
+  /// Times to hear it before Continue takes the lead (TeachingMethod.listen).
+  final int times;
   final SoundQueue sound;
   final VoidCallback onContinue;
 
@@ -400,7 +533,20 @@ class _ListenViewState extends State<_ListenView> {
       playCount: _plays,
       onPlay: _play,
     );
-    final next = ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: widget.onContinue);
+    // Never locked: before the letter is heard enough, Continue only steps back.
+    final heard = min(_plays + 1, widget.times);
+    final next = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.times > 1) ...[_DateCount(done: heard, total: widget.times), const SizedBox(height: MdSpace.s4)],
+        ChunkyButton(
+          label: t.actionContinue,
+          tone: heard < widget.times ? ChunkyTone.neutral : ChunkyTone.brand,
+          icon: MdIcons.arrowForward,
+          onPressed: widget.onContinue,
+        ),
+      ],
+    );
     if (sideways) {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -487,7 +633,11 @@ class _FindViewState extends State<_FindView> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(t.stepFindIt, style: md.text.title, textAlign: TextAlign.center),
+        Text(
+          target.kind == ItemKind.letter ? t.whereIsLetter(target.calledFor(locale)) : t.stepFindIt,
+          style: md.text.title,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: MdSpace.s4),
         PlayButton(label: t.actionListenAgain, onTap: () => widget.sound.play([Sound.item(target)])),
         const SizedBox(height: MdSpace.s5),
@@ -518,8 +668,20 @@ class _FindViewState extends State<_FindView> {
 }
 
 class _TraceView extends StatefulWidget {
-  const _TraceView({required this.step, required this.onDone, required this.onSkip});
+  const _TraceView({
+    required this.step,
+    required this.title,
+    required this.praise,
+    required this.praising,
+    required this.onDone,
+    required this.onSkip,
+  });
   final TraceStep step;
+  final String title;
+
+  /// Shown in place of the title between two drawings.
+  final String praise;
+  final bool praising;
   final VoidCallback onDone;
 
   /// Moves on without tracing: offered after a few missed strokes or dot taps
@@ -542,34 +704,63 @@ class _TraceViewState extends State<_TraceView> {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(t.stepTraceIt, style: md.text.title, textAlign: TextAlign.center),
-        const SizedBox(height: MdSpace.s5),
-        TracePad(
-          letter: widget.step.strokes,
-          semanticsLabel: t.traceLabel(widget.step.item.nameFor(Localizations.localeOf(context))),
-          onComplete: () {
-            setState(() => _done = true);
-            widget.onDone();
-          },
-          onMiss: () => setState(() => _misses++),
-        ),
-        // With a screen reader there are no strokes to miss, so
-        // Continue is there from the start.
-        if (!_done && (_misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
-          const SizedBox(height: MdSpace.s5),
-          ChunkyButton(label: t.actionContinue, tone: ChunkyTone.neutral, icon: Icons.arrow_forward_rounded, onPressed: widget.onSkip),
+    final step = widget.step;
+    return Container(
+      padding: const EdgeInsetsDirectional.all(MdSpace.s4),
+      decoration: BoxDecoration(color: md.colors.surfaceRaised, borderRadius: MdRadius.rXl, boxShadow: MdShadow.large),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Both lines keep their room, so the pad does not move when the praise comes.
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: widget.praising ? 0 : 1,
+                child: Text(widget.title, style: md.text.title, textAlign: TextAlign.center),
+              ),
+              Opacity(
+                opacity: widget.praising ? 1 : 0,
+                child: Semantics(
+                  liveRegion: widget.praising,
+                  child: Text(
+                    widget.praise,
+                    style: md.text.title.copyWith(color: md.colors.brand),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: MdSpace.s4),
+          TracePad(
+            letter: widget.step.strokes,
+            semanticsLabel: t.traceLabel(widget.step.item.nameFor(Localizations.localeOf(context))),
+            onComplete: () {
+              setState(() => _done = true);
+              widget.onDone();
+            },
+            onMiss: () => setState(() => _misses++),
+          ),
+          if (step.rounds > 1) ...[const SizedBox(height: MdSpace.s4), _DateCount(done: step.round - (_done ? 0 : 1), total: step.rounds)],
+          // With a screen reader there are no strokes to miss, so
+          // Continue is there from the start.
+          if (!_done && (_misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
+            const SizedBox(height: MdSpace.s5),
+            ChunkyButton(label: t.actionContinue, tone: ChunkyTone.neutral, icon: MdIcons.arrowForward, onPressed: widget.onSkip),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
 class _LevelComplete extends StatelessWidget {
-  const _LevelComplete({required this.stars, required this.onContinue});
+  const _LevelComplete({required this.stars, required this.nextLabel, required this.onNext, required this.onContinue});
   final int stars;
+
+  final String? nextLabel;
+  final VoidCallback onNext;
   final VoidCallback onContinue;
 
   @override
@@ -588,7 +779,16 @@ class _LevelComplete extends StatelessWidget {
               const SizedBox(height: MdSpace.s5),
               StarRow(earned: stars, size: 56, celebrate: true),
               const SizedBox(height: MdSpace.s7),
-              ChunkyButton(label: t.actionContinue, icon: Icons.arrow_forward_rounded, onPressed: onContinue),
+              if (nextLabel case final next?) ...[
+                ChunkyButton(label: next, icon: MdIcons.play, onPressed: onNext),
+                const SizedBox(height: MdSpace.s3),
+              ],
+              ChunkyButton(
+                label: t.actionContinue,
+                tone: nextLabel == null ? ChunkyTone.brand : ChunkyTone.neutral,
+                icon: nextLabel == null ? MdIcons.arrowForward : null,
+                onPressed: onContinue,
+              ),
             ],
           ),
         ),

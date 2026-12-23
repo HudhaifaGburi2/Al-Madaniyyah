@@ -1,5 +1,7 @@
 # MapNode
 
+> Replaced on 2026-12-23 (tracker D-19, D-20) by the hill of gates and `LetterTile`. Kept for its history; the look now follows docs/MOBILE_DESIGN_SYSTEM.md.
+
 One level on the lesson path map. Each Qaida lesson is a "world" (a stretch of path with its own soft background tint); each world holds several MapNodes.
 
 - **Consumer provides:** `index` (shown in the locale's digits), `state` (`done`, `current`, `open`, `locked`), `stars` (0–3, done only), `onTap`.

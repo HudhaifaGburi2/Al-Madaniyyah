@@ -44,8 +44,8 @@ class ParentProgress extends StatelessWidget {
           padding: const EdgeInsetsDirectional.all(MdSpace.s4),
           decoration: BoxDecoration(
             color: c.surfaceRaised,
-            borderRadius: MdRadius.rMd,
-            border: Border.all(color: c.line, width: 1.5),
+            borderRadius: MdRadius.rLg,
+            boxShadow: MdShadow.card(Theme.of(context).brightness),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +64,7 @@ class ParentProgress extends StatelessWidget {
                         Container(
                           width: MdSize.tapParent,
                           height: MdSize.tapParent,
-                          decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
+                          decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rMd),
                           // The row's text says the name; the glyph is not read out bare.
                           child: ExcludeSemantics(
                             child: FittedBox(child: QaidaText(row.glyph, size: QaidaSize.sm)),

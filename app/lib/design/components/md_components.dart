@@ -1,5 +1,8 @@
 // Core kid components. Each one speaks through [MdSounds]/haptics hooks you wire to your audio layer.
 import 'package:material_ui/material_ui.dart';
+
+import '../icons.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -45,7 +48,6 @@ enum QaidaSize { xl, lg, md, sm }
 
 enum ChunkyTone { brand, sky, gold, neutral }
 
-/// The main kid button: a solid block with a darker bottom edge that sinks when pressed.
 /// The soft tap a ChunkyButton makes when released (design system: ChunkyButton
 /// and Motion, sound and haptics). The design layer does not play sound itself:
 /// the app puts this above every screen and decides what it plays.
@@ -59,6 +61,8 @@ class MdButtonSound extends InheritedWidget {
   bool updateShouldNotify(MdButtonSound old) => old.onRelease != onRelease;
 }
 
+/// The main button: flat, 8px corners, fading a little while pressed. Taller than the
+/// system's 50 because small fingers use it. (The name is from the first design.)
 class ChunkyButton extends StatefulWidget {
   const ChunkyButton({
     super.key,
@@ -86,13 +90,12 @@ class _ChunkyButtonState extends State<ChunkyButton> {
     final md = MdTheme.of(context);
     final c = md.colors;
     final (fill, edge, onFill) = switch (widget.tone) {
-      ChunkyTone.brand => (c.brand, c.brandStrong, c.onBrand),
-      ChunkyTone.sky => (c.sky, c.skyStrong, c.onSky),
-      ChunkyTone.gold => (c.gold, c.goldInk, c.onGold),
-      ChunkyTone.neutral => (c.surfaceRaised, c.lineStrong, c.ink),
+      ChunkyTone.brand => (c.brand, c.brand, c.onBrand),
+      ChunkyTone.sky => (c.sky, c.sky, c.onSky),
+      ChunkyTone.gold => (c.gold, c.gold, c.onGold),
+      ChunkyTone.neutral => (c.surfaceRaised, c.brand, c.brand), // outline: 2px green edge
     };
     final enabled = widget.onPressed != null;
-    final depth = _down ? 0.0 : MdSize.pressDepth;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -113,24 +116,26 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                   _press();
                 }
               : null,
-          child: AnimatedContainer(
+          child: AnimatedOpacity(
             duration: MdMotion.of(context, MdMotion.tap),
-            constraints: const BoxConstraints(minHeight: MdSize.tapKid + MdSize.pressDepth),
-            width: widget.expand ? double.infinity : null,
-            margin: EdgeInsets.only(top: MdSize.pressDepth - depth),
-            decoration: BoxDecoration(color: enabled ? edge : c.locked, borderRadius: MdRadius.rLg),
-            padding: EdgeInsets.only(bottom: depth),
+            opacity: _down ? MdMotion.pressedOpacity : 1,
             child: Container(
               constraints: const BoxConstraints(minHeight: MdSize.tapKid),
+              width: widget.expand ? double.infinity : null,
               padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
-              decoration: BoxDecoration(color: enabled ? fill : c.locked, borderRadius: MdRadius.rLg),
+              decoration: BoxDecoration(
+                color: enabled ? fill : c.locked,
+                borderRadius: MdRadius.rMd,
+                border: Border.all(color: enabled ? edge : c.locked, width: 2),
+                boxShadow: enabled && widget.tone != ChunkyTone.neutral ? MdShadow.small : null,
+              ),
               child: Row(
                 mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (widget.icon != null) ...[
-                    Icon(widget.icon, size: MdSize.iconMd, color: enabled ? onFill : c.lockedInk),
-                    const SizedBox(width: MdSpace.s3),
+                    Icon(widget.icon, size: MdSize.iconSm, color: enabled ? onFill : c.lockedInk),
+                    const SizedBox(width: MdSpace.s2),
                   ],
                   Flexible(
                     child: Text(
@@ -180,8 +185,8 @@ class ChoiceTile extends StatelessWidget {
     final (bg, border, ink, badge) = switch (state) {
       ChoiceState.idle => (c.surfaceRaised, c.lineStrong, c.ink, null),
       ChoiceState.selected => (c.skySoft, c.sky, c.ink, null),
-      ChoiceState.correct => (c.brand, c.brandStrong, c.onBrand, Icons.check_rounded),
-      ChoiceState.tryAgain => (c.coralSoft, c.coralInk, c.ink, Icons.replay_rounded),
+      ChoiceState.correct => (c.brand, c.brandStrong, c.onBrand, MdIcons.check),
+      ChoiceState.tryAgain => (c.coralSoft, c.coralInk, c.ink, MdIcons.refresh),
       ChoiceState.disabled => (c.surfaceSunken, c.line, c.inkMuted, null),
     };
     final tryAgain = state == ChoiceState.tryAgain;
@@ -202,7 +207,7 @@ class ChoiceTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: MdRadius.rLg,
-            border: Border.all(color: border, width: 3),
+            border: Border.all(color: border, width: 2),
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -238,13 +243,13 @@ class MicButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MdTheme.of(context).colors;
     final (fill, ring, icon, iconColor) = switch (state) {
-      MicState.idle => (c.sky, c.skySoft, Icons.mic_rounded, c.onSky),
-      MicState.listening => (c.coral, c.coralSoft, Icons.graphic_eq_rounded, c.onCoral),
-      MicState.checking => (c.surfaceRaised, c.skySoft, Icons.hourglass_top_rounded, c.sky),
-      MicState.right => (c.brand, c.brandSoft, Icons.check_rounded, c.onBrand),
-      MicState.tryAgain => (c.coralSoft, c.coralSoft, Icons.replay_rounded, c.coralInk),
-      MicState.couldntHear => (c.surfaceRaised, c.goldSoft, Icons.hearing_rounded, c.goldInk),
-      MicState.offline => (c.locked, c.surfaceSunken, Icons.cloud_off_rounded, c.lockedInk),
+      MicState.idle => (c.sky, c.skySoft, MdIcons.mic, c.onSky),
+      MicState.listening => (c.coral, c.coralSoft, MdIcons.pulse, c.onCoral),
+      MicState.checking => (c.surfaceRaised, c.skySoft, MdIcons.hourglass, c.sky),
+      MicState.right => (c.brand, c.brandSoft, MdIcons.check, c.onBrand),
+      MicState.tryAgain => (c.coralSoft, c.coralSoft, MdIcons.refresh, c.coralInk),
+      MicState.couldntHear => (c.surfaceRaised, c.goldSoft, MdIcons.ear, c.goldInk),
+      MicState.offline => (c.locked, c.surfaceSunken, MdIcons.cloudOffline, c.lockedInk),
     };
     return Semantics(
       button: true,
@@ -331,15 +336,15 @@ class _StarRowState extends State<StarRow> with SingleTickerProviderStateMixin {
             final star = Stack(
               alignment: Alignment.center,
               children: [
-                Icon(Icons.star_rounded, size: size, color: on ? c.gold : c.surfaceSunken),
-                Icon(Icons.star_outline_rounded, size: size, color: on ? c.goldInk : c.lineStrong),
+                Icon(MdIcons.star, size: size, color: on ? c.gold : c.surfaceSunken),
+                Icon(MdIcons.starOutline, size: size, color: on ? c.goldInk : c.lineStrong),
               ],
             );
             // Star i drops in during its own slice of the animation, with a bounce.
             final slice = on
                 ? CurvedAnimation(
                     parent: _drop,
-                    curve: Interval(i / earned, (i + 1) / earned, curve: MdMotion.bounce),
+                    curve: Interval(i / earned, (i + 1) / earned, curve: MdMotion.enter),
                   )
                 : null;
             return Padding(
@@ -367,9 +372,9 @@ class FeedbackBanner extends StatelessWidget {
     final md = MdTheme.of(context);
     final c = md.colors;
     final (bg, ink, icon, tone) = switch (kind) {
-      FeedbackKind.right => (c.brandSoft, c.brandStrong, Icons.check_circle_rounded, ChunkyTone.brand),
-      FeedbackKind.tryAgain => (c.coralSoft, c.coralInk, Icons.replay_circle_filled_rounded, ChunkyTone.sky),
-      FeedbackKind.couldntHear => (c.goldSoft, c.goldInk, Icons.hearing_rounded, ChunkyTone.sky),
+      FeedbackKind.right => (c.brandSoft, c.brandStrong, MdIcons.checkCircle, ChunkyTone.brand),
+      FeedbackKind.tryAgain => (c.coralSoft, c.coralInk, MdIcons.refreshCircle, ChunkyTone.sky),
+      FeedbackKind.couldntHear => (c.goldSoft, c.goldInk, MdIcons.ear, ChunkyTone.sky),
     };
     // Its own node, so the live region announces the message as it appears.
     return Semantics(

@@ -45,8 +45,11 @@ class FindStep extends LessonStep {
 }
 
 class TraceStep extends LessonStep {
-  const TraceStep(super.item, this.strokes, {required super.key});
+  const TraceStep(super.item, this.strokes, {required super.key, this.round = 1, this.rounds = 1});
   final LetterStrokes strokes;
+
+  /// This drawing of the letter, out of all its drawings in the level (TeachingMethod.draw).
+  final int round, rounds;
 }
 
 String itemKey(String sectionId, String pageId, Item item) => '$sectionId/$pageId/${item.id}';
@@ -77,7 +80,12 @@ List<LessonStep> buildSteps(
   }
   for (final item in level.items) {
     final s = item.kind == ItemKind.letter ? strokes[item.text] : null;
-    if (s != null) steps.add(TraceStep(item, s, key: key(item)));
+    if (s == null) continue;
+    final fitted = s.fitted();
+    final rounds = level.isReview ? section.method.reviewDraw : section.method.draw;
+    for (var r = 1; r <= rounds; r++) {
+      steps.add(TraceStep(item, fitted, key: key(item), round: r, rounds: rounds));
+    }
   }
   return steps;
 }

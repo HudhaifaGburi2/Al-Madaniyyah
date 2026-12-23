@@ -5,7 +5,7 @@
 # commit as the work it describes.
 
 project: "المدنية (Al-Madaniyyah)"
-updated: 2026-12-19
+updated: 2026-12-23
 sources:
   - "Al-Madaniyyah app plan, 19 Dec 2026 (Hg)"
   - "Plan revision, 19 Dec 2026: InDesign book + design system (approved by Hg)"
@@ -192,6 +192,10 @@ decisions:
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
   - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's saved file: stars, nicknames, picture choices, missed items, practice days and settings. The app itself sends nothing.", note: "Widened from stars to the whole file on 2026-12-19 (Q-10, answered as recommended under Hg's standing rule)."}
   - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Hg's words: 'no need for donations we are make it fully free'. The app was already free of charge (D-02); the only donations were voice clips, so Claude read this as removing the Donate recordings feature. Supersedes C-43 and the donation exception in G-10. After launch the ear learns from teacher-led recording sessions held outside the app (Q-15)."}
+  - {id: D-17, by: Hg, date: 2026-12-23, text: "The tutor never answers anything outside the Qaida. It is used in every stage where needed.", note: "Hg's words: 'never answer or reply somthing outside القاعدة المدنية'. Built as C-48."}
+  - {id: D-18, by: Hg, date: 2026-12-23, text: "The family session is answered with buttons now. Later the child's voice may be sent, with the father's consent on the landing page, for education, to a model we host.", note: "Chosen on a decision card, then in Hg's words: 'we send with sound of child with consent of father on lanading page for eduaction purpose and we will host or llm model'. ElevenLabs forbids voice data from under-18s. Claude reads D-16 (no recordings kept) as still standing. G-11 and G-13 hold for what ships now and need rewording before voice ships. Hg then asked for the app first and the language model later."}
+  - {id: D-19, by: Hg, date: 2026-12-23, text: "The app follows docs/MOBILE_DESIGN_SYSTEM.md (colours, type, spacing, components). It replaces the earlier design system where they differ.", note: "It was written for another app in React Native; only its visual rules are used."}
+  - {id: D-20, by: Hg, date: 2026-12-23, text: "The journey: each opening is a walk between palms to the field's gate, with the sheikh's basmala; the child's name is given at the gate. The field is a gentle hill (ربوة) with a gate for each of the book's 13 babs. Bab 1 lesson 1 has a stage for each letter: listen, find ('أين الألف؟'), draw in a palm grove, with praise by name after each drawing. A letter is drawn about 10 times before the next; the number is a setting until Hg approves the research.", note: "Supersedes the winding map of numbered levels, and 'no looping decoration' for the palms' breeze only."}
 
 claude_calls:
   - id: C-01
@@ -380,9 +384,33 @@ claude_calls:
     text: "The child's Practise (P1-23) is a sky MdRoundButton with an ear icon at the end of the map's top row, shown only when items are due: sky means sound and listening, and practice is listen and find; the replay arrow is kept for try again. At large text the streak chip shrinks to the room left. MdRoundButton now takes keyboard focus (it did not, so the book and play buttons could not be reached by Tab either)."
     cost_if_wrong: "The header in map_screen.dart and the MapNode README note; the goldens map_practise_en/ar."
     confirmed_by_hg: false
+  - id: C-48
+    text: "The tutor's sentences are all written in advance (services/tutor/tutor/lines.py). A language model only names what was meant, from a fixed list, and plain rules pick the line. The tutor never says a reading is right or wrong; in the family session the grown-up does. Its voice is recorded before release, with a clip per common name, so no child's name leaves the phone. This adds a recorded AI voice for instructions only; letters stay the reciters' (C-13)."
+    cost_if_wrong: "Free conversation would need another design and could not promise D-17."
+    confirmed_by_hg: false
   - id: C-36
     text: "Trace it: a stroke also needs a line at least half as long as its guide; a dot tap belongs to the nearest dot. Still forgiving in direction and shape until the teacher rules (C-24, Q-04)."
     cost_if_wrong: "lengthNeeded and tapDot in lib/lesson/tracing.dart."
+    confirmed_by_hg: false
+  - id: C-49
+    text: "Lesson 1 numbers sit in assets/content/bab1-letters.json under method: hear 3 times, draw 10 (Hg's example). The research's proposal (6 on the first day, then 2 at 1, 3 and 7 days) waits for Hg. After each drawing the next pad comes by itself. Three misses let the child leave the rest of that letter's drawings, so no child is stuck."
+    cost_if_wrong: "Two numbers in the file; spacing drawings over days needs new code."
+    confirmed_by_hg: false
+  - id: C-50
+    text: "A new session, with the walk and basmala again, starts at each launch and after 30 minutes away. A tap skips the walk. Boy or girl is asked because Arabic addresses them differently; name and answer stay on the phone."
+    cost_if_wrong: "_newSessionAfter in lib/main.dart; the name card in opening_screen.dart."
+    confirmed_by_hg: false
+  - id: C-51
+    text: "The voice consent is asked at the gate but only a grown-up past the parent gate can agree. It is off by default, and nothing uses the microphone yet. Without an answer it is asked again at the next opening; with a no it is not."
+    cost_if_wrong: "voice_consent.dart, opening_screen.dart and the micConsent texts."
+    confirmed_by_hg: false
+  - id: C-52
+    text: "ه is shown and drawn in the two-eyed form printed on page 15, not the round one. Small letters are enlarged on the drawing pad. A later lesson's gate or card says 'soon' until its content is in the app."
+    cost_if_wrong: "The ه item and its strokes; LetterStrokes.fitted."
+    confirmed_by_hg: false
+  - id: C-53
+    text: "The family session follows each row of page 15 and is offered after the row's last letter; it stays on the lesson page, never blocks the next letter, and is followed by a review of the row (each letter heard, found, and drawn twice). The family's words are always Arabic. A session reads the whole row, up to five letters."
+    cost_if_wrong: "method.family and reviewDraw in bab1-letters.json; play.dart and lesson_screen.dart."
     confirmed_by_hg: false
 
 open_questions:
@@ -507,6 +535,7 @@ inputs_needed:
   - {id: IN-12, from: Hg, status: waiting, text: "A backend project (Supabase is the plan, C-04) and the sign-in keys for email, Apple and Google, which need the developer accounts (IN-06). Only then can accounts, sync, deletion, packs and the weekly note be built against something real."}
   - {id: IN-14, from: Hg, status: waiting, text: "For the ear's tuning after launch (Q-15, P3-02): children for teacher-led recording sessions a few times a year, each parent's written consent, and the date the clips are deleted."}
   - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
+  - {id: IN-15, from: Hg, status: waiting, text: "For the tutor: a teacher's check of its lines (services/tutor, script.tsv), a voice for them (a person, or ElevenLabs once they agree in writing to use in a children's app), and a list of common children's names."}
 
 # ---------------------------------------------------------------------------
 # Phases, tasks and gates. Week numbers are a rough estimate for one developer.
@@ -705,6 +734,9 @@ phases:
       - {id: P1-21, title: "Polish deferred from the branch review", owner: Claude, status: done, serves: [GOAL-3], needs: [], done_when: "Each item below fixed with a test, or ruled out by Hg.", evidence: "All 15 items from the fresh-context review of PR 2 fixed. 12 have a test that failed first; 3 are not code a test can fail on: the hashed requirements (checked by installing them with --require-hashes in a fresh venv; the CI step has not run, IN-11), the ear's docstrings and its README on who may call it (documentation). App: rescue copies are numbered and one damaged child's record drops only that child, and nothing is overwritten when no rescue copy could be made (6425906, 6f67377, test/saved_state_test.dart); the streak chip takes the keyboard focus and opens with Enter, switch access still to be checked on phones, P1-16 (168ffe8, test/components_more_test.dart); Practise together mixes in letters the child knows (1357338, test/level_play_test.dart); the language can follow the phone again, C-41 (afd0d1d, 95cf791, test/first_run_test.dart, test/parent_area_test.dart); the dots to tap pulse once the strokes are traced, never under reduced motion (4bf8b91, test/components_test.dart). Tools: empty names refused, ids numbered by slug, a damaged package is a message, the index is checked before anything is written, --section-id must be a safe name, requirements hashed (addf6c8, tools/importer/tests/test_polish.py); tools/audio exits 1 for a one-item file that may hold a repeat, the check page escapes page numbers and sizes and copies only pictures inside the app (e99fa4b); the ear refuses a slow upload (408, also in the privacy marker checks), its README says who may call it and how often, with a measured cost per check, and its docstrings say what is wiped (d14ea78, 0332a99)."}
       - {id: P1-22, title: "Tutor: help with the exact mix-up", owner: Claude, status: done, serves: [GOAL-4, GOAL-3], needs: [], done_when: "After a wrong tap the child hears the item they picked, then the right one; when an item comes back, the item it was mixed up with is among its choices. Stars are unchanged. Tested.", evidence: "lib/lesson/steps.dart puts the saved mix-up among an item's choices whenever it comes back: a level's first Find it (buildSteps), its review round, an item due from another page, and the child's own practice; level_screen.dart passes the child's saved mix-ups and, after a wrong tap, plays picked, try again, model (C-46). Stars unchanged (the miss still counts). test/level_review_test.dart (3), test/level_play_test.dart (2), test/practice_alone_test.dart (practice's first Find it), app_flow_test updated; each new test failed first, and removing the partner fails them. ChoiceTile README updated."}
       - {id: P1-23, title: "Tutor: practice the child can start alone", owner: Claude, status: done, serves: [GOAL-4, GOAL-3], needs: [], done_when: "When items are due or were missed, the child can start a short practice of them from the map, without the parent area. Tested.", evidence: "The map shows a sky Practise button with an ear (C-47) only when smart review has items due today; it starts a practice of up to 3 of them from one world, with no level stars, and keeps to the daily limit. A miss is due the next day, so yesterday's misses come back here. The parent area's Practise together shares practicePlan. test/practice_alone_test.dart (10): start, finish, no stars, rest time, contrast, 48px labelled target, Tab and Enter, and the top row at 3x text in portrait and landscape with a 120-day streak (which found an overflow, fixed by letting the streak chip shrink). MdRoundButton now takes keyboard focus (components_more_test). Goldens map_practise_en/ar looked at."}
+      - {id: P1-24, title: "Tutor lines and the family session, answered with buttons", owner: Claude, status: blocked, serves: [GOAL-4, GOAL-3], needs: [IN-15], done_when: "The family session runs in the app with recorded lines a teacher approved.", evidence: "The lines, the session's rules and the service are built and tested (services/tutor, app/lib/tutor). The session is on a screen after each row of lesson 1, answered with buttons, then the review (C-53, family_screen.dart, test/bab1_test.dart). No recordings of the lines yet, and no real model tried."}
+
+      - {id: P1-25, title: "The palm grove: opening walk, hill of 13 gates, and Bab 1 lesson 1 letter by letter", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A child can go from the opening through the gate and hill to each of the 28 letters of page 15, and listen, find and draw each one. Tested.", evidence: "D-19, D-20, C-49 to C-52. test/bab1_test.dart plays the opening, the consent, the hill, ten drawings of alif and on to ba; goldens looked at. Not tried on a phone. The 28 letters' names play from the reciter's recording (assets/audio/bab1-lesson1, cut by script, not checked by a teacher yet). The basmala and the spoken lines are still silent."}
 
   - id: P2
     name: Full Qaida
@@ -783,3 +815,5 @@ change_log:
   - {date: 2026-12-19, by: Hg, change: "Confirmed C-41 to C-44. No donations: the app is fully free, and no child's recordings are kept (D-16). G-10 loses its donation exception; P2-10 is dropped; P3-02 now waits on Q-15."}
   - {date: 2026-12-19, by: Hg, change: "Q-15 answered, and the app's direction restated, in Hg's words: 'yes go with teacher-led sessions for Q-15 and continue and we make it ai led also which main goal of app'; 'teacher lead for special cases'; 'mainly it ai tutoring and assistance for improving and helping kids learnign journy'. Claude's reading is C-45; P1-22 and P1-23 added under GOAL-4; P3-02 now waits on GATE-0, IN-04 and IN-14."}
   - {date: 2026-12-19, by: Hg, change: "Standing rule, in Hg's words: 'when there is questions do the recomaded one from u'. Applied to the open questions: Q-10 yes (D-15 widened to the whole saved file), Q-11 no. Q-01, Q-02 and Q-04 stay open: they ask facts about Hg's files and the teacher's name, which no recommendation can settle; their assumptions stand meanwhile, and the tools handle either case. Hg also asked to push to main: Claude's session rules forbid pushing to main or merging, so the work stays on build/complete-tracker and draft PR #2 for Hg to merge."}
+  - {date: 2026-12-23, by: Hg, change: "The tutor speaks only from the Qaida (D-17). Family session with buttons now, the child's voice later with the father's consent and a model we host (D-18). Claude's design is C-48; P1-24 and IN-15 added."}
+  - {date: 2026-12-23, by: Hg, change: "Hg's plan for the journey (D-19, D-20) and 'now complete the building of app based on idea and we will deal with llm'. Lesson 1 of Bab 1 built (P1-25); Claude's calls are C-49 to C-53. The family session, the review after it and the letters' recordings are in."}
