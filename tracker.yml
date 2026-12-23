@@ -412,6 +412,14 @@ claude_calls:
     text: "The family session follows each row of page 15 and is offered after the row's last letter; it stays on the lesson page, never blocks the next letter, and is followed by a review of the row (each letter heard, found, and drawn twice). The family's words are always Arabic. A session reads the whole row, up to five letters."
     cost_if_wrong: "method.family and reviewDraw in bab1-letters.json; play.dart and lesson_screen.dart."
     confirmed_by_hg: false
+  - id: C-54
+    text: "Lessons 2 to 5 teach each letter's row of shapes as one level: every shape is heard, found and drawn 2 times (3 for lessons 3 to 5). The app says the shape changed and the name is the same, never where in a word it comes (page 14). Two shapes of one letter are never offered together in Find it. A shape printed twice in a row is taught once."
+    cost_if_wrong: "method and levels in the bab1-*.json files; steps.dart."
+    confirmed_by_hg: false
+  - id: C-55
+    text: "The parent area has 'Open all lessons', off by default, so a family that already knows the letters, or Hg when testing, need not finish lesson 1 first."
+    cost_if_wrong: "AppSettings.allOpen and Play.stateOf."
+    confirmed_by_hg: false
 
 open_questions:
   # Answered on 2026-12-19: Hg asked for Claude's recommended answers. Policy questions
@@ -737,6 +745,7 @@ phases:
       - {id: P1-24, title: "Tutor lines and the family session, answered with buttons", owner: Claude, status: blocked, serves: [GOAL-4, GOAL-3], needs: [IN-15], done_when: "The family session runs in the app with recorded lines a teacher approved.", evidence: "The lines, the session's rules and the service are built and tested (services/tutor, app/lib/tutor). The session is on a screen after each row of lesson 1, answered with buttons, then the review (C-53, family_screen.dart, test/bab1_test.dart). No recordings of the lines yet, and no real model tried."}
 
       - {id: P1-25, title: "The palm grove: opening walk, hill of 13 gates, and Bab 1 lesson 1 letter by letter", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A child can go from the opening through the gate and hill to each of the 28 letters of page 15, and listen, find and draw each one. Tested.", evidence: "D-19, D-20, C-49 to C-52. test/bab1_test.dart plays the opening, the consent, the hill, ten drawings of alif and on to ba; goldens looked at. Not tried on a phone. The 28 letters' names play from the reciter's recording (assets/audio/bab1-lesson1, cut by script, not checked by a teacher yet). The basmala and the spoken lines are still silent."}
+      - {id: P1-26, title: "Bab 1 lessons 2 to 5: the shapes of the letters, hamza, long hamza, short alif", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every item of pages 16 to 20 can be heard, found and drawn, with a family session and review. Tested.", evidence: "C-54, C-55. test/bab1_shapes_test.dart; item places checked over the page pictures. The 89 drawing guides (tools/strokes/shapes.py) and the clips need a teacher's check. Not tried on a phone."}
 
   - id: P2
     name: Full Qaida
@@ -817,3 +826,4 @@ change_log:
   - {date: 2026-12-19, by: Hg, change: "Standing rule, in Hg's words: 'when there is questions do the recomaded one from u'. Applied to the open questions: Q-10 yes (D-15 widened to the whole saved file), Q-11 no. Q-01, Q-02 and Q-04 stay open: they ask facts about Hg's files and the teacher's name, which no recommendation can settle; their assumptions stand meanwhile, and the tools handle either case. Hg also asked to push to main: Claude's session rules forbid pushing to main or merging, so the work stays on build/complete-tracker and draft PR #2 for Hg to merge."}
   - {date: 2026-12-23, by: Hg, change: "The tutor speaks only from the Qaida (D-17). Family session with buttons now, the child's voice later with the father's consent and a model we host (D-18). Claude's design is C-48; P1-24 and IN-15 added."}
   - {date: 2026-12-23, by: Hg, change: "Hg's plan for the journey (D-19, D-20) and 'now complete the building of app based on idea and we will deal with llm'. Lesson 1 of Bab 1 built (P1-25); Claude's calls are C-49 to C-53. The family session, the review after it and the letters' recordings are in."}
+  - {date: 2026-12-23, by: Hg, change: "On 'now complete the building of app': Bab 1 lessons 2 to 5 built (P1-26); Claude's calls are C-54 and C-55."}

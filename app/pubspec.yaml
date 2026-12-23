@@ -68,8 +68,12 @@ flutter:
   assets:
     - assets/content/
     - assets/pages/bab1/
-    # Bab 1, lesson 1: the letters' names, cut from the reciter's recording.
+    # Bab 1: the letters' names, cut from the reciter's recordings, a folder per lesson.
     - assets/audio/bab1-lesson1/
+    - assets/audio/bab1-lesson2/
+    - assets/audio/bab1-lesson3/
+    - assets/audio/bab1-lesson4/
+    - assets/audio/bab1-lesson5/
     # The sheikh's basmala and lines said about one letter (lib/audio/lines.dart).
     - assets/audio/lines/ar/
     - assets/audio/lines/en/

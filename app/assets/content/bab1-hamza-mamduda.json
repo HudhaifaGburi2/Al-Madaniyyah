@@ -1,0 +1,62 @@
+{
+ "format": 1,
+ "id": "bab1-hamza-mamduda",
+ "order": 4,
+ "title": {
+  "ar": "الهمزة الممدودة"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/20.jpg",
+  "note": "Typed from the printed page and checked against it. The teacher has not signed it off yet."
+ },
+ "method": {
+  "listen": 1,
+  "draw": 3,
+  "reviewDraw": 1,
+  "family": true,
+  "familyEvery": 4
+ },
+ "pages": [
+  {
+   "id": "p20",
+   "number": 20,
+   "image": "assets/pages/bab1/p20.webp",
+   "size": [2008, 2835],
+   "levels": [2],
+   "items": [
+    {
+     "id": "hamza-mamduda-1",
+     "text": "آ",
+     "kind": "letter",
+     "letter": "hamza-mamduda",
+     "names": {
+      "en": "Hamza mamduda",
+      "ar": "همزة ممدودة"
+     },
+     "box": [0.5, 0.5822, 0.38, 0.0744],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson4/hamza-mamduda-1.m4a"
+     },
+     "alike": ["alif-1", "hamza-2", "lam-1"]
+    },
+    {
+     "id": "hamza-mamduda-2",
+     "text": "ـآ",
+     "kind": "letter",
+     "letter": "hamza-mamduda",
+     "names": {
+      "en": "Hamza mamduda",
+      "ar": "همزة ممدودة"
+     },
+     "box": [0.121, 0.5822, 0.379, 0.0744],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson4/hamza-mamduda-2.m4a"
+     },
+     "alike": ["alif-3", "hamza-3", "lam-4"]
+    }
+   ]
+  }
+ ]
+}

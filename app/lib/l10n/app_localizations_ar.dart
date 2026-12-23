@@ -578,4 +578,16 @@ class L10nAr extends L10n {
 
   @override
   String get familyGrownUp => 'يجيب عن الأسئلة أحد الكبار';
+
+  @override
+  String sameLetterName(String letter) {
+    return 'تغيّر شكله، واسمه واحد: $letter';
+  }
+
+  @override
+  String get allLessonsOpen => 'فتح كل الدروس';
+
+  @override
+  String get allLessonsOpenNote =>
+      'يمكن للطفل أن يبدأ أي درس دون انتظار ما قبله.';
 }

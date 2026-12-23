@@ -18,6 +18,7 @@ import '../tutor/tutor_lines.dart';
 enum LineKey {
   basmala(null),
   findLetter('stepFindIt'),
+  sameLetter('stepListen'),
   drawLetter('stepTraceIt'),
   praiseDraw('feedbackRight');
 
@@ -48,9 +49,10 @@ extension TutorSpeechFor on TutorLines {
     final id = switch (line.key) {
       LineKey.basmala => null,
       LineKey.findLetter => 'find',
+      LineKey.sameLetter => 'same_letter',
       LineKey.drawLetter => 'draw',
       LineKey.praiseDraw => 'praise',
     };
-    return id == null ? null : say(id, letter: line.item?.id, name: line.childName, girl: line.girl);
+    return id == null ? null : say(id, letter: line.item?.letter, name: line.childName, girl: line.girl);
   }
 }

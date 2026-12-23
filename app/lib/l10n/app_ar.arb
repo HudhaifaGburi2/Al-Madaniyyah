@@ -142,5 +142,8 @@
   "familyNo": "لا",
   "familyAgain": "أعد الكلام",
   "familyStop": "إنهاء الجلسة",
-  "familyGrownUp": "يجيب عن الأسئلة أحد الكبار"
+  "familyGrownUp": "يجيب عن الأسئلة أحد الكبار",
+  "sameLetterName": "تغيّر شكله، واسمه واحد: {letter}",
+  "allLessonsOpen": "فتح كل الدروس",
+  "allLessonsOpenNote": "يمكن للطفل أن يبدأ أي درس دون انتظار ما قبله."
 }

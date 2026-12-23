@@ -83,14 +83,14 @@ void main() {
   }
 
   group('content', () {
-    test('the book\'s 13 babs, with only the first open, and its 5 lessons with only the first ready', () {
+    test('the book\'s 13 babs, with only the first open, and all its 5 lessons ready', () {
       expect(content.babs.map((b) => b.number), [for (var i = 1; i <= 13; i++) i]);
       expect(content.babs.where((b) => b.ready).map((b) => b.number), [1]);
-      expect(content.babs.first.lessons.map((l) => l.sectionId != null), [true, false, false, false, false]);
+      expect(content.babs.first.lessons.map((l) => l.sectionId != null), everyElement(isTrue));
     });
 
     test('lesson 1 is page 15: 28 letters in the book\'s order, each a stage of its own, drawn 10 times', () {
-      final s = content.sections.single;
+      final s = content.sections.first;
       expect(s.sample, isFalse);
       expect(s.items.map((i) => i.text.replaceAll('\u200d', '')).join(), 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي');
       expect(content.levelsFor(s.id), hasLength(28));

@@ -1,7 +1,11 @@
 {
  "format": 1,
  "sections": [
-  "bab1-letters.json"
+  "bab1-letters.json",
+  "bab1-shapes.json",
+  "bab1-hamza.json",
+  "bab1-hamza-mamduda.json",
+  "bab1-alif-maqsura.json"
  ],
  "babs": [
   {
@@ -16,19 +20,23 @@
     },
     {
      "number": 2,
-     "title": "أشكال الحروف الهجائية"
+     "title": "أشكال الحروف الهجائية",
+     "section": "bab1-shapes"
     },
     {
      "number": 3,
-     "title": "الهمزة"
+     "title": "الهمزة",
+     "section": "bab1-hamza"
     },
     {
      "number": 4,
-     "title": "الهمزة الممدودة"
+     "title": "الهمزة الممدودة",
+     "section": "bab1-hamza-mamduda"
     },
     {
      "number": 5,
-     "title": "الألف المقصورة"
+     "title": "الألف المقصورة",
+     "section": "bab1-alif-maqsura"
     }
    ]
   },

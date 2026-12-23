@@ -558,4 +558,16 @@ class L10nHa extends L10n {
 
   @override
   String get familyGrownUp => 'A grown-up answers';
+
+  @override
+  String sameLetterName(String letter) {
+    return 'A new shape, the same name: $letter';
+  }
+
+  @override
+  String get allLessonsOpen => 'Open all lessons';
+
+  @override
+  String get allLessonsOpenNote =>
+      'Your child can start any lesson without finishing the ones before it.';
 }

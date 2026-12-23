@@ -51,9 +51,14 @@ class _LessonScreenState extends State<LessonScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
   }
 
-  /// The page's own rows; for other content, two to a row.
+  /// The page's own rows; a letter's shapes fill a row; other content is two to a row.
   List<List<LevelPlan>> _rows() {
     final levels = widget.play.content.levelsFor(widget.section.id);
+    if (levels.every((l) => l.letter != null && l.items.length > 1)) {
+      return [
+        for (final l in levels) [l],
+      ];
+    }
     return pageRows(levels) ?? [for (var i = 0; i < levels.length; i += 2) levels.sublist(i, min(i + 2, levels.length))];
   }
 
@@ -63,14 +68,18 @@ class _LessonScreenState extends State<LessonScreen> {
     final md = MdTheme.of(context);
     final play = widget.play;
     final locale = Localizations.localeOf(context);
+    final groups = play.familyGroupsOf(widget.section);
     String digits(int n) => mdDigits(n, md.locale);
     String label(LevelPlan l) {
       final level = switch (play.stateOf(l)) {
         LevelState.done => t.levelDoneLabel(digits(l.number), digits(play.progress.starsFor(l.id) ?? 0), digits(3)),
         LevelState.locked => t.levelLockedLabel(digits(l.number)),
-        LevelState.current => t.levelLabel(digits(l.number)),
+        LevelState.current || LevelState.open => t.levelLabel(digits(l.number)),
       };
-      return l.items.length == 1 ? '${l.items.single.nameFor(locale)}. $level' : level;
+      return switch (l.letter) {
+        final letter? => '${letter.nameFor(locale)}. $level',
+        null => level,
+      };
     }
 
     return Scaffold(
@@ -121,6 +130,7 @@ class _LessonScreenState extends State<LessonScreen> {
                                       child: LetterTile(
                                         key: play.stateOf(l) == LevelState.current ? _currentKey : null,
                                         glyphs: [for (final item in l.items) item.text],
+                                        spread: l.letter != null && l.items.length > 1,
                                         state: play.stateOf(l),
                                         stars: play.progress.starsFor(l.id) ?? 0,
                                         semanticsLabel: label(l),
@@ -132,7 +142,8 @@ class _LessonScreenState extends State<LessonScreen> {
                               ],
                             ),
                           ),
-                          if (play.hasFamily(widget.section)) _AfterRow(section: widget.section, row: row, play: play),
+                          if (groups.where((g) => row.contains(g.last)).firstOrNull case final group?)
+                            _AfterRow(section: widget.section, row: group, play: play),
                         ],
                       ],
                     ),

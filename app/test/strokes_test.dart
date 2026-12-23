@@ -53,9 +53,26 @@ void main() {
   });
 
   test('each letter has the dots it is written with, side by side ones right to left', () {
-    const dots = {'ب': 1, 'ت': 2, 'ث': 3, 'ج': 1, 'خ': 1, 'ذ': 1, 'ز': 1, 'ش': 3, 'ض': 1, 'ظ': 1, 'غ': 1, 'ف': 1, 'ق': 2, 'ن': 1, 'ي': 2};
+    const dots = {
+      'ب': 1,
+      'ت': 2,
+      'ث': 3,
+      'ج': 1,
+      'خ': 1,
+      'ذ': 1,
+      'ز': 1,
+      'ش': 3,
+      'ض': 1,
+      'ظ': 1,
+      'غ': 1,
+      'ف': 1,
+      'ق': 2,
+      'ن': 1,
+      'ي': 2,
+      'ة': 2,
+    };
     for (final MapEntry(key: letter, value: s) in _strokes().entries) {
-      expect(s.dots, hasLength(dots[letter] ?? 0), reason: letter);
+      expect(s.dots, hasLength(dots[letter.replaceAll('ـ', '')] ?? 0), reason: letter);
       if (s.dots.length > 1) expect(s.dots[0].dx, greaterThan(s.dots[1].dx), reason: '$letter: the right dot first');
     }
   });

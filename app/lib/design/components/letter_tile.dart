@@ -7,7 +7,8 @@ import '../md_theme.dart';
 import '../tokens.dart';
 import 'md_components.dart';
 
-enum LevelState { done, current, locked }
+/// [open] is a level that a grown-up opened before its turn.
+enum LevelState { done, current, open, locked }
 
 class LetterTile extends StatelessWidget {
   const LetterTile({
@@ -17,10 +18,14 @@ class LetterTile extends StatelessWidget {
     required this.semanticsLabel,
     required this.onTap,
     this.stars = 0,
+    this.spread = false,
   });
 
   final List<String> glyphs;
   final LevelState state;
+
+  /// The glyphs share the tile's whole width, as a letter's shapes do in the book's table.
+  final bool spread;
 
   /// 0 to 3, shown on done tiles only.
   final int stars;
@@ -34,6 +39,10 @@ class LetterTile extends StatelessWidget {
     final c = MdTheme.of(context).colors;
     final brightness = Theme.of(context).brightness;
     final locked = state == LevelState.locked;
+    Widget glyph(String g) => Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s2),
+      child: QaidaText(g, size: QaidaSize.md, color: locked ? c.lockedInk : c.ink),
+    );
     return Semantics(
       button: true,
       enabled: !locked,
@@ -58,33 +67,37 @@ class LetterTile extends StatelessWidget {
                 color: switch (state) {
                   LevelState.current => c.gold,
                   LevelState.done => c.brand,
-                  LevelState.locked => c.line,
+                  LevelState.open || LevelState.locked => c.line,
                 },
                 width: state == LevelState.current ? 3 : 1.5,
               ),
               boxShadow: switch (state) {
                 LevelState.current => MdShadow.glow(brightness),
-                LevelState.done => MdShadow.card(brightness),
+                LevelState.done || LevelState.open => MdShadow.card(brightness),
                 LevelState.locked => null,
               },
             ),
             child: Column(
               children: [
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      textDirection: TextDirection.rtl,
-                      children: [
-                        for (final g in glyphs)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s2),
-                            child: QaidaText(g, size: QaidaSize.md, color: locked ? c.lockedInk : c.ink),
+                  child: spread
+                      ? Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            for (final g in glyphs)
+                              Expanded(
+                                child: FittedBox(fit: BoxFit.scaleDown, child: glyph(g)),
+                              ),
+                          ],
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            textDirection: TextDirection.rtl,
+                            children: [for (final g in glyphs) glyph(g)],
                           ),
-                      ],
-                    ),
-                  ),
+                        ),
                 ),
                 SizedBox(
                   height: 18,
@@ -96,7 +109,7 @@ class LetterTile extends StatelessWidget {
                           for (var i = 0; i < 3; i++)
                             Icon(i < stars ? MdIcons.star : MdIcons.starOutline, size: 18, color: i < stars ? c.gold : c.lineStrong),
                         ],
-                        LevelState.current => [Icon(MdIcons.play, size: 18, color: c.brand)],
+                        LevelState.current || LevelState.open => [Icon(MdIcons.play, size: 18, color: c.brand)],
                         LevelState.locked => [Icon(MdIcons.lock, size: 16, color: c.lockedInk)],
                       },
                     ),

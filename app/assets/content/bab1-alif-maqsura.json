@@ -1,0 +1,62 @@
+{
+ "format": 1,
+ "id": "bab1-alif-maqsura",
+ "order": 5,
+ "title": {
+  "ar": "الألف المقصورة"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/20.jpg",
+  "note": "Typed from the printed page and checked against it. The teacher has not signed it off yet."
+ },
+ "method": {
+  "listen": 1,
+  "draw": 3,
+  "reviewDraw": 1,
+  "family": true,
+  "familyEvery": 4
+ },
+ "pages": [
+  {
+   "id": "p20",
+   "number": 20,
+   "image": "assets/pages/bab1/p20.webp",
+   "size": [2008, 2835],
+   "levels": [2],
+   "items": [
+    {
+     "id": "alif-maqsura-1",
+     "text": "ى",
+     "kind": "letter",
+     "letter": "alif-maqsura",
+     "names": {
+      "en": "Alif maqsura",
+      "ar": "ألف مقصورة"
+     },
+     "box": [0.5, 0.8337, 0.382, 0.0751],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson5/alif-maqsura-1.m4a"
+     },
+     "alike": ["ya-1", "hamza-10"]
+    },
+    {
+     "id": "alif-maqsura-2",
+     "text": "ـى",
+     "kind": "letter",
+     "letter": "alif-maqsura",
+     "names": {
+      "en": "Alif maqsura",
+      "ar": "ألف مقصورة"
+     },
+     "box": [0.117, 0.8337, 0.383, 0.0751],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson5/alif-maqsura-2.m4a"
+     },
+     "alike": ["ya-4", "hamza-11"]
+    }
+   ]
+  }
+ ]
+}
