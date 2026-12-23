@@ -29,6 +29,7 @@ import httpx
 from .curriculum import LETTERS
 from .lines import FORMS, LINES, Line
 from .names import NAMES
+from .prompts import PROMPTS
 
 MODEL = "elevenlabs/eleven-v4"
 URL = "https://openrouter.ai/api/v1/audio/speech"
@@ -85,6 +86,9 @@ def script() -> dict[str, str]:
             for letter in [x.id for x in LETTERS] if line.needs_letter else [None]:
                 words = [p for p in _pieces(line, letter, form) if p != _MARK]
                 out.update(zip(clips(line.id, letter, form, None), words, strict=True))
+    for key, texts in PROMPTS.items():
+        for language, words in zip(("ar", "en"), texts, strict=True):
+            out[f"prompts/{language}/{key}.mp3"] = words
     return out | {f"names/{file}.mp3": f"يَا {name}!" for file, name in NAMES.items()}
 
 
@@ -127,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 r = client.post(URL, headers={"Authorization": f"Bearer {key}"}, json={
                     "model": a.model, "input": words, "voice": voice, "response_format": "mp3",
-                    "provider": {"options": {"elevenlabs": {"language_code": "ar"}}}})
+                    "provider": {"options": {"elevenlabs": {"language_code": "ar" if re.search("[ء-ي]", words) else "en"}}}})
             except httpx.HTTPError as e:
                 problem = type(e).__name__
             else:

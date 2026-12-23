@@ -47,7 +47,7 @@ OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
 - **The family session with buttons:** `app/lib/tutor/family_session.dart`. No
   microphone, no internet.
 - **The recording script:** `python -m tutor.record --out voice --dry-run` writes
-  `script.tsv`: 669 files, about 36,000 characters. A person can read it aloud, or
+  `script.tsv`: 719 files, about 37,000 characters. A person can read it aloud, or
   Eleven v4 can (below).
 
 ```sh
@@ -69,7 +69,9 @@ python -m tutor.record --voice sarah    # every clip, then /voice/voice.zip
 
 A second run goes on where the first stopped. Files are in `/tmp/voice` and are gone after
 the next deployment. The `/voice/` addresses only hand over finished files, so nobody can
-spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`.
+spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`,
+except its `prompts/` folder: those are the app's own short prompts in Arabic and English,
+which become `.m4a` files in `app/assets/audio/prompts/`.
 
 One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. The clips are
 made once, before release, so the app holds no key and works offline. Each of the 179
@@ -78,7 +80,7 @@ sent: the app looks it up on the phone, however it is spelled, and a name that i
 the list is shown but not spoken.
 
 At OpenRouter's price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
-about $2.80. No clip has been made yet, and it is not known how well v4 follows Arabic
+about $3. No clip has been made yet, and it is not known how well v4 follows Arabic
 vowel marks, so the teacher's check matters.
 
 Before using ElevenLabs' voice in a children's app, ask them in writing. Their policy has
