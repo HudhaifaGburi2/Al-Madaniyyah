@@ -17,6 +17,7 @@ import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
 import '../progress/review.dart';
 import '../progress/rewards.dart';
+import '../tutor/family_session.dart';
 import '../tutor/tutor_lines.dart';
 import 'bab_done_screen.dart';
 import 'family_screen.dart';
@@ -32,29 +33,71 @@ class Play {
   final LessonAudio audio;
   final TutorLines? tutorLines;
 
-  /// The letters read together in one session, group by group; none without the tutor's lines.
-  List<List<LevelPlan>> familyGroupsOf(Section section) =>
-      tutorLines == null ? const [] : familyGroups(section, content.levelsFor(section.id));
+  /// The fourth step of a letter: listen, find, draw, family (Hg, 2026-12-23).
+  bool hasFamily(Section section) => tutorLines != null && section.method.family;
 
-  bool familyDone(List<LevelPlan> group) => progress.active.families.contains(group.first.id);
+  bool familyMet(LevelPlan level) => progress.active.families.contains(level.id);
 
-  /// The group that [level] ends, when its family session has not been held yet.
-  List<LevelPlan>? _groupEndedBy(Section section, LevelPlan level) {
-    final group = familyGroupsOf(section).where((g) => g.last.id == level.id).firstOrNull;
-    return group == null || familyDone(group) ? null : group;
+  /// The letters gone over again together, row by row.
+  List<List<LevelPlan>> reviewGroupsOf(Section section) => reviewGroups(section, content.levelsFor(section.id));
+
+  /// The row that [level] ends, when it has not been gone over yet.
+  List<LevelPlan>? _rowEndedBy(Section section, LevelPlan level) {
+    final row = reviewGroupsOf(section).where((g) => g.last.id == level.id).firstOrNull;
+    return row == null || progress.active.reviews.contains(row.first.id) ? null : row;
   }
 
-  /// Reading a group's letters with the family, then going over them again. True when the
-  /// child asks for what [nextLabel] names.
-  Future<bool> openFamily(BuildContext context, Section section, List<LevelPlan> group, {String? nextLabel}) async {
-    final letters = <String, List<Item>>{};
-    for (final l in group) {
-      (letters[l.letter!.letter] ??= []).addAll(l.distinct);
+  /// The session to offer on the hill: a finished letter's that the family missed, or else
+  /// that of the letter the child is learning. A family can sit together at any time.
+  (Section, LevelPlan)? get familyNow {
+    for (final s in content.sections.where(hasFamily)) {
+      for (final l in content.levelsFor(s.id)) {
+        if (progress.isDone(l.id) && !familyMet(l)) return (s, l);
+      }
     }
-    final readTogether = await Navigator.of(context).push(
-      MaterialPageRoute<bool>(
+    final now = current;
+    return now != null && hasFamily(now.$1) ? now : null;
+  }
+
+  /// Family sessions held in a lesson, and all it has.
+  (int, int) familiesIn(Section section) {
+    if (!hasFamily(section)) return (0, 0);
+    final levels = content.levelsFor(section.id);
+    return (levels.where(familyMet).length, levels.length);
+  }
+
+  /// What a family can read together at [level]: its own shapes, and those of up to three
+  /// letters before it while they fit the screen.
+  static const _familyLetters = 4, _familyItems = 8;
+  List<Item> _knownAt(List<LevelPlan> levels, int at) {
+    var items = levels[at].distinct;
+    for (var i = at - 1; i >= 0 && i > at - _familyLetters; i--) {
+      if (items.length + levels[i].distinct.length > _familyItems) break;
+      items = [...levels[i].distinct, ...items];
+    }
+    return items;
+  }
+
+  /// The child, a grown-up and the tutor over one letter.
+  Future<void> openFamily(BuildContext context, Section section, LevelPlan level) async {
+    final levels = content.levelsFor(section.id);
+    final at = levels.indexWhere((l) => l.id == level.id);
+    final known = _knownAt(levels, at);
+    // A game about several letters waits until there are some.
+    final games = [
+      for (final g in section.method.familyGames)
+        if (!FamilySession.withAll.contains(g) || known.length > level.distinct.length || level.distinct.length > 2) g,
+    ];
+    final company = await Navigator.of(context).push(
+      MaterialPageRoute<Set<FamilyMember>>(
         builder: (_) => FamilyScreen(
-          letters: letters,
+          letter: level.letter!.letter,
+          items: level.distinct,
+          known: known,
+          game: games.isEmpty ? 'draw' : games[at % games.length],
+          // The tutor introduces itself once, and remembers who sat here last.
+          first: progress.active.families.isEmpty,
+          company: progress.active.company.values.lastOrNull ?? const {},
           lines: tutorLines!,
           audio: audio,
           childName: progress.active.nickname,
@@ -62,10 +105,7 @@ class Play {
         ),
       ),
     );
-    if (readTogether != true) return false;
-    progress.recordFamily(group.first.id);
-    if (!context.mounted) return false;
-    return review(context, section, group, nextLabel: nextLabel);
+    if (company != null) progress.recordFamily(level.id, company);
   }
 
   /// About this many items make a review.
@@ -170,7 +210,7 @@ class Play {
   bool _babDone(Bab bab) =>
       bab.lessons.every((l) => l.sectionId == null || content.levelsFor(l.sectionId!).every((v) => progress.isDone(v.id)));
 
-  /// Plays a level, then whatever the child asks for next: the family session, the next
+  /// Plays a level, then whatever the child asks for next: going over the row, the next
   /// letter, the next lesson, and at the end of the last one, the end of the bab.
   Future<void> open(BuildContext context, Section section, LevelPlan level, {bool practice = false}) async {
     if (practice) {
@@ -199,11 +239,12 @@ class Play {
           label = t.nextLetter(t.worldTitle(mdDigits(bab.lessons[i].number, MdTheme.of(context).locale)));
         }
       }
-      final group = _groupEndedBy(lesson, now);
-      var goOn = await _playLevel(context, lesson, now, nextLabel: group == null ? label : t.nextLetter(t.familySession));
+      final row = _rowEndedBy(lesson, now);
+      var goOn = await _playLevel(context, lesson, now, nextLabel: row == null ? label : t.nextLetter(t.reviewRow));
       if (!context.mounted) return;
-      if (goOn && group != null) {
-        goOn = await openFamily(context, lesson, group, nextLabel: label);
+      if (goOn && row != null) {
+        progress.recordReview(row.first.id);
+        goOn = await review(context, lesson, row, nextLabel: label);
         if (!context.mounted) return;
       }
       if (bab != null && !wasDone && _babDone(bab)) {
@@ -235,6 +276,7 @@ class Play {
         audio: audio,
         practice: practice,
         nextLabel: nextLabel,
+        family: practice || !hasFamily(section) ? null : (context) => openFamily(context, section, level),
       ),
     );
     final goOn = await Navigator.of(context).push(route) ?? false;

@@ -204,6 +204,19 @@ class LevelResume {
   int get hashCode => Object.hash(seed, index, firstTryRight, Object.hashAll(missed), Object.hashAll(due), Object.hashAll(known));
 }
 
+/// Who can sit with the child in a family session.
+enum FamilyMember {
+  mother,
+  father,
+  grandmother,
+  grandfather,
+  relative,
+  sibling;
+
+  /// A session needs one of the grown-ups.
+  bool get grownUp => this != sibling;
+}
+
 class ChildProfile {
   ChildProfile._(this.id, this.nickname, this.avatar);
 
@@ -219,8 +232,15 @@ class ChildProfile {
   /// Days on which the child finished a level, as 'YYYY-MM-DD'.
   final Set<String> days = {};
 
-  /// Family sessions finished, by the id of the row's first level.
+  /// Levels whose family session was held, by id.
   final Set<String> families = {};
+
+  /// Rows gone over again, by the id of their first level.
+  final Set<String> reviews = {};
+
+  /// Who sat with the child in those sessions, by the same id. Kinds of relative only,
+  /// never names, and only on this phone.
+  final Map<String, Set<FamilyMember>> company = {};
 
   /// Seconds played per day, for the daily time limit. Only recent days are kept.
   final Map<String, int> playSeconds = {};
@@ -237,6 +257,11 @@ class ChildProfile {
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
     if (families.isNotEmpty) 'families': families.toList(),
+    if (reviews.isNotEmpty) 'reviews': reviews.toList(),
+    if (company.isNotEmpty)
+      'company': {
+        for (final MapEntry(:key, :value) in company.entries) key: [for (final m in value) m.name],
+      },
     'play': playSeconds,
     'resume': {
       for (final MapEntry(:key, :value) in resume.entries) key: {...value.level.toJson(), 'at': value.savedAt.toIso8601String()},
@@ -251,7 +276,14 @@ class ChildProfile {
       for (final MapEntry(:key, :value) in (j['items'] as Map<String, dynamic>? ?? const {}).entries)
         key: ItemRecord.fromJson(value as Map<String, dynamic>),
     });
+    p.reviews.addAll([for (final r in j['reviews'] as List? ?? const []) r as String]);
     p.families.addAll([for (final f in j['families'] as List? ?? const []) f as String]);
+    for (final MapEntry(:key, :value) in (j['company'] as Map<String, dynamic>? ?? const {}).entries) {
+      p.company[key] = {
+        for (final m in FamilyMember.values)
+          if ((value as List).contains(m.name)) m,
+      };
+    }
     p.days.addAll([for (final d in j['days'] as List? ?? const []) d as String]);
     p.playSeconds.addAll({
       for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
@@ -433,6 +465,9 @@ class ProgressStore extends ChangeNotifier {
       ..avatar = 0
       ..levels.clear()
       ..items.clear()
+      ..families.clear()
+      ..company.clear()
+      ..reviews.clear()
       ..days.clear()
       ..playSeconds.clear()
       ..resume.clear();
@@ -473,8 +508,14 @@ class ProgressStore extends ChangeNotifier {
     _changed();
   }
 
-  void recordFamily(String rowId) {
-    if (_active.families.add(rowId)) _changed();
+  void recordFamily(String levelId, Set<FamilyMember> company) {
+    _active.families.add(levelId);
+    (_active.company[levelId] ??= {}).addAll(company);
+    _changed();
+  }
+
+  void recordReview(String rowId) {
+    if (_active.reviews.add(rowId)) _changed();
   }
 
   /// How long a level stopped part-way is kept.

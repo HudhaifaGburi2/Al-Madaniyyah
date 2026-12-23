@@ -147,7 +147,14 @@ class BookPage {
 /// lesson's file, so the approved teaching research changes one line there.
 @immutable
 class TeachingMethod {
-  const TeachingMethod({this.listen = 1, this.draw = 1, this.reviewDraw = 1, this.family = false, this.familyEvery = 4});
+  const TeachingMethod({
+    this.listen = 1,
+    this.draw = 1,
+    this.reviewDraw = 1,
+    this.family = false,
+    this.reviewEvery = 4,
+    this.familyGames = const ['draw'],
+  });
 
   /// Times the letter is heard in Listen before Continue takes the lead.
   final int listen;
@@ -158,11 +165,16 @@ class TeachingMethod {
   /// Times a letter is drawn when it comes back for review.
   final int reviewDraw;
 
-  /// A family session and a review follow each row of the book's page.
+  /// The fourth step of every level is a family session, and a review follows each row of
+  /// the book's page.
   final bool family;
 
-  /// Where a level is a whole row (a letter's shapes), the most rows read in one session.
-  final int familyEvery;
+  /// Where a level is a whole row (a letter's shapes), the most rows gone over in one review.
+  final int reviewEvery;
+
+  /// What a family does together after reading, in turn from one letter to the next. Each is the tutor's line "fam_" and its name.
+  final List<String> familyGames;
+  static const knownFamilyGames = {'draw', 'teach', 'point', 'palm', 'shapes', 'search', 'show'};
 
   factory TeachingMethod.fromJson(Object? j, String where) {
     if (j == null) return const TeachingMethod();
@@ -173,12 +185,17 @@ class TeachingMethod {
       return v;
     }
 
+    final games = j['familyGames'] ?? const ['draw'];
+    if (games is! List || games.isEmpty || !games.every(knownFamilyGames.contains)) {
+      throw FormatException('$where: "familyGames" must list some of ${knownFamilyGames.join(', ')}');
+    }
     return TeachingMethod(
       listen: times('listen'),
       draw: times('draw'),
       reviewDraw: times('reviewDraw'),
       family: j['family'] == true,
-      familyEvery: times('familyEvery', 4),
+      reviewEvery: times('reviewEvery', 4),
+      familyGames: games.cast<String>(),
     );
   }
 }

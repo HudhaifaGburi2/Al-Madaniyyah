@@ -137,6 +137,7 @@ class _Farm extends StatelessWidget {
                   width: spot,
                   glyph: l.items.first.text,
                   planted: planted,
+                  family: planted && play.familyMet(l),
                   semanticsLabel: planted
                       ? t.farmPalm((l.letter ?? l.items.first).nameFor(locale))
                       : t.farmPlace((l.letter ?? l.items.first).nameFor(locale)),

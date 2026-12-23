@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../audio/lesson_audio.dart';
 import '../audio/lines.dart';
 import '../design/components/md_components.dart';
+import '../design/components/profile_avatar.dart';
 import '../design/grove/breeze.dart';
 import '../design/grove/walk_painter.dart';
 import '../design/icons.dart';
@@ -34,6 +35,7 @@ class OpeningScreen extends StatefulWidget {
   static const gateTime = Duration(milliseconds: 1700);
   static const openKey = Key('opening-open');
   static const nameKey = Key('opening-name');
+  static const otherKey = Key('opening-other');
   static const voiceKey = Key('opening-voice');
 
   @override
@@ -49,6 +51,16 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
   bool? _girl;
   late _Ask _ask = widget.progress.active.nickname.isEmpty ? _Ask.name : _afterName;
   bool _started = false;
+
+  /// The name being typed is another child's, not the active one's.
+  bool _newChild = false;
+
+  void _someoneElse() => setState(() {
+    _newChild = true;
+    _name.clear();
+    _girl = null;
+    _ask = _Ask.name;
+  });
 
   /// The voice question waits for a parent; with no answer it is asked again next time.
   _Ask get _afterName {
@@ -83,7 +95,13 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
   void _saveName() {
     final name = _name.text.trim();
     FocusScope.of(context).unfocus();
-    if (name.isNotEmpty) widget.progress.editProfile(widget.progress.active.id, nickname: name, girl: _girl);
+    final progress = widget.progress;
+    if (_newChild && name.isNotEmpty) {
+      progress.switchTo(progress.addProfile(nickname: name, avatar: progress.profiles.length % avatarCount, girl: _girl).id);
+    } else if (name.isNotEmpty) {
+      progress.editProfile(progress.active.id, nickname: name, girl: _girl);
+    }
+    _newChild = false;
     setState(() => _ask = _afterName);
   }
 
@@ -214,7 +232,15 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
             ),
             const SizedBox(height: MdSpace.s4),
             ChunkyButton(label: t.actionContinue, icon: MdIcons.arrowForward, onPressed: _name.text.trim().isEmpty ? null : _saveName),
-            TextButton(onPressed: _saveName, child: Text(t.enterWithoutName)),
+            TextButton(
+              onPressed: _newChild
+                  ? () {
+                      _name.clear();
+                      _saveName();
+                    }
+                  : _saveName,
+              child: Text(_newChild ? t.actionClose : t.enterWithoutName),
+            ),
           ],
           _Ask.voice => [
             Text(
@@ -229,6 +255,7 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
             OutlinedButton(key: OpeningScreen.voiceKey, onPressed: _askParent, child: Text(t.voiceAskAnswer)),
             const SizedBox(height: MdSpace.s3),
             ChunkyButton(key: OpeningScreen.openKey, label: t.openGate, onPressed: _open),
+            if (nickname.isNotEmpty) ..._others(context),
           ],
           _Ask.open => [
             if (nickname.isNotEmpty) ...[
@@ -236,10 +263,37 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
               const SizedBox(height: MdSpace.s4),
             ],
             ChunkyButton(key: OpeningScreen.openKey, label: t.openGate, onPressed: _open),
+            // Another child on the same phone, before the gate opens.
+            if (nickname.isNotEmpty) ..._others(context),
           ],
         },
       ),
     );
+  }
+
+  List<Widget> _others(BuildContext context) {
+    final t = L10n.of(context);
+    final md = MdTheme.of(context);
+    final progress = widget.progress;
+    final others = progress.profiles.where((p) => p.id != progress.active.id && p.nickname.isNotEmpty);
+    return [
+      const SizedBox(height: MdSpace.s3),
+      if (others.isNotEmpty) Text(t.gateWho, style: md.text.caption, textAlign: TextAlign.center),
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: MdSpace.s2,
+        children: [
+          for (final p in others)
+            TextButton.icon(
+              onPressed: () => setState(() => progress.switchTo(p.id)),
+              icon: ProfileAvatar(index: p.avatar, size: MdSize.iconLg, semanticsLabel: t.avatarName('${p.avatar}')),
+              label: Text(p.nickname),
+            ),
+          if (progress.canAddProfile) TextButton(key: OpeningScreen.otherKey, onPressed: _someoneElse, child: Text(t.gateSomeoneElse)),
+        ],
+      ),
+    ];
   }
 }
 
