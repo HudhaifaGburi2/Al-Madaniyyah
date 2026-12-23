@@ -599,4 +599,16 @@ class L10nMs extends L10n {
   @override
   String get askTutorOpen =>
       'Questions about teaching your child, answered from the book';
+
+  @override
+  String sameLetterName(String letter) {
+    return 'A new shape, the same name: $letter';
+  }
+
+  @override
+  String get allLessonsOpen => 'Open all lessons';
+
+  @override
+  String get allLessonsOpenNote =>
+      'Your child can start any lesson without finishing the ones before it.';
 }

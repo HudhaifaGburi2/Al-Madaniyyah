@@ -1,6 +1,7 @@
 // "Ask the tutor" (Hg, 2026-12-23): grown-ups only, the book's own words, and nothing
 // from outside the Qaida whatever comes back.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:madaniyyah/tutor/tutor_answers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
+import 'helpers/fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +40,22 @@ void main() {
     await send(tester, '  كم حرف عندنا؟ ');
     expect(asked, ['كم حرف عندنا؟']);
     expect(find.text(answers['letters']!.arabic), findsOneWidget);
-    expect(find.text('من الكتاب، ص ١١'), findsOneWidget);
+    expect(find.text('من الكتاب، ص 11'), findsOneWidget);
+  });
+
+  // Update with: flutter test --update-goldens test/ask_tutor_test.dart
+  testWidgets('how it looks after an answer', skip: !Platform.isLinux, (tester) async {
+    await loadMdFonts();
+    for (final locale in [ar, en]) {
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, (_) async => 'letters', locale: locale);
+      tester.view.physicalSize = const Size(392, 873);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ask_tutor_${locale.languageCode}.png'));
+      await send(tester, 'كم عدد حروف الهجاء؟');
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ask_tutor_answer_${locale.languageCode}.png'));
+    }
   });
 
   testWidgets('a ready question needs no server', (tester) async {

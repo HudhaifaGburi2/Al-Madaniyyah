@@ -131,6 +131,9 @@ class _AskTutorScreenState extends State<AskTutorScreen> {
                         children: [
                           for (final a in _answers?.suggested ?? const <TutorAnswer>[])
                             OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: MdSpace.s4, vertical: MdSpace.s2),
+                              ),
                               onPressed: _waiting ? null : () => _show(_Turn(a.question(language), a)),
                               child: Text(a.question(language), textAlign: TextAlign.center),
                             ),

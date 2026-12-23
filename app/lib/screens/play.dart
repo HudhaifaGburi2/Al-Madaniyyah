@@ -29,23 +29,28 @@ class Play {
   final LessonAudio audio;
   final TutorLines? tutorLines;
 
-  bool hasFamily(Section section) => section.method.family && tutorLines != null && pageRows(content.levelsFor(section.id)) != null;
+  /// The letters read together in one session, group by group; none without the tutor's lines.
+  List<List<LevelPlan>> familyGroupsOf(Section section) =>
+      tutorLines == null ? const [] : familyGroups(section, content.levelsFor(section.id));
 
-  bool familyDone(List<LevelPlan> row) => progress.active.families.contains(row.first.id);
+  bool familyDone(List<LevelPlan> group) => progress.active.families.contains(group.first.id);
 
-  /// The page's row that [level] ends, when its family session has not been held yet.
-  List<LevelPlan>? _rowEndedBy(Section section, LevelPlan level) {
-    if (!hasFamily(section)) return null;
-    final row = pageRows(content.levelsFor(section.id))!.where((r) => r.last.id == level.id).firstOrNull;
-    return row == null || familyDone(row) ? null : row;
+  /// The group that [level] ends, when its family session has not been held yet.
+  List<LevelPlan>? _groupEndedBy(Section section, LevelPlan level) {
+    final group = familyGroupsOf(section).where((g) => g.last.id == level.id).firstOrNull;
+    return group == null || familyDone(group) ? null : group;
   }
 
-  /// Reading a row's letters with the family, then going over them again.
-  Future<void> openFamily(BuildContext context, Section section, List<LevelPlan> row) async {
+  /// Reading a group's letters with the family, then going over them again.
+  Future<void> openFamily(BuildContext context, Section section, List<LevelPlan> group) async {
+    final letters = <String, List<Item>>{};
+    for (final l in group) {
+      (letters[l.letter!.letter] ??= []).addAll(l.distinct);
+    }
     final readTogether = await Navigator.of(context).push(
       MaterialPageRoute<bool>(
         builder: (_) => FamilyScreen(
-          items: [for (final l in row) l.items.single],
+          letters: letters,
           lines: tutorLines!,
           audio: audio,
           childName: progress.active.nickname,
@@ -54,17 +59,25 @@ class Play {
       ),
     );
     if (readTogether != true) return;
-    progress.recordFamily(row.first.id);
-    if (context.mounted) await review(context, section, row);
+    progress.recordFamily(group.first.id);
+    if (context.mounted) await review(context, section, group);
   }
 
-  /// The row's letters again: hear, find and draw each a little.
-  Future<void> review(BuildContext context, Section section, List<LevelPlan> row) {
-    final page = section.pages.firstWhere((p) => p.id == row.first.pageId);
+  /// About this many items make a review.
+  static const _reviewItems = 6;
+
+  /// The group's letters again: hear, find and draw each a little. Of a letter with many
+  /// shapes, a few come back, different ones each time.
+  Future<void> review(BuildContext context, Section section, List<LevelPlan> group) {
+    final page = section.pages.firstWhere((p) => p.id == group.first.pageId);
+    final each = (_reviewItems / group.length).ceil();
     return open(
       context,
       section,
-      practicePlan([for (final l in row) (l.keyFor(l.items.single), (section: section, page: page, item: l.items.single))]),
+      practicePlan([
+        for (final l in group)
+          for (final item in (l.distinct..shuffle()).take(each)) (l.keyFor(item), (section: section, page: page, item: item)),
+      ]),
       practice: true,
     );
   }
@@ -86,6 +99,8 @@ class Play {
       ? LevelState.done
       : l.id == current?.$2.id
       ? LevelState.current
+      : progress.settings.allOpen
+      ? LevelState.open
       : LevelState.locked;
 
   int doneIn(Section section) => content.levelsFor(section.id).where((l) => progress.isDone(l.id)).length;
@@ -123,11 +138,11 @@ class Play {
       if (_restTime) return _showRest(context);
       final at = levels.indexOf(now);
       final next = !practice && at >= 0 && at + 1 < levels.length ? levels[at + 1] : null;
-      final row = practice ? null : _rowEndedBy(section, now);
+      final row = practice ? null : _groupEndedBy(section, now);
       final nextLabel = row != null
           ? t.nextLetter(t.familySession)
-          : next != null && next.items.length == 1
-          ? t.nextLetter(next.items.single.nameFor(locale))
+          : next?.letter != null
+          ? t.nextLetter(next!.letter!.nameFor(locale))
           : null;
       final before = earnedStickers(facts(context));
       final route = MaterialPageRoute<bool>(

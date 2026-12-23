@@ -1,0 +1,197 @@
+{
+ "format": 1,
+ "id": "bab1-hamza",
+ "order": 3,
+ "title": {
+  "ar": "الهمزة"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/20.jpg",
+  "note": "Typed from the printed page and checked against it. The teacher has not signed it off yet."
+ },
+ "method": {
+  "listen": 1,
+  "draw": 3,
+  "reviewDraw": 1,
+  "family": true,
+  "familyEvery": 6
+ },
+ "pages": [
+  {
+   "id": "p20",
+   "number": 20,
+   "image": "assets/pages/bab1/p20.webp",
+   "size": [2008, 2835],
+   "levels": [1, 2, 2, 2, 2, 2],
+   "items": [
+    {
+     "id": "hamza-1",
+     "text": "ء",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.629, 0.2189, 0.255, 0.0921],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-1.m4a"
+     },
+     "alike": ["ayn-2", "hha-1", "ayn-1"]
+    },
+    {
+     "id": "hamza-2",
+     "text": "أ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.5, 0.2189, 0.129, 0.0921],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-2.m4a"
+     },
+     "alike": ["alif-1", "lam-1"]
+    },
+    {
+     "id": "hamza-3",
+     "text": "ـأ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.368, 0.2189, 0.132, 0.0921],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-3.m4a"
+     },
+     "alike": ["alif-3", "lam-4"]
+    },
+    {
+     "id": "hamza-4",
+     "text": "إ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.26, 0.2189, 0.108, 0.0921],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-4.m4a"
+     },
+     "alike": ["alif-1", "lam-1"]
+    },
+    {
+     "id": "hamza-5",
+     "text": "ـإ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.117, 0.2189, 0.143, 0.0921],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-5.m4a"
+     },
+     "alike": ["alif-3", "lam-4"]
+    },
+    {
+     "id": "hamza-6",
+     "text": "ؤ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.76, 0.3109, 0.124, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-6.m4a"
+     },
+     "alike": ["waw-1", "qaf-1", "fa-1"]
+    },
+    {
+     "id": "hamza-7",
+     "text": "ـؤ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.629, 0.3109, 0.131, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-7.m4a"
+     },
+     "alike": ["waw-3", "qaf-4", "fa-4"]
+    },
+    {
+     "id": "hamza-8",
+     "text": "ئـ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.51, 0.3109, 0.119, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-8.m4a"
+     },
+     "alike": ["ya-2", "nun-2", "ba-2"]
+    },
+    {
+     "id": "hamza-9",
+     "text": "ـئـ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.368, 0.3109, 0.142, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-9.m4a"
+     },
+     "alike": ["ya-3", "nun-3", "ta-3"]
+    },
+    {
+     "id": "hamza-10",
+     "text": "ئ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.262, 0.3109, 0.106, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-10.m4a"
+     },
+     "alike": ["ya-1", "nun-1", "alif-maqsura-1"]
+    },
+    {
+     "id": "hamza-11",
+     "text": "ـئ",
+     "kind": "letter",
+     "letter": "hamza",
+     "names": {
+      "en": "Hamza",
+      "ar": "همزة"
+     },
+     "box": [0.117, 0.3109, 0.145, 0.0928],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson3/hamza-11.m4a"
+     },
+     "alike": ["ya-4", "nun-4", "alif-maqsura-2"]
+    }
+   ]
+  }
+ ]
+}

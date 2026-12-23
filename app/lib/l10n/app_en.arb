@@ -389,5 +389,9 @@
   "askTutorUnclear": "I didn't understand. Try asking another way, or pick a question above.",
   "askTutorAway": "The tutor can't be reached right now. The ready questions above work without internet.",
   "askTutorWaiting": "Looking in the book…",
-  "askTutorOpen": "Questions about teaching your child, answered from the book"
+  "askTutorOpen": "Questions about teaching your child, answered from the book",
+  "sameLetterName": "A new shape, the same name: {letter}",
+  "@sameLetterName": {"placeholders": {"letter": {"type": "String"}}},
+  "allLessonsOpen": "Open all lessons",
+  "allLessonsOpenNote": "Your child can start any lesson without finishing the ones before it."
 }

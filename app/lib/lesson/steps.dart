@@ -31,7 +31,10 @@ sealed class LessonStep {
 }
 
 class ListenStep extends LessonStep {
-  const ListenStep(super.item, {required super.key});
+  const ListenStep(super.item, {required super.key, this.sameLetter = false});
+
+  /// Another shape of the letter just heard: a new look, the same name.
+  final bool sameLetter;
 }
 
 class FindStep extends LessonStep {
@@ -63,22 +66,23 @@ List<LessonStep> buildSteps(
   Map<String, LetterStrokes> strokes,
   Random random, {
   Map<String, String> mixedWith = const {},
+  Item? Function(String id)? itemById,
 }) {
   String key(Item i) => level.keyFor(i);
   final page = _pageOf(section, level.pageId);
   final steps = <LessonStep>[];
-  for (final item in level.items) {
+  for (final (n, item) in level.distinct.indexed) {
     steps
-      ..add(ListenStep(item, key: key(item)))
+      ..add(ListenStep(item, key: key(item), sameLetter: n > 0 && level.letter != null))
       ..add(
         FindStep(
           item,
-          _choicesFor(item, [level.items, page.items, section.items], random, mixedWith: mixedWith[key(item)]),
+          _choicesFor(item, [level.items, page.items, section.items], random, mixedWith: mixedWith[key(item)], itemById: itemById),
           key: key(item),
         ),
       );
   }
-  for (final item in level.items) {
+  for (final item in level.distinct) {
     final s = item.kind == ItemKind.letter ? strokes[item.text] : null;
     if (s == null) continue;
     final fitted = s.fitted();
@@ -95,7 +99,7 @@ const minCheckedSteps = 4;
 
 /// How many review questions a level ends with: enough for [minCheckedSteps]
 /// checked steps, at least one per item, plus [extra] for items due from earlier days.
-int reviewCount(LevelPlan level, {int extra = 0}) => max(minCheckedSteps - level.items.length, level.items.length) + extra;
+int reviewCount(LevelPlan level, {int extra = 0}) => max(minCheckedSteps - level.distinct.length, level.distinct.length) + extra;
 
 /// The review round, planned when the child reaches it.
 ///
@@ -113,6 +117,7 @@ List<FindStep> buildReview({
   Map<String, String> mixedWith = const {},
   required int count,
   required Random random,
+  Item? Function(String id)? itemById,
 }) {
   final page = _pageOf(section, level.pageId);
   PlacedItem here(Item i) => (section: section, page: page, item: i);
@@ -127,8 +132,8 @@ List<FindStep> buildReview({
   }
 
   final pool = [
-    for (final i in level.items) here(i),
-    ...known.where((k) => !level.items.any((i) => same(k, here(i)))).take(max(0, minCheckedSteps - level.items.length)),
+    for (final i in level.distinct) here(i),
+    ...known.where((k) => !level.items.any((i) => same(k, here(i)))).take(max(0, minCheckedSteps - level.distinct.length)),
   ];
   // Everything not yet asked in this round comes first, so each item comes back
   // once before any comes back twice.
@@ -148,6 +153,7 @@ List<FindStep> buildReview({
             [if (p.section.id == section.id && p.page.id == page.id) level.items, p.page.items, p.section.items],
             random,
             mixedWith: mixedWith[key],
+            itemById: itemById,
           ),
           key: key,
         ),
@@ -171,20 +177,22 @@ LevelPlan practicePlan(List<(String, PlacedItem)> items) {
 
 BookPage _pageOf(Section section, String pageId) => section.pages.firstWhere((p) => p.id == pageId);
 
-/// The item plus others the child could confuse it with: the one they did mix it
-/// up with, if it is in the pools, then the nearest pool first: the level, then
-/// the page, then the rest of the section.
-List<Item> _choicesFor(Item target, List<List<Item>> pools, Random random, {String? mixedWith}) {
+/// The item plus others the child could confuse it with: the one they did mix it up with,
+/// if it is in the pools, then those that look like it, then the nearest pool first: the
+/// level, then the page, then the rest of the section. Never two with one name: the child
+/// is asked for "ba", and every shape of ba would be right.
+List<Item> _choicesFor(Item target, List<List<Item>> pools, Random random, {String? mixedWith, Item? Function(String id)? itemById}) {
   final picked = <Item>[target];
-  if (mixedWith != null && mixedWith != target.text) {
-    final partner = pools.expand((p) => p).where((i) => i.text == mixedWith).firstOrNull;
+  bool fits(Item i) => picked.every((p) => p.text != i.text) && !i.sameName(target);
+  final alike = [for (final id in target.alike) ?itemById?.call(id)];
+  if (mixedWith != null) {
+    final partner = [alike, ...pools].expand((p) => p).where((i) => i.text == mixedWith && fits(i)).firstOrNull;
     if (partner != null) picked.add(partner);
   }
-  for (final pool in pools) {
-    final candidates = pool.where((i) => picked.every((p) => p.text != i.text)).toList()..shuffle(random);
-    for (final c in candidates) {
+  for (final pool in [alike, ...pools]) {
+    for (final c in pool.where(fits).toList()..shuffle(random)) {
       if (picked.length == findChoices) break;
-      picked.add(c);
+      if (fits(c)) picked.add(c);
     }
   }
   return picked..shuffle(random);

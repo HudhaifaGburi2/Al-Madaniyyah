@@ -15,6 +15,13 @@ class ContentLibrary {
     for (final s in sections) {
       if (!ids.add(s.id)) throw FormatException('section id "${s.id}" is used twice');
     }
+    for (final s in sections) {
+      for (final i in s.items) {
+        for (final a in i.alike) {
+          if (itemById(a) == null) throw FormatException('section ${s.id} item ${i.id}: no item "$a" to compare it with');
+        }
+      }
+    }
     for (final b in this.babs) {
       for (final l in b.lessons) {
         if (l.sectionId != null && !ids.contains(l.sectionId)) {
@@ -47,6 +54,16 @@ class ContentLibrary {
   final Map<String, List<LevelPlan>> _levels;
 
   List<LevelPlan> levelsFor(String sectionId) => _levels[sectionId] ?? const [];
+
+  /// An item by its id alone, for [Item.alike].
+  Item? itemById(String id) {
+    for (final s in sections) {
+      for (final i in s.items) {
+        if (i.id == id) return i;
+      }
+    }
+    return null;
+  }
 
   /// The item saved under a progress key `section/page/item`, if the content still has it.
   ({Section section, BookPage page, Item item})? itemByKey(String key) {

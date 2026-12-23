@@ -81,7 +81,7 @@ class DeviceLessonAudio implements LessonAudio {
     final speech = language == 'ar' ? tutorLines?.speechFor(line) : null;
     if (speech != null && await _have(speech.clips.first)) return playClips(speech.clips);
     final item = line.item;
-    for (final name in [if (item != null) '${line.key.name}_${item.id}', line.key.name]) {
+    for (final name in [if (item != null) '${line.key.name}_${item.letter}', line.key.name]) {
       for (final type in const ['m4a', 'mp3']) {
         final path = 'assets/audio/lines/$language/$name.$type';
         if (await _have(path)) return backend.playAsset(path);

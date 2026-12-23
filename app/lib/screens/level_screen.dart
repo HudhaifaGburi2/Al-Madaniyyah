@@ -69,7 +69,14 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   late final int _seed;
   late final Random _random;
   late final SoundQueue _sound = SoundQueue(widget.audio);
-  late final List<LessonStep> _steps = buildSteps(widget.level, widget.section, widget.content.strokes, _random, mixedWith: _mixedWith);
+  late final List<LessonStep> _steps = buildSteps(
+    widget.level,
+    widget.section,
+    widget.content.strokes,
+    _random,
+    mixedWith: _mixedWith,
+    itemById: widget.content.itemById,
+  );
 
   /// By item key, what the child last picked instead of it (P1-22).
   Map<String, String> get _mixedWith => {for (final MapEntry(:key, :value) in widget.progress.active.items.entries) key: ?value.mixedWith};
@@ -140,7 +147,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
           if (sameA != sameB) return sameA - sameB;
           return (items[b]!.lastSeen ?? '').compareTo(items[a]!.lastSeen ?? '');
         });
-      _known = [for (final k in seen) ?place(k)].take(max(0, minCheckedSteps - level.items.length)).toList();
+      _known = [for (final k in seen) ?place(k)].take(max(0, minCheckedSteps - level.distinct.length)).toList();
     }
     _reviewTotal = reviewCount(level, extra: _due.length);
     if (resume != null && resume.index > 0 && resume.index < _total) {
@@ -162,6 +169,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
       mixedWith: _mixedWith,
       count: _reviewTotal,
       random: _random,
+      itemById: widget.content.itemById,
     ),
   );
 
@@ -219,6 +227,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   List<Sound> _introFor(LessonStep step, {bool startsReview = false}) => [
     if (startsReview) Sound.prompt('reviewTime'),
     ...switch (step) {
+      ListenStep(sameLetter: true) => [Sound.line(SpokenLine(LineKey.sameLetter, item: step.item)), Sound.item(step.item)],
       ListenStep() => [Sound.prompt('stepListen'), Sound.item(step.item)],
       FindStep() when step.item.kind == ItemKind.letter => [
         Sound.line(SpokenLine(LineKey.findLetter, item: step.item)),
@@ -520,7 +529,11 @@ class _ListenViewState extends State<_ListenView> {
     // and sits beside the button, so both fit without scrolling (tracker P0-20).
     final screen = MediaQuery.sizeOf(context);
     final sideways = screen.width > screen.height && screen.height < 600;
-    final title = Text(t.stepListen, style: md.text.title, textAlign: TextAlign.center);
+    final title = Text(
+      widget.step.sameLetter ? t.sameLetterName(item.calledFor(Localizations.localeOf(context))) : t.stepListen,
+      style: md.text.title,
+      textAlign: TextAlign.center,
+    );
     final card = LetterCard(
       glyph: item.text,
       semanticsLabel: item.nameFor(Localizations.localeOf(context)),

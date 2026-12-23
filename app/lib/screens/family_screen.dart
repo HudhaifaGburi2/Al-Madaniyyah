@@ -20,10 +20,10 @@ import '../tutor/family_session.dart';
 import '../tutor/tutor_lines.dart';
 
 class FamilyScreen extends StatefulWidget {
-  const FamilyScreen({super.key, required this.items, required this.lines, required this.audio, this.childName = '', this.girl = false});
+  const FamilyScreen({super.key, required this.letters, required this.lines, required this.audio, this.childName = '', this.girl = false});
 
-  /// The letters to read together.
-  final List<Item> items;
+  /// The letters to read together, each with the shapes the child has met.
+  final Map<String, List<Item>> letters;
   final TutorLines lines;
   final LessonAudio audio;
   final String childName;
@@ -36,14 +36,12 @@ class FamilyScreen extends StatefulWidget {
 
 class _FamilyScreenState extends State<FamilyScreen> {
   late final SoundQueue _sound = SoundQueue(widget.audio);
-  late final FamilySession _session = FamilySession([for (final i in widget.items) i.id]);
+  late final FamilySession _session = FamilySession(widget.letters.keys.toList());
 
   TutorSpeech _speech(TutorTurn turn) => widget.lines.say(turn.line, letter: turn.letter, name: widget.childName, girl: widget.girl);
 
-  Item? get _letter {
-    final id = _session.current.last.letter;
-    return widget.items.where((i) => i.id == id).firstOrNull;
-  }
+  List<Item> get _shapes => widget.letters[_session.current.last.letter] ?? const [];
+  Item? get _letter => _shapes.firstOrNull;
 
   @override
   void initState() {
@@ -113,17 +111,23 @@ class _FamilyScreenState extends State<FamilyScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (letter != null) ...[
-                                SizedBox(
-                                  height: 150,
-                                  child: FittedBox(
-                                    child: Row(
-                                      children: [
-                                        QaidaText(letter.text, semanticsLabel: letter.nameFor(Localizations.localeOf(context))),
-                                        const SizedBox(width: MdSpace.s5),
-                                        PlayButton(label: t.actionListenAgain, onTap: () => _sound.play([Sound.item(letter)])),
-                                      ],
-                                    ),
-                                  ),
+                                Wrap(
+                                  textDirection: TextDirection.rtl,
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: MdSpace.s5,
+                                  children: [
+                                    for (final shape in _shapes)
+                                      QaidaText(
+                                        shape.text,
+                                        size: _shapes.length == 1 ? QaidaSize.lg : QaidaSize.md,
+                                        semanticsLabel: shape.nameFor(Localizations.localeOf(context)),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: MdSpace.s3),
+                                Center(
+                                  child: PlayButton(label: t.actionListenAgain, onTap: () => _sound.play([Sound.item(letter)])),
                                 ),
                                 const SizedBox(height: MdSpace.s3),
                               ],
