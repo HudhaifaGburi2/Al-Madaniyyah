@@ -17,11 +17,11 @@ void main() {
   late TutorAnswers answers;
   setUpAll(() async => answers = await TutorAnswers.load(rootBundle));
 
-  Future<void> open(WidgetTester tester, AskTutor? ask, {Locale locale = ar}) async {
+  Future<void> open(WidgetTester tester, AskTutor? ask, {Locale locale = ar, bool test = false}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(mdApp(AskTutorScreen(answers: answers, ask: ask), locale: locale));
+    await tester.pumpWidget(mdApp(AskTutorScreen(answers: answers, ask: ask, test: test), locale: locale));
     await tester.pumpAndSettle();
   }
 
@@ -71,6 +71,18 @@ void main() {
     await tester.tap(find.text(answers['letters']!.question('ar')));
     await tester.pumpAndSettle();
     expect(find.text(answers['letters']!.arabic), findsOneWidget);
+  });
+
+  testWidgets('a test build lets a tester type the address, a normal one does not', (tester) async {
+    addTearDown(() => testTutorUrl = tutorUrl);
+    await open(tester, (_) async => 'letters');
+    expect(find.byKey(AskTutorScreen.addressKey), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, null, test: true);
+    await tester.enterText(find.byKey(AskTutorScreen.addressKey), ' tutor.example.com ');
+    expect(tutorAddress(testTutorUrl), 'https://tutor.example.com');
+    expect(find.byKey(AskTutorScreen.fieldKey), findsOneWidget);
+    expect(tutorTest, isFalse);
   });
 
   testWidgets('words from the server are never shown', (tester) async {

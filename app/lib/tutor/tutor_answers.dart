@@ -65,6 +65,19 @@ typedef AskTutor = Future<String> Function(String question);
 /// Without it only the ready questions work.
 const tutorUrl = String.fromEnvironment('TUTOR_URL');
 
+/// Test builds only, --dart-define=TUTOR_TEST=true: "Ask the tutor" has a field for
+/// the server's address, used until the app is closed. Never set it for a release.
+const tutorTest = bool.fromEnvironment('TUTOR_TEST');
+String testTutorUrl = tutorUrl;
+
+/// What a tester typed, as an address: "tutor.example.com/" is https://tutor.example.com
+String tutorAddress(String typed) {
+  final t = typed.trim();
+  return t.isEmpty || t.contains('://') ? t : 'https://$t';
+}
+
+Future<String> askTestTutorServer(String question) => askTutorServer(question, url: tutorAddress(testTutorUrl));
+
 /// Sends the question's text and nothing else.
 Future<String> askTutorServer(String question, {String url = tutorUrl}) async {
   final base = Uri.tryParse(url);
