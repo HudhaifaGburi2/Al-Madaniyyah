@@ -33,7 +33,8 @@ the text it already holds. The ready questions on the screen work with no intern
 No child's voice, text or name goes to it.
 
 Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, only the
-ready questions are offered. To see how a real model does on 38 marked questions:
+ready questions are offered. For testing only, `--dart-define=TUTOR_TEST=true` adds a field
+on that screen for typing the server's address; never set it for a release. To see how a real model does on 38 marked questions:
 
 ```sh
 OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]

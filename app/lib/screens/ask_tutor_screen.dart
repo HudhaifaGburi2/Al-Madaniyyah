@@ -21,8 +21,14 @@ class _Turn {
 enum _Note { outside, unclear, away }
 
 class AskTutorScreen extends StatefulWidget {
-  const AskTutorScreen({super.key, this.answers, AskTutor? ask})
-    : ask = ask ?? (tutorUrl == '' ? null : askTutorServer);
+  const AskTutorScreen({super.key, this.answers, AskTutor? ask, this.test = tutorTest})
+    : ask =
+          ask ??
+          (test
+              ? askTestTutorServer
+              : tutorUrl == ''
+              ? null
+              : askTutorServer);
 
   /// Loaded from the app when null.
   final TutorAnswers? answers;
@@ -31,6 +37,10 @@ class AskTutorScreen extends StatefulWidget {
   /// questions are offered.
   final AskTutor? ask;
 
+  /// A test build: the server's address can be typed here.
+  final bool test;
+
+  static const addressKey = Key('ask-tutor-address');
   static const fieldKey = Key('ask-tutor-field');
   static const sendKey = Key('ask-tutor-send');
   static const maxLength = 200;
@@ -129,6 +139,18 @@ class _AskTutorScreenState extends State<AskTutorScreen> {
                     padding: const EdgeInsetsDirectional.all(MdSpace.s4),
                     children: [
                       Text(t.askTutorNote, style: md.text.body),
+                      if (widget.test) ...[
+                        const SizedBox(height: MdSpace.s4),
+                        TextFormField(
+                          key: AskTutorScreen.addressKey,
+                          initialValue: testTutorUrl,
+                          onChanged: (v) => testTutorUrl = v,
+                          keyboardType: TextInputType.url,
+                          textDirection: TextDirection.ltr,
+                          autocorrect: false,
+                          decoration: const InputDecoration(hintText: 'https://tutor.example.com'),
+                        ),
+                      ],
                       const SizedBox(height: MdSpace.s4),
                       Wrap(
                         spacing: MdSpace.s2,
