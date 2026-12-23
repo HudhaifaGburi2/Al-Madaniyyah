@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/grove/farm.dart';
+import 'package:madaniyyah/design/grove/open_land.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
@@ -64,6 +65,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.gateSoonNote), findsOneWidget);
     expect(tester.widgetList<FarmSpot>(find.byType(FarmSpot)).where((s) => s.planted), isEmpty);
+  });
+
+  testWidgets('every planted palm stands on the open land past the last gate', (tester) async {
+    await launch(tester, done: 4);
+    final hill = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    hill.jumpTo(hill.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(tester.widget<OpenLand>(find.byType(OpenLand)).palms, 4);
+    expect(find.text(t.farmCount('4', '64')), findsOneWidget);
+    // One more letter, one more palm.
+    store.recordLevel(content.levelsFor('bab1-letters')[4].id, 3);
+    await tester.pumpAndSettle();
+    expect(tester.widget<OpenLand>(find.byType(OpenLand)).palms, 5);
+    await tester.tap(find.byKey(MapScreen.landKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmScreen), findsOneWidget);
+  });
+
+  test('the open land holds one palm or a thousand, all inside it', () {
+    for (final width in [320.0, 392.0, 800.0]) {
+      for (final n in [1, 4, 28, 64, 300, 1000]) {
+        final spots = landSpots(n, Size(width, 320), 109);
+        expect(spots, hasLength(n));
+        for (final s in spots) {
+          expect(s.foot.dx, inInclusiveRange(0, width), reason: '$n palms, $width wide');
+          expect(s.foot.dy, inInclusiveRange(109, 320));
+          expect(s.foot.dy - s.height, greaterThan(60), reason: 'below the sign');
+        }
+        expect({for (final s in spots) s.foot}, hasLength(n), reason: 'no palm hides another');
+      }
+    }
   });
 
   testWidgets('the bab page opens its farm', (tester) async {

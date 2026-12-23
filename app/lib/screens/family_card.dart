@@ -9,12 +9,15 @@ import '../lesson/levels.dart';
 import 'play.dart';
 
 class FamilyCard extends StatelessWidget {
-  const FamilyCard({super.key, required this.play, required this.level, required this.onTap});
+  const FamilyCard({super.key, required this.play, required this.level, required this.onTap, this.locked = false});
   final Play play;
 
   /// The letter the family reads.
   final LevelPlan level;
   final VoidCallback onTap;
+
+  /// The letter is not drawn yet.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -23,10 +26,10 @@ class FamilyCard extends StatelessWidget {
     final c = md.colors;
     final letter = level.letter!.nameFor(Localizations.localeOf(context));
     return Material(
-      color: c.brandSoft,
+      color: locked ? c.surfaceSunken : c.brandSoft,
       shape: RoundedRectangleBorder(
         borderRadius: MdRadius.rLg,
-        side: BorderSide(color: c.brand, width: 2),
+        side: BorderSide(color: locked ? c.line : c.brand, width: 2),
       ),
       child: InkWell(
         borderRadius: MdRadius.rLg,
@@ -37,20 +40,20 @@ class FamilyCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: MdSpace.s5,
-                backgroundColor: c.brand,
-                child: Icon(MdIcons.people, color: c.onBrand),
+                backgroundColor: locked ? c.locked : c.brand,
+                child: Icon(MdIcons.people, color: locked ? c.lockedInk : c.onBrand),
               ),
               const SizedBox(width: MdSpace.s3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.familySession, style: md.text.heading.copyWith(color: c.brand)),
-                    Text(t.familyInvite(letter), style: md.text.caption.copyWith(color: c.ink)),
+                    Text(t.familySession, style: md.text.heading.copyWith(color: locked ? c.lockedInk : c.brand)),
+                    Text(locked ? t.familyAfterDrawing(letter) : t.familyInvite(letter), style: md.text.caption.copyWith(color: c.ink)),
                   ],
                 ),
               ),
-              Icon(MdIcons.chevronForward, color: c.brand),
+              Icon(locked ? MdIcons.lock : MdIcons.chevronForward, color: locked ? c.lockedInk : c.brand),
             ],
           ),
         ),

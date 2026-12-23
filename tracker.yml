@@ -200,6 +200,7 @@ decisions:
   - {id: D-22, by: Hg, date: 2026-12-23, text: "An AI voice calls the student by name, so the tutor feels human.", note: "Read as the prepared lines and a clip per common name, recorded before release (C-48, C-57)."}
   - {id: D-23, by: Hg, date: 2026-12-23, text: "The family session is the fourth step inside every letter: listen, find, draw, family. Parent, child and tutor take part. The child's name is asked before the gate opens.", note: "Hg's words: 'Family session will be parent and kid and ai tutor' and 'inside each letter now what we have kid listen to the letter second find it third draw it. Fourth should be the family session'. Replaces the session after each row (D-20's order otherwise stands). D-18 and D-21 still hold: buttons, no recording, prepared lines."}
   - {id: D-24, by: Hg, date: 2026-12-23, text: "Parents come first when the app opens: one button gives consent, and parents add and manage children, follow each one's progress, and take part in a reward program. After every three letters (or three learning steps) the app suggests that the parents buy a fruit. The app also teaches healthy habits.", note: "Hg's words: 'when opening the app first button to get the consent add to it features of child addition and management and tracking progress and reward progrem to ensure family engage in process after each three letter or three learning process app suggest to parents to buy fruit also we want tech kids health habits'. A suggestion only: G-01 (nothing sold) still holds."}
+  - {id: D-25, by: Hg, date: 2026-12-23, text: "Inside a letter the student can go back by the icons at the top to redo listening or writing, but does not enter the family session until the letter is drawn. The empty white space behind the hill at Bab 13 becomes open land where the student sees the palms planted so far.", note: "Hg's words: 'Enable student to go back if he wants to redo استماع أو كتابة ولكن لا يذهب إلى جلسة العائلة ما لم يتم الرسم'; 'هنا يرى الطالب النخلات التي غرست'; 'ليس ع الربوة نفسها خلف يوجد شاشة بيضاء مثل أرض مفتوحة هناك'."}
 
 claude_calls:
   - id: C-01
@@ -459,6 +460,14 @@ claude_calls:
   - id: C-64
     text: "Eight healthy habits: washing hands before eating, drinking water, brushing teeth, sleeping early, eating fruit, moving, saying Bismillah and eating with the right hand, chewing well. The first is there from the start and one comes with each fruit. The child marks today's; a missed day is never shown as a failure."
     cost_if_wrong: "The Habit list in lib/progress/gifts.dart, its words, and its spoken lines."
+    confirmed_by_hg: false
+  - id: C-65
+    text: "A step done again is practice: it changes no stars, answers or resume point, one drawing of each shape is enough, and the level then goes on where it waited. A finished letter opens at any step. The family session on the hill is locked for a letter not drawn yet; 'Open all lessons' in the parents' area lifts the lock for a demo. Leaving a drawing after three misses still counts as past it, so no child is stuck."
+    cost_if_wrong: "_goTo, _doneIn and _canOpen in lib/screens/level_screen.dart; familyNow in lib/screens/play.dart."
+    confirmed_by_hg: false
+  - id: C-66
+    text: "The open land shows the palms of all babs together, the first planted nearest, with their count on a sign; a tap opens the farm, where each palm carries its letter. The last gate has no palms of its own, so a child can count."
+    cost_if_wrong: "lib/design/grove/open_land.dart and _land in lib/screens/map_screen.dart."
     confirmed_by_hg: false
 
 open_questions:
@@ -792,6 +801,7 @@ phases:
       - {id: P1-29, title: "Hg's notes on the pilot: letters answer at once, the book's name over the gate, a farm for each bab", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every clip starts within 25 ms, the sign shows on phone and tablet, and a finished letter is a palm in its bab's farm.", evidence: "C-60. tools/audio/trim_start.py, test/farm_test.dart. Not measured on a real phone."}
       - {id: P1-30, title: "The family session as the fourth step of every letter; who is learning, asked at the gate", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [IN-15], done_when: "All 64 levels of Bab 1 have the step, a child alone is not held up, and another child can give a name at the gate.", evidence: "D-23, C-61. bab1_whole_test.dart holds 64 sessions; bab1_test.dart, tutor_test.dart. The tutor's new lines need a teacher's check and a recording; until then they are read from the screen. Not tried on a phone."}
       - {id: P1-31, title: "Parents' consent, children's progress, a fruit after every three letters, healthy habits", owner: Claude, status: done, serves: [GOAL-3, GOAL-6, GOAL-8], needs: [IN-10], done_when: "Nothing opens before a parent agrees; each child has their own page; every third letter brings a fruit suggestion and a habit.", evidence: "D-24, C-62 to C-64. test/family_rewards_test.dart, family_goldens_test.dart; bab1_whole_test.dart counts 21 fruits over the 64 levels. The 10 new spoken lines wait for recordings (docs/prompt-recording-script.md). Not tried on a phone."}
+      - {id: P1-32, title: "Going back to a step inside a letter; the planted palms on the open land behind the hill", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A redone step loses no progress in any of the five lessons, the family step stays locked until the letter is drawn, and every finished letter is a palm behind the last gate.", evidence: "D-25, C-65, C-66. test/bab1_test.dart, test/farm_test.dart. Not tried on a phone."}
 
   - id: P2
     name: Full Qaida
@@ -878,3 +888,4 @@ change_log:
   - {date: 2026-12-23, by: Hg, change: "After trying the pilot: an instant answer to a tap on a letter, القاعدة المدنية over the gate, and 'when student achive letter he will have farm of achivment ... a palm ... foreach letter and a frarm of each bab' (P1-29). Claude's call is C-60."}
   - {date: 2026-12-23, by: Hg, change: "After testing: the family session could not be found (it waited for a whole row). It is now the fourth step of every letter, with parent, child and tutor (D-23, P1-30); Claude's call is C-61."}
   - {date: 2026-12-23, by: Hg, change: "Parents' consent at first opening, children's progress, a fruit suggested after every three letters, and healthy habits (D-24, P1-31); Claude's calls are C-62 to C-64."}
+  - {date: 2026-12-23, by: Hg, change: "The icons at the top of a letter lead back to a step, the family session waits for the drawing, and the planted palms stand on the open land behind the hill (D-25, P1-32); Claude's calls are C-65 and C-66."}
