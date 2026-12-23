@@ -1,0 +1,66 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/tutor/family_session.dart';
+import 'package:madaniyyah/tutor/tutor_lines.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late TutorLines lines;
+  setUpAll(() async => lines = await TutorLines.load(rootBundle));
+
+  test('the tutor calls a boy and a girl by name, in the right form', () {
+    expect(lines.say('draw', letter: 'alif', name: 'محمد').text, 'ارْسُمْ حَرْفَ الْأَلِفِ، يَا محمد.');
+    expect(lines.say('draw', letter: 'alif', name: 'سارة', girl: true).text, 'ارْسُمِي حَرْفَ الْأَلِفِ، يَا سارة.');
+    expect(lines.say('praise', name: 'مُحَمَّد').clips, [
+      'assets/audio/tutor/praise.m.1.mp3',
+      'assets/audio/tutor/names/محمد.mp3',
+      'assets/audio/tutor/praise.m.2.mp3',
+    ]);
+  });
+
+  test('without a name the line still reads well', () {
+    final s = lines.say('praise');
+    expect(s.text, 'بَارَكَ اللَّهُ فِيكَ، أَحْسَنْتَ!');
+    expect(s.clips, hasLength(2));
+  });
+
+  test('a line or letter that is not in the Qaida does not exist', () {
+    expect(() => lines.say('story'), throwsArgumentError);
+    expect(() => lines.say('draw', letter: 'x'), throwsArgumentError);
+  });
+
+  test('a whole family session', () {
+    final s = FamilySession(['ba', 'ta']);
+    final heard = <String>[];
+    void hear() => heard.add(s.current.map((t) => [t.line, ?t.letter].join(':')).join(' '));
+    hear();
+    for (final a in 'no yes no no again yes no yes'.split(' ')) {
+      s.answer(FamilyAnswer.values.byName(a));
+      hear();
+    }
+    expect(heard, [
+      'fam_hello', 'fam_call', 'fam_welcome fam_read:ba', 'fam_again:ba', 'fam_well_done fam_read:ta',
+      'fam_read:ta', 'fam_well_done fam_draw:ta', 'fam_wait', 'fam_bye', //
+    ]);
+    expect(s.finished, isTrue);
+  });
+
+  test('every path ends, and every line on it exists', () {
+    void walk(List<FamilyAnswer> path) {
+      final s = FamilySession(['ba', 'hamza']);
+      path.forEach(s.answer);
+      for (final t in s.current) {
+        lines.say(t.line, letter: t.letter, name: 'سارة', girl: true);
+      }
+      if (s.finished || path.length == 7) return;
+      for (final a in FamilyAnswer.values) {
+        walk([...path, a]);
+      }
+    }
+
+    walk([]);
+    final alone = FamilySession(['ba'])..answer(FamilyAnswer.no)..answer(FamilyAnswer.no);
+    expect(alone.finished, isTrue);
+    expect(alone.readTogether, isFalse);
+  });
+}
