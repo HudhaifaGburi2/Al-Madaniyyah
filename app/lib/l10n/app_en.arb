@@ -113,6 +113,7 @@
   },
   "streakShieldReady": "Streak shield ready",
   "languageNote": "Lessons are always in Arabic. This changes the app's words and voice.",
+  "languageFollowPhone": "Same as the phone",
   "numberWord": "{n, select, 2{two} 3{three} 4{four} 5{five} 6{six} 7{seven} 8{eight} 9{nine} other{{n}}}",
   "@numberWord": {
     "description": "Small numbers in words for the parent gate, so a pre-reader cannot match digits.",
@@ -147,5 +148,200 @@
       }
     }
   },
-  "noRecordingsNote": "No recordings are kept, so there is nothing to play back."
+  "noRecordingsNote": "No recordings are kept, so there is nothing to play back.",
+  "chooseLanguage": "Choose a language",
+  "actionStart": "Start",
+  "parentAreaButton": "For grown-ups",
+  "stickerBook": "Sticker book",
+  "stickerNew": "A new sticker!",
+  "@stickerNew": {"description": "Heading of the full-screen moment when a sticker is earned."},
+  "actionPutInBook": "Put it in my book",
+  "@actionPutInBook": {"description": "The one button on the sticker moment; closes it."},
+  "stickerCount": "{earned} of {total}",
+  "@stickerCount": {
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "restTitle": "Time to rest",
+  "restBody": "Come back tomorrow to grow your palm.",
+  "actionAskGrownUp": "Ask a grown-up",
+  "reviewTime": "Let's look again",
+  "streakDayPlayed": "{day}: played",
+  "@streakDayPlayed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDayShielded": "{day}: kept by the shield",
+  "@streakDayShielded": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDayNotPlayed": "{day}: not played",
+  "@streakDayNotPlayed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDayToday": "{day}: today",
+  "@streakDayToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "streakShieldUsed": "This week's shield is used",
+  "streakTitle": "{count, plural, =0{No streak yet} =1{1 day in a row} other{{count} days in a row}}",
+  "@streakTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeFirstLevel": "First level",
+  "badgeFirstWorld": "A whole lesson",
+  "badgeAllLetters": "All the letters",
+  "badgeThreeStarsTen": "Star collector",
+  "badgeWholeBook": "The whole book",
+  "badgeFirstWord": "First word",
+  "badgeMastered10": "Sound explorer",
+  "badgeMastered50": "Sound master",
+  "badgeMixupFixed": "Mix-up fixed",
+  "badgeTraced10": "Careful hand",
+  "badgeStreak3": "Three days",
+  "badgeStreak7": "A whole week",
+  "badgeStreak30": "A whole month",
+  "badgeShieldSaved": "Saved by the shield",
+  "badgeDays10": "Ten days of practice",
+  "parentTitle": "Parent area",
+  "childrenTitle": "Children",
+  "addChild": "Add a child",
+  "editChild": "Edit {name}",
+  "@editChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nicknameLabel": "Nickname",
+  "nicknameHint": "Use a nickname, not a real name",
+  "avatarLabel": "Picture",
+  "avatarName": "{n, select, 0{Star} 1{Moon} 2{Leaf} 3{Drop} 4{Sun} 5{Book} 6{Flower} 7{Mountain} other{Picture}}",
+  "@avatarName": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "unnamedChild": "Child {n}",
+  "@unnamedChild": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playingNow": "Playing now",
+  "actionPlayAs": "Play as {name}",
+  "@actionPlayAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "deleteChildQuestion": "Delete {name} and all their progress?",
+  "@deleteChildQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTitle": "Progress",
+  "progressSummary": "Levels done: {levels} · Stars: {stars}",
+  "@progressSummary": {
+    "placeholders": {
+      "levels": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "keepsMissing": "Keeps missing",
+  "nothingMissed": "Nothing missed yet.",
+  "practiseTogether": "Practise together",
+  "practiseAlone": "Practise",
+  "@practiseAlone": {"description": "The child's own practice button on the map: what smart review brings back today (P1-23). Read aloud by screen readers."},
+  "settingsTitle": "Settings",
+  "dailyLimit": "Daily time limit",
+  "limitOff": "Off",
+  "limitMinutes": "{n} min",
+  "@limitMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "soundEffects": "Sound effects",
+  "soundEffectsNote": "The reciter is never muted.",
+  "speakingChecks": "Speaking checks",
+  "speakingNote": "Off: your child listens and taps only.",
+  "speakingNotReady": "Speaking checks are still being tested. They will start in an update once they are ready.",
+  "languageTitle": "Language",
+  "micConsentTitle": "Allow the microphone?",
+  "micConsentBody": "When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.",
+  "actionAgree": "I agree",
+  "actionNotNow": "Not now",
+  "micConsentGiven": "Microphone allowed",
+  "withdrawConsent": "Withdraw consent",
+  "privacyTitle": "Privacy",
+  "privacyNote": "No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone's own backup may copy it.",
+  "gateTitle": "For grown-ups",
+  "progressRowMixed": "{name} · mixed with {letter}",
+  "@progressRowMixed": {
+    "description": "A row in the parent's progress list: the sound's name and the sound it is mixed up with. One sentence so each language can order them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "starsOfThree": "{earned} of {total} stars",
+  "@starsOfThree": {
+    "description": "What a screen reader says for the stars of a finished level, with digits in the UI's numerals.",
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4,6 +4,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+
 import 'locales.dart';
 
 /// The locale whose system strings to borrow, or null when Flutter's own delegate is fine.
@@ -43,14 +44,10 @@ class _MdWidgetsDirection extends LocalizationsDelegate<WidgetsLocalizations> {
   @override
   bool isSupported(Locale l) => mdLocaleFor(l).locale.languageCode == l.languageCode;
   @override
-  Future<WidgetsLocalizations> load(Locale l) => GlobalWidgetsLocalizations.delegate
-      .load(mdLocaleFor(l).isRtl ? const Locale('ar') : const Locale('en'));
+  Future<WidgetsLocalizations> load(Locale l) =>
+      GlobalWidgetsLocalizations.delegate.load(mdLocaleFor(l).isRtl ? const Locale('ar') : const Locale('en'));
   @override
   bool shouldReload(_) => false;
 }
 
-const mdFallbackDelegates = <LocalizationsDelegate<dynamic>>[
-  _MdWidgetsDirection(),
-  _MdMaterialFallback(),
-  _MdCupertinoFallback(),
-];
+const mdFallbackDelegates = <LocalizationsDelegate<dynamic>>[_MdWidgetsDirection(), _MdMaterialFallback(), _MdCupertinoFallback()];

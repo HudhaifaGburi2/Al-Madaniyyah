@@ -65,14 +65,14 @@ class ParentProgress extends StatelessWidget {
                           width: MdSize.tapParent,
                           height: MdSize.tapParent,
                           decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
-                          child: FittedBox(child: QaidaText(row.glyph, size: QaidaSize.sm)),
+                          // The row's text says the name; the glyph is not read out bare.
+                          child: ExcludeSemantics(
+                            child: FittedBox(child: QaidaText(row.glyph, size: QaidaSize.sm)),
+                          ),
                         ),
                         const SizedBox(width: MdSpace.s3),
                         Expanded(
-                          child: Text(
-                            row.mixedWith == null ? row.name : '${row.name} · ${t.mixedWith(row.mixedWith!)}',
-                            style: md.text.body.copyWith(fontSize: 15),
-                          ),
+                          child: Text(row.mixedWith == null ? row.name : t.progressRowMixed(row.name, row.mixedWith!), style: md.text.body),
                         ),
                         _Tag(status: row.status),
                       ],
@@ -107,7 +107,10 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: MdSpace.s1),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(MdRadius.pill)),
-      child: Text(word, style: md.text.caption.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: ink)),
+      child: Text(
+        word,
+        style: md.text.caption.copyWith(fontWeight: FontWeight.w700, color: ink),
+      ),
     );
   }
 }

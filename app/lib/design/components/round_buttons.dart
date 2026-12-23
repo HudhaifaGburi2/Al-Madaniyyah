@@ -20,13 +20,20 @@ class MdRoundButton extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: MdSize.tapKid,
-          height: MdSize.tapKid,
-          decoration: BoxDecoration(color: c.sky, shape: BoxShape.circle),
-          child: Icon(icon, size: MdSize.iconMd, color: c.onSky),
+      // Focusable, and Enter or Space presses it, for a keyboard or a switch.
+      child: FocusableActionDetector(
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap()),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => onTap()),
+        },
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: MdSize.tapKid,
+            height: MdSize.tapKid,
+            decoration: BoxDecoration(color: c.sky, shape: BoxShape.circle),
+            child: Icon(icon, size: MdSize.iconMd, color: c.onSky),
+          ),
         ),
       ),
     );

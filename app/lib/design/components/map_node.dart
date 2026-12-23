@@ -26,29 +26,46 @@ class MapNode extends StatelessWidget {
     final md = MdTheme.of(context);
     final c = md.colors;
     final brightness = Theme.of(context).brightness;
-    final number = Text(mdDigits(index, md.locale), style: md.text.number.copyWith(fontSize: 28, height: 1));
+    final number = Text(mdDigits(index, md.locale), style: md.text.number.copyWith(fontSize: md.text.title.fontSize, height: 1));
 
     final (BoxDecoration deco, Widget face) = switch (state) {
       MapNodeState.current => (
-          BoxDecoration(
-            color: c.brand,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: c.brandStrong, offset: const Offset(0, MdSize.pressDepth)), ...MdShadow.glow(brightness)],
-          ),
-          Icon(Icons.play_arrow_rounded, size: 40, color: c.onBrand),
+        BoxDecoration(
+          color: c.brand,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: c.brandStrong, offset: const Offset(0, MdSize.pressDepth)),
+            ...MdShadow.glow(brightness),
+          ],
         ),
+        Icon(Icons.play_arrow_rounded, size: 40, color: c.onBrand),
+      ),
       MapNodeState.done => (
-          BoxDecoration(color: c.brandSoft, shape: BoxShape.circle, border: Border.all(color: c.brand, width: 3)),
-          DefaultTextStyle.merge(style: TextStyle(color: c.brandStrong), child: number),
+        BoxDecoration(
+          color: c.brandSoft,
+          shape: BoxShape.circle,
+          border: Border.all(color: c.brand, width: 3),
         ),
+        DefaultTextStyle.merge(
+          style: TextStyle(color: c.brandStrong),
+          child: number,
+        ),
+      ),
       MapNodeState.open => (
-          BoxDecoration(color: c.surfaceRaised, shape: BoxShape.circle, border: Border.all(color: c.lineStrong, width: 3)),
-          DefaultTextStyle.merge(style: TextStyle(color: c.ink), child: number),
+        BoxDecoration(
+          color: c.surfaceRaised,
+          shape: BoxShape.circle,
+          border: Border.all(color: c.lineStrong, width: 3),
         ),
+        DefaultTextStyle.merge(
+          style: TextStyle(color: c.ink),
+          child: number,
+        ),
+      ),
       MapNodeState.locked => (
-          BoxDecoration(color: c.locked, shape: BoxShape.circle),
-          Icon(Icons.lock_rounded, size: 36, color: c.lockedInk),
-        ),
+        BoxDecoration(color: c.locked, shape: BoxShape.circle),
+        Icon(Icons.lock_rounded, size: 36, color: c.lockedInk),
+      ),
     };
 
     return Semantics(
@@ -69,8 +86,7 @@ class MapNode extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (var i = 0; i < 3; i++)
-                    Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                        size: 20, color: i < stars ? c.gold : c.lineStrong),
+                    Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, size: 20, color: i < stars ? c.gold : c.lineStrong),
                 ],
               ),
             ],

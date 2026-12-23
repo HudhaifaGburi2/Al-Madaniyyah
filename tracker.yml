@@ -131,9 +131,9 @@ guardrails:
     check: "GATE-0."
     check_status: manual
   - id: G-10
-    rule: "A child's clip is sent over HTTPS, checked in memory and deleted as soon as the check finishes. Nothing is stored unless the parent opts in to donate."
+    rule: "A child's clip is sent over HTTPS, checked in memory and deleted as soon as the check finishes. Nothing is stored (D-16: no donations)."
     protects: [GOAL-8, F-3]
-    check: "An ear-service test proves no clip is written to disk or logs; donation needs its own switch."
+    check: "An ear-service test proves no clip is written to disk or logs, and the app has no way to keep one."
     check_status: planned
   - id: G-11
     rule: "The parent agrees before the microphone is first used. The parent gate stands in front of the parent area, any outside link and sign-in."
@@ -190,7 +190,8 @@ decisions:
   - {id: D-12, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "No background music and no illustrated faces in version 1. Short sound effects stay."}
   - {id: D-13, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "iPhone builds are made and signed by a hosted Mac build service; no Mac is bought."}
   - {id: D-14, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The parent gate as built (3-second hold, a sum in words, back to the hold after a miss) is enough for version 1."}
-  - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's stars. The app itself sends nothing."}
+  - {id: D-15, by: "Hg, on Claude's recommendation", date: 2026-12-19, text: "The phone's own backup may copy the child's saved file: stars, nicknames, picture choices, missed items, practice days and settings. The app itself sends nothing.", note: "Widened from stars to the whole file on 2026-12-19 (Q-10, answered as recommended under Hg's standing rule)."}
+  - {id: D-16, by: Hg, date: 2026-12-19, text: "No donations. The app is fully free and never keeps a child's recordings: the Donate recordings switch and P2-10 are removed.", note: "Hg's words: 'no need for donations we are make it fully free'. The app was already free of charge (D-02); the only donations were voice clips, so Claude read this as removing the Donate recordings feature. Supersedes C-43 and the donation exception in G-10. After launch the ear learns from teacher-led recording sessions held outside the app (Q-15)."}
 
 claude_calls:
   - id: C-01
@@ -281,6 +282,7 @@ claude_calls:
     text: "Progress may be copied by the phone's own backup (Android allowBackup default, iOS Application Support). The app itself never sends it anywhere; it holds stars only, no name, voice or picture. Code comments say exactly that."
     cost_if_wrong: "Set android:allowBackup=false and exclude progress.json from iOS backup; a child then loses stars on a new phone (Q-09)."
     confirmed_by_hg: true
+    note: "Out of date since format 2 (e3b79a1): the file holds nicknames, pictures, item history and settings too. Settled by Q-10 (2026-12-19): D-15 now covers the whole file."
   - id: C-24
     text: "Rulings from the review's 'declined to judge' list: tracing stays forgiving in direction and shape until the teacher rules on it (Q-04); Find it may offer letters not yet heard in the level as other choices (C-15 stands: the child matches the heard one); a child who cannot trace needs a way past it (P0-20)."
     cost_if_wrong: "Stricter tracing rules in lib/lesson/tracing.dart; a different choice pool in steps.dart."
@@ -288,6 +290,99 @@ claude_calls:
   - id: C-13
     text: "Audio sits behind an interface with a silent version. No text-to-speech or outside recordings stand in for the reciters."
     cost_if_wrong: "The app is silent until the recordings are matched (P0-13)."
+    confirmed_by_hg: false
+  - id: C-25
+    text: "State stays in plain Flutter (ChangeNotifier and ValueNotifier) with one JSON file per phone, format 2; no Riverpod, go_router or Drift. The parent area did not need them (extends C-11)."
+    cost_if_wrong: "Moving ProgressStore behind a provider and the routes to go_router: a few screens."
+    confirmed_by_hg: false
+  - id: C-27
+    text: "The palm has 5 stages (seed to full palm). It is a seed with nothing finished and full only when every world is finished; in between it takes ceil(4 x finished / worlds), at most stage 3, so with few worlds each one still shows growth."
+    cost_if_wrong: "palmStageFor in lib/progress/rewards.dart; one test."
+    confirmed_by_hg: false
+  - id: C-28
+    text: "15 stickers in three families. Qaida: first level, first world, every letter met, 3 stars on 10 levels, the whole book. Reading: first word, 10 mastered, 50 mastered, a mix-up fixed, 10 letters traced. Habit: 3-, 7- and 30-day streaks, a day saved by the shield, 10 practice days. Each is earned by practice, none by spending or by time alone."
+    cost_if_wrong: "The Sticker list in lib/progress/rewards.dart and its ARB titles."
+    confirmed_by_hg: false
+  - id: C-29
+    text: "The daily time limit is checked when a level opens: a level already started is finished, never cut off. When time is up the child sees a calm rest screen with no countdown and Ask a grown-up, which leads to the parent gate. Time counts only while the app is in front, from opening a level to leaving it, at most 15 minutes a level (a phone left on the table); the next day starts fresh."
+    cost_if_wrong: "MapScreen._open and the rest sheet; LevelScreen._recordTime."
+    confirmed_by_hg: false
+  - id: C-30
+    text: "The review round is planned when the child reaches it: what was missed in this level first (once each), then up to 2 items due from earlier days with choices from their own page, then each of this level's items once before any twice. A level of fewer than 4 items borrows letters the child already met, this world first, so it never asks one letter four times."
+    cost_if_wrong: "buildReview in lib/lesson/steps.dart and LevelScreen.initState."
+    confirmed_by_hg: false
+  - id: C-31
+    text: "After 3 strokes that miss, Trace it shows Continue. Skipping is not saved as traced and Trace it never counts for stars."
+    cost_if_wrong: "_TraceView.missesBeforeSkip in lib/screens/level_screen.dart."
+    confirmed_by_hg: false
+  - id: C-26
+    text: "Until the prompt recordings exist (IN-10), instructions are silent and their words are on screen. The phone's text-to-speech does not read them (C-13); Q-11 asks Hg."
+    cost_if_wrong: "A TTS fallback in DeviceLessonAudio.playPrompt; no other change."
+    confirmed_by_hg: false
+  - id: C-32
+    text: "Layout calls: the world's band stays pinned in view as the map scrolls; in phone landscape Listen puts a smaller card beside its title and Continue; a tablet is a screen whose shorter side is 600 or more, where Find it tiles are 160px; on tablets the parent area is centred at the lesson column's width (560)."
+    cost_if_wrong: "map_screen.dart, level_screen.dart, MdSize in tokens.dart, parent_screen.dart."
+    confirmed_by_hg: false
+  - id: C-33
+    text: "Sound calls: the end of a level plays one sparkle, then Well done, not a chime per star as the StarRating README says, so the end stays short. A button's tap plays on its own channel. A missing prompt in the app's language falls back to the English voice (P2-06)."
+    cost_if_wrong: "LevelScreen._next and DeviceLessonAudio."
+    confirmed_by_hg: false
+  - id: C-34
+    text: "A level stopped part-way resumes at the same step for 24 hours, per child, with the same choices and the answers so far (so stars are the same as without the break). Finishing, another child or 24 hours start it fresh. Practise together is never resumed."
+    cost_if_wrong: "LevelResume in progress_store.dart and LevelScreen.initState."
+    confirmed_by_hg: false
+  - id: C-35
+    text: "Accessibility calls: locked map nodes are inactive controls, so WCAG's contrast rules exempt them; they are kept at 3:1. The focus ring is drawn once over the whole app around whatever has keyboard focus. Switch access and screen readers pass the gate's hold with a long press; the sum is still the lock."
+    cost_if_wrong: "tokens.dart, lib/design/focus_ring.dart, parent_gate.dart."
+    confirmed_by_hg: false
+  - id: C-37
+    text: "Practise together closes the parent gate's 5-minute window when it starts, and however the level ends (Continue or Stop) the app goes back to the map, never to the parent area: the phone has been handed to the child (G-11)."
+    cost_if_wrong: "The practice button in lib/screens/parent_screen.dart; a parent practising beside the child passes the gate again to get back."
+    confirmed_by_hg: false
+  - id: C-38
+    text: "A sticker's earning moment shows back on the map after the level that earned it, once, at most one per level (the first in book order; any other new one is already in the book). The README's spoken title is not built: it would need 15 more recordings (one per sticker) beyond IN-10's 15 prompts, so the moment has the chime and the title on screen only. Add the titles to the recording script if Hg wants them spoken."
+    cost_if_wrong: "MapScreen._open and lib/screens/sticker_moment_screen.dart."
+    confirmed_by_hg: false
+  - id: C-39
+    text: "A level is saved as done (stars, practice day, resume cleared) the moment its last step is answered; the end screen still comes with Continue. A child who closes the app before Continue keeps the finish."
+    cost_if_wrong: "LevelScreen._finish."
+    confirmed_by_hg: false
+  - id: C-40
+    text: "Tools: the importer stops rather than overwrite an earlier section file it cannot read; --strict means every box came from the PDF; a box over 1.5 times the median height does not widen its reading row. The ear answers couldn't hear when nothing of the section can be compared, and items with the same text are not rivals."
+    cost_if_wrong: "tools/importer pipeline.py and geometry.py; services/ear scorer.py."
+    confirmed_by_hg: false
+  - id: C-41
+    text: "The app's language follows the phone until a grown-up picks one. First run's Start without a pick saves no language; the parent area has a 'Same as the phone' switch that clears the pick; picking a language turns it off. While the app runs it follows a change of the phone's language."
+    cost_if_wrong: "AppSettings.copyWith(followPhone:), first_run_screen.dart, the switch in parent_screen.dart, didChangeLocales in main.dart."
+    confirmed_by_hg: true
+  - id: C-42
+    text: "GATE-0 also fails when more than 1% of the clips the teacher marked close or could not hear are called right (Q-12 as recommended). It is a limit of its own, not pooled with wrong called right, so many well-handled close clips cannot hide a wrong reading called right."
+    cost_if_wrong: "Limits.max_close_called_right in services/ear/eval/gate0.py, and --max-close-called-right."
+    confirmed_by_hg: true
+  - id: C-43
+    text: "Until donations work (P2-10), the Donate recordings switch is shown off and cannot be turned on, with a note that this version records and keeps nothing; a saved choice to donate still shows off; the microphone consent no longer offers donating (Q-13 as recommended)."
+    cost_if_wrong: "The donate SwitchListTile in parent_screen.dart; donateNotReady and micConsentBody in the ARB files."
+    confirmed_by_hg: true
+    superseded_by: D-16
+  - id: C-44
+    text: "Leaving the parent area (Close, the back gesture, Practise together) shuts the gate, as the ParentGate README says it closes when the child's screen returns (Q-14 as recommended). Nothing else reads the 5-minute window, so in practice the gate is asked on every visit."
+    cost_if_wrong: "The PopScope in ParentScreen.build; ProgressStore.closeParentGate."
+    confirmed_by_hg: true
+  - id: C-45
+    text: "Hg's 'AI led ... teacher lead for special cases ... mainly AI tutoring and assistance for the kids' learning journey' is read as the app's tutoring, not the recording sessions: the app leads the child, and a teacher comes in only for special cases. On the phone today that means help built from the child's own answers (P1-22: the exact mix-up; P1-23: practice the child can start alone). The only AI model is the ear, which joins when GATE-0 passes (P1-02). No chat, no language model and no network from the child's screens (not_in_version_1). GOAL-4's text is unchanged: it already says AI tutoring and correcting."
+    cost_if_wrong: "If Hg meant the recording sessions are AI-led, the ear would pre-label session clips and the teacher would label only unsure ones plus an audit share; nothing of that is built. P1-22 and P1-23 stand either way."
+    confirmed_by_hg: false
+  - id: C-46
+    text: "After a wrong tap the child hears the item they picked, then 'Try again', then the item to find (P1-22): hearing the two side by side is how a child learns to tell them apart. Until the voice prompts are recorded (IN-10) 'Try again' is silent, so the two items play back to back. A teaching-method call for the teacher (IN-04) to confirm."
+    cost_if_wrong: "One line in _FindView._tap (level_screen.dart), the ChoiceTile README, and two test expectations (level_play_test, app_flow_test)."
+    confirmed_by_hg: false
+  - id: C-47
+    text: "The child's Practise (P1-23) is a sky MdRoundButton with an ear icon at the end of the map's top row, shown only when items are due: sky means sound and listening, and practice is listen and find; the replay arrow is kept for try again. At large text the streak chip shrinks to the room left. MdRoundButton now takes keyboard focus (it did not, so the book and play buttons could not be reached by Tab either)."
+    cost_if_wrong: "The header in map_screen.dart and the MapNode README note; the goldens map_practise_en/ar."
+    confirmed_by_hg: false
+  - id: C-36
+    text: "Trace it: a stroke also needs a line at least half as long as its guide; a dot tap belongs to the nearest dot. Still forgiving in direction and shape until the teacher rules (C-24, Q-04)."
+    cost_if_wrong: "lengthNeeded and tapDot in lib/lesson/tracing.dart."
     confirmed_by_hg: false
 
 open_questions:
@@ -348,6 +443,54 @@ open_questions:
     status: answered
     answer: "Allow it (D-15): it holds stars only, in the parent's own backup, and the privacy policy says so."
     blocks: []
+  - id: Q-10
+    for: Hg
+    text: "The saved file now holds each child's nickname and picture choice, which sounds they missed, practice days and settings, not only stars. May the phone's own backup still copy it?"
+    status: answered
+    answer: "Yes, as recommended (Hg's standing rule, 2026-12-19): the phone's own backup may copy the whole saved file (D-15 widened)."
+    recommended: "Yes: widen D-15 to the whole file. It stays in the parent's own iCloud or Google account, the app sends nothing, and excluding it would lose every child's progress on a new phone. The privacy policy already describes the whole file."
+    assumption: "Yes, as recommended. If not: set android:allowBackup=false and exclude the file from iOS backup."
+    blocks: []
+  - id: Q-11
+    for: Hg
+    text: "Until the voice prompts are recorded, may the phone's own text-to-speech read the instructions aloud?"
+    status: answered
+    answer: "No, as recommended (Hg's standing rule, 2026-12-19): no phone text-to-speech; record the 15 lines (IN-10)."
+    recommended: "No. Phone voices vary and often say Arabic badly; a pre-reader would learn from a voice that is not the reciters'. The words are on screen and the reciters' letters still play. Record the 15 lines instead (docs/prompt-recording-script.md, IN-10)."
+    assumption: "No, as recommended (C-26)."
+    blocks: []
+  - id: Q-12
+    for: Hg
+    text: "The ear's GATE-0 check (services/ear) adds limits to 'about 90% agreement with a teacher': a wrong reading called right at most 1% of the time (with at least 20 wrong clips), no child's correct reading of an item rejected twice, at least 500 clips, and any clip that cannot be checked fails the gate. Keep these?"
+    status: answered
+    answer: "Yes, with the extra limit (Hg confirmed C-42, 2026-12-19)."
+    recommended: "Yes, and add one more: a clip the teacher marks close (or could not judge) that the ear calls right counts like a wrong one called right, since that is exactly G-08's case; today the harness counts it but does not fail on it. Calling a wrong reading right teaches the mistake (F-1), so these limits matter more than the overall figure; the others stop the gate passing on too little or hand-picked data."
+    assumption: "Built (C-42): the GATE-0 harness fails when close or unheard clips are called right, as a limit of its own."
+    blocks: []
+  - id: Q-14
+    for: Hg
+    text: "Once a grown-up passes the gate, it stays open 5 minutes (P1-10), even after they close the parent area: a child who taps the grown-ups button in that time walks straight in. Practise together already shuts it (C-37). Should closing the parent area shut it too?"
+    status: answered
+    answer: "Yes (Hg confirmed C-44, 2026-12-19)."
+    recommended: "Yes: shut the gate when the parent area is closed, and keep the 5 minutes only while the grown-up is still inside (for example coming back from a sheet). The window saves a grown-up one sum; a child alone with the phone inside the parent area can delete a sibling's progress."
+    assumption: "Built as recommended (C-44): leaving the parent area shuts the gate, as the ParentGate README already says."
+    blocks: []
+  - id: Q-13
+    for: Hg
+    text: "The parent area shows a Donate recordings switch that can be turned on once a grown-up agrees to the microphone, but this version records and sends nothing. Should it be hidden until donations work, or shown off with a 'coming in an update' note like Speaking checks?"
+    status: answered
+    answer: "Neither: no donations at all (D-16). The switch is removed."
+    recommended: "Show it off and disabled, with the same 'coming in an update' note as Speaking checks, so a store reviewer never finds a switch that does nothing; enable it with P2-10."
+    assumption: "Built as recommended (C-43), then removed by D-16."
+    blocks: []
+  - id: Q-15
+    for: Hg
+    text: "With no donated recordings (D-16), what does the ear learn from after launch (P3-02)? GATE-0's clips (IN-05) are for the one test and are deleted after it."
+    status: answered
+    answer: "Teacher-led sessions, as recommended (Hg, 2026-12-19)."
+    recommended: "Teacher-led recording sessions, a few times a year, with each parent's written consent, run like GATE-0's (IN-05): children read the items aloud with the teacher, who labels each clip. The clips stay with the project, are used only to tune and test the ear, and are deleted on a fixed date. The app itself never keeps a clip."
+    assumption: "Answered. The sessions need children and consent forms (IN-14), the teacher (IN-04) and GATE-0's result first."
+    blocks: []
 
 inputs_needed:
   - {id: IN-01, from: Hg, status: waiting, text: "InDesign Package (File > Package, with IDML and PDF) for the single-letters section, in this repo."}
@@ -359,6 +502,11 @@ inputs_needed:
   - {id: IN-07, from: Hg, status: waiting, text: "A brand logo. Until then the name is set in type, as the design system says."}
   - {id: IN-08, from: Hg, status: waiting, text: "Native-speaker reviewers for each launch language."}
   - {id: IN-09, from: Hg, status: waiting, text: "The KFGQPC HAFS Uthmanic Script font file and its licence text, from the Complex. An InDesign Package of the book includes the fonts it uses, which gives the exact version."}
+  - {id: IN-10, from: Hg, status: waiting, text: "The 15 voice prompts recorded in Arabic and in English, as docs/prompt-recording-script.md describes (one m4a per line, named by its key)."}
+  - {id: IN-11, from: Hg, status: waiting, text: "GitHub Actions able to run: the account's billing or spending limit stops every job before it starts, so .github/workflows/checks.yml (tests, Android build, tools) has never run."}
+  - {id: IN-12, from: Hg, status: waiting, text: "A backend project (Supabase is the plan, C-04) and the sign-in keys for email, Apple and Google, which need the developer accounts (IN-06). Only then can accounts, sync, deletion, packs and the weekly note be built against something real."}
+  - {id: IN-14, from: Hg, status: waiting, text: "For the ear's tuning after launch (Q-15, P3-02): children for teacher-led recording sessions a few times a year, each parent's written consent, and the date the clips are deleted."}
+  - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
 
 # ---------------------------------------------------------------------------
 # Phases, tasks and gates. Week numbers are a rough estimate for one developer.
@@ -447,7 +595,7 @@ phases:
         serves: [GOAL-2]
         needs: [IN-01, P0-08]
         done_when: "Run on the sample section, it writes every item with its text, page and place, and reports anything it could not read."
-        evidence: ""
+        evidence: "Built, waiting for the real package (IN-01). tools/importer (merged at 567130e): IDML plus PDF to section files, page pictures and a report of anything not read (R-05, R-06); 104 tests on synthetic packages, and its parser read five real InDesign IDML exports correctly (Latin script). app/test/importer_contract_test.dart loads its expected output with the app's own rules and plays it. Item kinds and the letter-plus-madd rule are Claude's until the teacher confirms (tools/importer/README.md). After the branch review (c0feca8): a re-import over an earlier section file that does not parse stops instead of dropping every name and recording; --strict refuses unless every box came from the PDF; a box two rows tall no longer makes a page read column by column (tests/test_geometry.py); 111 tests."
       - id: P0-11
         title: "Check page: each imported item in the app font beside the book page"
         owner: Claude
@@ -455,7 +603,7 @@ phases:
         serves: [GOAL-2]
         needs: [P0-10]
         done_when: "A teacher can open it and mark each item right or wrong."
-        evidence: ""
+        evidence: "Built, waiting for a real import and the teacher: tools/checkpage writes a folder (HTML, page pictures, the font) to zip and send; 6 tests; checked by eye in headless Chrome on screen and printed only."
       - id: P0-12
         title: "Import the single-letters section and get the teacher's approval"
         owner: "Claude + teacher"
@@ -471,15 +619,15 @@ phases:
         serves: [GOAL-2, GOAL-4, GOAL-5]
         needs: [IN-02, P0-10]
         done_when: "Every item has a clip per reciter, or is on a printed list of missing clips."
-        evidence: ""
+        evidence: "Built, waiting for the recordings (IN-02). tools/audio (merged at 25a5194) takes one file per item or long files cut at the reciter's pauses, writes one clip per item and reciter, fills each item's audio map and writes a review sheet so the teacher can check every cut (R-07). 40 tests, on generated tones and noise only: it has not heard a real recitation. When clips arrive, app/pubspec.yaml needs assets/audio/<section>/."
       - id: P0-14
         title: "Tracing strokes for every letter"
         owner: Claude
-        status: doing
+        status: blocked
         serves: [GOAL-3]
-        needs: [P0-06]
+        needs: [P0-06, IN-04]
         done_when: "Ordered strokes and dots for all letters of the single-letters section, checked by the teacher for writing order."
-        evidence: ""
+        evidence: "Drawn for all 28 letters (merged at 054e3c3), traced along Amiri Quran's centre line: test/strokes_test.dart checks every letter has strokes and the right dots, and that a finger following each guide finishes it on a 280px pad. docs/strokes-contact-sheet.png shows each letter with numbered strokes and dots. Waiting for the teacher: 17 letters are marked Check on the sheet for writing order (ث ش dot order; ج ح خ; ع غ; ص ض; ط ظ body first; ف ق و م ه loops; ك). Redraw when UthmanicHafs is bundled (IN-09), then rerun test/strokes_test.dart (it also holds P1-20's rules)."
       - id: P0-15
         title: "Letters world playable end to end"
         owner: Claude
@@ -503,7 +651,7 @@ phases:
         serves: [GOAL-4]
         needs: [IN-02]
         done_when: "The service returns right, close or couldn't hear for a clip, keeps no audio, and its score on the reciters' recordings is written down."
-        evidence: ""
+        evidence: "Built, waiting for the recordings (IN-02). services/ear (merged at 25a5194) answers right, close or couldn't hear for a 16 kHz mono WAV, keeps no audio (tested), maps scores honestly (only a confident match is right), and has a baseline MFCC + DTW scorer and the GATE-0 harness. 129 tests, all on synthetic signals: its accuracy is unknown and its thresholds are placeholders until it is scored on the reciters. Candidate models and their licences are in services/ear/candidate-models.md (MMS non-commercial, allosaurus GPL, WavLM unclear; none downloaded). The harness's own limits are Q-12. After the branch review (42db6a4): with no other item of the section to compare against the answer is couldn't hear, never right; the same letter on two pages is not its own rival (tools/audio writes text.txt beside the references); 131 tests."
       - id: P0-18
         title: "Record about 20 children on 50 items, with parent consent"
         owner: Hg
@@ -523,11 +671,11 @@ phases:
       - id: P0-20
         title: "Follow-ups from the first whole-branch review"
         owner: Claude
-        status: todo
+        status: done
         serves: [GOAL-3, GOAL-7, GOAL-9]
         needs: []
         done_when: "Each is fixed with a test or ruled on: (1) a child who cannot trace gets a way past Trace it after a few misses; (2) bad values in an item's names or audio, and repeated page or section ids, fail when content loads; (3) phones in a language whose text is not yet translated get English, not English laid out right to left, and pa-Guru is not mapped to Shahmukhi; (4) the spec details listed in P0-06; (5) LessonAudio gets stop(), the try-again sound and the reciter do not overlap, and levels play spoken prompts (with P1-08); (6) the colour guardrail also covers lib/design, literal font sizes become tokens, and parent_progress builds its row text from one ARB string; (7) tests check saves stay in order and atomic, and the Find it choice order (C-15); (8) the app name on the phone and CFBundleLocalizations; (9) the 1.5x text size cap; (10) the map opens with the world band in view; (11) in phone landscape the Listen step's Continue button is below the fold; (12) a 1-item level repeats one letter four times in Find it (C-20)."
-        evidence: ""
+        evidence: "All 12 fixed with tests. (1) Continue after 3 missed strokes, not saved as traced (573d97b, test/level_play_test.dart). (2) Content checks at load (d8a841c, test/content_validation_test.dart); a section with no items is refused (1b0f391). (3) English, left to right, for untranslated languages; Punjabi Shahmukhi only for Pakistan (d8a841c, test/locale_choice_test.dart). (4) Spec details (9fa21d4, d3df1d8, test/spec_details_test.dart, test/level_resume_test.dart): ChoiceTile 160px on tablets; the glowing map node pulses once on open; StarRow drop-in, outlines and a translated 'n of 3 stars'; TracePad start dot pulses; a level stopped part-way resumes at the same step for 24 hours. (5) stop(), one sound at a time and spoken prompts (b8d29f5, 42e7a08, test/level_sound_order_test.dart, test/spoken_prompts_test.dart); one player on the phone (0f2269b). (6) Colour and type-size guardrails cover lib/design; one ARB sentence per progress row (8175272). (7) Saves stay in order, and a save that cannot finish leaves the last good one whole (f238b1c, test/saved_state_test.dart); Find it order (test/find_order_test.dart). (8) App name per language and CFBundleLocalizations (c31b979, test/app_name_test.dart). (9) 1.5x text cap (test/text_size_test.dart). (10) World band pinned in view (test/map_open_test.dart). (11) Landscape Listen fits (test/landscape_level_test.dart). (12) Review round borrows known letters (573d97b, test/level_review_test.dart). Playback on a real phone is checked with P1-16."
 
   - id: P1
     name: Letters MVP
@@ -535,24 +683,28 @@ phases:
     gate: GATE-1
     tasks:
       - {id: P1-01, title: "Import Qaida sections 2 and 3 with teacher approval", owner: "Claude + teacher", status: blocked, serves: [GOAL-2], needs: [IN-03, IN-04, P0-12], done_when: "Both sections play in the app and are signed.", evidence: ""}
-      - {id: P1-02, title: "Say it, wired to the ear (or record-and-compare if GATE-0 fails)", owner: Claude, status: todo, serves: [GOAL-4], needs: [GATE-0], done_when: "A 1 to 3 second clip is recorded at 16 kHz mono, checked, and the child hears right, close or couldn't hear; offline shows the offline state.", evidence: ""}
-      - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: todo, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: ""}
-      - {id: P1-04, title: "Stars rule", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: ""}
-      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming; tapping the StreakChip opens the last 7 days (week start from the locale). Tested.", evidence: ""}
-      - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: todo, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: ""}
-      - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: todo, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: ""}
-      - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-15], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: ""}
-      - {id: P1-09, title: "First run: language picker, then the map", owner: Claude, status: todo, serves: [GOAL-7], needs: [P0-06], done_when: "The phone's language is chosen when it is one of the 20; switching applies at once.", evidence: ""}
-      - {id: P1-10, title: "Parent gate", owner: Claude, status: todo, serves: [GOAL-8], needs: [P0-06], done_when: "Hold 3 seconds, then a sum in words; stays open 5 minutes. Tested.", evidence: ""}
-      - {id: P1-11, title: "Parent area", owner: Claude, status: todo, serves: [GOAL-6], needs: [P1-10, P0-16], done_when: "Up to 4 profiles with nickname and avatar; progress with the top 3 missed sounds; time limit, language, sound and speaking switches.", evidence: ""}
-      - {id: P1-12, title: "Microphone consent and donation opt-in", owner: Claude, status: todo, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees; donating recordings is a separate switch, off by default.", evidence: ""}
-      - {id: P1-13, title: "Arabic and English text complete and reviewed", owner: "Claude + reviewer", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "No missing keys in ar or en; a native speaker has read both.", evidence: ""}
-      - {id: P1-14, title: "Accessibility pass", owner: Claude, status: todo, serves: [GOAL-9], needs: [P0-15], done_when: "Contrast, labels on every glyph, focus ring, live regions, switch access in the parent area.", evidence: ""}
-      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: doing, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: "Map, Listen, Find it (miss and right), Trace it and the parts sheet, in ar and en, phone size: app/test/goldens. Still to do: parent screens and a tablet size."}
+      - {id: P1-02, title: "Say it, wired to the ear (or record-and-compare if GATE-0 fails)", owner: Claude, status: blocked, serves: [GOAL-4], needs: [GATE-0], done_when: "A 1 to 3 second clip is recorded at 16 kHz mono, checked, and the child hears right, close or couldn't hear; offline shows the offline state.", evidence: "Waits for GATE-0's result, which needs the children's recordings (IN-05) and the teacher (IN-04). The consent it must use is built: canUseMicrophone() (P1-12)."}
+      - {id: P1-03, title: "Mix-up review and smart review on the phone", owner: Claude, status: done, serves: [GOAL-3, GOAL-4], needs: [P0-16], done_when: "Missed items come back at the end of the level and sooner on later days; mastered ones fade out. Tested.", evidence: "Missed items come back first in the level's review round, items due from earlier days (up to 2, from their own page) follow, and each item moves up at most one box a day; mastered items leave the due list. test/review_test.dart (9), test/level_review_test.dart (7), test/level_play_test.dart: a miss is saved with what it was mixed with and comes back first; an item missed yesterday on another page comes back today (fails when due items are dropped). Commit 573d97b. Rules: C-30."}
+      - {id: P1-04, title: "Stars rule", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-15], done_when: "3 stars for 90% first-try, 2 for 70%, 1 for finishing; a replay never lowers stars. Tested.", evidence: "lib/lesson/scoring.dart; test/lesson_logic_test.dart group \"stars\" (90% is 3, 70% is 2, else 1; a replay never lowers stars) and a level of 1 to 4 items where one miss is still 2 stars; test/level_play_test.dart ends a real level with one miss at 2 stars."}
+      - {id: P1-05, title: "Daily streak with a weekly shield", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-16], done_when: "A missed day uses the shield once a week; a lost streak restarts at 1 with no shaming; tapping the StreakChip opens the last 7 days (week start from the locale). Tested.", evidence: "lib/progress/streak.dart; test/streak_test.dart (9): one missed day uses the shield once a week, a lost streak restarts at 1 with no message, the week starts on the locale's first day; test/map_rewards_test.dart: the chip opens this week, Arabic starts on Saturday. Mutation checks on the shield week, today not yet over and the week start each fail a test. Commit 7cd0582."}
+      - {id: P1-06, title: "Growing palm and sticker book", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-16], done_when: "The palm grows a stage per finished world; about 15 badges, each earned by practice.", evidence: "lib/progress/rewards.dart: the palm grows with finished worlds (C-27) and 15 stickers in three families, each earned by practice (C-28); test/rewards_test.dart (7), test/map_rewards_test.dart (sticker book, palm grows). Commit 7cd0582. The earning moment from the BadgeSticker README (d371fe0, test/sticker_moment_test.dart): back on the map after a level, a new sticker grows in full screen with a chime, then Put it in my book; at most one per level (C-38). Its spoken title is not built (C-38)."}
+      - {id: P1-07, title: "Sounds, haptics and reduced motion", owner: Claude, status: done, serves: [GOAL-3, GOAL-9], needs: [P0-15], done_when: "Every state change has its sound; effects mute from the parent area, the reciter never does.", evidence: "Every state change has its sound: a soft tap when any ChunkyButton is released (on its own channel, so it never cuts the reciter), a chime when right, a two-note sound on try again, a sparkle for stars; vibration medium on right and stars, none on try again, light on a button (f238b1c). Effects and their vibration follow the parent's switch; the reciter is never muted (test/device_audio_test.dart). Real playback through just_audio from bundled files only (0f2269b); effect sounds made by tools/sounds/make_effects.sh. Every animation checks reduced motion (guardrails, test/spec_details_test.dart). Not yet heard on a real phone: P1-16. Rulings: C-33."}
+      - {id: P1-08, title: "Voice prompts in Arabic and English", owner: Claude, status: blocked, serves: [GOAL-7], needs: [P0-15, IN-10], done_when: "About 60 prompts per language play for every instruction and feedback line.", evidence: "Built, waiting for the recordings: every instruction and feedback line is spoken from assets/audio/prompts/<language>/<key>.m4a through one queue, so nothing overlaps (42e7a08, b8d29f5); the 15 lines in use and how to record them are in docs/prompt-recording-script.md, and test/spoken_prompts_test.dart keeps the list, the ARB files and the script in step. A missing recording falls back to the English voice (c9b399a). Until IN-10 arrives the prompts are silent and the words are on screen (C-26, Q-11)."}
+      - {id: P1-09, title: "First run: language picker, then the map", owner: Claude, status: done, serves: [GOAL-7], needs: [P0-06], done_when: "The phone's language is chosen when it is one of the 20; switching applies at once.", evidence: "lib/screens/first_run_screen.dart; test/first_run_test.dart (5) and test/locale_choice_test.dart (6): the phone's language is picked when it is ready, switching applies at once. Start without a pick saves no language, so the app keeps following the phone, even while it runs (C-41, afd0d1d). Only ready languages are offered (D-11: ar and en today). Commit d8a841c."}
+      - {id: P1-10, title: "Parent gate", owner: Claude, status: done, serves: [GOAL-8], needs: [P0-06], done_when: "Hold 3 seconds, then a sum in words; stays open 5 minutes, then closes when the child screen returns (ParentGate README). Tested.", evidence: "Hold 3 seconds, then a sum in words; it speaks its hint. Leaving the parent area shuts it (C-44, 4647f63), so a child cannot walk back in. test/parent_area_test.dart (gate needed; Close and the back gesture shut it). Commit 7cd0582. done_when reworded to the ParentGate README on 2026-12-19."}
+      - {id: P1-11, title: "Parent area", owner: Claude, status: done, serves: [GOAL-6], needs: [P1-10, P0-16], done_when: "Up to 4 profiles with nickname and avatar; progress with the top 3 missed sounds; time limit, language, sound and speaking switches.", evidence: "lib/screens/parent_screen.dart; test/parent_area_test.dart: up to 4 children with nickname and faceless picture (ProfileAvatar), switch and delete with a question; top 3 missed sounds with what each is mixed with, and Practise together; daily limit, sound effects, speaking checks and language applied at once. The limit is checked when a level opens (C-29). Commit 7cd0582."}
+      - {id: P1-12, title: "Microphone consent", owner: Claude, status: done, serves: [GOAL-8], needs: [P1-10], done_when: "The mic cannot be reached before the parent agrees. (Reworded 2026-12-19: the donation opt-in was removed by D-16.)", evidence: "The speaking switch asks a grown-up to agree first, and the consent says nothing is kept; withdrawing turns speaking off. There is no donate switch or setting (D-16, 02a97ca). canUseMicrophone() is the one check P1-02 must use. test/parent_area_test.dart. Commit 7cd0582. No microphone code exists yet (P1-02)."}
+      - {id: P1-13, title: "Arabic and English text complete and reviewed", owner: "Claude + reviewer", status: blocked, serves: [GOAL-7], needs: [IN-08], done_when: "No missing keys in ar or en; a native speaker has read both.", evidence: "Half done: test/arb_complete_test.dart shows Arabic and English have the same texts, none empty, each with its blanks (it fails when one is dropped). A native speaker's reading of both waits on IN-08."}
+      - {id: P1-14, title: "Accessibility pass", owner: Claude, status: done, serves: [GOAL-9], needs: [P0-15], done_when: "Contrast, labels on every glyph, focus ring, live regions, switch access in the parent area.", evidence: "test/accessibility_test.dart (19), caf1f09 and 88668a8: every colour pairing the rules allow is 4.5:1 for text and 3:1 for borders, icons and the focus ring in both themes; Flutter's text contrast, labelled tap target and 48px checks pass on the map, Listen, Find it, the gate and the parent area in ar and en; every glyph is read by its name on those screens, the book page and the parent's progress (two faults found and fixed); a try-again tile and the right-answer banner are live regions with their words; a 3px focus ring 4px outside whatever holds keyboard focus; the gate can be passed with a keyboard (hold Space or Enter 3 seconds) and with switch access (long press); every usable parent control is reached with Tab. The mic's live region waits for P1-02. Rulings: C-35. After the branch review (8475161): Trace it offers Continue at once with a screen reader (Flutter's accessible navigation: TalkBack, VoiceOver); whether Switch Access and Switch Control count is checked on phones in P1-16."}
+      - {id: P1-15, title: "Golden tests of the four key screens", owner: Claude, status: done, serves: [GOAL-7, GOAL-9], needs: [P0-15], done_when: "Map, level, feedback and parent screens in ar and en at a phone and a tablet size.", evidence: "app/test/goldens_test.dart and app/test/goldens: map, Listen, Find it after a miss and when right, and the parent area in ar and en at a phone (392 x 873) and a tablet (820 x 1180) size, plus the gate, Trace it, the parts sheet in light and dark, and the language picker. Each picture was looked at (bf4f56b); doing so showed the tablet parent area stretched edge to edge, now centred (test/spec_details_test.dart). Rendered on Linux only."}
       - {id: P1-16, title: "Builds on a real Android phone and a real iPhone", owner: "Claude + Hg", status: blocked, serves: [GOAL-9], needs: [IN-06], done_when: "Both builds install and play the letters world.", evidence: ""}
       - {id: P1-17, title: "Early test builds in TestFlight and Play internal testing", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P1-16], done_when: "Both stores accepted a test build.", evidence: ""}
-      - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "Hg has approved the text.", evidence: ""}
+      - {id: P1-18, title: "Plain-language privacy policy in Arabic and English", owner: "Claude + Hg", status: blocked, serves: [GOAL-8], needs: [IN-13], done_when: "Hg has approved the text.", evidence: "Waits for Hg's review (IN-13). Backup scope is settled (Q-10, D-15). Drafts in docs/privacy-policy.en.md and .ar.md with docs/privacy-policy-checklist.md (merged at 6f3dde5). Facts only Hg has are [[HG: ...]] placeholders; open points in the checklist, backup scope as Q-10."}
       - {id: P1-19, title: "Beta with 10 families", owner: Hg, status: blocked, serves: [GOAL-3, GOAL-6], needs: [P1-17], done_when: "10 families have used it and reported back.", evidence: ""}
+      - {id: P1-20, title: "Trace it checks enough to count as traced", owner: Claude, status: done, serves: [GOAL-3], needs: [P0-14], done_when: "A single touch never finishes a letter (today it finishes ه and the mark of ك, and nearly د and ذ); side-by-side dots are separate targets; only a finished trace counts toward the traced sticker. Tested.", evidence: "b319117, test/strokes_test.dart: a stroke needs a line at least half as long as its guide as well as 80% coverage, so no touch or 5px wiggle finishes any stroke of the 28 letters (it finished ك's mark before); a tap belongs to the nearest dot, so dots side by side are separate targets; only a finished trace is saved as traced (test/level_play_test.dart). Rerun after the teacher's redraw (P0-14). Rulings: C-36."}
+      - {id: P1-21, title: "Polish deferred from the branch review", owner: Claude, status: done, serves: [GOAL-3], needs: [], done_when: "Each item below fixed with a test, or ruled out by Hg.", evidence: "All 15 items from the fresh-context review of PR 2 fixed. 12 have a test that failed first; 3 are not code a test can fail on: the hashed requirements (checked by installing them with --require-hashes in a fresh venv; the CI step has not run, IN-11), the ear's docstrings and its README on who may call it (documentation). App: rescue copies are numbered and one damaged child's record drops only that child, and nothing is overwritten when no rescue copy could be made (6425906, 6f67377, test/saved_state_test.dart); the streak chip takes the keyboard focus and opens with Enter, switch access still to be checked on phones, P1-16 (168ffe8, test/components_more_test.dart); Practise together mixes in letters the child knows (1357338, test/level_play_test.dart); the language can follow the phone again, C-41 (afd0d1d, 95cf791, test/first_run_test.dart, test/parent_area_test.dart); the dots to tap pulse once the strokes are traced, never under reduced motion (4bf8b91, test/components_test.dart). Tools: empty names refused, ids numbered by slug, a damaged package is a message, the index is checked before anything is written, --section-id must be a safe name, requirements hashed (addf6c8, tools/importer/tests/test_polish.py); tools/audio exits 1 for a one-item file that may hold a repeat, the check page escapes page numbers and sizes and copies only pictures inside the app (e99fa4b); the ear refuses a slow upload (408, also in the privacy marker checks), its README says who may call it and how often, with a measured cost per check, and its docstrings say what is wiped (d14ea78, 0332a99)."}
+      - {id: P1-22, title: "Tutor: help with the exact mix-up", owner: Claude, status: done, serves: [GOAL-4, GOAL-3], needs: [], done_when: "After a wrong tap the child hears the item they picked, then the right one; when an item comes back, the item it was mixed up with is among its choices. Stars are unchanged. Tested.", evidence: "lib/lesson/steps.dart puts the saved mix-up among an item's choices whenever it comes back: a level's first Find it (buildSteps), its review round, an item due from another page, and the child's own practice; level_screen.dart passes the child's saved mix-ups and, after a wrong tap, plays picked, try again, model (C-46). Stars unchanged (the miss still counts). test/level_review_test.dart (3), test/level_play_test.dart (2), test/practice_alone_test.dart (practice's first Find it), app_flow_test updated; each new test failed first, and removing the partner fails them. ChoiceTile README updated."}
+      - {id: P1-23, title: "Tutor: practice the child can start alone", owner: Claude, status: done, serves: [GOAL-4, GOAL-3], needs: [], done_when: "When items are due or were missed, the child can start a short practice of them from the map, without the parent area. Tested.", evidence: "The map shows a sky Practise button with an ear (C-47) only when smart review has items due today; it starts a practice of up to 3 of them from one world, with no level stars, and keeps to the daily limit. A miss is due the next day, so yesterday's misses come back here. The parent area's Practise together shares practicePlan. test/practice_alone_test.dart (10): start, finish, no stars, rest time, contrast, 48px labelled target, Tab and Enter, and the top row at 3x text in portrait and landscape with a 120-day streak (which found an overflow, fixed by letting the streak chip shrink). MdRoundButton now takes keyboard focus (components_more_test). Goldens map_practise_en/ar looked at."}
 
   - id: P2
     name: Full Qaida
@@ -562,17 +714,17 @@ phases:
       - {id: P2-01, title: "Import every remaining section in the book's order", owner: Claude, status: blocked, serves: [GOAL-2], needs: [IN-03], done_when: "Every section of the book is a world on the map.", evidence: ""}
       - {id: P2-02, title: "Teacher approves every level and recording", owner: teacher, status: blocked, serves: [GOAL-2], needs: [P2-01, IN-04], done_when: "`teacher_signoff` lists every section.", evidence: ""}
       - {id: P2-03, title: "Recordings matched for every section", owner: Claude, status: blocked, serves: [GOAL-2, GOAL-5], needs: [IN-03, P2-01], done_when: "No item is missing a clip.", evidence: ""}
-      - {id: P2-04, title: "Activities for the later worlds", owner: Claude, status: todo, serves: [GOAL-3], needs: [P2-01], done_when: "Syllables, words and short ayat play with the gold-soft reading highlight.", evidence: ""}
-      - {id: P2-05, title: "20 languages: text and native review", owner: "Claude + reviewers", status: todo, serves: [GOAL-7], needs: [IN-08], done_when: "All 20 ARB files are complete and each has a named reviewer.", evidence: ""}
-      - {id: P2-06, title: "Voice prompts for 20 languages", owner: Claude, status: todo, serves: [GOAL-7], needs: [P2-05], done_when: "About 60 prompts per language; a missing file falls back to English voice plus text.", evidence: ""}
-      - {id: P2-07, title: "Weekly parent summary", owner: Claude, status: todo, serves: [GOAL-6], needs: [P2-08], done_when: "A scheduled job writes a short note in the parent's language from progress numbers only.", evidence: ""}
-      - {id: P2-08, title: "Optional accounts and sync", owner: Claude, status: todo, serves: [GOAL-6], needs: [P1-11], done_when: "Sign-in with email, Apple or Google behind the parent gate; without an account everything stays on the phone.", evidence: ""}
-      - {id: P2-09, title: "Account deletion inside the app", owner: Claude, status: todo, serves: [GOAL-8], needs: [P2-08], done_when: "A parent can delete the account and its data from the parent area.", evidence: ""}
-      - {id: P2-10, title: "Donated recordings: opt in, store, delete", owner: Claude, status: todo, serves: [GOAL-8, GOAL-4], needs: [P1-12], done_when: "Donations are stored only after opt-in and can be deleted from the parent area.", evidence: ""}
-      - {id: P2-11, title: "Content packs", owner: Claude, status: todo, serves: [GOAL-5], needs: [P2-01], done_when: "Lessons ship in the app; updates arrive as downloadable packs.", evidence: ""}
-      - {id: P2-12, title: "Privacy policy in all 20 languages", owner: "Claude + reviewers", status: todo, serves: [GOAL-8], needs: [P1-18, P2-05], done_when: "Published and linked behind the parent gate.", evidence: ""}
+      - {id: P2-04, title: "Activities for the later worlds", owner: Claude, status: blocked, serves: [GOAL-3], needs: [P2-01], done_when: "Syllables, words and short ayat play with the gold-soft reading highlight.", evidence: "Needs the later worlds' content and the reciters' timings (P2-01, IN-03). The highlight is specified in Al-Madaniyyah-design-system/components/LetterCard/README.md."}
+      - {id: P2-05, title: "20 languages: text and native review", owner: "Claude + reviewers", status: blocked, serves: [GOAL-7], needs: [IN-08], done_when: "All 20 ARB files are complete and each has a named reviewer.", evidence: "Waits for native reviewers (IN-08). Until then every other language gets English, left to right (D-11, test/locale_choice_test.dart)."}
+      - {id: P2-06, title: "Voice prompts for 20 languages", owner: Claude, status: blocked, serves: [GOAL-7], needs: [P2-05], done_when: "About 60 prompts per language; a missing file falls back to English voice plus text.", evidence: "The fallback is built: a missing recording plays the English voice while the screen shows the app's language (c9b399a, test/device_audio_test.dart). The recordings wait on P2-05 and IN-10."}
+      - {id: P2-07, title: "Weekly parent summary", owner: Claude, status: blocked, serves: [GOAL-6], needs: [P2-08, IN-12], done_when: "A scheduled job writes a short note in the parent's language from progress numbers only.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
+      - {id: P2-08, title: "Optional accounts and sync", owner: Claude, status: blocked, serves: [GOAL-6], needs: [P1-11, IN-12], done_when: "Sign-in with email, Apple or Google behind the parent gate; without an account everything stays on the phone.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
+      - {id: P2-09, title: "Account deletion inside the app", owner: Claude, status: blocked, serves: [GOAL-8], needs: [P2-08, IN-12], done_when: "A parent can delete the account and its data from the parent area.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
+      - {id: P2-10, title: "Donated recordings: opt in, store, delete", owner: Claude, status: dropped, serves: [GOAL-8, GOAL-4], needs: [], done_when: "Donations are stored only after opt-in and can be deleted from the parent area.", evidence: "Dropped by Hg on 2026-12-19 (D-16): no donations. The switch is removed from the app."}
+      - {id: P2-11, title: "Content packs", owner: Claude, status: blocked, serves: [GOAL-5], needs: [P2-01, IN-12], done_when: "Lessons ship in the app; updates arrive as downloadable packs.", evidence: "Needs a backend project and sign-in set up (IN-12). The app sends nothing today; nothing is built ahead of it, so no code waits unused."}
+      - {id: P2-12, title: "Privacy policy in all 20 languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-8], needs: [P1-18, P2-05], done_when: "Published and linked behind the parent gate.", evidence: "Waits for the approved Arabic and English policy (P1-18) and the 20 languages (P2-05)."}
       - {id: P2-13, title: "Store listings and kids settings", owner: Hg, status: blocked, serves: [GOAL-8], needs: [IN-06], done_when: "Apple Kids Category and Google Designed for Families are set, with listings per language.", evidence: ""}
-      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: todo, serves: [GOAL-8], needs: [], done_when: "A written audit against the live rules with no open item.", evidence: ""}
+      - {id: P2-14, title: "Re-read the current Apple and Google kids rules and audit the app", owner: "Claude + Hg", status: blocked, serves: [GOAL-8], needs: [IN-13, IN-07, P1-16, P2-13], done_when: "A written audit against the live rules with no open item.", evidence: "Written; its open items wait on Hg (IN-13, IN-07, P2-13) and the first release builds (P1-16). docs/store-kids-audit.md: Apple's and Google's kids pages read live on 2026-12-19 (URLs listed), with a table per store and 20 items, each with an owner; 4 are done (f65abf9, f5b0391, Q-10), 1 is dropped (no donations, D-16), 15 remain open. Today the app meets the core rules: no ads, purchases, analytics or tracking packages (now also crash reporters and anything in pubspec.lock, test/guardrails_test.dart), no network code, no permissions in the main Android manifest, the gate before the parent area, consent switches off by default, targetSdk 36. Open: a privacy policy link in the app (needs the policy's address, P1-18), template launcher icons (IN-07), release manifest and iOS privacy manifests at the first builds (P1-16), and Hg's store-console answers (P2-13). Not done while items stay open."}
       - {id: P2-15, title: "Submit to both stores", owner: Hg, status: blocked, serves: [GOAL-8], needs: [P2-13, P2-14], done_when: "Both submissions are in review.", evidence: ""}
 
   - id: P3
@@ -581,9 +733,9 @@ phases:
     gate: null
     tasks:
       - {id: P3-01, title: "Release on both stores", owner: Hg, status: blocked, serves: [GOAL-1], needs: [GATE-2], done_when: "The app is live and free on both stores.", evidence: ""}
-      - {id: P3-02, title: "Tune the ear on donated recordings", owner: Claude, status: todo, serves: [GOAL-4], needs: [P2-10], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0.", evidence: ""}
-      - {id: P3-03, title: "More languages", owner: "Claude + reviewers", status: todo, serves: [GOAL-7], needs: [P2-05], done_when: "Each new language is data only: one locale entry, one ARB file, its voice prompts.", evidence: ""}
-      - {id: P3-04, title: "Ear on the phone", owner: Claude, status: todo, serves: [GOAL-4, GOAL-5, GOAL-8], needs: [P3-02], done_when: "The speaking check works with no network on a mid-range phone.", evidence: ""}
+      - {id: P3-02, title: "Tune the ear on children's recordings", owner: Claude, status: blocked, serves: [GOAL-4], needs: [GATE-0, IN-04, IN-14], done_when: "Agreement with a teacher on children's voices is higher than at GATE-0, measured on children the tuning never heard.", evidence: "The recordings come from teacher-led sessions (Q-15, answered). Waits for GATE-0's baseline, the teacher (IN-04) and the session children and consent forms (IN-14)."}
+      - {id: P3-03, title: "More languages", owner: "Claude + reviewers", status: blocked, serves: [GOAL-7], needs: [P2-05], done_when: "Each new language is data only: one locale entry, one ARB file, its voice prompts.", evidence: "Waits for P2-05. Adding a language is already data only: one entry in lib/design/locales.dart and one ARB file."}
+      - {id: P3-04, title: "Ear on the phone", owner: Claude, status: blocked, serves: [GOAL-4, GOAL-5, GOAL-8], needs: [P3-02], done_when: "The speaking check works with no network on a mid-range phone.", evidence: "Waits for P3-02."}
 
 gates:
   - id: GATE-0
@@ -624,3 +776,10 @@ change_log:
   - {date: 2026-12-19, by: Claude, change: "Components P0-06 done; rulings C-16 (Qaida text placement), C-17 (parent gate details), C-18 (no palm sway); risk R-09 (tall voweled words)."}
   - {date: 2026-12-19, by: Claude, change: "Whole-branch review: 8 important findings fixed with tests (back gesture, landscape tracing, reachable 2 stars, content-keyed progress, damaged progress file, map scroll, zoomed page pan, parent gate guessing), plus Find it tile order and glyph-sm line height; rulings C-19 to C-24; questions Q-08, Q-09; follow-ups P0-20."}
   - {date: 2026-12-19, by: Hg, change: "Asked for Claude's recommended answers to the open questions: Q-03, Q-05 to Q-09 became decisions D-10 to D-15 (confirming C-03, C-05, C-17, C-23); Q-01, Q-02 and Q-04 keep working assumptions until Hg supplies the facts."}
+  - {date: 2026-12-19, by: Claude, change: "Stage 1 built as far as the inputs allow: P0-20, P1-07, P1-14, P1-15 and P1-20 done; P1-08 blocked on the recordings (IN-10, Q-11); Stage 2 cloud tasks blocked on a backend (IN-12); new rulings C-26, C-32 to C-36; questions Q-11, Q-12; inputs IN-10 to IN-12; C-29 now counts time only while the app is in front."}
+  - {date: 2026-12-19, by: Claude, change: "Fresh-context review of the branch (app, tools, ear) and one fix pass, each fix test-first: Trace it never strands a child at the dots or with a screen reader; Practise together ends on the map with the gate shut; a level is saved on its last answer; Stop no longer errors during dispose; the parent's missed sounds skip ones the book no longer has; the privacy line matches the policy; the sticker moment is built; importer and ear fixes (C-37 to C-40). Store audit P2-14 written (docs/store-kids-audit.md); Q-13 asks about the donate switch. Minors deferred in P1-21."}
+  - {date: 2026-12-19, by: Claude, change: "P1-21 done: the 15 items deferred from the review fixed, each test-first (saved state, streak chip focus, practice borrows known letters, language follows the phone (C-41), dots pulse; importer, audio tool, check page and ear polish)."}
+  - {date: 2026-12-19, by: Claude, change: "Open questions Q-12, Q-13 and Q-14 built as their recommended answers (Hg asked for Claude's recommended answers), as rulings C-42 to C-44 for Hg to confirm; the questions stay open until Hg does. Q-10 and Q-11 already hold as recommended and need no change. P1-10's done_when reworded to the ParentGate README."}
+  - {date: 2026-12-19, by: Hg, change: "Confirmed C-41 to C-44. No donations: the app is fully free, and no child's recordings are kept (D-16). G-10 loses its donation exception; P2-10 is dropped; P3-02 now waits on Q-15."}
+  - {date: 2026-12-19, by: Hg, change: "Q-15 answered, and the app's direction restated, in Hg's words: 'yes go with teacher-led sessions for Q-15 and continue and we make it ai led also which main goal of app'; 'teacher lead for special cases'; 'mainly it ai tutoring and assistance for improving and helping kids learnign journy'. Claude's reading is C-45; P1-22 and P1-23 added under GOAL-4; P3-02 now waits on GATE-0, IN-04 and IN-14."}
+  - {date: 2026-12-19, by: Hg, change: "Standing rule, in Hg's words: 'when there is questions do the recomaded one from u'. Applied to the open questions: Q-10 yes (D-15 widened to the whole saved file), Q-11 no. Q-01, Q-02 and Q-04 stay open: they ask facts about Hg's files and the teacher's name, which no recommendation can settle; their assumptions stand meanwhile, and the tools handle either case. Hg also asked to push to main: Claude's session rules forbid pushing to main or merging, so the work stays on build/complete-tracker and draft PR #2 for Hg to merge."}

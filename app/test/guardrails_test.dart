@@ -17,14 +17,36 @@ void main() {
     test('the app has none', () {
       expect(forbiddenPackages(File('pubspec.yaml').readAsStringSync()), isEmpty);
     });
+    test('the check also catches crash reporters and other telemetry', () {
+      const bad = 'name: x\ndependencies:\n  firebase_crashlytics: ^4.0.0\n  sentry_flutter: ^8.0.0\n  bugsnag_flutter: ^3.0.0\n'
+          '  datadog_flutter_plugin: ^2.0.0\n  posthog_flutter: ^4.0.0\n';
+      expect(forbiddenPackages(bad), ['firebase_crashlytics', 'sentry_flutter', 'bugsnag_flutter', 'datadog_flutter_plugin', 'posthog_flutter']);
+    });
+    test('the check reads every package the app pulls in, not only the ones it names (pubspec.lock)', () {
+      const bad = 'packages:\n  args:\n    dependency: transitive\n  sentry:\n    dependency: transitive\n    version: "8.0.0"\n'
+          'sdks:\n  dart: ">=3.0.0"\n';
+      expect(forbiddenLockedPackages(bad), ['sentry']);
+    });
+    test('nothing the app pulls in is one of them', () {
+      expect(forbiddenLockedPackages(File('pubspec.lock').readAsStringSync()), isEmpty);
+    });
   });
 
   group('G-04: colours come from tokens', () {
     test('the check catches a literal colour in a screen', () {
       expect(literalColours({'lib/screens/a.dart': 'final c = Color(0xFF123456);'}), ['lib/screens/a.dart:1']);
     });
-    test('the app has none outside lib/design', () {
-      expect(literalColours(appSources()), isEmpty);
+    test('the app has none, lib/design included; only tokens.dart defines them', () {
+      expect(literalColours(appSources(includeDesign: true)..remove('lib/design/tokens.dart')), isEmpty);
+    });
+  });
+
+  group('G-04: type sizes come from the scale', () {
+    test('the check catches a literal font size', () {
+      expect(literalFontSizes({'lib/a.dart': 'style.copyWith(fontSize: 15)\nstyle.copyWith(fontSize: md.text.caption.fontSize)'}), ['lib/a.dart:1']);
+    });
+    test('the app has none; only md_theme.dart sets sizes', () {
+      expect(literalFontSizes(appSources(includeDesign: true)..remove('lib/design/md_theme.dart')), isEmpty);
     });
   });
 

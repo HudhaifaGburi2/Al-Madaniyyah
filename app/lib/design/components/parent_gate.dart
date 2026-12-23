@@ -6,6 +6,7 @@
 // for 5 minutes is the screen's job (tracker P1-10).
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -68,6 +69,13 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
     }
   }
 
+  KeyEventResult _holdKey(FocusNode node, KeyEvent e) {
+    if (e.logicalKey != LogicalKeyboardKey.space && e.logicalKey != LogicalKeyboardKey.enter) return KeyEventResult.ignored;
+    if (e is KeyDownEvent) _hold.forward(from: 0);
+    if (e is KeyUpEvent && !_hold.isCompleted) _hold.reset();
+    return KeyEventResult.handled;
+  }
+
   @override
   void dispose() {
     _hold.dispose();
@@ -83,32 +91,38 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
     return Container(
       width: 320,
       padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-      decoration: BoxDecoration(
-        color: c.surfaceRaised,
-        borderRadius: MdRadius.rXl,
-        boxShadow: MdShadow.card(Theme.of(context).brightness),
-      ),
+      decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: MdRadius.rXl, boxShadow: MdShadow.card(Theme.of(context).brightness)),
       child: q == null
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(t.parentGateHint, style: md.text.body, textAlign: TextAlign.center),
                 const SizedBox(height: MdSpace.s4),
-                Listener(
-                  key: ParentGate.keyButton,
-                  onPointerDown: (_) => _hold.forward(from: 0),
-                  onPointerUp: (_) => _hold.isCompleted ? null : _hold.reset(),
-                  onPointerCancel: (_) => _hold.isCompleted ? null : _hold.reset(),
-                  child: Semantics(
-                    button: true,
-                    label: t.parentGateHint,
-                    excludeSemantics: true,
-                    child: AnimatedBuilder(
-                      animation: _hold,
-                      builder: (context, _) => CustomPaint(
-                        size: const Size.square(120),
-                        painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
-                        child: SizedBox.square(dimension: 120, child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink)),
+                // A finger holds it; a keyboard holds Space or Enter for the same
+                // 3 seconds; switch access and screen readers use their own long
+                // press. The sum that follows is the real lock in every case.
+                Focus(
+                  onKeyEvent: _holdKey,
+                  child: Listener(
+                    key: ParentGate.keyButton,
+                    onPointerDown: (_) => _hold.forward(from: 0),
+                    onPointerUp: (_) => _hold.isCompleted ? null : _hold.reset(),
+                    onPointerCancel: (_) => _hold.isCompleted ? null : _hold.reset(),
+                    child: Semantics(
+                      button: true,
+                      label: t.parentGateHint,
+                      onLongPress: () => _hold.value = 1,
+                      excludeSemantics: true,
+                      child: AnimatedBuilder(
+                        animation: _hold,
+                        builder: (context, _) => CustomPaint(
+                          size: const Size.square(120),
+                          painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
+                          child: SizedBox.square(
+                            dimension: 120,
+                            child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -126,7 +140,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                     height: MdSize.tapParent,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
-                    child: Text(mdDigits(_answer, md.locale), style: md.text.number.copyWith(fontSize: 26)),
+                    child: Text(mdDigits(_answer, md.locale), style: md.text.number.copyWith(fontSize: md.text.title.fontSize)),
                   ),
                   const SizedBox(height: MdSpace.s3),
                   // Phone number pads read 1 2 3 left to right in every language.
@@ -134,26 +148,33 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                     textDirection: TextDirection.ltr,
                     child: Column(
                       children: [
-                        for (final row in const [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+                        for (final row in const [
+                          [1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9],
+                        ])
                           Row(children: [for (final d in row) _key(md, d)]),
-                        Row(children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-                              child: OutlinedButton(
-                                onPressed: () => setState(() => _answer = _answer.isEmpty ? '' : _answer.substring(0, _answer.length - 1)),
-                                child: Icon(Icons.backspace_rounded, semanticLabel: t.actionDelete, size: MdSize.iconSm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      setState(() => _answer = _answer.isEmpty ? '' : _answer.substring(0, _answer.length - 1)),
+                                  child: Icon(Icons.backspace_rounded, semanticLabel: t.actionDelete, size: MdSize.iconSm),
+                                ),
                               ),
                             ),
-                          ),
-                          _key(md, 0),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-                              child: FilledButton(onPressed: _answer.isEmpty ? null : _submit, child: Text(t.actionOk)),
+                            _key(md, 0),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+                                child: FilledButton(onPressed: _answer.isEmpty ? null : _submit, child: Text(t.actionOk)),
+                              ),
                             ),
-                          ),
-                        ]),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -164,15 +185,11 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
   }
 
   Widget _key(MdTheme md, int d) => Expanded(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(MdSpace.s1),
-          child: OutlinedButton(
-            key: ParentGate.digitKey(d),
-            onPressed: () => _digit(d),
-            child: Text(mdDigits(d, md.locale)),
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsetsDirectional.all(MdSpace.s1),
+      child: OutlinedButton(key: ParentGate.digitKey(d), onPressed: () => _digit(d), child: Text(mdDigits(d, md.locale))),
+    ),
+  );
 }
 
 class _Ring extends CustomPainter {

@@ -34,8 +34,7 @@ class L10nSw extends L10n {
   String get feedbackTryAgain => 'Close! Listen again and try once more.';
 
   @override
-  String get feedbackCouldntHear =>
-      'I couldn\'t hear you. Hold the phone closer.';
+  String get feedbackCouldntHear => 'I couldn\'t hear you. Hold the phone closer.';
 
   @override
   String get actionContinue => 'Continue';
@@ -45,24 +44,13 @@ class L10nSw extends L10n {
 
   @override
   String starsEarned(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count stars',
-      one: '1 star',
-      zero: 'No stars yet',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star', zero: 'No stars yet');
     return '$_temp0';
   }
 
   @override
   String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days in a row', one: '1 day in a row');
     return '$_temp0';
   }
 
@@ -135,8 +123,10 @@ class L10nSw extends L10n {
   String get streakShieldReady => 'Streak shield ready';
 
   @override
-  String get languageNote =>
-      'Lessons are always in Arabic. This changes the app\'s words and voice.';
+  String get languageNote => 'Lessons are always in Arabic. This changes the app\'s words and voice.';
+
+  @override
+  String get languageFollowPhone => 'Same as the phone';
 
   @override
   String numberWord(String n) {
@@ -183,6 +173,274 @@ class L10nSw extends L10n {
   }
 
   @override
-  String get noRecordingsNote =>
-      'No recordings are kept, so there is nothing to play back.';
+  String get noRecordingsNote => 'No recordings are kept, so there is nothing to play back.';
+
+  @override
+  String get chooseLanguage => 'Choose a language';
+
+  @override
+  String get actionStart => 'Start';
+
+  @override
+  String get parentAreaButton => 'For grown-ups';
+
+  @override
+  String get stickerBook => 'Sticker book';
+
+  @override
+  String get stickerNew => 'A new sticker!';
+
+  @override
+  String get actionPutInBook => 'Put it in my book';
+
+  @override
+  String stickerCount(String earned, String total) {
+    return '$earned of $total';
+  }
+
+  @override
+  String get restTitle => 'Time to rest';
+
+  @override
+  String get restBody => 'Come back tomorrow to grow your palm.';
+
+  @override
+  String get actionAskGrownUp => 'Ask a grown-up';
+
+  @override
+  String get reviewTime => 'Let\'s look again';
+
+  @override
+  String streakDayPlayed(String day) {
+    return '$day: played';
+  }
+
+  @override
+  String streakDayShielded(String day) {
+    return '$day: kept by the shield';
+  }
+
+  @override
+  String streakDayNotPlayed(String day) {
+    return '$day: not played';
+  }
+
+  @override
+  String streakDayToday(String day) {
+    return '$day: today';
+  }
+
+  @override
+  String get streakShieldUsed => 'This week\'s shield is used';
+
+  @override
+  String streakTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+      zero: 'No streak yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeFirstLevel => 'First level';
+
+  @override
+  String get badgeFirstWorld => 'A whole lesson';
+
+  @override
+  String get badgeAllLetters => 'All the letters';
+
+  @override
+  String get badgeThreeStarsTen => 'Star collector';
+
+  @override
+  String get badgeWholeBook => 'The whole book';
+
+  @override
+  String get badgeFirstWord => 'First word';
+
+  @override
+  String get badgeMastered10 => 'Sound explorer';
+
+  @override
+  String get badgeMastered50 => 'Sound master';
+
+  @override
+  String get badgeMixupFixed => 'Mix-up fixed';
+
+  @override
+  String get badgeTraced10 => 'Careful hand';
+
+  @override
+  String get badgeStreak3 => 'Three days';
+
+  @override
+  String get badgeStreak7 => 'A whole week';
+
+  @override
+  String get badgeStreak30 => 'A whole month';
+
+  @override
+  String get badgeShieldSaved => 'Saved by the shield';
+
+  @override
+  String get badgeDays10 => 'Ten days of practice';
+
+  @override
+  String get parentTitle => 'Parent area';
+
+  @override
+  String get childrenTitle => 'Children';
+
+  @override
+  String get addChild => 'Add a child';
+
+  @override
+  String editChild(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameHint => 'Use a nickname, not a real name';
+
+  @override
+  String get avatarLabel => 'Picture';
+
+  @override
+  String avatarName(String n) {
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '0': 'Star',
+      '1': 'Moon',
+      '2': 'Leaf',
+      '3': 'Drop',
+      '4': 'Sun',
+      '5': 'Book',
+      '6': 'Flower',
+      '7': 'Mountain',
+      'other': 'Picture',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unnamedChild(String n) {
+    return 'Child $n';
+  }
+
+  @override
+  String get playingNow => 'Playing now';
+
+  @override
+  String actionPlayAs(String name) {
+    return 'Play as $name';
+  }
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String deleteChildQuestion(String name) {
+    return 'Delete $name and all their progress?';
+  }
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String progressSummary(String levels, String stars) {
+    return 'Levels done: $levels · Stars: $stars';
+  }
+
+  @override
+  String get keepsMissing => 'Keeps missing';
+
+  @override
+  String get nothingMissed => 'Nothing missed yet.';
+
+  @override
+  String get practiseTogether => 'Practise together';
+
+  @override
+  String get practiseAlone => 'Practise';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get dailyLimit => 'Daily time limit';
+
+  @override
+  String get limitOff => 'Off';
+
+  @override
+  String limitMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get soundEffects => 'Sound effects';
+
+  @override
+  String get soundEffectsNote => 'The reciter is never muted.';
+
+  @override
+  String get speakingChecks => 'Speaking checks';
+
+  @override
+  String get speakingNote => 'Off: your child listens and taps only.';
+
+  @override
+  String get speakingNotReady => 'Speaking checks are still being tested. They will start in an update once they are ready.';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get micConsentTitle => 'Allow the microphone?';
+
+  @override
+  String get micConsentBody =>
+      'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.';
+
+  @override
+  String get actionAgree => 'I agree';
+
+  @override
+  String get actionNotNow => 'Not now';
+
+  @override
+  String get micConsentGiven => 'Microphone allowed';
+
+  @override
+  String get withdrawConsent => 'Withdraw consent';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyNote =>
+      'No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone\'s own backup may copy it.';
+
+  @override
+  String get gateTitle => 'For grown-ups';
+
+  @override
+  String progressRowMixed(String name, String letter) {
+    return '$name · mixed with $letter';
+  }
+
+  @override
+  String starsOfThree(String earned, String total) {
+    return '$earned of $total stars';
+  }
 }

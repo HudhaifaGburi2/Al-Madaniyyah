@@ -7,3 +7,4 @@ One level on the lesson path map. Each Qaida lesson is a "world" (a stretch of p
 - **The path:** a winding 12px `radius-pill` track in `surface-sunken`, done stretches in `brand-soft`. Nodes zig-zag across the column, `space-7` apart. The map scrolls up from the bottom: the child climbs toward Quran reading.
 - **Direction:** the path order does not mirror; only labels follow RTL/LTR. The world title band uses the UI language and shows the Arabic lesson name too ("Lesson 4 · الحركات").
 - **On open:** the map auto-scrolls to the current node and it pulses once (off under reduced motion). Tapping a locked node plays a short voice line ("Finish the glowing one first"), no dialog.
+- **Practise (P1-23, C-47):** when smart review has items due, a sky round button with an ear sits at the end of the map's top row, before the parent lock; it starts the child's own practice. At large text the streak chip shrinks to the room left so the row never runs off screen.

@@ -26,6 +26,6 @@ void main() {
     final fa = mdLocaleFor(const Locale('fa'));
     expect(mdDigits(12, fa), '۱۲');
     expect(mdDigits(12, mdLocaleFor(const Locale('en'))), '12');
-    expect(mdLocaleFor(const Locale('pa')).isRtl, isTrue);
+    expect(mdLocaleFor(const Locale('pa', 'PK')).isRtl, isTrue, reason: 'Punjabi in Pakistan is Shahmukhi');
   });
 }

@@ -40,6 +40,7 @@ dependencies:
   intl: any
   cupertino_ui: ^1.1.8
   path_provider: ^2.1.7
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +67,11 @@ flutter:
 
   assets:
     - assets/content/
+    # Sound effects, made by tools/sounds/make_effects.sh (tracker P1-07).
+    - assets/audio/effects/
+    # Spoken prompts, one recording per line and language (docs/prompt-recording-script.md).
+    - assets/audio/prompts/ar/
+    - assets/audio/prompts/en/
 
   # المدنية fonts, bundled so lessons work offline (no runtime font download).
   # Licences: assets/fonts/licenses. Lesson text asks for UthmanicHafs first

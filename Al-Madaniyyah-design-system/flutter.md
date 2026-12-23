@@ -10,7 +10,7 @@ The design system shipped as a small Flutter kit (`flutter-kit.zip` here). In th
 | `lib/design/md_theme.dart` | `buildMdTheme(brightness:, locale:)` → `ThemeData` with the colour scheme, text theme, buttons, cards, inputs; `MdTheme` ThemeExtension (`MdTheme.of(context).colors.gold`, `.text.label`); `MdQaidaStyle` for lesson glyphs. |
 | `lib/design/locales.dart` | `mdLocales` (the 20 languages: own name, direction, script, font, digits, fallback), `mdLocaleFor()`, `mdDigits()`. |
 | `lib/design/fallback_localizations.dart` | `mdFallbackDelegates`: right direction and system strings for ckb, sd, ha, so, ps, pa-Arab. |
-| `lib/design/components/md_components.dart` | `QaidaText`, `ChunkyButton`, `ChoiceTile`, `MicButton`, `StarRow`, `FeedbackBanner`. |
+| `lib/design/components/md_components.dart` | `QaidaText`, `ChunkyButton`, `ChoiceTile`, `MicButton`, `StarRow`, `FeedbackBanner`; `MdButtonSound` (the soft tap a ChunkyButton makes on release, supplied by the app) and `PulseOnce` (grow a little and back, once; off under reduced motion). |
 | `lib/design/components/letter_card.dart` | `LetterCard`, `PlayButton`. |
 | `lib/design/components/lesson_progress.dart` | `LessonProgress`. |
 | `lib/design/components/map_node.dart` | `MapNode`. |
@@ -23,6 +23,8 @@ The design system shipped as a small Flutter kit (`flutter-kit.zip` here). In th
 | `lib/design/components/language_picker.dart` | `LanguagePicker`. |
 | `lib/design/components/parent_gate.dart` | `ParentGate`. |
 | `lib/design/components/parent_progress.dart` | `ParentProgress`. |
+| `lib/design/components/profile_avatar.dart` | `ProfileAvatar` (see ProfileAvatar). |
+| `lib/design/focus_ring.dart` | `MdFocusRingLayer`: the focus ring (3px `focus`, 4px outside) around whatever holds keyboard or switch focus, drawn once over the app; never for a finger. |
 | `lib/l10n/*.arb`, `l10n.yaml` | ARB template in English, full Arabic, stubs for the other 18. |
 | `lib/main.dart` | A demo level wiring everything, with a language switcher. |
 | `test/widget_test.dart` | Pumps the app in every locale and checks it lays out in the right direction with no errors. |
@@ -43,6 +45,12 @@ MaterialApp(
   theme: buildMdTheme(brightness: Brightness.light, locale: mdLocaleFor(locale)),
   darkTheme: buildMdTheme(brightness: Brightness.dark, locale: mdLocaleFor(locale)),
   themeMode: ThemeMode.light,          // kid screens; wrap the parent area in Theme(data: dark or light per system)
+  builder: (context, child) => MdButtonSound(
+    onRelease: playTap,                // the app's soft tap; leave MdButtonSound out for silence
+    child: MdFocusRingLayer(
+      child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!),
+    ),
+  ),
 )
 ```
 
@@ -56,6 +64,8 @@ MaterialApp(
 - **Tap targets:** `MdSize.tapKid` on child screens, `MdSize.tapParent` in the parent area.
 - **Icons:** `Icons.*_rounded`; mirror only directional ones (`Directionality.of(context) == TextDirection.rtl`).
 - **Golden tests:** add a golden per key screen in `ar` and `en` at a phone and a tablet size; it catches RTL slips early.
+- **Screen readers:** a glyph is read by its name, never as bare text: give `QaidaText` a `semanticsLabel`, or hide it with `ExcludeSemantics` when the control around it already says the name (as `ChoiceTile` and `ParentProgress` do). Feedback that appears after a tap is a live region of its own (`Semantics(container: true, liveRegion: true)`).
+- **Tablets:** `MdSize.isTablet(size)` (shorter side 600 or more); lesson columns and the parent area are centred at `MdSize.contentMaxWidth`.
 
 ## Material slots
 

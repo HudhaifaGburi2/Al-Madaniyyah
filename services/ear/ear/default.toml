@@ -1,0 +1,30 @@
+# The ear's settings. Override with EAR_CONFIG=/path/to/file.toml; missing keys keep
+# these values. EVERY THRESHOLD IS A PLACEHOLDER until GATE-0: they were set so the
+# synthetic tests behave and say nothing about children's voices. See README.
+
+[clip]
+sample_rate = 16000      # the app records 16 kHz mono 16-bit PCM WAV
+max_bytes = 131072       # bigger bodies get 413 before parsing (3 s is 96,044 bytes)
+min_seconds = 0.25
+max_seconds = 3.1
+read_seconds = 30        # the body must arrive within this, else 408 (a slow upload holds a buffer)
+
+[quality]
+quiet_dbfs = -45.0       # loudest 30 ms below this: too quiet
+clipped_fraction = 0.01  # share of samples at full scale: clipped
+min_sound_seconds = 0.15 # less sound than this: mostly silence
+min_snr_db = 12.0        # loud and quiet parts closer than this: noise
+
+[scorer]
+kind = "mfcc_dtw"
+good_distance = 8.0      # DTW distance that scores 1
+bad_distance = 24.0      # DTW distance that scores 0
+full_margin = 0.08       # margin over the nearest other item for full confidence
+cohort_size = 8          # other items of the section compared with
+cmn_coeffs = 12          # lowest cepstra whose clip mean is removed (12 = classic CMN, 2 keeps vowel colour)
+
+[verdict]
+right_score = 0.55
+floor_score = 0.0       # mfcc_dtw: 'like nothing' already lowers confidence
+min_confidence = 0.35
+min_confidence_right = 0.55

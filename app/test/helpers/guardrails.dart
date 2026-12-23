@@ -15,11 +15,14 @@ Map<String, String> appSources({bool includeDesign = false}) => {
           f.path: f.readAsStringSync(),
     };
 
-/// Ads, purchases, analytics and tracking SDKs, and runtime font download.
+/// Ads, purchases, analytics, tracking, crash-reporting and other telemetry
+/// SDKs, and runtime font download.
 final _forbidden = RegExp(
   r'(^|_)(ads?|admob|ad_?mob|in_app_purchase|purchases|billing|revenue_?cat|iap|analytics|tracking|'
   r'appsflyer|adjust|branch|mixpanel|amplitude|segment|facebook|meta_sdk|unity_ads|applovin|ironsource|'
-  r'google_fonts)(_|$)',
+  r'crashlytics|sentry|bugsnag|datadog|newrelic|new_relic|instabug|appcenter|app_center|posthog|smartlook|'
+  r'uxcam|appmetrica|clarity|hotjar|heap|flurry|kochava|singular|embrace|raygun|rollbar|logrocket|'
+  r'dynatrace|appdynamics|onesignal|google_fonts)(_|$)',
 );
 
 List<String> forbiddenPackages(String pubspec) {
@@ -32,6 +35,22 @@ List<String> forbiddenPackages(String pubspec) {
     }
     final m = RegExp(r'^  ([a-z0-9_]+):').firstMatch(line);
     if (inDeps && m != null && _forbidden.hasMatch(m[1]!)) found.add(m[1]!);
+  }
+  return found;
+}
+
+/// The same check over every package in pubspec.lock, including the ones the
+/// app's own packages pull in.
+List<String> forbiddenLockedPackages(String lock) {
+  final found = <String>[];
+  var inPackages = false;
+  for (final line in const LineSplitter().convert(lock)) {
+    if (RegExp(r'^\S').hasMatch(line)) {
+      inPackages = line.startsWith('packages:');
+      continue;
+    }
+    final m = RegExp(r'^  ([a-z0-9_]+):$').firstMatch(line);
+    if (inPackages && m != null && _forbidden.hasMatch(m[1]!)) found.add(m[1]!);
   }
   return found;
 }
@@ -54,6 +73,8 @@ List<String> literalColours(Map<String, String> sources) => _scan(sources, [
       RegExp(r'\bColor\.fromA?RGBO?\('),
       RegExp(r'\bColors\.(?!transparent\b)[a-z]'),
     ]);
+
+List<String> literalFontSizes(Map<String, String> sources) => _scan(sources, [RegExp(r'\bfontSize:\s*[0-9]')]);
 
 List<String> leftRightLayout(Map<String, String> sources) => _scan(sources, [
       RegExp(r'EdgeInsets\.only\([^)]*\b(left|right):'),

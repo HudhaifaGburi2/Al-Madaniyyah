@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/design/components/badge_sticker.dart';
 import 'package:madaniyyah/design/components/companion_plant.dart';
@@ -10,6 +11,7 @@ import 'package:madaniyyah/design/components/language_picker.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
 import 'package:madaniyyah/design/components/parent_progress.dart';
+import 'package:madaniyyah/design/components/round_buttons.dart';
 import 'package:madaniyyah/design/components/streak_chip.dart';
 import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/design/tokens.dart';
@@ -81,10 +83,13 @@ void main() {
     testWidgets('an earned sticker shows its Qaida text; one not yet earned shows a lock', (tester) async {
       await pumpMd(
         tester,
-        const Row(mainAxisSize: MainAxisSize.min, children: [
-          BadgeSticker(title: 'First word', family: BadgeFamily.reading, earned: true, glyph: 'كَتَبَ'),
-          BadgeSticker(title: 'All letters', family: BadgeFamily.qaida, earned: false, glyph: 'أ‍ي'),
-        ]),
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BadgeSticker(title: 'First word', family: BadgeFamily.reading, earned: true, glyph: 'كَتَبَ'),
+            BadgeSticker(title: 'All letters', family: BadgeFamily.qaida, earned: false, glyph: 'أ‍ي'),
+          ],
+        ),
       );
       expect(tester.widgetList<QaidaText>(find.byType(QaidaText)).map((q) => q.text), ['كَتَبَ']);
       expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
@@ -99,6 +104,23 @@ void main() {
       await pumpMd(tester, const StreakChip(days: 12, shieldAvailable: true, practisedToday: true), locale: const Locale('ur'));
       expect(find.text('۱۲'), findsOneWidget);
       expect(find.byIcon(Icons.shield_rounded), findsOneWidget);
+    });
+
+    testWidgets('takes the keyboard focus, and Enter opens it, for a keyboard or a switch', (tester) async {
+      var opened = 0;
+      await pumpMd(tester, StreakChip(days: 3, shieldAvailable: false, practisedToday: false, onTap: () => opened++));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      expect(
+        find.descendant(of: find.byType(StreakChip), matching: find.byWidget(focused!.widget)),
+        findsOneWidget,
+        reason: 'Tab must land on the chip',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(opened, 1);
     });
 
     testWidgets('is cool grey before today\'s practice and warms to gold after', (tester) async {
@@ -117,7 +139,10 @@ void main() {
       Locale? picked;
       await pumpMd(
         tester,
-        SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: const Locale('ar'), onSelected: (l) => picked = l)),
+        SizedBox(
+          height: 700,
+          child: LanguagePicker(locales: mdLocales, selected: const Locale('ar'), onSelected: (l) => picked = l),
+        ),
       );
       expect(find.text(tEn.languageNote), findsOneWidget);
       expect(tester.widget<Text>(find.text('اردو')).style!.fontFamily, MdFonts.arabic);
@@ -131,7 +156,10 @@ void main() {
       testWidgets('every name starts at the interface start edge, whatever its script ($ui)', (tester) async {
         await pumpMd(
           tester,
-          SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: ui, onSelected: (_) {})),
+          SizedBox(
+            height: 700,
+            child: LanguagePicker(locales: mdLocales, selected: ui, onSelected: (_) {}),
+          ),
           locale: ui,
         );
         // .first is English's own name; the second "English" is its caption.
@@ -145,7 +173,13 @@ void main() {
     }
 
     testWidgets('lists all 20 launch languages', (tester) async {
-      await pumpMd(tester, SizedBox(height: 700, child: LanguagePicker(locales: mdLocales, selected: const Locale('en'), onSelected: (_) {})));
+      await pumpMd(
+        tester,
+        SizedBox(
+          height: 700,
+          child: LanguagePicker(locales: mdLocales, selected: const Locale('en'), onSelected: (_) {}),
+        ),
+      );
       await tester.scrollUntilVisible(find.text('Русский'), 200);
       expect(find.text('Русский'), findsOneWidget);
     });
@@ -164,7 +198,11 @@ void main() {
       testWidgets('hold the key for 3 seconds, then answer the sum written in words ($locale)', (tester) async {
         final t = lookupL10n(locale);
         var passed = 0;
-        await pumpMd(tester, ParentGate(onPassed: () => passed++, random: Random(3)), locale: locale);
+        await pumpMd(
+          tester,
+          ParentGate(onPassed: () => passed++, random: Random(3)),
+          locale: locale,
+        );
         await hold(tester, const Duration(milliseconds: 2500));
         expect(find.byKey(ParentGate.padKey), findsNothing, reason: 'letting go early keeps the gate shut');
         await hold(tester, ParentGate.holdTime + const Duration(milliseconds: 100));
@@ -214,7 +252,11 @@ void main() {
 
     for (final brightness in Brightness.values) {
       testWidgets('shows the summary, a word on every tag and the no-recordings note ($brightness)', (tester) async {
-        await pumpMd(tester, const ParentProgress(summary: 'Yusuf mastered 6 letters.', items: items), brightness: brightness);
+        await pumpMd(
+          tester,
+          const ParentProgress(summary: 'Yusuf mastered 6 letters.', items: items),
+          brightness: brightness,
+        );
         expect(find.text('Yusuf mastered 6 letters.'), findsOneWidget);
         for (final word in [tEn.tagMastered, tEn.tagPractise, tEn.tagNew]) {
           expect(find.text(word), findsOneWidget);
@@ -224,5 +266,40 @@ void main() {
         expect(tester.widgetList<QaidaText>(find.byType(QaidaText)), hasLength(3));
       });
     }
+
+    // One translatable sentence, so each language can order name and letter its own way.
+    for (final locale in const [en, ar]) {
+      testWidgets('a mixed-up row is one sentence from the translations (${locale.languageCode})', (tester) async {
+        await pumpMd(
+          tester,
+          const ParentProgress(summary: 's', items: items),
+          locale: locale,
+        );
+        expect(find.text(lookupL10n(locale).progressRowMixed('Ḥa', 'ه')), findsOneWidget);
+      });
+    }
+  });
+
+  group('MdRoundButton', () {
+    // The play, book and Practise buttons: a keyboard or a switch must reach
+    // and press them too.
+    testWidgets('takes the keyboard focus, and Enter or Space presses it', (tester) async {
+      var pressed = 0;
+      await pumpMd(tester, MdRoundButton(icon: Icons.hearing_rounded, label: 'Practise', onTap: () => pressed++));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      expect(
+        find.descendant(of: find.byType(MdRoundButton), matching: find.byWidget(focused!.widget)),
+        findsOneWidget,
+        reason: 'Tab must land on the button',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(pressed, 2);
+    });
   });
 }

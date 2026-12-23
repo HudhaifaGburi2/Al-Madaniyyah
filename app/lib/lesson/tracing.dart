@@ -1,6 +1,9 @@
 // The forgiving rules of Trace it (design system: TracePad). A stroke is accepted
-// when 80% of its guide lies within 28px of the child's line. No score and no
-// fail state: after 2 tries that miss, a hint shows the path. Dots come last.
+// when 80% of its guide lies within 28px of the child's line and the line is at
+// least half as long as the guide, so a touch never finishes a short stroke
+// (tracker P1-20). No score and no fail state: after 2 tries that miss, a hint
+// shows the path. Dots come last; a tap counts for the dot nearest to it only, so
+// dots side by side are separate targets.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -8,19 +11,28 @@ import 'package:flutter/widgets.dart';
 import '../content/strokes.dart';
 
 class TraceSession {
-  TraceSession({required this.letter, required this.side, this.tolerance = 28, this.coverageNeeded = .8, this.dotTolerance = 36});
+  TraceSession({
+    required this.letter,
+    required this.side,
+    this.tolerance = 28,
+    this.coverageNeeded = .8,
+    this.lengthNeeded = .5,
+    this.dotTolerance = 36,
+  });
 
   final LetterStrokes letter;
 
   /// The pad's side in logical pixels; letter points are scaled by it.
   final double side;
-  final double tolerance, coverageNeeded, dotTolerance;
+  final double tolerance, coverageNeeded, lengthNeeded, dotTolerance;
 
   int _stroke = 0;
   int _misses = 0;
   final Set<int> _dotsTapped = {};
 
-  List<List<Offset>> get strokes => [for (final s in letter.strokes) [for (final p in s) p * side]];
+  List<List<Offset>> get strokes => [
+    for (final s in letter.strokes) [for (final p in s) p * side],
+  ];
   List<Offset> get dots => [for (final d in letter.dots) d * side];
 
   /// Index of the stroke to trace next; equals the stroke count once all are traced.
@@ -33,7 +45,8 @@ class TraceSession {
   /// Checks one finger stroke against the current guide. True when accepted.
   bool trace(List<Offset> points) {
     if (tracingDone || points.isEmpty) return false;
-    if (coverage(_sample(strokes[_stroke]), points) >= coverageNeeded) {
+    final guide = strokes[_stroke];
+    if (coverage(_sample(guide), points) >= coverageNeeded && _length(points) >= lengthNeeded * _length(guide)) {
       _stroke++;
       _misses = 0;
       return true;
@@ -42,17 +55,27 @@ class TraceSession {
     return false;
   }
 
-  /// Taps a dot once every stroke is traced. True when it hit an untapped dot.
+  /// Taps a dot once every stroke is traced. A tap belongs to the dot nearest
+  /// to it; true when that dot is within reach and not yet tapped.
   bool tapDot(Offset p) {
     if (!tracingDone) return false;
     final d = dots;
-    for (var i = 0; i < d.length; i++) {
-      if (!_dotsTapped.contains(i) && (d[i] - p).distance <= dotTolerance) {
-        _dotsTapped.add(i);
-        return true;
-      }
+    if (d.isEmpty) return false;
+    var nearest = 0;
+    for (var i = 1; i < d.length; i++) {
+      if ((d[i] - p).distance < (d[nearest] - p).distance) nearest = i;
     }
-    return false;
+    if (_dotsTapped.contains(nearest) || (d[nearest] - p).distance > dotTolerance) return false;
+    _dotsTapped.add(nearest);
+    return true;
+  }
+
+  static double _length(List<Offset> line) {
+    var total = 0.0;
+    for (var i = 1; i < line.length; i++) {
+      total += (line[i] - line[i - 1]).distance;
+    }
+    return total;
   }
 
   /// Share of [guide] points within [tolerance] of the child's line.

@@ -176,7 +176,11 @@ abstract final class MdShadow {
 /// Fixed sizes. Kid screens never use a tap target smaller than [tapKid].
 abstract final class MdSize {
   static const double tapKid = 64, tapParent = 48;
-  static const double micButton = 128, choiceTile = 136, mapNode = 88;
+  static const double micButton = 128, choiceTile = 136, choiceTileTablet = 160, mapNode = 88;
+
+  /// A tablet: the shorter side is at least this wide.
+  static const double tabletShortestSide = 600;
+  static bool isTablet(Size screen) => screen.shortestSide >= tabletShortestSide;
   static const double pressDepth = 6; // the "3D" bottom edge of chunky buttons
   static const double iconSm = 24, iconMd = 32, iconLg = 48;
   static const double contentMaxWidth = 560; // tablets: centre the lesson column
@@ -193,11 +197,9 @@ abstract final class MdMotion {
   static const Curve bounce = Curves.elasticOut;
 
   /// True when the OS asks for less motion. Then show the end state at once.
-  static bool reduced(BuildContext context) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  static bool reduced(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-  static Duration of(BuildContext context, Duration d) =>
-      reduced(context) ? Duration.zero : d;
+  static Duration of(BuildContext context, Duration d) => reduced(context) ? Duration.zero : d;
 }
 
 /// Font family names as declared in pubspec.yaml (bundled, so lessons work offline).

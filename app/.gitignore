@@ -49,3 +49,6 @@ app.*.map.json
 
 # Report written by flutter gen-l10n on every build
 untranslated_messages.json
+
+# Pictures flutter test writes when a golden comparison fails
+test/failures/

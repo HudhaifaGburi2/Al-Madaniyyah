@@ -1,6 +1,7 @@
 // Builds ThemeData from the tokens, and exposes the tokens Material has no slot for
 // through a ThemeExtension:  final md = MdTheme.of(context);  md.colors.gold
 import 'package:material_ui/material_ui.dart';
+
 import 'locales.dart';
 import 'tokens.dart';
 
@@ -22,14 +23,14 @@ class MdTextStyles {
   factory MdTextStyles.forLocale(MdLocale l, Color ink, Color muted) {
     final s = l.lineHeightScale;
     TextStyle t(double size, double height, FontWeight w, [Color? c]) => TextStyle(
-          fontFamily: l.uiFont,
-          fontFamilyFallback: MdFonts.fallback,
-          fontSize: size,
-          height: height * s,
-          fontWeight: w,
-          color: c ?? ink,
-          leadingDistribution: TextLeadingDistribution.even,
-        );
+      fontFamily: l.uiFont,
+      fontFamilyFallback: MdFonts.fallback,
+      fontSize: size,
+      height: height * s,
+      fontWeight: w,
+      color: c ?? ink,
+      leadingDistribution: TextLeadingDistribution.even,
+    );
     return MdTextStyles(
       display: t(36, 44 / 36, FontWeight.w800),
       title: t(26, 34 / 26, FontWeight.w700),
@@ -43,27 +44,28 @@ class MdTextStyles {
   }
 
   MdTextStyles lerp(MdTextStyles o, double v) => MdTextStyles(
-        display: TextStyle.lerp(display, o.display, v)!,
-        title: TextStyle.lerp(title, o.title, v)!,
-        heading: TextStyle.lerp(heading, o.heading, v)!,
-        bodyKid: TextStyle.lerp(bodyKid, o.bodyKid, v)!,
-        body: TextStyle.lerp(body, o.body, v)!,
-        label: TextStyle.lerp(label, o.label, v)!,
-        caption: TextStyle.lerp(caption, o.caption, v)!,
-        number: TextStyle.lerp(number, o.number, v)!,
-      );
+    display: TextStyle.lerp(display, o.display, v)!,
+    title: TextStyle.lerp(title, o.title, v)!,
+    heading: TextStyle.lerp(heading, o.heading, v)!,
+    bodyKid: TextStyle.lerp(bodyKid, o.bodyKid, v)!,
+    body: TextStyle.lerp(body, o.body, v)!,
+    label: TextStyle.lerp(label, o.label, v)!,
+    caption: TextStyle.lerp(caption, o.caption, v)!,
+    number: TextStyle.lerp(number, o.number, v)!,
+  );
 }
 
 /// Lesson content (Qaida letters, syllables, words). Always Arabic, always RTL, whatever the UI language.
 abstract final class MdQaidaStyle {
   static TextStyle _q(double size, Color c, {double height = 1.6}) => TextStyle(
-        fontFamily: MdFonts.quran,
-        fontFamilyFallback: MdFonts.quranFallbacks,
-        fontSize: size,
-        height: height,
-        color: c,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+    fontFamily: MdFonts.quran,
+    fontFamilyFallback: MdFonts.quranFallbacks,
+    fontSize: size,
+    height: height,
+    color: c,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// How far to raise Qaida [text], as a fraction of its font size, so it sits in the
   /// middle of its box. Amiri Quran's ascent (1.815em) leaves room for stacked marks,
   /// so at height 1.6 with even leading the baseline lands 1.38em down the 1.6em box
@@ -128,7 +130,7 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
     tertiaryContainer: c.goldSoft,
     onTertiaryContainer: c.goldInk,
     error: c.danger,
-    onError: brightness == Brightness.light ? const Color(0xFFFFFFFF) : const Color(0xFF2A0A08),
+    onError: c.onBrand, // white on red in light, dark ink on light red in dark
     surface: c.surface,
     onSurface: c.ink,
     onSurfaceVariant: c.inkMuted,
@@ -159,11 +161,7 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
       bodySmall: text.caption,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(MdSize.tapParent, MdSize.tapParent),
-        shape: pill,
-        textStyle: text.label,
-      ),
+      style: FilledButton.styleFrom(minimumSize: const Size(MdSize.tapParent, MdSize.tapParent), shape: pill, textStyle: text.label),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -177,14 +175,23 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
     cardTheme: CardThemeData(
       color: c.surfaceRaised,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: MdRadius.rMd, side: BorderSide(color: c.line, width: 1.5)),
+      shape: RoundedRectangleBorder(
+        borderRadius: MdRadius.rMd,
+        side: BorderSide(color: c.line, width: 1.5),
+      ),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surfaceRaised,
-      border: OutlineInputBorder(borderRadius: MdRadius.rMd, borderSide: BorderSide(color: c.lineStrong)),
-      focusedBorder: OutlineInputBorder(borderRadius: MdRadius.rMd, borderSide: BorderSide(color: c.focus, width: 3)),
+      border: OutlineInputBorder(
+        borderRadius: MdRadius.rMd,
+        borderSide: BorderSide(color: c.lineStrong),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: MdRadius.rMd,
+        borderSide: BorderSide(color: c.focus, width: 3),
+      ),
     ),
     focusColor: c.focus.withValues(alpha: .24),
     splashFactory: InkRipple.splashFactory,

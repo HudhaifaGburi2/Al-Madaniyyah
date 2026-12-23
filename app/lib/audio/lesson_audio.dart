@@ -14,6 +14,9 @@ abstract interface class LessonAudio {
 
   /// A short effect. A parent setting may mute effects, never the reciter.
   Future<void> playEffect(SoundEffect effect);
+
+  /// Stops whatever is playing, so nothing plays over the next sound.
+  Future<void> stop();
 }
 
 class SilentLessonAudio implements LessonAudio {
@@ -27,4 +30,7 @@ class SilentLessonAudio implements LessonAudio {
 
   @override
   Future<void> playEffect(SoundEffect effect) async {}
+
+  @override
+  Future<void> stop() async {}
 }

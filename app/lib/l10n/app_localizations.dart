@@ -80,8 +80,7 @@ import 'app_localizations_uz.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -100,11 +99,10 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -323,6 +321,12 @@ abstract class L10n {
   /// **'Lessons are always in Arabic. This changes the app\'s words and voice.'**
   String get languageNote;
 
+  /// No description provided for @languageFollowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the phone'**
+  String get languageFollowPhone;
+
   /// Small numbers in words for the parent gate, so a pre-reader cannot match digits.
   ///
   /// In en, this message translates to:
@@ -382,6 +386,444 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No recordings are kept, so there is nothing to play back.'**
   String get noRecordingsNote;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language'**
+  String get chooseLanguage;
+
+  /// No description provided for @actionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get actionStart;
+
+  /// No description provided for @parentAreaButton.
+  ///
+  /// In en, this message translates to:
+  /// **'For grown-ups'**
+  String get parentAreaButton;
+
+  /// No description provided for @stickerBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker book'**
+  String get stickerBook;
+
+  /// Heading of the full-screen moment when a sticker is earned.
+  ///
+  /// In en, this message translates to:
+  /// **'A new sticker!'**
+  String get stickerNew;
+
+  /// The one button on the sticker moment; closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it in my book'**
+  String get actionPutInBook;
+
+  /// No description provided for @stickerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned} of {total}'**
+  String stickerCount(String earned, String total);
+
+  /// No description provided for @restTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to rest'**
+  String get restTitle;
+
+  /// No description provided for @restBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back tomorrow to grow your palm.'**
+  String get restBody;
+
+  /// No description provided for @actionAskGrownUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a grown-up'**
+  String get actionAskGrownUp;
+
+  /// No description provided for @reviewTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s look again'**
+  String get reviewTime;
+
+  /// No description provided for @streakDayPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: played'**
+  String streakDayPlayed(String day);
+
+  /// No description provided for @streakDayShielded.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: kept by the shield'**
+  String streakDayShielded(String day);
+
+  /// No description provided for @streakDayNotPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: not played'**
+  String streakDayNotPlayed(String day);
+
+  /// No description provided for @streakDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: today'**
+  String streakDayToday(String day);
+
+  /// No description provided for @streakShieldUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s shield is used'**
+  String get streakShieldUsed;
+
+  /// No description provided for @streakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No streak yet} =1{1 day in a row} other{{count} days in a row}}'**
+  String streakTitle(int count);
+
+  /// No description provided for @badgeFirstLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'First level'**
+  String get badgeFirstLevel;
+
+  /// No description provided for @badgeFirstWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole lesson'**
+  String get badgeFirstWorld;
+
+  /// No description provided for @badgeAllLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'All the letters'**
+  String get badgeAllLetters;
+
+  /// No description provided for @badgeThreeStarsTen.
+  ///
+  /// In en, this message translates to:
+  /// **'Star collector'**
+  String get badgeThreeStarsTen;
+
+  /// No description provided for @badgeWholeBook.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole book'**
+  String get badgeWholeBook;
+
+  /// No description provided for @badgeFirstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'First word'**
+  String get badgeFirstWord;
+
+  /// No description provided for @badgeMastered10.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound explorer'**
+  String get badgeMastered10;
+
+  /// No description provided for @badgeMastered50.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound master'**
+  String get badgeMastered50;
+
+  /// No description provided for @badgeMixupFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix-up fixed'**
+  String get badgeMixupFixed;
+
+  /// No description provided for @badgeTraced10.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful hand'**
+  String get badgeTraced10;
+
+  /// No description provided for @badgeStreak3.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days'**
+  String get badgeStreak3;
+
+  /// No description provided for @badgeStreak7.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole week'**
+  String get badgeStreak7;
+
+  /// No description provided for @badgeStreak30.
+  ///
+  /// In en, this message translates to:
+  /// **'A whole month'**
+  String get badgeStreak30;
+
+  /// No description provided for @badgeShieldSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by the shield'**
+  String get badgeShieldSaved;
+
+  /// No description provided for @badgeDays10.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten days of practice'**
+  String get badgeDays10;
+
+  /// No description provided for @parentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent area'**
+  String get parentTitle;
+
+  /// No description provided for @childrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get childrenTitle;
+
+  /// No description provided for @addChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a child'**
+  String get addChild;
+
+  /// No description provided for @editChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String editChild(String name);
+
+  /// No description provided for @nicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get nicknameLabel;
+
+  /// No description provided for @nicknameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a nickname, not a real name'**
+  String get nicknameHint;
+
+  /// No description provided for @avatarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get avatarLabel;
+
+  /// No description provided for @avatarName.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, select, 0{Star} 1{Moon} 2{Leaf} 3{Drop} 4{Sun} 5{Book} 6{Flower} 7{Mountain} other{Picture}}'**
+  String avatarName(String n);
+
+  /// No description provided for @unnamedChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child {n}'**
+  String unnamedChild(String n);
+
+  /// No description provided for @playingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing now'**
+  String get playingNow;
+
+  /// No description provided for @actionPlayAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Play as {name}'**
+  String actionPlayAs(String name);
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @deleteChildQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} and all their progress?'**
+  String deleteChildQuestion(String name);
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels done: {levels} · Stars: {stars}'**
+  String progressSummary(String levels, String stars);
+
+  /// No description provided for @keepsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps missing'**
+  String get keepsMissing;
+
+  /// No description provided for @nothingMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing missed yet.'**
+  String get nothingMissed;
+
+  /// No description provided for @practiseTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise together'**
+  String get practiseTogether;
+
+  /// The child's own practice button on the map: what smart review brings back today (P1-23). Read aloud by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get practiseAlone;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @dailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily time limit'**
+  String get dailyLimit;
+
+  /// No description provided for @limitOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get limitOff;
+
+  /// No description provided for @limitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String limitMinutes(String n);
+
+  /// No description provided for @soundEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get soundEffects;
+
+  /// No description provided for @soundEffectsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The reciter is never muted.'**
+  String get soundEffectsNote;
+
+  /// No description provided for @speakingChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking checks'**
+  String get speakingChecks;
+
+  /// No description provided for @speakingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: your child listens and taps only.'**
+  String get speakingNote;
+
+  /// No description provided for @speakingNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking checks are still being tested. They will start in an update once they are ready.'**
+  String get speakingNotReady;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @micConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone?'**
+  String get micConsentTitle;
+
+  /// No description provided for @micConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.'**
+  String get micConsentBody;
+
+  /// No description provided for @actionAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get actionAgree;
+
+  /// No description provided for @actionNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get actionNotNow;
+
+  /// No description provided for @micConsentGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone allowed'**
+  String get micConsentGiven;
+
+  /// No description provided for @withdrawConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent'**
+  String get withdrawConsent;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone\'s own backup may copy it.'**
+  String get privacyNote;
+
+  /// No description provided for @gateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For grown-ups'**
+  String get gateTitle;
+
+  /// A row in the parent's progress list: the sound's name and the sound it is mixed up with. One sentence so each language can order them.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · mixed with {letter}'**
+  String progressRowMixed(String name, String letter);
+
+  /// What a screen reader says for the stars of a finished level, with digits in the UI's numerals.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned} of {total} stars'**
+  String starsOfThree(String earned, String total);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
