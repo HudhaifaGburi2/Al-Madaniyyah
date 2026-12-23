@@ -34,6 +34,7 @@ abstract final class MdIcons {
   static const people = IconData(0xf49f, fontFamily: 'Ionicons');
   static const refreshCircle = IconData(0xf515, fontFamily: 'Ionicons');
   static const refresh = IconData(0xf514, fontFamily: 'Ionicons');
+  static const search = IconData(0xf55f, fontFamily: 'Ionicons');
   static const shield = IconData(0xf577, fontFamily: 'Ionicons');
   static const star = IconData(0xf595, fontFamily: 'Ionicons');
   static const starOutline = IconData(0xf599, fontFamily: 'Ionicons');

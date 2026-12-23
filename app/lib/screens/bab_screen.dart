@@ -9,6 +9,7 @@ import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
+import 'farm_card.dart';
 import 'lesson_screen.dart';
 import 'play.dart';
 
@@ -32,6 +33,15 @@ class BabScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(MdSpace.s4),
                 children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
+                        child: FarmCard(bab: bab, play: play),
+                      ),
+                    ),
+                  ),
                   for (final l in bab.lessons)
                     Center(
                       child: ConstrainedBox(
@@ -74,7 +84,7 @@ class _LessonCard extends StatelessWidget {
       } else {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => LessonScreen(section: section, number: lesson.number, play: play),
+            builder: (_) => LessonScreen(section: section, number: lesson.number, play: play, titleAudio: lesson.audio),
           ),
         );
       }
@@ -124,6 +134,19 @@ class _LessonCard extends StatelessWidget {
                         MdProgressBar(value: total == 0 ? 0 : done / total),
                         const SizedBox(height: MdSpace.s1),
                         Text(t.stickerCount(mdDigits(done, md.locale), mdDigits(total, md.locale)), style: md.text.caption),
+                        if (play.familiesIn(section) case (final held, final all) when all > 0)
+                          Row(
+                            children: [
+                              Icon(MdIcons.people, size: MdSize.iconSm, color: c.brand),
+                              const SizedBox(width: MdSpace.s1),
+                              Expanded(
+                                child: Text(
+                                  t.familyCount(mdDigits(held, md.locale), mdDigits(all, md.locale)),
+                                  style: md.text.caption.copyWith(color: c.brand),
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ],
                   ),

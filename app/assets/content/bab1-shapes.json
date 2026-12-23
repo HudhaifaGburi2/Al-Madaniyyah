@@ -16,7 +16,8 @@
   "draw": 2,
   "reviewDraw": 1,
   "family": true,
-  "familyEvery": 4
+  "reviewEvery": 4,
+  "familyGames": ["shapes", "teach", "search", "palm", "show"]
  },
  "pages": [
   {

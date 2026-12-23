@@ -16,6 +16,7 @@ import '../design/components/letter_card.dart';
 import '../design/components/md_components.dart';
 import '../design/components/trace_pad.dart';
 import '../design/grove/breeze.dart';
+import '../design/grove/farm.dart';
 import '../design/grove/grove_backdrop.dart';
 import '../design/locales.dart';
 import '../design/md_theme.dart';
@@ -38,6 +39,7 @@ class LevelScreen extends StatefulWidget {
     this.random,
     this.practice = false,
     this.nextLabel,
+    this.family,
   });
 
   final LevelPlan level;
@@ -55,6 +57,10 @@ class LevelScreen extends StatefulWidget {
 
   /// What follows, offered on the stars screen ("Next: Ba"); popping with true asks for it.
   final String? nextLabel;
+
+  /// The letter's fourth step, after listen, find and draw: the family sits together. The
+  /// level goes on when it returns, held or not, so a child alone is never kept.
+  final Future<void> Function(BuildContext context)? family;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -114,6 +120,15 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
 
   int get _total => _fixedCount + _reviewTotal;
 
+  bool _familyAsked = false;
+
+  Future<void> _holdFamily() async {
+    if (_familyAsked) return;
+    setState(() => _familyAsked = true);
+    await _sound.stop();
+    if (mounted) await widget.family?.call(context);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -155,6 +170,15 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
       _firstTryRight = resume.firstTryRight;
       if (resume.index >= _fixedCount) _planReview();
       _index = resume.index;
+    }
+    _familyAsked = widget.family == null || _index > _fixedCount;
+    if (_index == _fixedCount && !_familyAsked) {
+      // The app was closed before the family's step.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _holdFamily();
+        if (mounted) _sound.play(_introFor(_steps[_index], startsReview: true));
+      });
+      return;
     }
     _sound.play(_introFor(_steps[_index], startsReview: _index == _fixedCount));
   }
@@ -280,7 +304,11 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     await _sound.play(drawing ? _praiseSounds : [Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
   }
 
-  void _next() {
+  Future<void> _next() async {
+    if (_index + 1 == _fixedCount && !_familyAsked) {
+      await _holdFamily();
+      if (!mounted) return;
+    }
     if (_index + 1 < _total) {
       final startsReview = _index + 1 == _fixedCount;
       if (startsReview) _planReview();
@@ -306,6 +334,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     final checked = _steps.where((s) => s.isChecked).length;
     final stars = _finalStars = starsFor(firstTryRight: _firstTryRight, checked: checked);
     if (!widget.practice) {
+      _newPalm = !widget.progress.isDone(widget.level.id);
       widget.progress.clearResume(widget.level.id);
       widget.progress.recordLevel(widget.level.id, stars);
     }
@@ -343,6 +372,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     }
   }
 
+  bool _newPalm = false;
   String get _who => _girl ? 'girl' : 'boy';
 
   String _drawText(L10n t, TraceStep step) {
@@ -370,6 +400,8 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         body: SafeArea(
           child: _LevelComplete(
             stars: stars,
+            palm: _newPalm ? widget.level : null,
+            who: _who,
             nextLabel: widget.nextLabel,
             onNext: () => Navigator.of(context).pop(true),
             onContinue: () => Navigator.of(context).pop(),
@@ -397,6 +429,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                 padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s5, 0),
                 child: LessonProgress(done: _index + (_answered ? 1 : 0), total: _total, closeLabel: t.actionClose, onClose: _confirmClose),
               ),
+              if (widget.family != null && _index < _fixedCount) _Stages(step: step),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -419,6 +452,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                             title: _drawText(t, step),
                             onDone: () => _traced(step),
                             onSkip: _skipDrawing,
+                            canSkip: widget.progress.settings.allOpen,
                           ),
                         },
                       ),
@@ -441,6 +475,60 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four steps of a letter, with the one the child is at: listen, find, draw, family.
+class _Stages extends StatelessWidget {
+  const _Stages({required this.step});
+  final LessonStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final c = MdTheme.of(context).colors;
+    final at = switch (step) {
+      ListenStep() => 0,
+      FindStep() => 1,
+      TraceStep() => 2,
+    };
+    return Semantics(
+      label: t.familyStageLabel,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: MdSpace.s2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final (i, icon) in const [MdIcons.ear, MdIcons.search, MdIcons.pencil, MdIcons.people].indexed) ...[
+              if (i > 0)
+                SizedBox(
+                  width: MdSpace.s5,
+                  child: Divider(color: i <= at ? c.brand : c.lineStrong, thickness: 2),
+                ),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == at ? c.brand : c.surfaceRaised,
+                  border: Border.all(color: i <= at ? c.brand : c.lineStrong, width: 2),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: i == at
+                      ? c.onBrand
+                      : i < at
+                      ? c.brand
+                      : c.inkMuted,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -688,6 +776,7 @@ class _TraceView extends StatefulWidget {
     required this.praising,
     required this.onDone,
     required this.onSkip,
+    required this.canSkip,
   });
   final TraceStep step;
   final String title;
@@ -701,6 +790,9 @@ class _TraceView extends StatefulWidget {
   /// (tracker P0-20), and at once with a screen reader. Whether switch access
   /// counts as accessible navigation is checked on phones (P1-16).
   final VoidCallback onSkip;
+
+  /// Continue is there from the first drawing: a grown-up opened every lesson.
+  final bool canSkip;
 
   /// Missed strokes before Continue appears. Trace it does not count for stars.
   static const missesBeforeSkip = 3;
@@ -758,7 +850,7 @@ class _TraceViewState extends State<_TraceView> {
           if (step.rounds > 1) ...[const SizedBox(height: MdSpace.s4), _DateCount(done: step.round - (_done ? 0 : 1), total: step.rounds)],
           // With a screen reader there are no strokes to miss, so
           // Continue is there from the start.
-          if (!_done && (_misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
+          if (!_done && (widget.canSkip || _misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
             const SizedBox(height: MdSpace.s5),
             ChunkyButton(label: t.actionContinue, tone: ChunkyTone.neutral, icon: MdIcons.arrowForward, onPressed: widget.onSkip),
           ],
@@ -768,10 +860,55 @@ class _TraceViewState extends State<_TraceView> {
   }
 }
 
+/// The palm of a letter just finished comes up in its corner of the farm.
+class _Planted extends StatelessWidget {
+  const _Planted({required this.level, required this.who});
+  final LevelPlan level;
+  final String who;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final item = level.letter ?? level.items.first;
+    final name = item.nameFor(Localizations.localeOf(context));
+    return Breeze(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.all(MdSpace.s4),
+        decoration: const BoxDecoration(color: MdGrove.nearHill, borderRadius: MdRadius.rLg),
+        child: Column(
+          children: [
+            FarmSpot(
+              width: 132,
+              glyph: level.items.first.text,
+              planted: true,
+              semanticsLabel: t.farmPalm(name),
+              sways: true,
+              growing: true,
+            ),
+            const SizedBox(height: MdSpace.s3),
+            Text(t.palmPlanted(who, name), style: MdTheme.of(context).text.heading, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LevelComplete extends StatelessWidget {
-  const _LevelComplete({required this.stars, required this.nextLabel, required this.onNext, required this.onContinue});
+  const _LevelComplete({
+    required this.palm,
+    required this.who,
+    required this.stars,
+    required this.nextLabel,
+    required this.onNext,
+    required this.onContinue,
+  });
   final int stars;
 
+  /// Finished for the first time: its palm is planted in the farm.
+  final LevelPlan? palm;
+  final String who;
   final String? nextLabel;
   final VoidCallback onNext;
   final VoidCallback onContinue;
@@ -783,7 +920,7 @@ class _LevelComplete extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(MdSpace.s5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -791,7 +928,8 @@ class _LevelComplete extends StatelessWidget {
               Text(t.levelDone, style: md.text.display, textAlign: TextAlign.center),
               const SizedBox(height: MdSpace.s5),
               StarRow(earned: stars, size: 56, celebrate: true),
-              const SizedBox(height: MdSpace.s7),
+              const SizedBox(height: MdSpace.s5),
+              if (palm case final level?) ...[_Planted(level: level, who: who), const SizedBox(height: MdSpace.s5)],
               if (nextLabel case final next?) ...[
                 ChunkyButton(label: next, icon: MdIcons.play, onPressed: onNext),
                 const SizedBox(height: MdSpace.s3),

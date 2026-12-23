@@ -87,6 +87,14 @@ abstract final class MdQaidaStyle {
   /// Kasratan, kasra, hamza below.
   static final _marksBelow = RegExp('[\u064D\u0650\u0655]');
 
+  /// The board over the field's gate; the painter scales it to the board.
+  static const gateSign = TextStyle(
+    fontFamily: MdFonts.cairo,
+    fontWeight: FontWeight.w700,
+    fontSize: 100,
+    height: 1.3,
+    color: MdGrove.path,
+  );
   static TextStyle glyphXl(Color c) => _q(168, c); // one letter on the Listen card
   static TextStyle glyphLg(Color c) => _q(112, c); // a syllable / joined form
   static TextStyle glyphMd(Color c) => _q(64, c); // inside a choice tile

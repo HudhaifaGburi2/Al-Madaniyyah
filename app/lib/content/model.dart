@@ -147,7 +147,14 @@ class BookPage {
 /// lesson's file, so the approved teaching research changes one line there.
 @immutable
 class TeachingMethod {
-  const TeachingMethod({this.listen = 1, this.draw = 1, this.reviewDraw = 1, this.family = false, this.familyEvery = 4});
+  const TeachingMethod({
+    this.listen = 1,
+    this.draw = 1,
+    this.reviewDraw = 1,
+    this.family = false,
+    this.reviewEvery = 4,
+    this.familyGames = const ['draw'],
+  });
 
   /// Times the letter is heard in Listen before Continue takes the lead.
   final int listen;
@@ -158,11 +165,16 @@ class TeachingMethod {
   /// Times a letter is drawn when it comes back for review.
   final int reviewDraw;
 
-  /// A family session and a review follow each row of the book's page.
+  /// The fourth step of every level is a family session, and a review follows each row of
+  /// the book's page.
   final bool family;
 
-  /// Where a level is a whole row (a letter's shapes), the most rows read in one session.
-  final int familyEvery;
+  /// Where a level is a whole row (a letter's shapes), the most rows gone over in one review.
+  final int reviewEvery;
+
+  /// What a family does together after reading, in turn from one letter to the next. Each is the tutor's line "fam_" and its name.
+  final List<String> familyGames;
+  static const knownFamilyGames = {'draw', 'teach', 'point', 'palm', 'shapes', 'search', 'show'};
 
   factory TeachingMethod.fromJson(Object? j, String where) {
     if (j == null) return const TeachingMethod();
@@ -173,12 +185,17 @@ class TeachingMethod {
       return v;
     }
 
+    final games = j['familyGames'] ?? const ['draw'];
+    if (games is! List || games.isEmpty || !games.every(knownFamilyGames.contains)) {
+      throw FormatException('$where: "familyGames" must list some of ${knownFamilyGames.join(', ')}');
+    }
     return TeachingMethod(
       listen: times('listen'),
       draw: times('draw'),
       reviewDraw: times('reviewDraw'),
       family: j['family'] == true,
-      familyEvery: times('familyEvery', 4),
+      reviewEvery: times('reviewEvery', 4),
+      familyGames: games.cast<String>(),
     );
   }
 }
@@ -186,21 +203,27 @@ class TeachingMethod {
 /// One lesson of a bab, as named in the book. [sectionId] is null until its content is in the app.
 @immutable
 class BabLesson {
-  const BabLesson({required this.number, required this.titleAr, this.sectionId});
+  const BabLesson({required this.number, required this.titleAr, this.sectionId, this.audio});
   final int number;
   final String titleAr;
   final String? sectionId;
+
+  /// The reciter saying the lesson's title.
+  final String? audio;
 }
 
 /// One of the book's 13 babs: a gate on the hill.
 @immutable
 class Bab {
-  const Bab({required this.number, required this.nameAr, required this.titleAr, this.lessons = const []});
+  const Bab({required this.number, required this.nameAr, required this.titleAr, this.lessons = const [], this.audio});
   final int number;
 
   /// Such as "الباب الأول", and what it teaches.
   final String nameAr, titleAr;
   final List<BabLesson> lessons;
+
+  /// The reciter saying the bab's title.
+  final String? audio;
 
   /// A gate opens once at least one of its lessons is in the app.
   bool get ready => lessons.any((l) => l.sectionId != null);
@@ -211,9 +234,15 @@ class Bab {
       number: n,
       nameAr: _str(j, 'name', 'bab $n'),
       titleAr: _str(j, 'title', 'bab $n'),
+      audio: j['audio'] as String?,
       lessons: [
         for (final l in (j['lessons'] as List? ?? const []).cast<Map<String, dynamic>>())
-          BabLesson(number: l['number'] as int, titleAr: _str(l, 'title', 'bab $n lesson'), sectionId: l['section'] as String?),
+          BabLesson(
+            number: l['number'] as int,
+            titleAr: _str(l, 'title', 'bab $n lesson'),
+            sectionId: l['section'] as String?,
+            audio: l['audio'] as String?,
+          ),
       ],
     );
   }

@@ -1070,8 +1070,140 @@ abstract class L10n {
   /// No description provided for @allLessonsOpenNote.
   ///
   /// In en, this message translates to:
-  /// **'Your child can start any lesson without finishing the ones before it.'**
+  /// **'Start any lesson or family session, and skip drawings, without waiting.'**
   String get allLessonsOpenNote;
+
+  /// No description provided for @babDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {bab}!'**
+  String babDone(String bab);
+
+  /// No description provided for @farmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My farm'**
+  String get farmTitle;
+
+  /// No description provided for @farmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} palms planted'**
+  String farmCount(String done, String total);
+
+  /// No description provided for @farmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a letter to plant your first palm'**
+  String get farmEmpty;
+
+  /// No description provided for @farmPalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Palm of {name}'**
+  String farmPalm(String name);
+
+  /// No description provided for @farmPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place for the palm of {name}'**
+  String farmPlace(String name);
+
+  /// No description provided for @palmPlanted.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{You planted}} the palm of {name}'**
+  String palmPlanted(String who, String name);
+
+  /// No description provided for @familyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, mother{Mother} father{Father} grandmother{Grandmother} grandfather{Grandfather} sibling{Brother or sister} other{Another grown-up}}'**
+  String familyMember(String who);
+
+  /// No description provided for @familyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start'**
+  String get familyStart;
+
+  /// No description provided for @familyNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody now'**
+  String get familyNobody;
+
+  /// No description provided for @familyTutor.
+  ///
+  /// In en, this message translates to:
+  /// **'AI tutor'**
+  String get familyTutor;
+
+  /// No description provided for @familyChild.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{Student}}'**
+  String familyChild(String who);
+
+  /// No description provided for @familyElder.
+  ///
+  /// In en, this message translates to:
+  /// **'Grown-up'**
+  String get familyElder;
+
+  /// No description provided for @familyTurnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s turn'**
+  String familyTurnOf(String name);
+
+  /// No description provided for @familyTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'All together'**
+  String get familyTogether;
+
+  /// No description provided for @familyHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter to hear it'**
+  String get familyHear;
+
+  /// No description provided for @familyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: student, parent and tutor'**
+  String familyInvite(String name);
+
+  /// No description provided for @familyHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'The family sat together'**
+  String get familyHeld;
+
+  /// No description provided for @familyStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, find, draw, then the family session'**
+  String get familyStageLabel;
+
+  /// No description provided for @gateWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is learning today?'**
+  String get gateWho;
+
+  /// No description provided for @gateSomeoneElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else'**
+  String get gateSomeoneElse;
+
+  /// No description provided for @familyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sessions: {done} of {total}'**
+  String familyCount(String done, String total);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

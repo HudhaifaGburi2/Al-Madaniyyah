@@ -41,6 +41,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   path_provider: ^2.1.7
   just_audio: ^0.10.6
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,8 @@ flutter:
     - assets/audio/bab1-lesson3/
     - assets/audio/bab1-lesson4/
     - assets/audio/bab1-lesson5/
+    # The reciter saying the titles of the bab and its lessons.
+    - assets/audio/titles/
     # The sheikh's basmala and lines said about one letter (lib/audio/lines.dart).
     - assets/audio/lines/ar/
     - assets/audio/lines/en/

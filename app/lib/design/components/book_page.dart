@@ -154,8 +154,8 @@ class _Spot extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: MdMotion.of(context, MdMotion.quick),
+        // No fade in: the letter answers the finger at once.
+        child: Container(
           decoration: BoxDecoration(
             color: reading ? c.goldSoft.withValues(alpha: child == null ? .55 : 1) : c.goldSoft.withValues(alpha: 0),
             borderRadius: MdRadius.rMd,

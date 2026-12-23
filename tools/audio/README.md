@@ -162,3 +162,8 @@ the missing list, the clip format and loudness, and the review sheet. They do no
 that real recitations cut cleanly: a reciter who runs letters together, breathes
 loudly, or records over room noise will need the settings tuned on the real files, and
 the teacher's check of every cut (R-07) is what makes the result safe to ship.
+
+## Clips that answer at once
+
+`trim_start.py` cuts the quiet before the reciter's voice, which a child feels as lag
+after a tap. Run it on new clips, and with `--check` to list any that start late.

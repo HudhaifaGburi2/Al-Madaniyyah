@@ -15,6 +15,7 @@ import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/family_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
+import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/tutor/tutor_lines.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,12 +119,12 @@ void main() {
     );
   });
 
-  test('the families read letters from one page of the book at a time', () {
+  test('a review goes over letters from one page of the book at a time', () {
     final s = section('bab1-shapes');
-    final groups = familyGroups(s, content.levelsFor(s.id));
+    final groups = reviewGroups(s, content.levelsFor(s.id));
     expect(groups.map((g) => g.length), [4, 3, 4, 4, 3, 3, 4, 3]);
     expect(groups.every((g) => g.map((l) => l.pageId).toSet().length == 1), isTrue);
-    expect(familyGroups(section('bab1-hamza'), content.levelsFor('bab1-hamza')), hasLength(1));
+    expect(reviewGroups(section('bab1-hamza'), content.levelsFor('bab1-hamza')), hasLength(1));
   });
 
   test('names with two words take the article on both', () {
@@ -179,27 +180,31 @@ void main() {
       expect(audio.log, containsAllInOrder(['line:sameLetter:ba-2', 'item:بـ']));
     });
 
-    testWidgets('the hamza\'s family session shows all its shapes, then a short review', (tester) async {
+    testWidgets('a level of the hamza offers its own shapes to the family, and its row a short review', (tester) async {
       await launch(tester);
       for (final l in content.levelsFor('bab1-hamza')) {
         store.recordLevel(l.id, 3);
       }
+      for (final id in ['bab1-letters', 'bab1-shapes']) {
+        for (final l in content.levelsFor(id)) {
+          store.recordFamily(l.id, {FamilyMember.mother});
+        }
+      }
       await tester.pumpAndSettle();
-      await openLesson(tester, number: 3);
-      await tester.ensureVisible(find.text(t.familySession));
-      await tester.tap(find.text(t.familySession));
-      await tester.pumpAndSettle();
-      Future<void> tap(String label) async {
-        await tester.ensureVisible(find.text(label));
-        await tester.tap(find.text(label));
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
         await tester.pumpAndSettle();
       }
 
-      await tap(t.familyYes);
-      expect(find.descendant(of: find.byType(FamilyScreen), matching: find.byType(QaidaText)), findsNWidgets(11));
-      await tap(t.familyYes);
-      await tap(t.familyYes);
-      await tap(t.actionContinue);
+      await tap(find.byKey(MapScreen.familyKey));
+      await tap(find.text(t.familyStart)); // mother, as last time
+      final here = content.levelsFor('bab1-hamza').first.items.length;
+      expect(find.descendant(of: find.byType(FamilyScreen), matching: find.byType(QaidaText)), findsNWidgets(here));
+      await tap(find.text(t.familyStop));
+      await tap(find.text(t.actionContinue));
+      await openLesson(tester, number: 3);
+      await tap(find.text(t.reviewRow));
       expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).level.items, hasLength(6));
     });
   });

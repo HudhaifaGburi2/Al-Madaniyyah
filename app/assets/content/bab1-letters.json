@@ -16,7 +16,8 @@
   "listen": 3,
   "draw": 10,
   "reviewDraw": 2,
-  "family": true
+  "family": true,
+  "familyGames": ["teach", "draw", "point", "show", "palm", "search"]
  },
  "pages": [
   {

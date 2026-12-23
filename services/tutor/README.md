@@ -32,8 +32,9 @@ question is outside the Qaida. The service returns only that entry's id, and the
 the text it already holds. The ready questions on the screen work with no internet.
 No child's voice, text or name goes to it.
 
-Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, typed questions
-get "the tutor can't be reached". To see how a real model does on 38 marked questions:
+Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, only the
+ready questions are offered. For testing only, `--dart-define=TUTOR_TEST=true` adds a field
+on that screen for typing the server's address; never set it for a release. To see how a real model does on 38 marked questions:
 
 ```sh
 OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
@@ -46,7 +47,7 @@ OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
 - **The family session with buttons:** `app/lib/tutor/family_session.dart`. No
   microphone, no internet.
 - **The recording script:** `python -m tutor.record --out voice --dry-run` writes
-  `script.tsv`: 454 files, about 17,600 characters. A person can read it aloud, or
+  `script.tsv`: 669 files, about 36,000 characters. A person can read it aloud, or
   Eleven v4 can (below).
 
 ```sh
@@ -58,18 +59,26 @@ uv pip install --python .venv/bin/python --require-hashes -r requirements.txt -r
 
 ## Making the voice files
 
+In a shell on the tutor's own server (Coolify: the application's Terminal), where the key
+already is:
+
 ```sh
-OPENROUTER_API_KEY=... python -m tutor.record --out voice [--voice NAME]
+python -m tutor.record --samples        # three voices; listen at /voice/sample-<voice>.mp3
+python -m tutor.record --voice sarah    # every clip, then /voice/voice.zip
 ```
 
-One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. Copy the
-result to `app/assets/audio/tutor/`. It is made once, before release, so the app holds no
-key and works offline. Each of the 179 common names in `tutor/names.py` becomes a clip
-("يا محمد"). The child's own name is never sent: the app looks it up on the phone, however
-it is spelled, and a name that is not on the list is shown but not spoken.
+A second run goes on where the first stopped. Files are in `/tmp/voice` and are gone after
+the next deployment. The `/voice/` addresses only hand over finished files, so nobody can
+spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`.
+
+One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. The clips are
+made once, before release, so the app holds no key and works offline. Each of the 179
+common names in `tutor/names.py` becomes a clip ("يا محمد"). The child's own name is never
+sent: the app looks it up on the phone, however it is spelled, and a name that is not on
+the list is shown but not spoken.
 
 At OpenRouter's price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
-about $1.40. No clip has been made yet, and it is not known how well v4 follows Arabic
+about $2.80. No clip has been made yet, and it is not known how well v4 follows Arabic
 vowel marks, so the teacher's check matters.
 
 Before using ElevenLabs' voice in a children's app, ask them in writing. Their policy has
@@ -90,6 +99,19 @@ OpenRouter is asked to use only providers that keep nothing (`zdr`) and collect 
 and that enforce the fixed list. OpenRouter's public list (23 December 2026) shows one such
 provider for the default model, Google. If it is away, the tutor says it can't be reached.
 
+## Running it on Coolify
+
+Hg chose their Coolify server (23 December 2026).
+
+1. New application from this repository, branch `main`, build pack **Dockerfile**, base
+   directory `/services/tutor`, port `8080`.
+2. Add a domain with `https://`. The app refuses plain `http`.
+3. Environment variable `OPENROUTER_API_KEY`, with "Build time" set to not available.
+4. Leave Coolify's own health check off: the Dockerfile has one, and the image has no curl.
+5. Deploy, then open `https://<host>/healthz`: it should say `"model": true`.
+
+Steps 1 to 4 follow Coolify's documentation; they have not been tried on the server yet.
+
 ## Routes
 
 | Route | Does |
@@ -97,6 +119,7 @@ provider for the default model, Google. If it is away, the tutor says it can't b
 | `POST /v1/parent/ask` `{question}` | A grown-up's question. Returns `{answer}`: an id from `answers.py`, `outside` or `unclear`. 503 when the model can't be reached |
 | `POST /v1/family/live` with `X-Tester-Code` | A link for a live session, for **adult testers only** |
 | `POST /v1/agent/chat/completions` | What the ElevenLabs agent calls for each reply, in place of a model of its own |
+| `GET /voice/{file}` | The finished voice samples and zip, if made on this server |
 | `GET /healthz` | Is it up, and what is switched on |
 
 `form` is `m` or `f`. Nothing said is stored or logged. The app calls only

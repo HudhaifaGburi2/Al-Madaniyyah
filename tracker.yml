@@ -198,6 +198,7 @@ decisions:
   - {id: D-20, by: Hg, date: 2026-12-23, text: "The journey: each opening is a walk between palms to the field's gate, with the sheikh's basmala; the child's name is given at the gate. The field is a gentle hill (ربوة) with a gate for each of the book's 13 babs. Bab 1 lesson 1 has a stage for each letter: listen, find ('أين الألف؟'), draw in a palm grove, with praise by name after each drawing. A letter is drawn about 10 times before the next; the number is a setting until Hg approves the research.", note: "Supersedes the winding map of numbered levels, and 'no looping decoration' for the palms' breeze only."}
   - {id: D-21, by: Hg, date: 2026-12-23, text: "The live AI tutor runs on OpenRouter and is for ages 18 and over: only the grown-up uses it. No child's voice or text goes to it.", note: "Hg's words: 'build ai tutor and use openrouter and we use it for ages above 18', then 'yes correct for family'. G-13 still holds."}
   - {id: D-22, by: Hg, date: 2026-12-23, text: "An AI voice calls the student by name, so the tutor feels human.", note: "Read as the prepared lines and a clip per common name, recorded before release (C-48, C-57)."}
+  - {id: D-23, by: Hg, date: 2026-12-23, text: "The family session is the fourth step inside every letter: listen, find, draw, family. Parent, child and tutor take part. The child's name is asked before the gate opens.", note: "Hg's words: 'Family session will be parent and kid and ai tutor' and 'inside each letter now what we have kid listen to the letter second find it third draw it. Fourth should be the family session'. Replaces the session after each row (D-20's order otherwise stands). D-18 and D-21 still hold: buttons, no recording, prepared lines."}
 
 claude_calls:
   - id: C-01
@@ -430,6 +431,22 @@ claude_calls:
     text: "179 common children's names get a spoken clip, matched on the phone however they are spelled. A name not on the list is shown but not spoken, so no name leaves the phone. The voice is bought through OpenRouter (elevenlabs/eleven-v4)."
     cost_if_wrong: "names.py and record.py; a rare name would need the parent's consent to be sent."
     confirmed_by_hg: false
+  - id: C-58
+    text: "'Open all lessons' also puts the family session and review on every row, and a Continue button under every drawing, so a grown-up can show any part of the app in a minute. For a child, with it off, nothing changes."
+    cost_if_wrong: "LessonScreen's row buttons and _TraceView.canSkip."
+    confirmed_by_hg: false
+  - id: C-59
+    text: "tools/web/build.sh makes a page that shows the app in a browser, for an iPhone or a laptop. It starts with every lesson open and forgets progress when closed. It is for demos; the phone apps stay the product."
+    cost_if_wrong: "app/web, tools/web and lib/audio/web_backend.dart."
+    confirmed_by_hg: false
+  - id: C-60
+    text: "In the farm of achievement a palm is one finished level: a letter in lesson 1, a letter's shapes in lesson 2, a sign in lessons 3 to 5. Bab 1's farm holds 64 palms. The farms of later babs can be seen but stay empty until the bab is in the app. Practising a letter again plants no second palm."
+    cost_if_wrong: "Play.palmsOf and lib/screens/farm_screen.dart."
+    confirmed_by_hg: false
+  - id: C-61
+    text: "The family step: the child picks who is there (at least one grown-up), the grown-up reads the letter, the child reads it, then one thing to do together that changes from letter to letter (the child teaches, finds the letter named, draws in the other's palm, looks in the book, draws together). A child alone goes on, and the hill keeps offering the session. The hill also opens it at any time. A review follows each row, as before. Who joined is kept on the phone as a kind of relative, never a name."
+    cost_if_wrong: "method.familyGames in assets/content/bab1-*.json, lib/tutor/family_session.dart, and Play.openFamily."
+    confirmed_by_hg: false
 
 open_questions:
   # Answered on 2026-12-19: Hg asked for Claude's recommended answers. Policy questions
@@ -554,7 +571,7 @@ inputs_needed:
   - {id: IN-14, from: Hg, status: waiting, text: "For the ear's tuning after launch (Q-15, P3-02): children for teacher-led recording sessions a few times a year, each parent's written consent, and the date the clips are deleted."}
   - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
   - {id: IN-15, from: Hg, status: waiting, text: "For the tutor: a teacher's check of its lines (services/tutor, script.tsv), a voice for them (a person, or ElevenLabs once they agree in writing to use in a children's app), and a list of common children's names."}
-  - {id: IN-16, from: Hg, status: waiting, text: "An OpenRouter key with a spending limit, saved as a secret (never in chat or the repo), and where the tutor's server runs."}
+  - {id: IN-16, from: Hg, status: waiting, text: "An OpenRouter key with a spending limit, saved as a secret (never in chat or the repo). The server runs on Hg's Coolify, and the key is entered only there (Hg, 2026-12-23)."}
 
 # ---------------------------------------------------------------------------
 # Phases, tasks and gates. Week numbers are a rough estimate for one developer.
@@ -758,6 +775,9 @@ phases:
       - {id: P1-25, title: "The palm grove: opening walk, hill of 13 gates, and Bab 1 lesson 1 letter by letter", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A child can go from the opening through the gate and hill to each of the 28 letters of page 15, and listen, find and draw each one. Tested.", evidence: "D-19, D-20, C-49 to C-52. test/bab1_test.dart plays the opening, the consent, the hill, ten drawings of alif and on to ba; goldens looked at. Not tried on a phone. The 28 letters' names play from the reciter's recording (assets/audio/bab1-lesson1, cut by script, not checked by a teacher yet). The basmala and the spoken lines are still silent."}
       - {id: P1-26, title: "Bab 1 lessons 2 to 5: the shapes of the letters, hamza, long hamza, short alif", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every item of pages 16 to 20 can be heard, found and drawn, with a family session and review. Tested.", evidence: "C-54, C-55. test/bab1_shapes_test.dart; item places checked over the page pictures. The 89 drawing guides (tools/strokes/shapes.py) and the clips need a teacher's check. Not tried on a phone."}
       - {id: P1-27, title: "Ask the tutor, for grown-ups, and the child's name in the tutor's voice", owner: Claude, status: blocked, serves: [GOAL-4], needs: [IN-15, IN-16], done_when: "A parent's typed question gets the book's answer from the running server, outside questions are turned down by a real model, and the tutor's clips are in the app.", evidence: "C-56, C-57. Screen, service, names and recorder built and tested with a stand-in model (ask_tutor_test.dart, test_only_qaida.py). No real model or voice call made yet."}
+      - {id: P1-28, title: "Bab 1 from alif to its end without going back: next lesson, titles, an ending; ready to show", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A test follows only the Next buttons through all 64 levels, family sessions and reviews to the end of the bab.", evidence: "C-58, C-59. test/bab1_whole_test.dart. The reciter's titles play as the bab and each lesson open. The web page was played in Chromium at phone size with its sounds; not tried on an iPhone, nor the app on an Android phone."}
+      - {id: P1-29, title: "Hg's notes on the pilot: letters answer at once, the book's name over the gate, a farm for each bab", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every clip starts within 25 ms, the sign shows on phone and tablet, and a finished letter is a palm in its bab's farm.", evidence: "C-60. tools/audio/trim_start.py, test/farm_test.dart. Not measured on a real phone."}
+      - {id: P1-30, title: "The family session as the fourth step of every letter; who is learning, asked at the gate", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [IN-15], done_when: "All 64 levels of Bab 1 have the step, a child alone is not held up, and another child can give a name at the gate.", evidence: "D-23, C-61. bab1_whole_test.dart holds 64 sessions; bab1_test.dart, tutor_test.dart. The tutor's new lines need a teacher's check and a recording; until then they are read from the screen. Not tried on a phone."}
 
   - id: P2
     name: Full Qaida
@@ -840,3 +860,6 @@ change_log:
   - {date: 2026-12-23, by: Hg, change: "Hg's plan for the journey (D-19, D-20) and 'now complete the building of app based on idea and we will deal with llm'. Lesson 1 of Bab 1 built (P1-25); Claude's calls are C-49 to C-53. The family session, the review after it and the letters' recordings are in."}
   - {date: 2026-12-23, by: Hg, change: "On 'now complete the building of app': Bab 1 lessons 2 to 5 built (P1-26); Claude's calls are C-54 and C-55."}
   - {date: 2026-12-23, by: Hg, change: "The live tutor is on OpenRouter for ages 18 and over (D-21) and an AI voice says the child's name (D-22). P1-27, IN-16, C-56 and C-57 added."}
+  - {date: 2026-12-23, by: Hg, change: "For a pilot today, 'we complete all phase 1 bab1 lessons': Bab 1 plays through to an ending (P1-28); Claude's calls are C-58 and C-59."}
+  - {date: 2026-12-23, by: Hg, change: "After trying the pilot: an instant answer to a tap on a letter, القاعدة المدنية over the gate, and 'when student achive letter he will have farm of achivment ... a palm ... foreach letter and a frarm of each bab' (P1-29). Claude's call is C-60."}
+  - {date: 2026-12-23, by: Hg, change: "After testing: the family session could not be found (it waited for a whole row). It is now the fourth step of every letter, with parent, child and tutor (D-23, P1-30); Claude's call is C-61."}

@@ -610,5 +610,101 @@ class L10nMs extends L10n {
 
   @override
   String get allLessonsOpenNote =>
-      'Your child can start any lesson without finishing the ones before it.';
+      'Start any lesson or family session, and skip drawings, without waiting.';
+
+  @override
+  String babDone(String bab) {
+    return 'You finished $bab!';
+  }
+
+  @override
+  String get farmTitle => 'My farm';
+
+  @override
+  String farmCount(String done, String total) {
+    return '$done of $total palms planted';
+  }
+
+  @override
+  String get farmEmpty => 'Finish a letter to plant your first palm';
+
+  @override
+  String farmPalm(String name) {
+    return 'Palm of $name';
+  }
+
+  @override
+  String farmPlace(String name) {
+    return 'Place for the palm of $name';
+  }
+
+  @override
+  String palmPlanted(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'You planted'});
+    return '$_temp0 the palm of $name';
+  }
+
+  @override
+  String familyMember(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'mother': 'Mother',
+      'father': 'Father',
+      'grandmother': 'Grandmother',
+      'grandfather': 'Grandfather',
+      'sibling': 'Brother or sister',
+      'other': 'Another grown-up',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get familyStart => 'Let\'s start';
+
+  @override
+  String get familyNobody => 'Nobody now';
+
+  @override
+  String get familyTutor => 'AI tutor';
+
+  @override
+  String familyChild(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Student'});
+    return '$_temp0';
+  }
+
+  @override
+  String get familyElder => 'Grown-up';
+
+  @override
+  String familyTurnOf(String name) {
+    return '$name\'s turn';
+  }
+
+  @override
+  String get familyTogether => 'All together';
+
+  @override
+  String get familyHear => 'Tap a letter to hear it';
+
+  @override
+  String familyInvite(String name) {
+    return '$name: student, parent and tutor';
+  }
+
+  @override
+  String get familyHeld => 'The family sat together';
+
+  @override
+  String get familyStageLabel => 'Listen, find, draw, then the family session';
+
+  @override
+  String get gateWho => 'Who is learning today?';
+
+  @override
+  String get gateSomeoneElse => 'Someone else';
+
+  @override
+  String familyCount(String done, String total) {
+    return 'Family sessions: $done of $total';
+  }
 }

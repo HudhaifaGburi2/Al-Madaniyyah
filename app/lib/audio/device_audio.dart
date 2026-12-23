@@ -79,19 +79,20 @@ class DeviceLessonAudio implements LessonAudio {
   Future<void> playLine(SpokenLine line) async {
     final language = line.key == LineKey.basmala ? 'ar' : languageCode();
     final speech = language == 'ar' ? tutorLines?.speechFor(line) : null;
-    if (speech != null && await _have(speech.clips.first)) return playClips(speech.clips);
+    if (speech != null && await hasClip(speech.clips.first)) return playClips(speech.clips);
     final item = line.item;
     for (final name in [if (item != null) '${line.key.name}_${item.letter}', line.key.name]) {
       for (final type in const ['m4a', 'mp3']) {
         final path = 'assets/audio/lines/$language/$name.$type';
-        if (await _have(path)) return backend.playAsset(path);
+        if (await hasClip(path)) return backend.playAsset(path);
       }
     }
     final prompt = line.key.fallbackPrompt;
     if (prompt != null) await playPrompt(prompt);
   }
 
-  Future<bool> _have(String path) => backend.hasAsset(path);
+  @override
+  Future<bool> hasClip(String path) => backend.hasAsset(path);
 
   /// Counts the stops, so a sentence cut short does not go on with its next clip.
   int _stops = 0;
@@ -101,7 +102,7 @@ class DeviceLessonAudio implements LessonAudio {
     final turn = _stops;
     for (final path in paths) {
       if (turn != _stops) return;
-      if (await _have(path) && turn == _stops) await backend.playAsset(path);
+      if (await hasClip(path) && turn == _stops) await backend.playAsset(path);
     }
   }
 

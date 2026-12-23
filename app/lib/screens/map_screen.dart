@@ -25,6 +25,8 @@ import '../l10n/app_localizations.dart';
 import '../progress/progress_store.dart';
 import '../tutor/tutor_lines.dart';
 import 'bab_screen.dart';
+import 'family_card.dart';
+import 'farm_card.dart';
 import 'play.dart';
 import 'sticker_book_screen.dart';
 import 'week_sheet.dart';
@@ -39,6 +41,8 @@ class MapScreen extends StatefulWidget {
   static const parentKey = Key('map-parent');
   static const palmKey = Key('map-palm');
   static const practiseKey = Key('map-practise');
+  static const familyKey = Key('map-family');
+  static const farmKey = Key('map-farm');
   static const continueKey = Key('map-continue');
   static Key gateKey(int bab) => Key('map-gate-$bab');
 
@@ -267,6 +271,7 @@ class _MapScreenState extends State<MapScreen> {
         ..showSnackBar(SnackBar(content: Text(L10n.of(context).gateSoonNote)));
       return;
     }
+    if (bab.audio case final title?) widget.audio.playClips([title]);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BabScreen(bab: bab, play: _play),
@@ -284,13 +289,15 @@ class _MapScreenState extends State<MapScreen> {
         listenable: widget.progress,
         builder: (context, _) {
           final next = _play.current;
+          final farm = _play.farmNow;
+          final family = _play.familyNow;
           return SafeArea(
             bottom: false,
             child: Column(
               children: [
                 _header(context),
                 Expanded(child: _hill(context)),
-                if (next case (final section, final level))
+                if (next != null || farm != null)
                   DecoratedBox(
                     decoration: BoxDecoration(color: md.colors.surfaceRaised, boxShadow: MdShadow.large),
                     child: SafeArea(
@@ -301,13 +308,46 @@ class _MapScreenState extends State<MapScreen> {
                           heightFactor: 1,
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-                            child: ChunkyButton(
-                              key: MapScreen.continueKey,
-                              label: level.letter != null
-                                  ? t.nextLetter(level.letter!.nameFor(Localizations.localeOf(context)))
-                                  : t.nextLetter(t.levelLabel(mdDigits(level.number, md.locale))),
-                              icon: MdIcons.play,
-                              onPressed: () => _play.open(context, section, level),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (family case (final section, final level)) ...[
+                                  FamilyCard(
+                                    key: MapScreen.familyKey,
+                                    play: _play,
+                                    level: level,
+                                    onTap: () => _play.openFamily(context, section, level),
+                                  ),
+                                  const SizedBox(height: MdSpace.s3),
+                                ],
+                                Row(
+                                  children: [
+                                    if (next case (final section, final level))
+                                      Expanded(
+                                        child: ChunkyButton(
+                                          key: MapScreen.continueKey,
+                                          label: level.letter != null
+                                              ? t.nextLetter(level.letter!.nameFor(Localizations.localeOf(context)))
+                                              : t.nextLetter(t.levelLabel(mdDigits(level.number, md.locale))),
+                                          icon: MdIcons.play,
+                                          onPressed: () => _play.open(context, section, level),
+                                        ),
+                                      ),
+                                    if (next != null && farm != null) const SizedBox(width: MdSpace.s3),
+                                    if (farm != null && next != null)
+                                      FarmButton(key: MapScreen.farmKey, onTap: () => _play.openFarm(context, farm))
+                                    else if (farm != null)
+                                      Expanded(
+                                        child: ChunkyButton(
+                                          key: MapScreen.farmKey,
+                                          label: t.farmTitle,
+                                          icon: MdIcons.leaf,
+                                          onPressed: () => _play.openFarm(context, farm),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ),
