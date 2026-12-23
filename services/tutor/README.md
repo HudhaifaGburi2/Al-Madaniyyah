@@ -23,14 +23,30 @@ have (GATE-0). In the family session the grown-up says so.
 
 A Qaida teacher has to approve the lines, their vowel marks and every recording (G-17).
 
+## "Ask the tutor", for grown-ups only
+
+Hg (23 December 2026): the live AI is for ages 18 and over. Behind the parent gate, a
+parent types a question about teaching the child. The model picks one entry of
+`tutor/answers.py` (the author's words from pages 6 to 14, with the page) or says the
+question is outside the Qaida. The service returns only that entry's id, and the app shows
+the text it already holds. The ready questions on the screen work with no internet.
+No child's voice, text or name goes to it.
+
+Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, typed questions
+get "the tutor can't be reached". To see how a real model does on 38 marked questions:
+
+```sh
+OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
+```
+
 ## What works today, with no key
 
-- **The app's lines:** `python -m tutor.export` writes `app/assets/tutor/lines.json`.
-  Edit `lines.py`, then run it; a test fails if you forget.
+- **The app's lines:** `python -m tutor.export` writes `lines.json`, `answers.json`
+  and `names.json` in `app/assets/tutor/`. Run it after editing their sources; a test fails if you forget.
 - **The family session with buttons:** `app/lib/tutor/family_session.dart`. No
   microphone, no internet.
 - **The recording script:** `python -m tutor.record --out voice --dry-run` writes
-  `script.tsv`: 275 files, about 15,500 characters. A person can read it aloud, or
+  `script.tsv`: 454 files, about 17,600 characters. A person can read it aloud, or
   Eleven v4 can (below).
 
 ```sh
@@ -43,17 +59,18 @@ uv pip install --python .venv/bin/python --require-hashes -r requirements.txt -r
 ## Making the voice files
 
 ```sh
-ELEVENLABS_API_KEY=... python -m tutor.record --voice VOICE_ID --out voice --names names.txt
+OPENROUTER_API_KEY=... python -m tutor.record --out voice [--voice NAME]
 ```
 
-Copy the result to `app/assets/audio/tutor/`. It is made once, before release, so the app
-holds no key and works offline. `names.txt` is a list of common names, one per line, and
-each becomes a clip ("يا محمد"). The child's own name is never sent: the app looks for a
-clip with that name, and if there is none the line plays without it.
+One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. Copy the
+result to `app/assets/audio/tutor/`. It is made once, before release, so the app holds no
+key and works offline. Each of the 179 common names in `tutor/names.py` becomes a clip
+("يا محمد"). The child's own name is never sent: the app looks it up on the phone, however
+it is spelled, and a name that is not on the list is shown but not spoken.
 
-At the list price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
-about $1.25, plus names. ElevenLabs' pages do not say how well v4 follows Arabic vowel
-marks, so the teacher's check matters.
+At OpenRouter's price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
+about $1.40. No clip has been made yet, and it is not known how well v4 follows Arabic
+vowel marks, so the teacher's check matters.
 
 Before using ElevenLabs' voice in a children's app, ask them in writing. Their policy has
 a "Protection of Minors" section whose text we could not read.
@@ -66,25 +83,24 @@ or a chat. Set a spending limit on each key at the provider.
 | Variable | For |
 |---|---|
 | `OPENROUTER_API_KEY`, `TUTOR_MODEL` | Understanding what was said. Default model `anthropic/claude-haiku-5.5` |
-| `ELEVENLABS_API_KEY` | Recording the lines; opening a live session |
-| `ELEVENLABS_AGENT_ID`, `TUTOR_AGENT_SECRET`, `TUTOR_TESTER_CODE` | Live voice. Off unless all are set |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`, `TUTOR_AGENT_SECRET`, `TUTOR_TESTER_CODE` | Live voice. Off unless all are set |
 | `TUTOR_DAILY_CALLS` | Paid calls per day and per running copy (2000) |
 
 OpenRouter is asked to use only providers that keep nothing (`zdr`) and collect nothing,
-and that enforce the fixed list. Not yet confirmed that the default model has such a
-provider: if not, calls fail and the tutor says "I didn't hear well".
+and that enforce the fixed list. OpenRouter's public list (23 December 2026) shows one such
+provider for the default model, Google. If it is away, the tutor says it can't be reached.
 
 ## Routes
 
 | Route | Does |
 |---|---|
-| `POST /v1/ask` `{letter, said, name?, form?}` | A question in a lesson, as text. Returns the lines to say |
+| `POST /v1/parent/ask` `{question}` | A grown-up's question. Returns `{answer}`: an id from `answers.py`, `outside` or `unclear`. 503 when the model can't be reached |
 | `POST /v1/family/live` with `X-Tester-Code` | A link for a live session, for **adult testers only** |
 | `POST /v1/agent/chat/completions` | What the ElevenLabs agent calls for each reply, in place of a model of its own |
 | `GET /healthz` | Is it up, and what is switched on |
 
-`form` is `m` or `f`. Nothing said is stored or logged. The app calls none of these yet.
-`/v1/ask` has no sign-in: before it goes public it needs a check that the caller is our
+`form` is `m` or `f`. Nothing said is stored or logged. The app calls only
+`/v1/parent/ask`. It has no sign-in: before the public release it needs a check that the caller is our
 app (Play Integrity, App Attest) or a rate limit in front.
 
 ## Live voice (not for children yet)
@@ -100,7 +116,7 @@ consent, for education, checked by **a model we host ourselves**. For that step:
 
 - the ear (`services/ear`) already checks one short clip and keeps nothing. It still
   needs reference clips and GATE-0;
-- a speech-to-text model on our own server would turn speech into text for `/v1/ask`;
+- a speech-to-text model on our own server would turn speech into text for a route of its own;
 - consent is separate from the rest, off by default, behind the parent gate, and says
   what is sent, why, where, that nothing is kept, and how to turn it off;
 - OpenRouter would then see the child's words as text (never the voice or the name), so

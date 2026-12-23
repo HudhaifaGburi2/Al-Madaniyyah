@@ -21,7 +21,7 @@ Al-Madaniyyah is a free app that teaches children aged about 5 to 10 to read Ara
 
 Very little. We never ask for your child's real name, photo, location or contacts, or for the phone's identifiers or advertising ID. There are no ads, analytics, tracking or outside tools that collect data, and we never sell data.
 
-Only one thing is ever sent to us, and only if you turn it on in the parent area: a short voice clip for the speaking check, which is deleted at once. When accounts are available (see below), progress can also be synced.
+Only two things are ever sent to us. One is a short voice clip for the speaking check, only if you turn it on in the parent area; it is deleted at once. The other is a question you type yourself in "Ask the tutor". When accounts are available (see below), progress can also be synced.
 
 ## What stays on the phone
 
@@ -44,6 +44,10 @@ The speaking check lets the app hear your child say an item and answer "right", 
 Each time, a 1 to 3 second clip of your child saying one item, and which item it is, goes over an encrypted connection (HTTPS) to our own server in `[[HG: server region]]`, hosted by `[[HG: server hosting provider]]`. The server checks the clip in memory, sends back only the answer, and deletes the clip as soon as the check finishes. It never stores or logs the clip. It sees the phone's internet (IP) address only to reply: `[[HG: IP address retention]]`.
 
 You can turn it off at any time. The app then works as listen-and-tap: your child listens and taps the answer, and nothing is sent to us.
+
+## Ask the tutor (for grown-ups)
+
+Behind the parent gate, you can type a question about teaching your child. The text of the question goes over an encrypted connection to our server, and from there to an AI model through OpenRouter, only to choose which of the book's answers fits. We do not store or log the question, and we ask for providers that keep nothing. Please do not type your child's name. The ready questions send nothing.
 
 ## The app keeps no recordings
 

@@ -1,0 +1,626 @@
+[
+ {
+  "id": "lesson1",
+  "page": 14,
+  "ask": {
+   "ar": "كيف أعلّم طفلي الدرس الأول؟",
+   "en": "How do I teach lesson 1?"
+  },
+  "text": {
+   "ar": "يَقْرَأُ الطَّالِبُ اسْمَ الْحَرْفِ، كَمَا هُوَ مُبَيَّنٌ فِي التَّمْهِيدِ «ص ١١».\nمِثَالُ ذَلِكَ: حَرْفُ: «ا»: يَقْرَؤُهُ «أَلِف»، وَحَرْفُ: «ب»: يَقْرَؤُهُ «بَاء»، وَحَرْفُ: «ج»: يَقْرَؤُهُ «جِيم»، وَحَرْفُ: «ز»: يَقْرَؤُهُ «زَاي»، وَهَكَذَا.",
+   "en": "The student reads the letter's name, as shown on page 11. For example, «ا» is read «أَلِف», «ب» is read «بَاء», «ج» is read «جِيم», «ز» is read «زَاي», and so on."
+  },
+  "suggest": true
+ },
+ {
+  "id": "lesson2",
+  "page": 14,
+  "ask": {
+   "ar": "كيف أعلّم طفلي أشكال الحروف؟",
+   "en": "How do I teach the letters' shapes?"
+  },
+  "text": {
+   "ar": "يَقْرَأُ اسْمَ الْحَرْفِ بِاخْتِلَافِ شَكْلِهِ، كَمَا هُوَ مُبَيَّنٌ فِي التَّمْهِيدِ «ص ١١».\nمِثَالُ ذَلِكَ: حَرْفُ الْجِيمِ وَسَطَ الْكَلِمَةِ وَآخِرَهَا «ـجـ - ـج»: يَقْرَؤُهُ «جِيم»، وَهَكَذَا.",
+   "en": "The student reads the letter's name whatever its shape. For example, jim in the middle and at the end of a word, «ـجـ - ـج», is read «جِيم», and so on."
+  },
+  "suggest": true
+ },
+ {
+  "id": "where_in_word",
+  "page": 14,
+  "ask": {
+   "ar": "هل أقول لطفلي إن الحرف في أول الكلمة أو آخرها؟",
+   "en": "Should I say the letter is at the start or end of a word?"
+  },
+  "text": {
+   "ar": "لَا يُقَالُ لِلطَّالِبِ فِي هَذَا الدَّرْسِ: إِنَّ هَذَا الْحَرْفَ يَكُونُ فِي أَوَّلِ الْكَلِمَةِ، أَوْ آخِرِهَا؛ وَإِنَّمَا يُكْتَفَى بِمَعْرِفَةِ قِرَاءَةِ اسْمِ الْحَرْفِ أَيّاً كَانَ مَوْضِعُهُ، وَعَلَى اخْتِلَافِ شَكْلِهِ.",
+   "en": "In this lesson the student is not told that a letter comes at the start or end of a word. It is enough to read the letter's name wherever it is and whatever its shape."
+  },
+  "suggest": true
+ },
+ {
+  "id": "lesson3",
+  "page": 14,
+  "ask": {
+   "ar": "كيف يقرأ طفلي الهمزة؟",
+   "en": "How does my child read the hamza?"
+  },
+  "text": {
+   "ar": "الْهَمْزَةُ بِاخْتِلَافِ مَوَاضِعِهَا - سَوَاءً كَانَتْ عَلَى السَّطْرِ، أَوْ فَوْقَ الْأَلِفِ، أَوْ تَحْتَهُ، أَوْ فَوْقَ الْوَاوِ، أَوْ فَوْقَ الْيَاءِ «ء - أ - إ - ؤ - ئـ - ئ» -: يَقْرَؤُهَا فِي هَذَا الدَّرْسِ «هَمْزَة»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا: «ءَ».",
+   "en": "Wherever the hamza sits, on the line, above or below the alif, above the waw or above the ya, it is read «هَمْزَة» in this lesson. In the other lessons it is read by its sound: «ءَ»."
+  },
+  "suggest": true
+ },
+ {
+  "id": "lesson4",
+  "page": 14,
+  "ask": {
+   "ar": "كيف يقرأ طفلي الهمزة الممدودة؟",
+   "en": "How does my child read the long hamza?"
+  },
+  "text": {
+   "ar": "الْهَمْزَةُ الْمَمْدُودَةُ: تُكْتَبُ أَلِفاً عَلَيْهَا عَلَامَةُ الْمَدِّ «آ».\nيَقْرَأُ اسْمَهَا فِي هَذَا الدَّرْسِ «هَمْزَةٌ مَمْدُودَة»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا «آ».",
+   "en": "The long hamza is written as an alif with the madd sign: «آ». In this lesson its name is read, «هَمْزَةٌ مَمْدُودَة». In the other lessons it is read by its sound: «آ»."
+  },
+  "suggest": true
+ },
+ {
+  "id": "madda_cases",
+  "page": 14,
+  "ask": {
+   "ar": "متى تُكتب الهمزة الممدودة؟",
+   "en": "When is the long hamza written?"
+  },
+  "text": {
+   "ar": "١- إِذَا كَانَ فِي أَوَّلِ الْكَلِمَةِ هَمْزَةٌ مَفْتُوحَةٌ وَبَعْدَهَا هَمْزَةٌ سَاكِنَةٌ، مِثْلَ: «أَأْسَى»: فَإِنَّهَا تُكْتَبُ «آسَى».\n٢- إِذَا كَانَ فِي أَوَّلِ الْكَلِمَةِ هَمْزَةٌ مَفْتُوحَةٌ وَبَعْدَهَا أَلِفُ مَدٍّ سَاكِنَةٌ، مِثْلَ: «أَاذَانٌ»: فَإِنَّهَا تُكْتَبُ «آذَانٌ»، أَوْ فِي وَسَطِ الْكَلِمَةِ، مِثْلَ: «رَأَاهُ»: فَإِنَّهَا تُكْتَبُ «رَآهُ»، وَمِثْلَ: «قُرْءَانٌ»: فَإِنَّهَا تُكْتَبُ «قُرْآنٌ».",
+   "en": "1. When a word starts with a hamza with fatha followed by a still hamza: «أَأْسَى» is written «آسَى».\n2. When a hamza with fatha is followed by a long alif, at the start of a word («أَاذَانٌ» is written «آذَانٌ») or in the middle («رَأَاهُ» is written «رَآهُ», «قُرْءَانٌ» is written «قُرْآنٌ»)."
+  },
+  "suggest": false
+ },
+ {
+  "id": "lesson5",
+  "page": 14,
+  "ask": {
+   "ar": "ما الألف المقصورة؟",
+   "en": "What is the short alif (alif maqsura)?"
+  },
+  "text": {
+   "ar": "الْأَلِفُ الْمَقْصُورَةُ: تُكْتَبُ يَاءً فِي آخِرِ الْكَلِمَةِ بِغَيْرِ نُقْطَتَيْنِ «ى».\nيَقْرَأُ اسْمَهَا فِي هَذَا الدَّرْسِ «أَلِفٌ مَقْصُورَةٌ»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا «ا».",
+   "en": "It is written as a ya without two dots at the end of a word: «ى». In this lesson its name is read, «أَلِفٌ مَقْصُورَةٌ». In the other lessons it is read by its sound: «ا»."
+  },
+  "suggest": true
+ },
+ {
+  "id": "letters",
+  "page": 11,
+  "ask": {
+   "ar": "كم عدد الحروف؟",
+   "en": "How many letters are there?"
+  },
+  "text": {
+   "ar": "عَدَدُ الْحُرُوفِ «٢٨» حَرْفاً، وَكُلُّ حَرْفٍ لَهُ رَسْمٌ وَاسْمٌ وَصَوْتٌ.",
+   "en": "There are 28 letters. Each has a written form, a name and a sound."
+  },
+  "suggest": true
+ },
+ {
+  "id": "names_ending",
+  "page": 11,
+  "ask": {
+   "ar": "كيف يُنطق آخر اسم الحرف؟",
+   "en": "How is the end of a letter's name read?"
+  },
+  "text": {
+   "ar": "أَسْمَاءُ الْحُرُوفِ تُقْرَأُ بِسُكُونِ الْحَرْفِ الْأَخِيرِ، وَمَعَ الْوَصْلِ؛ بِالتَّنْوِينِ الْمَرْفُوعِ.",
+   "en": "Letters' names are read with a still last letter, and when joined to what follows, with tanween damm."
+  },
+  "suggest": false
+ },
+ {
+  "id": "alif_sound",
+  "page": 11,
+  "ask": {
+   "ar": "ما صوت الألف؟",
+   "en": "What sound does the alif make?"
+  },
+  "text": {
+   "ar": "الْأَلِفُ حَرْفٌ لَيِّنٌ سَاكِنٌ، مَفْتُوحٌ مَا قَبْلَهُ؛ لِذَا لَا يَظْهَرُ صَوْتُهُ إِلَّا إِذَا قُرِئَ مَعَ حَرْفٍ قَبْلَهُ، مِثْلَ: «بَا - تَا»، وَصَوْتُهُ بِمِقْدَارِ حَرَكَتَيْنِ.",
+   "en": "The alif is a soft, still letter after a fatha, so its sound is only heard with a letter before it, as in «بَا - تَا». It lasts two counts."
+  },
+  "suggest": false
+ },
+ {
+  "id": "sound_length",
+  "page": 11,
+  "ask": {
+   "ar": "كم يطول صوت الحرف؟",
+   "en": "How long is a letter's sound?"
+  },
+  "text": {
+   "ar": "صَوْتُ الْبَاءِ بِمِقْدَارِ حَرَكَةٍ وَاحِدَةٍ، وَكَذَا بَقِيَّةُ الْحُرُوفِ بَعْدَهُ.",
+   "en": "The sound of ba lasts one count, and so do the letters after it."
+  },
+  "suggest": false
+ },
+ {
+  "id": "bab1_goals",
+  "page": 13,
+  "ask": {
+   "ar": "ماذا سيتقن طفلي في الباب الأول؟",
+   "en": "What will my child learn in the first chapter?"
+  },
+  "text": {
+   "ar": "بَعْدَ الِانْتِهَاءِ مِنْ هَذَا الْبَابِ يُصْبِحُ الطَّالِبُ قَادِراً - بِإِذْنِ اللَّهِ - عَلَى أَنْ:\n• يَتَعَرَّفَ عَلَى الْحُرُوفِ الْهِجَائِيَّةِ.\n• يَقْرَأَ الْحُرُوفَ الْهِجَائِيَّةَ قِرَاءَةً صَحِيحَةً.\n• يَتَعَرَّفَ عَلَى أَشْكَالِ الْحُرُوفِ الْهِجَائِيَّةِ.\n• يَقْرَأَ الْحُرُوفَ الْهِجَائِيَّةَ بِأَشْكَالِهَا الْمُخْتَلِفَةِ.\n• يَتَعَرَّفَ عَلَى الْهَمْزَةِ بِأَشْكَالِهَا وَيَقْرَأَهَا.\n• يَتَعَرَّفَ عَلَى الْهَمْزَةِ الْمَمْدُودَةِ وَيَقْرَأَهَا.\n• يَتَعَرَّفَ عَلَى الْأَلِفِ الْمَقْصُورَةِ وَيَقْرَأَهَا.",
+   "en": "After this chapter the student will, God willing, be able to:\n• know the letters\n• read them correctly\n• know their shapes\n• read them in their different shapes\n• know and read the hamza in its shapes\n• know and read the long hamza\n• know and read the short alif."
+  },
+  "suggest": true
+ },
+ {
+  "id": "chapters",
+  "page": 10,
+  "ask": {
+   "ar": "ما أبواب القاعدة المدنية؟",
+   "en": "What are the book's chapters?"
+  },
+  "text": {
+   "ar": "١- الْحُرُوفُ الْهِجَائِيَّةُ.\n٢- الْحُرُوفُ مَعَ الْحَرَكَاتِ وَالسُّكُونِ.\n٣- الْحُرُوفُ مَعَ التَّنْوِينِ.\n٤- الْحُرُوفُ مَعَ الشَّدَّةِ وَالْحَرَكَاتِ.\n٥- الْحُرُوفُ مَعَ الشَّدَّةِ وَالتَّنْوِينِ.\n٦- هَمْزَةُ الْقَطْعِ وَهَمْزَةُ الْوَصْلِ.\n٧- الْمَدُّ الطَّبِيعِيُّ.\n٨- الْأَلِفُ بَعْدَ وَاوِ الْجَمَاعَةِ.\n٩- التَّاءُ الْمَرْبُوطَةُ.\n١٠- اللَّامُ الْقَمَرِيَّةُ وَاللَّامُ الشَّمْسِيَّةُ.\n١١- قِرَاءَةُ الْكَلِمَاتِ.\n١٢- مُصْطَلَحَاتُ رَسْمِ الْمُصْحَفِ.\n١٣- الْأَرْقَامُ.",
+   "en": "1. The letters\n2. Letters with short vowels and sukun\n3. Letters with tanween\n4. Letters with shadda and short vowels\n5. Letters with shadda and tanween\n6. The cutting and joining hamza\n7. Natural madd\n8. The alif after the plural waw\n9. The tied ta\n10. The moon and sun lam\n11. Reading words\n12. The signs of the Mushaf's script\n13. Numbers"
+  },
+  "suggest": false
+ },
+ {
+  "id": "order",
+  "page": 6,
+  "ask": {
+   "ar": "لماذا رُتبت الدروس هكذا؟",
+   "en": "Why are the lessons in this order?"
+  },
+  "text": {
+   "ar": "رَاعَيْتُ فِي تَرْتِيبِ الْكِتَابِ: التَّسَلْسُلَ الذِّهْنِيَّ، وَالتَّدَرُّجَ فِي التَّعْلِيمِ.\nرَبَطْتُ الدُّرُوسَ بَعْضَهَا بِبَعْضٍ؛ لِيَسْتَحْضِرَ الطَّالِبُ مَا سَبَقَ أَخْذُهُ.",
+   "en": "The author ordered the book in a logical sequence, step by step, and linked the lessons to each other so the student recalls what came before."
+  },
+  "suggest": false
+ },
+ {
+  "id": "why_separate",
+  "page": 6,
+  "ask": {
+   "ar": "لماذا للهمزة والألف المقصورة دروس مستقلة؟",
+   "en": "Why do the hamza and short alif have their own lessons?"
+  },
+  "text": {
+   "ar": "«الْهَمْزَةُ»؛ لِكَوْنِهَا دَائِرَةً بَيْنَ الْحَرْفِ وَالْحَرَكَةِ، وَلَا تَكُونُ إِلَّا بَعْدَ حُرُوفِ الْعِلَّةِ أَوْ مَعَهَا غَالِباً.\n«الْهَمْزَةُ الْمَمْدُودَةُ»؛ لِاجْتِمَاعِ هَمْزَتَيْنِ فِيهَا، أَوْ هَمْزَةٍ وَأَلِفٍ.\n«الْأَلِفُ الْمَقْصُورَةُ»؛ لِشَبَهِهَا بِالْيَاءِ فِي رَسْمِهَا.",
+   "en": "The hamza, because it stands between a letter and a vowel, and mostly comes after or with the weak letters. The long hamza, because it joins two hamzas, or a hamza and an alif. The short alif, because it is written like a ya."
+  },
+  "suggest": false
+ },
+ {
+  "id": "listening",
+  "page": 7,
+  "ask": {
+   "ar": "ما فائدة الاستماع إلى التسجيل؟",
+   "en": "Why listen to the recordings?"
+  },
+  "text": {
+   "ar": "جَعَلْتُ لِلْكِتَابِ تَطْبِيقاً إِلِكْتُرُونِيّاً، مَعَ تَسْجِيلٍ صَوْتِيٍّ لِحُرُوفِهِ وَكَلِمَاتِهِ؛ لِيُحَقِّقَ الطَّالِبُ بِذَلِكَ مَهَارَةَ السَّمَاعِ، وَيَقْرَأَ قِرَاءَةً صَحِيحَةً.",
+   "en": "The author made recordings of the book's letters and words so the student gains the skill of listening and reads correctly."
+  },
+  "suggest": false
+ },
+ {
+  "id": "writing",
+  "page": 7,
+  "ask": {
+   "ar": "هل يتعلم طفلي الكتابة أيضًا؟",
+   "en": "Does my child learn to write too?"
+  },
+  "text": {
+   "ar": "وَضَعْتُ مَعَ هَذَا الْكِتَابِ كِتَاباً خَاصّاً بِالْكِتَابَةِ، سَمَّيْتُهُ: (الْقَاعِدَةُ الْمَدَنِيَّةُ - تَعْلِيمُ الْكِتَابَةِ لِلْمُبْتَدِئِينَ -)؛ لِيَجْمَعَ الطَّالِبُ بَيْنَ مَهَارَتَيِ الْقِرَاءَةِ وَالْكِتَابَةِ.",
+   "en": "The author wrote a separate book for writing, to go with this one, so the student gains both reading and writing."
+  },
+  "suggest": false
+ },
+ {
+  "id": "examples",
+  "page": 7,
+  "ask": {
+   "ar": "من أين أمثلة الكتاب؟",
+   "en": "Where do the book's examples come from?"
+  },
+  "text": {
+   "ar": "قَصَرْتُ الْأَمْثِلَةَ عَلَى كَلِمَاتِ الْقُرْآنِ الْكَرِيمِ وَالسُّنَّةِ النَّبَوِيَّةِ؛ لِكَوْنِهِمَا أَصْلَ اللُّغَةِ.\nرَاعَيْتُ فِي اخْتِيَارِ الْأَمْثِلَةِ: أَنْ تَكُونَ سَهْلَةَ الْقِرَاءَةِ وَالْفَهْمِ، وَاضِحَةَ الْمَعْنَى.",
+   "en": "Only from words of the Noble Quran and the Prophet's Sunnah, chosen to be easy to read and understand."
+  },
+  "suggest": false
+ },
+ {
+  "id": "vowels_order",
+  "page": 7,
+  "ask": {
+   "ar": "بأي حركة نبدأ؟",
+   "en": "Which short vowel comes first?"
+  },
+  "text": {
+   "ar": "بَدَأْتُ الدُّرُوسَ بِالْفَتْحَةِ، ثُمَّ الْكَسْرَةِ، فَالضَّمَّةِ - لِأَنَّ الْفَتْحَ أَخَفُّ الْحَرَكَاتِ وَيَلِيهِ الْكَسْرُ -، ثُمَّ أَتْبَعْتُهَا بِالسُّكُونِ.",
+   "en": "Fatha, then kasra, then damma, because fatha is the lightest and kasra comes next. Sukun follows them."
+  },
+  "suggest": false
+ },
+ {
+  "id": "features",
+  "page": 8,
+  "ask": {
+   "ar": "بمَ تتميز القاعدة المدنية؟",
+   "en": "What is special about this book?"
+  },
+  "text": {
+   "ar": "• شَامِلَةٌ لِقَوَاعِدِ الْقِرَاءَةِ.\n• الْيُسْرُ وَالسُّهُولَةُ فِي تَعَلُّمِ الْقِرَاءَةِ.\n• التَّدَرُّجُ فِي تَعَلُّمِ الْقِرَاءَةِ.\n• أَمْثِلَتُهَا مِنَ الْقُرْآنِ الْكَرِيمِ وَالسُّنَّةِ النَّبَوِيَّةِ.\n• سُهُولَةُ الْأَمْثِلَةِ وَوُضُوحُهَا.",
+   "en": "It covers the rules of reading, is easy to learn from, goes step by step, and takes its clear, easy examples from the Noble Quran and the Prophet's Sunnah."
+  },
+  "suggest": false
+ },
+ {
+  "id": "how_often",
+  "page": null,
+  "ask": {
+   "ar": "كم مرة يكرر طفلي الحرف؟",
+   "en": "How many times should my child repeat a letter?"
+  },
+  "text": {
+   "ar": "لم نجد في صفحات الكتاب التي عندنا عددًا محددًا للتكرار.",
+   "en": "We found no set number of repetitions in the pages of the book we have."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ba",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ب» وصوته؟",
+   "en": "What are the name and sound of «ب»?"
+  },
+  "text": {
+   "ar": "«ب»: اسْمُهُ «بَاء»، وَصَوْتُهُ «بَ».",
+   "en": "«ب»: its name is «بَاء» and its sound is «بَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ta",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ت» وصوته؟",
+   "en": "What are the name and sound of «ت»?"
+  },
+  "text": {
+   "ar": "«ت»: اسْمُهُ «تَاء»، وَصَوْتُهُ «تَ».",
+   "en": "«ت»: its name is «تَاء» and its sound is «تَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_tha",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ث» وصوته؟",
+   "en": "What are the name and sound of «ث»?"
+  },
+  "text": {
+   "ar": "«ث»: اسْمُهُ «ثَاء»، وَصَوْتُهُ «ثَ».",
+   "en": "«ث»: its name is «ثَاء» and its sound is «ثَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_jim",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ج» وصوته؟",
+   "en": "What are the name and sound of «ج»?"
+  },
+  "text": {
+   "ar": "«ج»: اسْمُهُ «جِيم»، وَصَوْتُهُ «جَ».",
+   "en": "«ج»: its name is «جِيم» and its sound is «جَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_hha",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ح» وصوته؟",
+   "en": "What are the name and sound of «ح»?"
+  },
+  "text": {
+   "ar": "«ح»: اسْمُهُ «حَاء»، وَصَوْتُهُ «حَ».",
+   "en": "«ح»: its name is «حَاء» and its sound is «حَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_kha",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «خ» وصوته؟",
+   "en": "What are the name and sound of «خ»?"
+  },
+  "text": {
+   "ar": "«خ»: اسْمُهُ «خَاء»، وَصَوْتُهُ «خَ».",
+   "en": "«خ»: its name is «خَاء» and its sound is «خَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_dal",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «د» وصوته؟",
+   "en": "What are the name and sound of «د»?"
+  },
+  "text": {
+   "ar": "«د»: اسْمُهُ «دَال»، وَصَوْتُهُ «دَ».",
+   "en": "«د»: its name is «دَال» and its sound is «دَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_dhal",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ذ» وصوته؟",
+   "en": "What are the name and sound of «ذ»?"
+  },
+  "text": {
+   "ar": "«ذ»: اسْمُهُ «ذَال»، وَصَوْتُهُ «ذَ».",
+   "en": "«ذ»: its name is «ذَال» and its sound is «ذَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ra",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ر» وصوته؟",
+   "en": "What are the name and sound of «ر»?"
+  },
+  "text": {
+   "ar": "«ر»: اسْمُهُ «رَاء»، وَصَوْتُهُ «رَ».",
+   "en": "«ر»: its name is «رَاء» and its sound is «رَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_zay",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ز» وصوته؟",
+   "en": "What are the name and sound of «ز»?"
+  },
+  "text": {
+   "ar": "«ز»: اسْمُهُ «زَاي»، وَصَوْتُهُ «زَ».",
+   "en": "«ز»: its name is «زَاي» and its sound is «زَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_sin",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «س» وصوته؟",
+   "en": "What are the name and sound of «س»?"
+  },
+  "text": {
+   "ar": "«س»: اسْمُهُ «سِين»، وَصَوْتُهُ «سَ».",
+   "en": "«س»: its name is «سِين» and its sound is «سَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_shin",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ش» وصوته؟",
+   "en": "What are the name and sound of «ش»?"
+  },
+  "text": {
+   "ar": "«ش»: اسْمُهُ «شِين»، وَصَوْتُهُ «شَ».",
+   "en": "«ش»: its name is «شِين» and its sound is «شَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_sad",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ص» وصوته؟",
+   "en": "What are the name and sound of «ص»?"
+  },
+  "text": {
+   "ar": "«ص»: اسْمُهُ «صَاد»، وَصَوْتُهُ «صَ».",
+   "en": "«ص»: its name is «صَاد» and its sound is «صَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_dad",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ض» وصوته؟",
+   "en": "What are the name and sound of «ض»?"
+  },
+  "text": {
+   "ar": "«ض»: اسْمُهُ «ضَاد»، وَصَوْتُهُ «ضَ».",
+   "en": "«ض»: its name is «ضَاد» and its sound is «ضَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_tta",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ط» وصوته؟",
+   "en": "What are the name and sound of «ط»?"
+  },
+  "text": {
+   "ar": "«ط»: اسْمُهُ «طَاء»، وَصَوْتُهُ «طَ».",
+   "en": "«ط»: its name is «طَاء» and its sound is «طَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_zza",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ظ» وصوته؟",
+   "en": "What are the name and sound of «ظ»?"
+  },
+  "text": {
+   "ar": "«ظ»: اسْمُهُ «ظَاء»، وَصَوْتُهُ «ظَ».",
+   "en": "«ظ»: its name is «ظَاء» and its sound is «ظَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ayn",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ع» وصوته؟",
+   "en": "What are the name and sound of «ع»?"
+  },
+  "text": {
+   "ar": "«ع»: اسْمُهُ «عَيْن»، وَصَوْتُهُ «عَ».",
+   "en": "«ع»: its name is «عَيْن» and its sound is «عَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ghayn",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «غ» وصوته؟",
+   "en": "What are the name and sound of «غ»?"
+  },
+  "text": {
+   "ar": "«غ»: اسْمُهُ «غَيْن»، وَصَوْتُهُ «غَ».",
+   "en": "«غ»: its name is «غَيْن» and its sound is «غَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_fa",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ف» وصوته؟",
+   "en": "What are the name and sound of «ف»?"
+  },
+  "text": {
+   "ar": "«ف»: اسْمُهُ «فَاء»، وَصَوْتُهُ «فَ».",
+   "en": "«ف»: its name is «فَاء» and its sound is «فَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_qaf",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ق» وصوته؟",
+   "en": "What are the name and sound of «ق»?"
+  },
+  "text": {
+   "ar": "«ق»: اسْمُهُ «قَاف»، وَصَوْتُهُ «قَ».",
+   "en": "«ق»: its name is «قَاف» and its sound is «قَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_kaf",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ك» وصوته؟",
+   "en": "What are the name and sound of «ك»?"
+  },
+  "text": {
+   "ar": "«ك»: اسْمُهُ «كَاف»، وَصَوْتُهُ «كَ».",
+   "en": "«ك»: its name is «كَاف» and its sound is «كَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_lam",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ل» وصوته؟",
+   "en": "What are the name and sound of «ل»?"
+  },
+  "text": {
+   "ar": "«ل»: اسْمُهُ «لَام»، وَصَوْتُهُ «لَ».",
+   "en": "«ل»: its name is «لَام» and its sound is «لَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_mim",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «م» وصوته؟",
+   "en": "What are the name and sound of «م»?"
+  },
+  "text": {
+   "ar": "«م»: اسْمُهُ «مِيم»، وَصَوْتُهُ «مَ».",
+   "en": "«م»: its name is «مِيم» and its sound is «مَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_nun",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ن» وصوته؟",
+   "en": "What are the name and sound of «ن»?"
+  },
+  "text": {
+   "ar": "«ن»: اسْمُهُ «نُون»، وَصَوْتُهُ «نَ».",
+   "en": "«ن»: its name is «نُون» and its sound is «نَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ha",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ه» وصوته؟",
+   "en": "What are the name and sound of «ه»?"
+  },
+  "text": {
+   "ar": "«ه»: اسْمُهُ «هَاء»، وَصَوْتُهُ «هَ».",
+   "en": "«ه»: its name is «هَاء» and its sound is «هَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_waw",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «و» وصوته؟",
+   "en": "What are the name and sound of «و»?"
+  },
+  "text": {
+   "ar": "«و»: اسْمُهُ «وَاو»، وَصَوْتُهُ «وَ».",
+   "en": "«و»: its name is «وَاو» and its sound is «وَ»."
+  },
+  "suggest": false
+ },
+ {
+  "id": "letter_ya",
+  "page": 11,
+  "ask": {
+   "ar": "ما اسم حرف «ي» وصوته؟",
+   "en": "What are the name and sound of «ي»?"
+  },
+  "text": {
+   "ar": "«ي»: اسْمُهُ «يَاء»، وَصَوْتُهُ «يَ».",
+   "en": "«ي»: its name is «يَاء» and its sound is «يَ»."
+  },
+  "suggest": false
+ }
+]
