@@ -537,4 +537,25 @@ class L10nCkb extends L10n {
 
   @override
   String get childGirl => 'Girl';
+
+  @override
+  String get familySession => 'Family session';
+
+  @override
+  String get reviewRow => 'Review';
+
+  @override
+  String get familyYes => 'Yes';
+
+  @override
+  String get familyNo => 'No';
+
+  @override
+  String get familyAgain => 'Say it again';
+
+  @override
+  String get familyStop => 'End the session';
+
+  @override
+  String get familyGrownUp => 'A grown-up answers';
 }

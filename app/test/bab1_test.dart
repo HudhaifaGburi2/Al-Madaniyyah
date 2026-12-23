@@ -1,6 +1,8 @@
 // The journey Hg asked for (2026-12-23): the opening walk with the basmala, the
 // child's name and the gate; the hill of 13 babs; and lesson 1 of Bab 1, one letter
 // at a time, each drawn ten times with praise by name.
+import 'dart:convert';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/audio/device_audio.dart';
@@ -15,10 +17,12 @@ import 'package:madaniyyah/design/grove/palm.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
+import 'package:madaniyyah/screens/family_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/opening_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
+import 'package:madaniyyah/tutor/tutor_lines.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
@@ -29,10 +33,12 @@ import 'helpers/gate.dart';
 
 void main() {
   late ContentLibrary content;
+  late TutorLines tutor;
   final t = lookupL10n(ar);
   setUpAll(() async {
     await loadMdFonts();
     content = await ContentLibrary.load(rootBundle);
+    tutor = await TutorLines.load(rootBundle);
   });
 
   late ProgressStore store;
@@ -52,7 +58,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MadaniyyahApp(content: content, progress: store, audio: audio));
+    await tester.pumpWidget(MadaniyyahApp(content: content, progress: store, audio: audio, tutorLines: tutor));
     if (settle) await tester.pumpAndSettle();
   }
 
@@ -283,6 +289,75 @@ void main() {
     expect(find.byType(ChoiceTile), findsWidgets);
   });
 
+  group('the family session', () {
+    Future<void> openRow(WidgetTester tester, {String name = ''}) async {
+      await launch(tester, name: name);
+      for (final l in content.levelsFor('bab1-letters').take(4)) {
+        store.recordLevel(l.id, 3);
+      }
+      await tester.pumpAndSettle();
+      await openLesson(tester);
+      expect(find.text(t.familySession), findsOneWidget, reason: 'only the finished row');
+      await tester.ensureVisible(find.text(t.familySession));
+      await tester.tap(find.text(t.familySession));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('reads the row with the family, then goes over it again', (tester) async {
+      await openRow(tester);
+      expect(find.byType(FamilyScreen), findsOneWidget);
+      await answer(tester, t.familyYes); // a grown-up is here
+      for (var i = 0; i < 4; i++) {
+        await answer(tester, t.familyYes);
+      }
+      await answer(tester, t.familyYes); // drawn
+      expect(find.text(t.familyYes), findsNothing);
+      await answer(tester, t.actionContinue);
+      expect(store.active.families, {'bab1-letters/p15/alif'});
+      final review = tester.widget<LevelScreen>(find.byType(LevelScreen));
+      expect(review.practice, isTrue);
+      expect(review.level.items.map((i) => i.id), ['alif', 'ba', 'ta', 'tha']);
+    });
+
+    testWidgets('a letter to read again is said by the reciter first', (tester) async {
+      await openRow(tester);
+      await answer(tester, t.familyYes);
+      audio.log.clear();
+      await answer(tester, t.familyNo);
+      expect(audio.log.last, 'item:ا');
+    });
+
+    testWidgets('no grown-up: it waits for another day, and nothing is held up', (tester) async {
+      await openRow(tester);
+      await answer(tester, t.familyNo);
+      await answer(tester, t.familyNo);
+      await answer(tester, t.actionContinue);
+      expect(store.active.families, isEmpty);
+      expect(find.byType(LevelScreen), findsNothing);
+      expect(tester.widgetList<LetterTile>(find.byType(LetterTile)).toList()[4].state, LevelState.current);
+    });
+
+    testWidgets('the last letter of a row leads to it', (tester) async {
+      await launch(tester);
+      final levels = content.levelsFor('bab1-letters');
+      for (final l in levels.take(3)) {
+        store.recordLevel(l.id, 3);
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MapScreen.continueKey));
+      await tester.pumpAndSettle();
+      final level = tester.widget<LevelScreen>(find.byType(LevelScreen));
+      expect(level.level.items.single.id, 'tha');
+      expect(level.nextLabel, t.nextLetter(t.familySession));
+    });
+  });
+
   testWidgets('the lesson is laid out as page 15, from the right', (tester) async {
     await launch(tester);
     await openLesson(tester);
@@ -328,13 +403,13 @@ void main() {
 
   group('lines', () {
     const alif = Item(id: 'alif', text: 'ا', kind: ItemKind.letter);
-    Future<List<String>> play(SpokenLine line, Set<String> files, {NamedVoice? voice, String language = 'en'}) async {
+    Future<List<String>> play(SpokenLine line, Set<String> files, {TutorLines? tutor, String language = 'en'}) async {
       final backend = _Files(files);
       await DeviceLessonAudio(
         backend: backend,
         settings: ValueNotifier(const AppSettings()),
         languageCode: () => language,
-        namedVoice: voice,
+        tutorLines: tutor,
       ).playLine(line);
       return backend.played;
     }
@@ -344,15 +419,32 @@ void main() {
       expect(await play(const SpokenLine(LineKey.basmala), {'assets/audio/lines/ar/basmala.mp3'}), ['assets/audio/lines/ar/basmala.mp3']);
     });
 
-    test('a clip with the child\'s name comes first, then the letter\'s own, then the general one, then the old prompt', () async {
+    test('the letter\'s own recording comes first, then the general one, then the old prompt', () async {
       const line = SpokenLine(LineKey.drawLetter, item: alif, childName: 'Yusuf');
       const own = 'assets/audio/lines/en/drawLetter_alif.m4a',
           all = 'assets/audio/lines/en/drawLetter.m4a',
           old = 'assets/audio/prompts/en/stepTraceIt.m4a';
-      expect(await play(line, {own, all, old}, voice: (_, _) async => '/tmp/named.mp3'), ['file:/tmp/named.mp3']);
-      expect(await play(line, {own, all, old}, voice: (_, _) async => null), [own]);
+      expect(await play(line, {own, all, old}), [own]);
       expect(await play(line, {all, old}), [all]);
       expect(await play(line, {old}), [old]);
+    });
+
+    test('in Arabic the tutor\'s own clip comes before those, and is skipped until it is recorded', () async {
+      final tutor = await TutorLines.load(rootBundle);
+      const line = SpokenLine(LineKey.findLetter, item: alif);
+      const own = 'assets/audio/lines/ar/findLetter_alif.m4a';
+      final clip = tutor.speechFor(line)!.clips.first;
+      expect(await play(line, {own, clip}, tutor: tutor, language: 'ar'), [clip]);
+      expect(await play(line, {own}, tutor: tutor, language: 'ar'), [own]);
+      expect(await play(line, {clip}, tutor: tutor), isEmpty);
+    });
+
+    test('every letter of lesson 1 has the reciter\'s recording', () async {
+      final section = Section.fromJson(jsonDecode(await rootBundle.loadString('assets/content/bab1-letters.json')) as Map<String, dynamic>);
+      for (final item in section.pages.single.items) {
+        final path = item.audio.values.single;
+        expect((await rootBundle.load(path)).lengthInBytes, greaterThan(5000), reason: path);
+      }
     });
   });
 }

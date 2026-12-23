@@ -946,6 +946,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Girl'**
   String get childGirl;
+
+  /// No description provided for @familySession.
+  ///
+  /// In en, this message translates to:
+  /// **'Family session'**
+  String get familySession;
+
+  /// No description provided for @reviewRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewRow;
+
+  /// No description provided for @familyYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get familyYes;
+
+  /// No description provided for @familyNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get familyNo;
+
+  /// No description provided for @familyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it again'**
+  String get familyAgain;
+
+  /// No description provided for @familyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'End the session'**
+  String get familyStop;
+
+  /// No description provided for @familyGrownUp.
+  ///
+  /// In en, this message translates to:
+  /// **'A grown-up answers'**
+  String get familyGrownUp;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

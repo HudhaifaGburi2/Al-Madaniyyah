@@ -19,12 +19,15 @@ import 'progress/progress_store.dart';
 import 'screens/first_run_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/opening_screen.dart';
+import 'tutor/tutor_lines.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final content = await ContentLibrary.load(rootBundle); // bundled: lessons work offline
   final progress = await openSavedProgress(getApplicationSupportDirectory); // private to the app
+  final tutorLines = await TutorLines.load(rootBundle);
   final audio = DeviceLessonAudio(
+    tutorLines: tutorLines,
     backend: JustAudioBackend(),
     settings: progress.settingsListenable,
     languageCode: () => mdAppLocale(
@@ -32,7 +35,7 @@ Future<void> main() async {
       phoneLocales: WidgetsBinding.instance.platformDispatcher.locales,
     ).locale.languageCode,
   );
-  runApp(MadaniyyahApp(content: content, progress: progress, audio: audio, onButtonRelease: audio.buttonTap));
+  runApp(MadaniyyahApp(content: content, progress: progress, audio: audio, tutorLines: tutorLines, onButtonRelease: audio.buttonTap));
 }
 
 class MadaniyyahApp extends StatefulWidget {
@@ -41,6 +44,7 @@ class MadaniyyahApp extends StatefulWidget {
     required this.content,
     this.audio = const SilentLessonAudio(),
     this.progress,
+    this.tutorLines,
     this.initialLocale,
     this.onButtonRelease,
   });
@@ -48,6 +52,9 @@ class MadaniyyahApp extends StatefulWidget {
   final ContentLibrary content;
   final LessonAudio audio;
   final ProgressStore? progress;
+
+  /// The tutor's sentences; without them there is no family session (tests, previews).
+  final TutorLines? tutorLines;
 
   /// Forces one interface language, ready or not: for tests and previews.
   /// Null means the family's choice, else the phone's language when it is
@@ -143,7 +150,7 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
                   ? FirstRunScreen(progress: _progress, current: meta, audio: widget.audio)
                   : !_inside
                   ? OpeningScreen(progress: _progress, audio: widget.audio, onEnter: () => setState(() => _inside = true))
-                  : MapScreen(content: widget.content, progress: _progress, audio: widget.audio),
+                  : MapScreen(content: widget.content, progress: _progress, audio: widget.audio, tutorLines: widget.tutorLines),
             ),
           ),
         );

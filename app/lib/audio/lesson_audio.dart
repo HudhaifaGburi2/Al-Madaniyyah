@@ -16,6 +16,9 @@ abstract interface class LessonAudio {
   /// A line about one letter or to one child; see lines.dart.
   Future<void> playLine(SpokenLine line);
 
+  /// Clips of one spoken sentence, in order; one that is not in the app yet is skipped.
+  Future<void> playClips(List<String> paths);
+
   /// A short effect. A parent setting may mute effects, never the reciter.
   Future<void> playEffect(SoundEffect effect);
 
@@ -34,6 +37,9 @@ class SilentLessonAudio implements LessonAudio {
 
   @override
   Future<void> playLine(SpokenLine line) async {}
+
+  @override
+  Future<void> playClips(List<String> paths) async {}
 
   @override
   Future<void> playEffect(SoundEffect effect) async {}

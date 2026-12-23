@@ -23,16 +23,18 @@ import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../progress/progress_store.dart';
+import '../tutor/tutor_lines.dart';
 import 'bab_screen.dart';
 import 'play.dart';
 import 'sticker_book_screen.dart';
 import 'week_sheet.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.content, required this.progress, required this.audio});
+  const MapScreen({super.key, required this.content, required this.progress, required this.audio, this.tutorLines});
   final ContentLibrary content;
   final ProgressStore progress;
   final LessonAudio audio;
+  final TutorLines? tutorLines;
 
   static const parentKey = Key('map-parent');
   static const palmKey = Key('map-palm');
@@ -45,7 +47,7 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  late final Play _play = Play(content: widget.content, progress: widget.progress, audio: widget.audio);
+  late final Play _play = Play(content: widget.content, progress: widget.progress, audio: widget.audio, tutorLines: widget.tutorLines);
 
   static const _gate = Size(124, 132);
   static const _gateTop = 10.0;

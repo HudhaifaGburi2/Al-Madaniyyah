@@ -33,6 +33,9 @@ class LevelPlan {
   /// (Practise together). Null means every item is on [pageId].
   final List<String>? itemKeys;
 
+  /// Letters brought back for practice, not a new one.
+  bool get isReview => itemKeys != null;
+
   /// Where an item of this level saves its progress: `section/page/item`.
   String keyFor(Item item) {
     final keys = itemKeys;
@@ -65,4 +68,16 @@ List<LevelPlan> buildLevels(Section section) {
     }
   }
   return levels;
+}
+
+/// Levels in the book page's own rows, when each is one item with a place on the page;
+/// otherwise null.
+List<List<LevelPlan>>? pageRows(List<LevelPlan> levels) {
+  if (!levels.every((l) => l.items.length == 1 && l.items.single.box != null)) return null;
+  final rows = <List<LevelPlan>>[];
+  for (final l in levels) {
+    final last = rows.lastOrNull?.last;
+    last != null && last.pageId == l.pageId && last.items.single.box!.top == l.items.single.box!.top ? rows.last.add(l) : rows.add([l]);
+  }
+  return rows;
 }

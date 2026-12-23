@@ -114,13 +114,19 @@ class BookPage {
 /// lesson's file, so the approved teaching research changes one line there.
 @immutable
 class TeachingMethod {
-  const TeachingMethod({this.listen = 1, this.draw = 1});
+  const TeachingMethod({this.listen = 1, this.draw = 1, this.reviewDraw = 1, this.family = false});
 
   /// Times the letter is heard in Listen before Continue takes the lead.
   final int listen;
 
   /// Times the letter is drawn.
   final int draw;
+
+  /// Times a letter is drawn when it comes back for review.
+  final int reviewDraw;
+
+  /// A family session and a review follow each row of the book's page.
+  final bool family;
 
   factory TeachingMethod.fromJson(Object? j, String where) {
     if (j == null) return const TeachingMethod();
@@ -131,7 +137,7 @@ class TeachingMethod {
       return v;
     }
 
-    return TeachingMethod(listen: times('listen'), draw: times('draw'));
+    return TeachingMethod(listen: times('listen'), draw: times('draw'), reviewDraw: times('reviewDraw'), family: j['family'] == true);
   }
 }
 

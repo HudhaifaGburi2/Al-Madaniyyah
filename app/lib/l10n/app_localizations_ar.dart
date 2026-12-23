@@ -557,4 +557,25 @@ class L10nAr extends L10n {
 
   @override
   String get childGirl => 'بنت';
+
+  @override
+  String get familySession => 'جلسة العائلة';
+
+  @override
+  String get reviewRow => 'مراجعة';
+
+  @override
+  String get familyYes => 'نعم';
+
+  @override
+  String get familyNo => 'لا';
+
+  @override
+  String get familyAgain => 'أعد الكلام';
+
+  @override
+  String get familyStop => 'إنهاء الجلسة';
+
+  @override
+  String get familyGrownUp => 'يجيب عن الأسئلة أحد الكبار';
 }

@@ -370,5 +370,12 @@
   "voiceAskBody": "A parent decides if the child's voice may be used for learning. The app works without it too.",
   "voiceAskAnswer": "Parent: answer now",
   "childBoy": "Boy",
-  "childGirl": "Girl"
+  "childGirl": "Girl",
+  "familySession": "Family session",
+  "reviewRow": "Review",
+  "familyYes": "Yes",
+  "familyNo": "No",
+  "familyAgain": "Say it again",
+  "familyStop": "End the session",
+  "familyGrownUp": "A grown-up answers"
 }

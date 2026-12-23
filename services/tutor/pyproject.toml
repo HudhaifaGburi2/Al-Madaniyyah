@@ -1,0 +1,11 @@
+[project]
+name = "tutor"
+version = "0.1.0"
+description = "The tutor: speaks only lines written in advance from the Qaida."
+requires-python = ">=3.11"
+dependencies = ["starlette==1.11.2", "uvicorn==0.58.0", "httpx==0.29.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]

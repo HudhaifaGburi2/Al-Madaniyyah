@@ -82,7 +82,7 @@ List<LessonStep> buildSteps(
     final s = item.kind == ItemKind.letter ? strokes[item.text] : null;
     if (s == null) continue;
     final fitted = s.fitted();
-    final rounds = section.method.draw;
+    final rounds = level.isReview ? section.method.reviewDraw : section.method.draw;
     for (var r = 1; r <= rounds; r++) {
       steps.add(TraceStep(item, fitted, key: key(item), round: r, rounds: rounds));
     }

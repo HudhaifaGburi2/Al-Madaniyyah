@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 
 import '../content/model.dart';
 import '../progress/progress_store.dart';
+import '../tutor/tutor_lines.dart';
 import 'lesson_audio.dart';
 import 'lines.dart';
 
@@ -42,7 +43,7 @@ abstract interface class AudioBackend {
 }
 
 class DeviceLessonAudio implements LessonAudio {
-  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode, this.namedVoice});
+  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode, this.tutorLines});
 
   final AudioBackend backend;
   final ValueListenable<AppSettings> settings;
@@ -50,8 +51,8 @@ class DeviceLessonAudio implements LessonAudio {
   /// The language the app is shown in now, such as 'ar' or 'en'.
   final String Function() languageCode;
 
-  /// Lines with the child's name; none until the tutor's voice is connected.
-  final NamedVoice? namedVoice;
+  /// The tutor's sentences and their clips (Arabic); null leaves the plain recordings.
+  final TutorLines? tutorLines;
 
   static String promptPath(String language, String key) => 'assets/audio/prompts/$language/$key.m4a';
   static String effectPath(SoundEffect effect) => 'assets/audio/effects/${effect.name}.wav';
@@ -77,20 +78,31 @@ class DeviceLessonAudio implements LessonAudio {
   @override
   Future<void> playLine(SpokenLine line) async {
     final language = line.key == LineKey.basmala ? 'ar' : languageCode();
-    final voice = namedVoice;
-    if (voice != null && line.childName.isNotEmpty) {
-      final file = await voice(line, language);
-      if (file != null) return backend.playFile(file);
-    }
+    final speech = language == 'ar' ? tutorLines?.speechFor(line) : null;
+    if (speech != null && await _have(speech.clips.first)) return playClips(speech.clips);
     final item = line.item;
     for (final name in [if (item != null) '${line.key.name}_${item.id}', line.key.name]) {
       for (final type in const ['m4a', 'mp3']) {
         final path = 'assets/audio/lines/$language/$name.$type';
-        if (await backend.hasAsset(path)) return backend.playAsset(path);
+        if (await _have(path)) return backend.playAsset(path);
       }
     }
     final prompt = line.key.fallbackPrompt;
     if (prompt != null) await playPrompt(prompt);
+  }
+
+  Future<bool> _have(String path) => backend.hasAsset(path);
+
+  /// Counts the stops, so a sentence cut short does not go on with its next clip.
+  int _stops = 0;
+
+  @override
+  Future<void> playClips(List<String> paths) async {
+    final turn = _stops;
+    for (final path in paths) {
+      if (turn != _stops) return;
+      if (await _have(path) && turn == _stops) await backend.playAsset(path);
+    }
   }
 
   /// The soft tap of a released ChunkyButton (wired through MdButtonSound). The
@@ -112,5 +124,8 @@ class DeviceLessonAudio implements LessonAudio {
   }
 
   @override
-  Future<void> stop() => backend.stopAll();
+  Future<void> stop() {
+    _stops++;
+    return backend.stopAll();
+  }
 }

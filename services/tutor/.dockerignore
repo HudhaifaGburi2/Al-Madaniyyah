@@ -1,0 +1,4 @@
+*
+!requirements.txt
+!tutor/
+tutor/__pycache__/

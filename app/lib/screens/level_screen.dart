@@ -37,7 +37,7 @@ class LevelScreen extends StatefulWidget {
     required this.audio,
     this.random,
     this.practice = false,
-    this.next,
+    this.nextLabel,
   });
 
   final LevelPlan level;
@@ -53,8 +53,8 @@ class LevelScreen extends StatefulWidget {
   /// stars are recorded for a level.
   final bool practice;
 
-  /// The level after this one, offered on the stars screen; popping with true asks for it.
-  final LevelPlan? next;
+  /// What follows, offered on the stars screen ("Next: Ba"); popping with true asks for it.
+  final String? nextLabel;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -96,6 +96,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   bool _praising = false;
 
   String get _childName => widget.progress.active.nickname;
+  bool get _girl => widget.progress.active.girl == true;
   int _firstTryRight = 0;
   bool _answered = false;
   bool _timeRecorded = false;
@@ -224,7 +225,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         Sound.item(step.item),
       ],
       FindStep() => [Sound.prompt('stepFindIt'), Sound.item(step.item)],
-      TraceStep() => [Sound.line(SpokenLine(LineKey.drawLetter, item: step.item, childName: _childName))],
+      TraceStep() => [Sound.line(SpokenLine(LineKey.drawLetter, item: step.item, childName: _childName, girl: _girl))],
     },
   ];
 
@@ -258,7 +259,10 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     _next();
   }
 
-  List<Sound> get _praiseSounds => [Sound.effect(SoundEffect.right), Sound.line(SpokenLine(LineKey.praiseDraw, childName: _childName))];
+  List<Sound> get _praiseSounds => [
+    Sound.effect(SoundEffect.right),
+    Sound.line(SpokenLine(LineKey.praiseDraw, childName: _childName, girl: _girl)),
+  ];
 
   Future<void> _celebrate({bool drawing = false}) async {
     if (drawing) _praise.forward(from: 0);
@@ -330,7 +334,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     }
   }
 
-  String get _who => widget.progress.active.girl == true ? 'girl' : 'boy';
+  String get _who => _girl ? 'girl' : 'boy';
 
   String _drawText(L10n t, TraceStep step) {
     final name = step.item.calledFor(Localizations.localeOf(context));
@@ -357,7 +361,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         body: SafeArea(
           child: _LevelComplete(
             stars: stars,
-            nextName: widget.next?.items.length == 1 ? widget.next!.items.single.nameFor(Localizations.localeOf(context)) : null,
+            nextLabel: widget.nextLabel,
             onNext: () => Navigator.of(context).pop(true),
             onContinue: () => Navigator.of(context).pop(),
           ),
@@ -752,11 +756,10 @@ class _TraceViewState extends State<_TraceView> {
 }
 
 class _LevelComplete extends StatelessWidget {
-  const _LevelComplete({required this.stars, required this.nextName, required this.onNext, required this.onContinue});
+  const _LevelComplete({required this.stars, required this.nextLabel, required this.onNext, required this.onContinue});
   final int stars;
 
-  /// The next letter's name, when one follows.
-  final String? nextName;
+  final String? nextLabel;
   final VoidCallback onNext;
   final VoidCallback onContinue;
 
@@ -776,14 +779,14 @@ class _LevelComplete extends StatelessWidget {
               const SizedBox(height: MdSpace.s5),
               StarRow(earned: stars, size: 56, celebrate: true),
               const SizedBox(height: MdSpace.s7),
-              if (nextName case final name?) ...[
-                ChunkyButton(label: t.nextLetter(name), icon: MdIcons.play, onPressed: onNext),
+              if (nextLabel case final next?) ...[
+                ChunkyButton(label: next, icon: MdIcons.play, onPressed: onNext),
                 const SizedBox(height: MdSpace.s3),
               ],
               ChunkyButton(
                 label: t.actionContinue,
-                tone: nextName == null ? ChunkyTone.brand : ChunkyTone.neutral,
-                icon: nextName == null ? MdIcons.arrowForward : null,
+                tone: nextLabel == null ? ChunkyTone.brand : ChunkyTone.neutral,
+                icon: nextLabel == null ? MdIcons.arrowForward : null,
                 onPressed: onContinue,
               ),
             ],

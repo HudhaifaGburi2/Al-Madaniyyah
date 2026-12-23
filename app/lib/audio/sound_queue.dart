@@ -12,6 +12,7 @@ class Sound {
   Sound.item(Item item) : this._((a) => a.playItem(item), 'item:${item.text}');
   Sound.prompt(String key) : this._((a) => a.playPrompt(key), 'prompt:$key');
   Sound.line(SpokenLine line) : this._((a) => a.playLine(line), 'line:$line');
+  Sound.clips(List<String> paths) : this._((a) => a.playClips(paths), 'clips:${paths.join('+')}');
   Sound.effect(SoundEffect effect) : this._((a) => a.playEffect(effect), 'effect:${effect.name}');
 
   final Future<void> Function(LessonAudio audio) _playOn;

@@ -135,5 +135,12 @@
   "voiceAskBody": "يقرر الوالدان هل يُستخدم صوت الطفل في التعليم. ويعمل التطبيق بدونه أيضًا.",
   "voiceAskAnswer": "للوالدين: أجيبوا الآن",
   "childBoy": "ولد",
-  "childGirl": "بنت"
+  "childGirl": "بنت",
+  "familySession": "جلسة العائلة",
+  "reviewRow": "مراجعة",
+  "familyYes": "نعم",
+  "familyNo": "لا",
+  "familyAgain": "أعد الكلام",
+  "familyStop": "إنهاء الجلسة",
+  "familyGrownUp": "يجيب عن الأسئلة أحد الكبار"
 }

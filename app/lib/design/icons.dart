@@ -31,6 +31,7 @@ abstract final class MdIcons {
   static const mic = IconData(0xf454, fontFamily: 'Ionicons');
   static const moon = IconData(0xf460, fontFamily: 'Ionicons');
   static const play = IconData(0xf4c6, fontFamily: 'Ionicons');
+  static const people = IconData(0xf49f, fontFamily: 'Ionicons');
   static const refreshCircle = IconData(0xf515, fontFamily: 'Ionicons');
   static const refresh = IconData(0xf514, fontFamily: 'Ionicons');
   static const shield = IconData(0xf577, fontFamily: 'Ionicons');

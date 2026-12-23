@@ -211,6 +211,9 @@ class ChildProfile {
   /// Days on which the child finished a level, as 'YYYY-MM-DD'.
   final Set<String> days = {};
 
+  /// Family sessions finished, by the id of the row's first level.
+  final Set<String> families = {};
+
   /// Seconds played per day, for the daily time limit. Only recent days are kept.
   final Map<String, int> playSeconds = {};
 
@@ -225,6 +228,7 @@ class ChildProfile {
     'levels': levels,
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
+    if (families.isNotEmpty) 'families': families.toList(),
     'play': playSeconds,
     'resume': {
       for (final MapEntry(:key, :value) in resume.entries) key: {...value.level.toJson(), 'at': value.savedAt.toIso8601String()},
@@ -232,12 +236,14 @@ class ChildProfile {
   };
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) {
-    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']))..girl = j['girl'] as bool?;
+    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']))
+      ..girl = j['girl'] as bool?;
     p.levels.addAll(_levels(j['levels']));
     p.items.addAll({
       for (final MapEntry(:key, :value) in (j['items'] as Map<String, dynamic>? ?? const {}).entries)
         key: ItemRecord.fromJson(value as Map<String, dynamic>),
     });
+    p.families.addAll([for (final f in j['families'] as List? ?? const []) f as String]);
     p.days.addAll([for (final d in j['days'] as List? ?? const []) d as String]);
     p.playSeconds.addAll({
       for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
@@ -457,6 +463,10 @@ class ProgressStore extends ChangeNotifier {
     final r = _active.items[itemKey] ?? const ItemRecord(box: 0, right: 0, missed: 0);
     _active.items[itemKey] = r.copyWith(traced: true);
     _changed();
+  }
+
+  void recordFamily(String rowId) {
+    if (_active.families.add(rowId)) _changed();
   }
 
   /// How long a level stopped part-way is kept.

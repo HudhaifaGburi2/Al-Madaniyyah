@@ -1,5 +1,7 @@
 // A lesson: its letters laid out as on the book's page, right to left in every
 // language. Each is a small stage of its own: listen, find, draw.
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../content/model.dart';
@@ -49,20 +51,10 @@ class _LessonScreenState extends State<LessonScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
   }
 
-  /// Levels in the page's own rows when each is one item with a place on the page;
-  /// otherwise two to a row.
+  /// The page's own rows; for other content, two to a row.
   List<List<LevelPlan>> _rows() {
     final levels = widget.play.content.levelsFor(widget.section.id);
-    final asPrinted = levels.every((l) => l.items.length == 1 && l.items.single.box != null);
-    final rows = <List<LevelPlan>>[];
-    for (final l in levels) {
-      final last = rows.lastOrNull?.last;
-      final together =
-          last != null &&
-          (asPrinted ? last.pageId == l.pageId && last.items.single.box!.top == l.items.single.box!.top : rows.last.length < 2);
-      together ? rows.last.add(l) : rows.add([l]);
-    }
-    return rows;
+    return pageRows(levels) ?? [for (var i = 0; i < levels.length; i += 2) levels.sublist(i, min(i + 2, levels.length))];
   }
 
   @override
@@ -115,7 +107,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
                     child: Column(
                       children: [
-                        for (final row in _rows())
+                        for (final row in _rows()) ...[
                           Padding(
                             padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
                             child: Row(
@@ -140,6 +132,8 @@ class _LessonScreenState extends State<LessonScreen> {
                               ],
                             ),
                           ),
+                          if (play.hasFamily(widget.section)) _AfterRow(section: widget.section, row: row, play: play),
+                        ],
                       ],
                     ),
                   ),
@@ -148,6 +142,46 @@ class _LessonScreenState extends State<LessonScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// After each row of the page: read it with the family, then go over it again. Both
+/// open once the row's letters are done, and neither holds up the next letter.
+class _AfterRow extends StatelessWidget {
+  const _AfterRow({required this.section, required this.row, required this.play});
+  final Section section;
+  final List<LevelPlan> row;
+  final Play play;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    if (!row.every((l) => play.progress.isDone(l.id))) return const SizedBox(height: MdSpace.s2);
+    final done = play.familyDone(row);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s5),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(MdSize.tapKid)),
+              onPressed: () => play.openFamily(context, section, row),
+              icon: Icon(done ? MdIcons.checkCircle : MdIcons.people),
+              label: Text(t.familySession, textAlign: TextAlign.center),
+            ),
+          ),
+          const SizedBox(width: MdSpace.s3),
+          Expanded(
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(MdSize.tapKid)),
+              onPressed: () => play.review(context, section, row),
+              icon: const Icon(MdIcons.refresh),
+              label: Text(t.reviewRow, textAlign: TextAlign.center),
+            ),
+          ),
+        ],
       ),
     );
   }

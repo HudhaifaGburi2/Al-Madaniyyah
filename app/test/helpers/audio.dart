@@ -28,6 +28,9 @@ class RecordingAudio implements LessonAudio {
   }
 
   @override
+  Future<void> playClips(List<String> paths) async => log.add('clips:${paths.map((p) => p.split('/').last).join('+')}');
+
+  @override
   Future<void> playLine(SpokenLine line) async => log.add('line:$line');
 
   @override
@@ -85,6 +88,9 @@ class PlayingAudio implements LessonAudio {
 
   @override
   Future<void> playPrompt(String key) => _start('prompt:$key');
+
+  @override
+  Future<void> playClips(List<String> paths) => _start('clips:$paths');
 
   @override
   Future<void> playLine(SpokenLine line) => _start('line:$line');
