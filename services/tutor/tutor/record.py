@@ -70,10 +70,17 @@ def clips(line_id: str, letter: str | None, form: str, name: str | None) -> list
     return out
 
 
+# Lines only the server's own session says; the app does not, so they are not paid for.
+NOT_IN_APP = frozenset({"repeat", "draw_again", "try_again", "review", "this_is", "how_many", "only_qaida",
+                        "grown_up", "not_heard", "fam_read", "fam_bye"})
+
+
 def script() -> dict[str, str]:
     """file name -> the words to record."""
     out: dict[str, str] = {}
     for line in LINES.values():
+        if line.id in NOT_IN_APP:
+            continue
         for form in FORMS if line.f else ("m",):
             for letter in [x.id for x in LETTERS] if line.needs_letter else [None]:
                 words = [p for p in _pieces(line, letter, form) if p != _MARK]
@@ -93,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.dry_run:
         a.out.mkdir(parents=True, exist_ok=True)
         (a.out / "script.tsv").write_text("".join(f"{f}\t{t}\n" for f, t in clips_.items()), "utf-8")
-        print(f"{len(clips_)} files, {sum(map(len, clips_.values()))} characters")
+        print(f"{len(clips_)} files, {sum(map(len, clips_.values()))} characters, "
+              f"{sum(map(len, set(clips_.values())))} to pay for")
         return 0
     if a.samples == bool(a.voice):
         p.error("choose --samples or --voice")
@@ -105,7 +113,11 @@ def main(argv: list[str] | None = None) -> int:
         sample = " ".join((clips_["praise.m.1.mp3"], clips_["names/muhammad.mp3"], clips_["praise.m.2.mp3"]))
         todo = [(a.out / f"sample-{v}.mp3", sample, v) for v in VOICES]
     else:
-        todo = [(a.out / a.voice / f, words, a.voice) for f, words in clips_.items()]
+        # The same words are paid for once and copied to every file that needs them.
+        first: dict[str, str] = {}
+        for f, words in clips_.items():
+            first.setdefault(words, f)
+        todo = [(a.out / a.voice / f, words, a.voice) for words, f in first.items()]
     failures: list[str] = []
 
     def one(client: httpx.Client, path: Path, words: str, voice: str) -> None:
@@ -144,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     part = a.out / "voice.part"
     with zipfile.ZipFile(part, "w") as z:
         for file in clips_:
-            z.write(a.out / a.voice / file, file)
+            z.write(a.out / a.voice / first[clips_[file]], file)
     part.replace(a.out / "voice.zip")
     print("Ready: /voice/voice.zip")
     return 0
