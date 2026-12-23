@@ -1,7 +1,7 @@
 // The opening of every session (Hg, 2026-12-23): a walk between the palms to the
 // field's gate while the basmala is heard. At the gate the child gives a name the
-// first time, a parent may answer about the child's voice, and then the child opens
-// the gate and walks in. A tap skips the walk.
+// first time, opens the gate and walks in. A tap skips the walk. The parents' consent
+// comes before this, once (welcome_screen.dart).
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +17,6 @@ import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../progress/progress_store.dart';
-import 'parent_screen.dart';
-import 'voice_consent.dart';
 
 class OpeningScreen extends StatefulWidget {
   const OpeningScreen({super.key, required this.progress, required this.audio, required this.onEnter});
@@ -36,20 +34,19 @@ class OpeningScreen extends StatefulWidget {
   static const openKey = Key('opening-open');
   static const nameKey = Key('opening-name');
   static const otherKey = Key('opening-other');
-  static const voiceKey = Key('opening-voice');
 
   @override
   State<OpeningScreen> createState() => _OpeningScreenState();
 }
 
-enum _Ask { name, voice, open }
+enum _Ask { name, open }
 
 class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateMixin {
   late final AnimationController _walk = AnimationController(vsync: this, duration: OpeningScreen.walkTime);
   late final AnimationController _gate = AnimationController(vsync: this, duration: OpeningScreen.gateTime);
   final _name = TextEditingController();
   bool? _girl;
-  late _Ask _ask = widget.progress.active.nickname.isEmpty ? _Ask.name : _afterName;
+  late _Ask _ask = widget.progress.active.nickname.isEmpty ? _Ask.name : _Ask.open;
   bool _started = false;
 
   /// The name being typed is another child's, not the active one's.
@@ -61,12 +58,6 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
     _girl = null;
     _ask = _Ask.name;
   });
-
-  /// The voice question waits for a parent; with no answer it is asked again next time.
-  _Ask get _afterName {
-    final s = widget.progress.settings;
-    return s.micConsent || s.voiceAsked ? _Ask.open : _Ask.voice;
-  }
 
   @override
   void initState() {
@@ -102,22 +93,7 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
       progress.editProfile(progress.active.id, nickname: name, girl: _girl);
     }
     _newChild = false;
-    setState(() => _ask = _afterName);
-  }
-
-  Future<void> _askParent() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GateScreen(
-          audio: widget.audio,
-          onPassed: (gateContext) async {
-            await askVoiceConsent(gateContext, widget.progress);
-            if (gateContext.mounted) Navigator.of(gateContext).pop();
-          },
-        ),
-      ),
-    );
-    if (mounted) setState(() => _ask = _afterName);
+    setState(() => _ask = _Ask.open);
   }
 
   Future<void> _open() async {
@@ -241,21 +217,6 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
                   : _saveName,
               child: Text(_newChild ? t.actionClose : t.enterWithoutName),
             ),
-          ],
-          _Ask.voice => [
-            Text(
-              t.voiceAskOverline,
-              style: md.text.caption.copyWith(color: md.colors.brand),
-              textAlign: TextAlign.center,
-            ),
-            Text(t.voiceAskTitle, style: md.text.title, textAlign: TextAlign.center),
-            const SizedBox(height: MdSpace.s2),
-            Text(t.voiceAskBody, style: md.text.body, textAlign: TextAlign.center),
-            const SizedBox(height: MdSpace.s4),
-            OutlinedButton(key: OpeningScreen.voiceKey, onPressed: _askParent, child: Text(t.voiceAskAnswer)),
-            const SizedBox(height: MdSpace.s3),
-            ChunkyButton(key: OpeningScreen.openKey, label: t.openGate, onPressed: _open),
-            if (nickname.isNotEmpty) ..._others(context),
           ],
           _Ask.open => [
             if (nickname.isNotEmpty) ...[

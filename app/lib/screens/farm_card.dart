@@ -130,3 +130,31 @@ class FarmButton extends StatelessWidget {
     ),
   );
 }
+
+/// Opens the child's healthy habits, beside the farm.
+class HabitsButton extends StatelessWidget {
+  const HabitsButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MdTheme.of(context).colors;
+    return Semantics(
+      button: true,
+      label: L10n.of(context).habitsTitle,
+      excludeSemantics: true,
+      child: Material(
+        color: c.goldSoft,
+        borderRadius: MdRadius.rMd,
+        child: InkWell(
+          borderRadius: MdRadius.rMd,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: MdSize.tapKid,
+            child: Icon(MdIcons.nutrition, size: MdSize.iconMd, color: c.goldInk),
+          ),
+        ),
+      ),
+    );
+  }
+}

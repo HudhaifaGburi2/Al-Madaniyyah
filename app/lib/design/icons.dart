@@ -42,5 +42,17 @@ abstract final class MdIcons {
   static const water = IconData(0xf62e, fontFamily: 'Ionicons');
   static const sunny = IconData(0xf5ad, fontFamily: 'Ionicons');
   static const person = IconData(0xf4a5, fontFamily: 'Ionicons');
+  static const nutrition = IconData(0xf484, fontFamily: 'Ionicons');
+  static const bed = IconData(0xf190, fontFamily: 'Ionicons');
+  static const walk = IconData(0xf622, fontFamily: 'Ionicons');
+  static const sparkles = IconData(0xf58c, fontFamily: 'Ionicons');
+  static const handWash = IconData(0xf35b, fontFamily: 'Ionicons');
+  static const handRight = IconData(0xf35e, fontFamily: 'Ionicons');
+  static const restaurant = IconData(0xf535, fontFamily: 'Ionicons');
+  static const phone = IconData(0xf4b4, fontFamily: 'Ionicons');
+  static const micOff = IconData(0xf458, fontFamily: 'Ionicons');
+  static const chart = IconData(0xf59b, fontFamily: 'Ionicons');
+  static const shieldCheck = IconData(0xf578, fontFamily: 'Ionicons');
+  static const circle = IconData(0xf2cc, fontFamily: 'Ionicons');
   static const chevronForward = IconData(0xf23b, fontFamily: 'Ionicons', matchTextDirection: true);
 }

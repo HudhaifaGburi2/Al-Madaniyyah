@@ -540,19 +540,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get voiceAskOverline => 'للأب أو الأم';
-
-  @override
-  String get voiceAskTitle => 'صوت طفلك';
-
-  @override
-  String get voiceAskBody =>
-      'يقرر الوالدان هل يُستخدم صوت الطفل في التعليم. ويعمل التطبيق بدونه أيضًا.';
-
-  @override
-  String get voiceAskAnswer => 'للوالدين: أجيبوا الآن';
-
-  @override
   String get childBoy => 'ولد';
 
   @override
@@ -732,4 +719,234 @@ class L10nAr extends L10n {
   String familyCount(String done, String total) {
     return 'جلسات العائلة: $done من $total';
   }
+
+  @override
+  String get welcomeOverline => 'للوالدين';
+
+  @override
+  String get welcomeTitle => 'أهلًا بكم في المدنية';
+
+  @override
+  String get welcomeLearn =>
+      'يتعلّم طفلكم الحروف من القاعدة المدنية: يستمع، ثم يبحث، ثم يرسم، ثم جلسة مع العائلة.';
+
+  @override
+  String get welcomeFollow =>
+      'تضيفون أطفالكم، حتى أربعة، وتتابعون ما تعلّمه كل واحد منهم.';
+
+  @override
+  String get welcomeGifts =>
+      'بعد كل ثلاثة أحرف نقترح عليكم ثمرة تكافئون بها طفلكم، وعادة صحية تفعلونها معًا.';
+
+  @override
+  String get welcomeKept =>
+      'تُحفظ الأسماء والتقدّم على هذا الهاتف ولا تُرسَل إلينا، وقد تنسخها النسخة الاحتياطية لهاتفك.';
+
+  @override
+  String get welcomeNoVoice =>
+      'لا يسجّل التطبيق صوت طفلكم. لا إعلانات ولا مشتريات ولا تتبّع.';
+
+  @override
+  String get welcomeWithdraw =>
+      'يمكنكم سحب الموافقة في أي وقت من ركن الوالدين.';
+
+  @override
+  String get welcomeAgree => 'أنا وليّ الأمر، وأوافق';
+
+  @override
+  String get whoLearnsTitle => 'من سيتعلّم؟';
+
+  @override
+  String get whoLearnsBody =>
+      'أضيفوا أطفالكم الآن، أو اتركوا الطفل يكتب اسمه عند الباب.';
+
+  @override
+  String get consentCardTitle => 'موافقة وليّ الأمر';
+
+  @override
+  String consentGivenOn(String date) {
+    return 'مُنحت في $date';
+  }
+
+  @override
+  String get consentWithdrawQuestion =>
+      'سحب الموافقة؟ يتوقف التطبيق لأطفالكم حتى توافقوا من جديد. يبقى تقدّمهم على هذا الهاتف، ولحذفه احذفوا الطفل من القائمة.';
+
+  @override
+  String childProgressOf(String done, String total) {
+    return '$done من $total خطوة';
+  }
+
+  @override
+  String get childLetters => 'خطوات أتمّها';
+
+  @override
+  String get childStars => 'نجوم';
+
+  @override
+  String get childDays => 'أيام هذا الأسبوع';
+
+  @override
+  String get lessonsProgress => 'درسًا درسًا';
+
+  @override
+  String get fruitTitle => 'الثمار';
+
+  @override
+  String fruitNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بقيت $n خطوة على الثمرة القادمة',
+      many: 'بقيت $n خطوة على الثمرة القادمة',
+      few: 'بقيت $n خطوات على الثمرة القادمة',
+      two: 'بقيت خطوتان على الثمرة القادمة',
+      one: 'بقيت خطوة واحدة على الثمرة القادمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fruitWaitingFor(String name) {
+    return 'ثمرة $name';
+  }
+
+  @override
+  String fruitEarnedBy(String who, String fruit) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'أتمّت',
+      'other': 'أتمّ',
+    });
+    return '$_temp0 ثلاث خطوات جديدة. نقترح: $fruit.';
+  }
+
+  @override
+  String get fruitAnother => 'ثمرة أخرى';
+
+  @override
+  String get fruitGive => 'أعطينا الثمرة';
+
+  @override
+  String fruitGivenOn(String date) {
+    return 'أُعطيت في $date';
+  }
+
+  @override
+  String get fruitWaits => 'لم تُعطَ بعد';
+
+  @override
+  String get fruitCare =>
+      'أي فاكهة في البيت تكفي. اختاروا ما يناسب طفلكم وليس لديه حساسية منه، وقطّعوها للصغار.';
+
+  @override
+  String get fruitSwitch => 'اقتراح ثمرة بعد كل ثلاثة أحرف';
+
+  @override
+  String get fruitSwitchNote => 'اقتراح لكم فقط، والتطبيق لا يبيع شيئًا.';
+
+  @override
+  String fruitName(String f) {
+    String _temp0 = intl.Intl.selectLogic(f, {
+      'dates': 'التمر',
+      'banana': 'الموز',
+      'apple': 'التفاح',
+      'orange': 'البرتقال',
+      'grapes': 'العنب',
+      'pomegranate': 'الرمّان',
+      'figs': 'التين',
+      'watermelon': 'البطيخ',
+      'other': 'الفاكهة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get giftKidTitle => 'أتممت ثلاثة جديدة!';
+
+  @override
+  String get giftKidCall => 'نادِ أمك أو أباك';
+
+  @override
+  String get giftTogether => 'نحن معًا الآن';
+
+  @override
+  String get giftLater => 'لاحقًا';
+
+  @override
+  String giftParentTitle(String name) {
+    return 'ثمرة نفرح بها مع $name';
+  }
+
+  @override
+  String get giftParentTitlePlain => 'ثمرة نفرح بها معًا';
+
+  @override
+  String giftParentBody(String fruit) {
+    return 'نقترح أن تشتروا $fruit وتأكلوه معًا.';
+  }
+
+  @override
+  String get giftHabitTitle => 'عادة صحية نبدؤها معًا';
+
+  @override
+  String get giftKeep => 'ذكّرونا في ركن الوالدين';
+
+  @override
+  String get habitsTitle => 'عاداتي الصحية';
+
+  @override
+  String get habitsAsk => 'ماذا فعلت اليوم؟';
+
+  @override
+  String get habitsMore => 'مع كل ثمرة عادة جديدة';
+
+  @override
+  String get habitsWeek => 'عادات هذا الأسبوع';
+
+  @override
+  String habitDoneToday(String habit) {
+    return '$habit: تمّت اليوم';
+  }
+
+  @override
+  String habitDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم',
+      many: '$n يومًا',
+      few: '$n أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: 'ليس بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitWashHands => 'أغسل يديّ قبل الأكل';
+
+  @override
+  String get habitWater => 'أشرب الماء';
+
+  @override
+  String get habitTeeth => 'أنظّف أسناني';
+
+  @override
+  String get habitSleep => 'أنام مبكرًا';
+
+  @override
+  String get habitFruit => 'آكل الفاكهة كل يوم';
+
+  @override
+  String get habitMove => 'ألعب وأتحرّك';
+
+  @override
+  String get habitRightHand => 'أسمّي الله وآكل بيميني';
+
+  @override
+  String get habitChew => 'أمضغ طعامي جيدًا';
+
+  @override
+  String get familySessions => 'جلسات العائلة';
 }

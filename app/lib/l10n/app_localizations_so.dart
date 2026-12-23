@@ -520,19 +520,6 @@ class L10nSo extends L10n {
   }
 
   @override
-  String get voiceAskOverline => 'For your father or mother';
-
-  @override
-  String get voiceAskTitle => 'Your child\'s voice';
-
-  @override
-  String get voiceAskBody =>
-      'A parent decides if the child\'s voice may be used for learning. The app works without it too.';
-
-  @override
-  String get voiceAskAnswer => 'Parent: answer now';
-
-  @override
   String get childBoy => 'Boy';
 
   @override
@@ -707,4 +694,225 @@ class L10nSo extends L10n {
   String familyCount(String done, String total) {
     return 'Family sessions: $done of $total';
   }
+
+  @override
+  String get welcomeOverline => 'For parents';
+
+  @override
+  String get welcomeTitle => 'Welcome to Al-Madaniyyah';
+
+  @override
+  String get welcomeLearn =>
+      'Your child learns the letters from the Qaida: listen, find, draw, then a moment with the family.';
+
+  @override
+  String get welcomeFollow =>
+      'You add your children, up to 4, and follow what each one has learned.';
+
+  @override
+  String get welcomeGifts =>
+      'After every three letters we suggest a fruit for you to give, and a healthy habit to do together.';
+
+  @override
+  String get welcomeKept =>
+      'Names and progress are kept on this phone and are not sent to us. Your phone\'s own backup may copy them.';
+
+  @override
+  String get welcomeNoVoice =>
+      'The app does not record your child. No ads, no purchases, no tracking.';
+
+  @override
+  String get welcomeWithdraw =>
+      'You can take your consent back in the parents\' area at any time.';
+
+  @override
+  String get welcomeAgree => 'I am the parent, and I agree';
+
+  @override
+  String get whoLearnsTitle => 'Who will learn?';
+
+  @override
+  String get whoLearnsBody =>
+      'Add your children now, or let your child write a name at the gate.';
+
+  @override
+  String get consentCardTitle => 'Parent\'s consent';
+
+  @override
+  String consentGivenOn(String date) {
+    return 'Given on $date';
+  }
+
+  @override
+  String get consentWithdrawQuestion =>
+      'Take your consent back? The app closes to your children until you agree again. Their progress stays on this phone; delete a child to remove it.';
+
+  @override
+  String childProgressOf(String done, String total) {
+    return '$done of $total steps';
+  }
+
+  @override
+  String get childLetters => 'Steps finished';
+
+  @override
+  String get childStars => 'Stars';
+
+  @override
+  String get childDays => 'Days this week';
+
+  @override
+  String get lessonsProgress => 'Lesson by lesson';
+
+  @override
+  String get fruitTitle => 'Fruits';
+
+  @override
+  String fruitNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more steps to the next fruit',
+      one: 'One more step to the next fruit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fruitWaitingFor(String name) {
+    return 'A fruit for $name';
+  }
+
+  @override
+  String fruitEarnedBy(String who, String fruit) {
+    String _temp0 = intl.Intl.selectLogic(who, {'girl': 'She', 'other': 'He'});
+    return '$_temp0 finished three new steps. We suggest: $fruit.';
+  }
+
+  @override
+  String get fruitAnother => 'Another fruit';
+
+  @override
+  String get fruitGive => 'We gave it';
+
+  @override
+  String fruitGivenOn(String date) {
+    return 'Given on $date';
+  }
+
+  @override
+  String get fruitWaits => 'Not given yet';
+
+  @override
+  String get fruitCare =>
+      'Any fruit you have at home is fine. Choose one that suits your child, and cut it small for little ones.';
+
+  @override
+  String get fruitSwitch => 'Suggest a fruit after every three letters';
+
+  @override
+  String get fruitSwitchNote => 'A suggestion for you. The app sells nothing.';
+
+  @override
+  String fruitName(String f) {
+    String _temp0 = intl.Intl.selectLogic(f, {
+      'dates': 'dates',
+      'banana': 'bananas',
+      'apple': 'apples',
+      'orange': 'oranges',
+      'grapes': 'grapes',
+      'pomegranate': 'pomegranate',
+      'figs': 'figs',
+      'watermelon': 'watermelon',
+      'other': 'fruit',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get giftKidTitle => 'Three new ones done!';
+
+  @override
+  String get giftKidCall => 'Call your mother or father';
+
+  @override
+  String get giftTogether => 'We are together';
+
+  @override
+  String get giftLater => 'Later';
+
+  @override
+  String giftParentTitle(String name) {
+    return 'A fruit to celebrate $name';
+  }
+
+  @override
+  String get giftParentTitlePlain => 'A fruit to celebrate together';
+
+  @override
+  String giftParentBody(String fruit) {
+    return 'We suggest buying $fruit to eat together.';
+  }
+
+  @override
+  String get giftHabitTitle => 'A healthy habit to start together';
+
+  @override
+  String get giftKeep => 'Remind us in the parents\' area';
+
+  @override
+  String get habitsTitle => 'My healthy habits';
+
+  @override
+  String get habitsAsk => 'What did you do today?';
+
+  @override
+  String get habitsMore => 'A new habit comes with every fruit';
+
+  @override
+  String get habitsWeek => 'Habits this week';
+
+  @override
+  String habitDoneToday(String habit) {
+    return '$habit: done today';
+  }
+
+  @override
+  String habitDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+      zero: 'Not yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitWashHands => 'I wash my hands before I eat';
+
+  @override
+  String get habitWater => 'I drink water';
+
+  @override
+  String get habitTeeth => 'I brush my teeth';
+
+  @override
+  String get habitSleep => 'I go to sleep early';
+
+  @override
+  String get habitFruit => 'I eat fruit every day';
+
+  @override
+  String get habitMove => 'I play and move';
+
+  @override
+  String get habitRightHand => 'I say Bismillah and eat with my right hand';
+
+  @override
+  String get habitChew => 'I chew my food well';
+
+  @override
+  String get familySessions => 'Family sessions';
 }

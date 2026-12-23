@@ -21,7 +21,6 @@ import 'package:madaniyyah/screens/family_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/opening_screen.dart';
-import 'package:madaniyyah/screens/parent_screen.dart';
 import 'package:madaniyyah/tutor/tutor_lines.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +28,6 @@ import 'helpers/app.dart';
 import 'helpers/audio.dart';
 import 'helpers/content.dart';
 import 'helpers/fonts.dart';
-import 'helpers/gate.dart';
 
 void main() {
   late ContentLibrary content;
@@ -124,7 +122,7 @@ void main() {
   });
 
   group('the opening', () {
-    testWidgets('the basmala, the walk, the name, a parent\'s turn, then the gate opens on the hill', (tester) async {
+    testWidgets('the basmala, the walk, the name, then the gate opens on the hill', (tester) async {
       await launch(tester, opening: true, settle: false);
       expect(audio.log, ['line:basmala']);
       expect(find.text(basmalaText), findsOneWidget);
@@ -142,8 +140,7 @@ void main() {
       expect(store.active.nickname, 'مريم');
       expect(store.active.girl, isTrue);
 
-      // The parent has not answered: the voice stays off, and the child goes in all the same.
-      expect(find.text(t.voiceAskTitle), findsOneWidget);
+      // The voice stays off: it is asked about only in the parent area.
       await tester.tap(find.byKey(OpeningScreen.openKey));
       await tester.pumpAndSettle();
       expect(find.byType(MapScreen), findsOneWidget);
@@ -168,33 +165,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.active.nickname, 'يوسف');
       expect(store.active.levels, hasLength(1));
-    });
-
-    testWidgets('only a grown-up past the gate can agree to the voice, and then it is not asked again', (tester) async {
-      await launch(tester, name: 'يوسف', opening: true);
-      await tester.tap(find.byKey(OpeningScreen.voiceKey));
-      await tester.pumpAndSettle();
-      expect(find.byType(GateScreen), findsOneWidget);
-      expect(find.text(t.micConsentTitle), findsNothing);
-      await passGate(tester);
-      expect(find.text(t.micConsentBody), findsOneWidget);
-      await tester.tap(find.text(t.actionAgree));
-      await tester.pumpAndSettle();
-      expect(store.settings.micConsent, isTrue);
-      expect(find.text(t.voiceAskTitle), findsNothing);
-      expect(find.text(t.openingWelcome('يوسف')), findsOneWidget);
-    });
-
-    testWidgets('a parent who says no is not asked again, and nothing is turned on', (tester) async {
-      await launch(tester, name: 'يوسف', opening: true);
-      await tester.tap(find.byKey(OpeningScreen.voiceKey));
-      await tester.pumpAndSettle();
-      await passGate(tester);
-      await tester.tap(find.text(t.actionNotNow));
-      await tester.pumpAndSettle();
-      expect(store.settings.voiceAsked, isTrue);
-      expect(store.settings.micConsent, isFalse);
-      expect(find.text(t.voiceAskTitle), findsNothing);
     });
 
     testWidgets('a tap skips the walk', (tester) async {

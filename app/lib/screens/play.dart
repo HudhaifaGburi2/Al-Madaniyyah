@@ -22,6 +22,8 @@ import '../tutor/tutor_lines.dart';
 import 'bab_done_screen.dart';
 import 'family_screen.dart';
 import 'farm_screen.dart';
+import 'gift_moment_screen.dart';
+import 'habits_screen.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
 import 'sticker_moment_screen.dart';
@@ -267,6 +269,7 @@ class Play {
       return false;
     }
     final before = earnedStickers(facts(context));
+    final giftsBefore = progress.active.gifts.length;
     final route = MaterialPageRoute<bool>(
       builder: (_) => LevelScreen(
         level: level,
@@ -298,9 +301,25 @@ class Play {
           builder: (_) => StickerMomentScreen(sticker: fresh.first, audio: audio),
         ),
       );
+      if (!context.mounted) return false;
+    }
+    // Every third letter: a fruit for the parents to give, and a healthy habit.
+    final child = progress.active;
+    if (child.gifts.length > giftsBefore) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GiftMomentScreen(gift: child.gifts.last, child: child, content: content, audio: audio),
+        ),
+      );
     }
     return goOn;
   }
+
+  Future<void> openHabits(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => HabitsScreen(progress: progress, audio: audio),
+    ),
+  );
 
   /// The daily time limit is up: a calm stop, no countdown, and only a grown-up can change it.
   Future<void> _showRest(BuildContext context) async {

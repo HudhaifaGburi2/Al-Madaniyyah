@@ -911,30 +911,6 @@ abstract class L10n {
   /// **'May Allah bless you, {child}. {who, select, other{Well done!}}'**
   String praiseDrawFor(String who, String child);
 
-  /// No description provided for @voiceAskOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'For your father or mother'**
-  String get voiceAskOverline;
-
-  /// No description provided for @voiceAskTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your child\'s voice'**
-  String get voiceAskTitle;
-
-  /// No description provided for @voiceAskBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A parent decides if the child\'s voice may be used for learning. The app works without it too.'**
-  String get voiceAskBody;
-
-  /// No description provided for @voiceAskAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'Parent: answer now'**
-  String get voiceAskAnswer;
-
   /// No description provided for @childBoy.
   ///
   /// In en, this message translates to:
@@ -1204,6 +1180,336 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Family sessions: {done} of {total}'**
   String familyCount(String done, String total);
+
+  /// No description provided for @welcomeOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'For parents'**
+  String get welcomeOverline;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Al-Madaniyyah'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child learns the letters from the Qaida: listen, find, draw, then a moment with the family.'**
+  String get welcomeLearn;
+
+  /// No description provided for @welcomeFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'You add your children, up to 4, and follow what each one has learned.'**
+  String get welcomeFollow;
+
+  /// No description provided for @welcomeGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'After every three letters we suggest a fruit for you to give, and a healthy habit to do together.'**
+  String get welcomeGifts;
+
+  /// No description provided for @welcomeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and progress are kept on this phone and are not sent to us. Your phone\'s own backup may copy them.'**
+  String get welcomeKept;
+
+  /// No description provided for @welcomeNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not record your child. No ads, no purchases, no tracking.'**
+  String get welcomeNoVoice;
+
+  /// No description provided for @welcomeWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take your consent back in the parents\' area at any time.'**
+  String get welcomeWithdraw;
+
+  /// No description provided for @welcomeAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I am the parent, and I agree'**
+  String get welcomeAgree;
+
+  /// No description provided for @whoLearnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who will learn?'**
+  String get whoLearnsTitle;
+
+  /// No description provided for @whoLearnsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your children now, or let your child write a name at the gate.'**
+  String get whoLearnsBody;
+
+  /// No description provided for @consentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent\'s consent'**
+  String get consentCardTitle;
+
+  /// No description provided for @consentGivenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Given on {date}'**
+  String consentGivenOn(String date);
+
+  /// No description provided for @consentWithdrawQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your consent back? The app closes to your children until you agree again. Their progress stays on this phone; delete a child to remove it.'**
+  String get consentWithdrawQuestion;
+
+  /// No description provided for @childProgressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps'**
+  String childProgressOf(String done, String total);
+
+  /// No description provided for @childLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps finished'**
+  String get childLetters;
+
+  /// No description provided for @childStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get childStars;
+
+  /// No description provided for @childDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days this week'**
+  String get childDays;
+
+  /// No description provided for @lessonsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson by lesson'**
+  String get lessonsProgress;
+
+  /// No description provided for @fruitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get fruitTitle;
+
+  /// No description provided for @fruitNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One more step to the next fruit} other{{n} more steps to the next fruit}}'**
+  String fruitNext(int n);
+
+  /// No description provided for @fruitWaitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'A fruit for {name}'**
+  String fruitWaitingFor(String name);
+
+  /// No description provided for @fruitEarnedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, girl{She} other{He}} finished three new steps. We suggest: {fruit}.'**
+  String fruitEarnedBy(String who, String fruit);
+
+  /// No description provided for @fruitAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another fruit'**
+  String get fruitAnother;
+
+  /// No description provided for @fruitGive.
+  ///
+  /// In en, this message translates to:
+  /// **'We gave it'**
+  String get fruitGive;
+
+  /// No description provided for @fruitGivenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Given on {date}'**
+  String fruitGivenOn(String date);
+
+  /// No description provided for @fruitWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given yet'**
+  String get fruitWaits;
+
+  /// No description provided for @fruitCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Any fruit you have at home is fine. Choose one that suits your child, and cut it small for little ones.'**
+  String get fruitCare;
+
+  /// No description provided for @fruitSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a fruit after every three letters'**
+  String get fruitSwitch;
+
+  /// No description provided for @fruitSwitchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A suggestion for you. The app sells nothing.'**
+  String get fruitSwitchNote;
+
+  /// No description provided for @fruitName.
+  ///
+  /// In en, this message translates to:
+  /// **'{f, select, dates{dates} banana{bananas} apple{apples} orange{oranges} grapes{grapes} pomegranate{pomegranate} figs{figs} watermelon{watermelon} other{fruit}}'**
+  String fruitName(String f);
+
+  /// No description provided for @giftKidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three new ones done!'**
+  String get giftKidTitle;
+
+  /// No description provided for @giftKidCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call your mother or father'**
+  String get giftKidCall;
+
+  /// No description provided for @giftTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'We are together'**
+  String get giftTogether;
+
+  /// No description provided for @giftLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get giftLater;
+
+  /// No description provided for @giftParentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A fruit to celebrate {name}'**
+  String giftParentTitle(String name);
+
+  /// No description provided for @giftParentTitlePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'A fruit to celebrate together'**
+  String get giftParentTitlePlain;
+
+  /// No description provided for @giftParentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We suggest buying {fruit} to eat together.'**
+  String giftParentBody(String fruit);
+
+  /// No description provided for @giftHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A healthy habit to start together'**
+  String get giftHabitTitle;
+
+  /// No description provided for @giftKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind us in the parents\' area'**
+  String get giftKeep;
+
+  /// No description provided for @habitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My healthy habits'**
+  String get habitsTitle;
+
+  /// No description provided for @habitsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you do today?'**
+  String get habitsAsk;
+
+  /// No description provided for @habitsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'A new habit comes with every fruit'**
+  String get habitsMore;
+
+  /// No description provided for @habitsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits this week'**
+  String get habitsWeek;
+
+  /// No description provided for @habitDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{habit}: done today'**
+  String habitDoneToday(String habit);
+
+  /// No description provided for @habitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Not yet} =1{1 day} other{{n} days}}'**
+  String habitDays(int n);
+
+  /// No description provided for @habitWashHands.
+  ///
+  /// In en, this message translates to:
+  /// **'I wash my hands before I eat'**
+  String get habitWashHands;
+
+  /// No description provided for @habitWater.
+  ///
+  /// In en, this message translates to:
+  /// **'I drink water'**
+  String get habitWater;
+
+  /// No description provided for @habitTeeth.
+  ///
+  /// In en, this message translates to:
+  /// **'I brush my teeth'**
+  String get habitTeeth;
+
+  /// No description provided for @habitSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'I go to sleep early'**
+  String get habitSleep;
+
+  /// No description provided for @habitFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'I eat fruit every day'**
+  String get habitFruit;
+
+  /// No description provided for @habitMove.
+  ///
+  /// In en, this message translates to:
+  /// **'I play and move'**
+  String get habitMove;
+
+  /// No description provided for @habitRightHand.
+  ///
+  /// In en, this message translates to:
+  /// **'I say Bismillah and eat with my right hand'**
+  String get habitRightHand;
+
+  /// No description provided for @habitChew.
+  ///
+  /// In en, this message translates to:
+  /// **'I chew my food well'**
+  String get habitChew;
+
+  /// No description provided for @familySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sessions'**
+  String get familySessions;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

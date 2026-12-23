@@ -199,6 +199,7 @@ decisions:
   - {id: D-21, by: Hg, date: 2026-12-23, text: "The live AI tutor runs on OpenRouter and is for ages 18 and over: only the grown-up uses it. No child's voice or text goes to it.", note: "Hg's words: 'build ai tutor and use openrouter and we use it for ages above 18', then 'yes correct for family'. G-13 still holds."}
   - {id: D-22, by: Hg, date: 2026-12-23, text: "An AI voice calls the student by name, so the tutor feels human.", note: "Read as the prepared lines and a clip per common name, recorded before release (C-48, C-57)."}
   - {id: D-23, by: Hg, date: 2026-12-23, text: "The family session is the fourth step inside every letter: listen, find, draw, family. Parent, child and tutor take part. The child's name is asked before the gate opens.", note: "Hg's words: 'Family session will be parent and kid and ai tutor' and 'inside each letter now what we have kid listen to the letter second find it third draw it. Fourth should be the family session'. Replaces the session after each row (D-20's order otherwise stands). D-18 and D-21 still hold: buttons, no recording, prepared lines."}
+  - {id: D-24, by: Hg, date: 2026-12-23, text: "Parents come first when the app opens: one button gives consent, and parents add and manage children, follow each one's progress, and take part in a reward program. After every three letters (or three learning steps) the app suggests that the parents buy a fruit. The app also teaches healthy habits.", note: "Hg's words: 'when opening the app first button to get the consent add to it features of child addition and management and tracking progress and reward progrem to ensure family engage in process after each three letter or three learning process app suggest to parents to buy fruit also we want tech kids health habits'. A suggestion only: G-01 (nothing sold) still holds."}
 
 claude_calls:
   - id: C-01
@@ -446,6 +447,18 @@ claude_calls:
   - id: C-61
     text: "The family step: the child picks who is there (at least one grown-up), the grown-up reads the letter, the child reads it, then one thing to do together that changes from letter to letter (the child teaches, finds the letter named, draws in the other's palm, looks in the book, draws together). A child alone goes on, and the hill keeps offering the session. The hill also opens it at any time. A review follows each row, as before. Who joined is kept on the phone as a kind of relative, never a name."
     cost_if_wrong: "method.familyGames in assets/content/bab1-*.json, lib/tutor/family_session.dart, and Play.openFamily."
+    confirmed_by_hg: false
+  - id: C-62
+    text: "Consent covers what the app does now, and is given behind the parent gate. The voice question leaves the gate of the field and stays in the parent area until voice ships (D-18). Consent can be withdrawn; the app then waits for a new one and keeps the progress."
+    cost_if_wrong: "lib/screens/welcome_screen.dart and AppSettings.consentDay."
+    confirmed_by_hg: false
+  - id: C-63
+    text: "A fruit is earned at every third new level in any lesson; a replay earns none. Eight fruits come in turn (dates, bananas, apples, oranges, grapes, pomegranate, figs, watermelon) and parents can pick another, mark it given, or switch the suggestions off. The child is asked to call a parent and is not promised the fruit by name. Letters finished before this version earn no fruit."
+    cost_if_wrong: "lib/progress/gifts.dart and ProgressStore.recordLevel."
+    confirmed_by_hg: false
+  - id: C-64
+    text: "Eight healthy habits: washing hands before eating, drinking water, brushing teeth, sleeping early, eating fruit, moving, saying Bismillah and eating with the right hand, chewing well. The first is there from the start and one comes with each fruit. The child marks today's; a missed day is never shown as a failure."
+    cost_if_wrong: "The Habit list in lib/progress/gifts.dart, its words, and its spoken lines."
     confirmed_by_hg: false
 
 open_questions:
@@ -778,6 +791,7 @@ phases:
       - {id: P1-28, title: "Bab 1 from alif to its end without going back: next lesson, titles, an ending; ready to show", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A test follows only the Next buttons through all 64 levels, family sessions and reviews to the end of the bab.", evidence: "C-58, C-59. test/bab1_whole_test.dart. The reciter's titles play as the bab and each lesson open. The web page was played in Chromium at phone size with its sounds; not tried on an iPhone, nor the app on an Android phone."}
       - {id: P1-29, title: "Hg's notes on the pilot: letters answer at once, the book's name over the gate, a farm for each bab", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every clip starts within 25 ms, the sign shows on phone and tablet, and a finished letter is a palm in its bab's farm.", evidence: "C-60. tools/audio/trim_start.py, test/farm_test.dart. Not measured on a real phone."}
       - {id: P1-30, title: "The family session as the fourth step of every letter; who is learning, asked at the gate", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [IN-15], done_when: "All 64 levels of Bab 1 have the step, a child alone is not held up, and another child can give a name at the gate.", evidence: "D-23, C-61. bab1_whole_test.dart holds 64 sessions; bab1_test.dart, tutor_test.dart. The tutor's new lines need a teacher's check and a recording; until then they are read from the screen. Not tried on a phone."}
+      - {id: P1-31, title: "Parents' consent, children's progress, a fruit after every three letters, healthy habits", owner: Claude, status: done, serves: [GOAL-3, GOAL-6, GOAL-8], needs: [IN-10], done_when: "Nothing opens before a parent agrees; each child has their own page; every third letter brings a fruit suggestion and a habit.", evidence: "D-24, C-62 to C-64. test/family_rewards_test.dart, family_goldens_test.dart; bab1_whole_test.dart counts 21 fruits over the 64 levels. The 10 new spoken lines wait for recordings (docs/prompt-recording-script.md). Not tried on a phone."}
 
   - id: P2
     name: Full Qaida
@@ -863,3 +877,4 @@ change_log:
   - {date: 2026-12-23, by: Hg, change: "For a pilot today, 'we complete all phase 1 bab1 lessons': Bab 1 plays through to an ending (P1-28); Claude's calls are C-58 and C-59."}
   - {date: 2026-12-23, by: Hg, change: "After trying the pilot: an instant answer to a tap on a letter, القاعدة المدنية over the gate, and 'when student achive letter he will have farm of achivment ... a palm ... foreach letter and a frarm of each bab' (P1-29). Claude's call is C-60."}
   - {date: 2026-12-23, by: Hg, change: "After testing: the family session could not be found (it waited for a whole row). It is now the fourth step of every letter, with parent, child and tutor (D-23, P1-30); Claude's call is C-61."}
+  - {date: 2026-12-23, by: Hg, change: "Parents' consent at first opening, children's progress, a fruit suggested after every three letters, and healthy habits (D-24, P1-31); Claude's calls are C-62 to C-64."}

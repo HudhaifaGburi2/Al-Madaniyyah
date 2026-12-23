@@ -13,6 +13,7 @@ import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/design/components/round_buttons.dart';
+import 'package:madaniyyah/screens/child_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
@@ -46,6 +47,12 @@ void main() {
     await tester.tap(find.byKey(MapScreen.parentKey));
     await tester.pumpAndSettle();
     if (find.byType(ParentGate).evaluate().isNotEmpty) await passGate(tester);
+  }
+
+  /// From the parent area to the page of the child playing.
+  Future<void> openChild(WidgetTester tester) async {
+    await tester.tap(find.byKey(ParentScreen.childKey(store.active.id)));
+    await tester.pumpAndSettle();
   }
 
   Future<void> scrollTo(WidgetTester tester, Finder f) async {
@@ -96,7 +103,7 @@ void main() {
   testWidgets('a grown-up adds children with a nickname and a picture, up to 4', (tester) async {
     await launch(tester);
     await openParentArea(tester);
-    for (final name in ['Noor', 'Sami', 'Ali']) {
+    for (final name in ['Noor', 'Sami', 'Ali', 'Omar']) {
       await tester.tap(find.byKey(ParentScreen.addChildKey));
       await tester.pumpAndSettle();
       expect(find.text('Use a nickname, not a real name'), findsOneWidget);
@@ -105,7 +112,8 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
     }
-    expect(store.profiles.map((p) => p.nickname), ['', 'Noor', 'Sami', 'Ali']);
+    // The first one added is the child the app started with, who had no name yet.
+    expect(store.profiles.map((p) => p.nickname), ['Noor', 'Sami', 'Ali', 'Omar']);
     expect(store.profiles.last.avatar, 2);
     expect(find.byKey(ParentScreen.addChildKey), findsNothing, reason: 'a family has at most 4 children');
   });
@@ -117,6 +125,9 @@ void main() {
     await launch(tester);
     await openParentArea(tester);
     await tester.tap(find.text('Noor'));
+    await tester.pumpAndSettle();
+    expect(store.active.nickname, isEmpty, reason: 'looking at a child does not change who plays');
+    await tester.tap(find.byKey(ChildScreen.playKey));
     await tester.pumpAndSettle();
     expect(store.active.nickname, 'Noor');
     expect(store.isDone(level.id), isFalse);
@@ -146,6 +157,8 @@ void main() {
     }
     await launch(tester);
     await openParentArea(tester);
+    await openChild(tester);
+    await scrollTo(tester, find.byType(ParentProgress));
     final progress = tester.widget<ParentProgress>(find.byType(ParentProgress));
     expect(progress.items.map((r) => r.glyph), [items[0].text, items[1].text, items[2].text]);
     expect(progress.items.first.mixedWith, items[5].text);
@@ -164,6 +177,8 @@ void main() {
     store.recordAnswer(real, firstTry: false);
     await launch(tester);
     await openParentArea(tester);
+    await openChild(tester);
+    await scrollTo(tester, find.byType(ParentProgress));
     final progress = tester.widget<ParentProgress>(find.byType(ParentProgress));
     expect(progress.items.map((r) => r.glyph), [items[0].text]);
   });
@@ -173,6 +188,7 @@ void main() {
     store.recordAnswer('sample-letters/${content.sections.first.pages.first.id}/${items[0].id}', firstTry: false);
     await launch(tester);
     await openParentArea(tester);
+    await openChild(tester);
     await scrollTo(tester, find.text('Practise together'));
     await tester.tap(find.text('Practise together'));
     await tester.pumpAndSettle();

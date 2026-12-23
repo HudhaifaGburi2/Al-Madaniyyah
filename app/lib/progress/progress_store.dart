@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'days.dart';
+import 'gifts.dart';
 import 'review.dart';
 
 const _formatVersion = 2;
@@ -74,11 +75,12 @@ class AppSettings {
     this.effectsOn = true,
     this.speakingOn = false,
     this.micConsent = false,
-    this.voiceAsked = false,
     this.dailyLimitMinutes = 0,
     this.voice,
     this.firstRunDone = false,
     this.allOpen = false,
+    this.consentDay,
+    this.giftsOn = true,
   });
 
   /// The interface language picked by the family; null follows the phone.
@@ -91,9 +93,6 @@ class AppSettings {
   final bool speakingOn;
   final bool micConsent;
 
-  /// A parent has answered the voice question on the opening page, yes or no; it is not asked there again.
-  final bool voiceAsked;
-
   /// 0 means no limit; otherwise 10, 15 or 20 minutes a day.
   final int dailyLimitMinutes;
 
@@ -104,28 +103,38 @@ class AppSettings {
   /// A grown-up opened every lesson, so none waits for the one before it.
   final bool allOpen;
 
+  /// The day a parent agreed to their children using the app, as 'YYYY-MM-DD'; null
+  /// until they do, and again when they take it back.
+  final String? consentDay;
+
+  /// Suggest a fruit to the parents after every [stepsPerGift] letters.
+  final bool giftsOn;
+
   AppSettings copyWith({
     String? localeTag,
     bool? effectsOn,
     bool? speakingOn,
     bool? micConsent,
-    bool? voiceAsked,
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
     bool? allOpen,
+    String? consentDay,
+    bool? giftsOn,
     bool followPhone = false,
+    bool withdrawConsent = false,
   }) => AppSettings(
     // followPhone clears the family's choice: the phone's language decides again.
     localeTag: followPhone ? null : localeTag ?? this.localeTag,
     effectsOn: effectsOn ?? this.effectsOn,
     speakingOn: speakingOn ?? this.speakingOn,
     micConsent: micConsent ?? this.micConsent,
-    voiceAsked: voiceAsked ?? this.voiceAsked,
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
     voice: voice ?? this.voice,
     firstRunDone: firstRunDone ?? this.firstRunDone,
     allOpen: allOpen ?? this.allOpen,
+    consentDay: withdrawConsent ? null : consentDay ?? this.consentDay,
+    giftsOn: giftsOn ?? this.giftsOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -133,11 +142,12 @@ class AppSettings {
     'effects': effectsOn,
     'speaking': speakingOn,
     'micConsent': micConsent,
-    'voiceAsked': voiceAsked,
     'dailyLimit': dailyLimitMinutes,
     if (voice != null) 'voice': voice,
     'firstRunDone': firstRunDone,
     'allOpen': allOpen,
+    if (consentDay != null) 'consent': consentDay,
+    'gifts': giftsOn,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -145,11 +155,12 @@ class AppSettings {
     effectsOn: j['effects'] as bool? ?? true,
     speakingOn: j['speaking'] as bool? ?? false,
     micConsent: j['micConsent'] as bool? ?? false,
-    voiceAsked: j['voiceAsked'] as bool? ?? false,
     dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
     voice: j['voice'] as String?,
     firstRunDone: j['firstRunDone'] as bool? ?? false,
     allOpen: j['allOpen'] as bool? ?? false,
+    consentDay: j['consent'] as String?,
+    giftsOn: j['gifts'] as bool? ?? true,
   );
 }
 
@@ -235,6 +246,12 @@ class ChildProfile {
   /// Levels whose family session was held, by id.
   final Set<String> families = {};
 
+  /// Fruits earned, oldest first (gifts.dart).
+  final List<Gift> gifts = [];
+
+  /// The days each healthy habit was done, as 'YYYY-MM-DD'. Only recent days are kept.
+  final Map<Habit, Set<String>> habits = {};
+
   /// Rows gone over again, by the id of their first level.
   final Set<String> reviews = {};
 
@@ -257,6 +274,8 @@ class ChildProfile {
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
     if (families.isNotEmpty) 'families': families.toList(),
+    if (gifts.isNotEmpty) 'gifts': [for (final g in gifts) g.toJson()],
+    if (habits.isNotEmpty) 'habits': {for (final MapEntry(:key, :value) in habits.entries) key.name: (value.toList()..sort())},
     if (reviews.isNotEmpty) 'reviews': reviews.toList(),
     if (company.isNotEmpty)
       'company': {
@@ -285,6 +304,11 @@ class ChildProfile {
       };
     }
     p.days.addAll([for (final d in j['days'] as List? ?? const []) d as String]);
+    p.gifts.addAll([for (final g in j['gifts'] as List? ?? const []) Gift.fromJson(g as Map<String, dynamic>)]);
+    for (final MapEntry(:key, :value) in (j['habits'] as Map<String, dynamic>? ?? const {}).entries) {
+      final habit = Habit.values.asNameMap()[key];
+      if (habit != null) p.habits[habit] = {for (final d in value as List) d as String};
+    }
     p.playSeconds.addAll({
       for (final MapEntry(:key, :value) in (j['play'] as Map<String, dynamic>? ?? const {}).entries) key: (value as num).toInt(),
     });
@@ -469,6 +493,8 @@ class ProgressStore extends ChangeNotifier {
       ..company.clear()
       ..reviews.clear()
       ..days.clear()
+      ..gifts.clear()
+      ..habits.clear()
       ..playSeconds.clear()
       ..resume.clear();
     _changed();
@@ -491,6 +517,7 @@ class ProgressStore extends ChangeNotifier {
   void recordLevel(String levelId, int stars) {
     final best = _active.levels[levelId];
     if (best == null || stars > best) _active.levels[levelId] = stars;
+    if (best == null && _settings.giftsOn && _active.levels.length % stepsPerGift == 0) _earnGift();
     _active.days.add(today);
     _changed();
   }
@@ -505,6 +532,35 @@ class ProgressStore extends ChangeNotifier {
   void recordTrace(String itemKey) {
     final r = _active.items[itemKey] ?? const ItemRecord(box: 0, right: 0, missed: 0);
     _active.items[itemKey] = r.copyWith(traced: true);
+    _changed();
+  }
+
+  void _earnGift() {
+    final n = (_active.gifts.lastOrNull?.number ?? 0) + 1;
+    final steps = _active.levels.keys.toList();
+    _active.gifts.add(Gift(number: n, fruit: fruitOf(n), steps: steps.sublist(steps.length - stepsPerGift), earned: today));
+  }
+
+  /// A grown-up picked another fruit, or says the child has had it.
+  void updateGift(String childId, int number, {Fruit? fruit, bool given = false}) {
+    final gifts = _profiles.firstWhere((p) => p.id == childId).gifts;
+    final i = gifts.indexWhere((g) => g.number == number);
+    if (i < 0) return;
+    gifts[i] = gifts[i].copyWith(fruit: fruit, given: given ? today : null);
+    _changed();
+  }
+
+  /// The fruits no grown-up has said were given yet, for every child.
+  List<(ChildProfile, Gift)> get waitingGifts => [
+    for (final p in _profiles)
+      for (final g in p.gifts)
+        if (g.given == null) (p, g),
+  ];
+
+  /// The child did a habit today, or taps it again to take that back.
+  void toggleHabit(Habit habit) {
+    final days = _active.habits[habit] ??= {};
+    if (!days.remove(today)) days.add(today);
     _changed();
   }
 
@@ -562,6 +618,9 @@ class ProgressStore extends ChangeNotifier {
     final cutoff = addDays(today, -14);
     for (final p in _profiles) {
       p.playSeconds.removeWhere((day, _) => day.compareTo(cutoff) < 0);
+      for (final days in p.habits.values) {
+        days.removeWhere((day) => day.compareTo(cutoff) < 0);
+      }
       // Where a level stopped is kept a day, even for a level never opened again.
       p.resume.removeWhere((_, r) => now.difference(r.savedAt) >= resumeWindow);
     }

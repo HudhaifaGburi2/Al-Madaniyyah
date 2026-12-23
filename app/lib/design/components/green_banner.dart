@@ -69,6 +69,48 @@ class GreenBanner extends StatelessWidget {
   }
 }
 
+/// The same green top for a page with nothing to go back to.
+class GreenTitle extends StatelessWidget {
+  const GreenTitle({super.key, required this.overline, required this.title});
+  final String overline, title;
+
+  @override
+  Widget build(BuildContext context) {
+    final md = MdTheme.of(context);
+    final c = md.colors;
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: MdGradient.green),
+      child: CustomPaint(
+        painter: _RingsPainter(c.onBrand.withValues(alpha: .07)),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(MdSpace.s5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  overline,
+                  style: md.text.label.copyWith(color: c.onBrand),
+                  textAlign: TextAlign.center,
+                ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: md.text.title.copyWith(color: c.onBrand),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _RingsPainter extends CustomPainter {
   const _RingsPainter(this.color);
   final Color color;

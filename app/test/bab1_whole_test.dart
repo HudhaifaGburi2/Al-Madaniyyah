@@ -12,6 +12,7 @@ import 'package:madaniyyah/screens/bab_done_screen.dart';
 import 'package:madaniyyah/screens/bab_screen.dart';
 import 'package:madaniyyah/screens/family_screen.dart';
 import 'package:madaniyyah/screens/lesson_screen.dart';
+import 'package:madaniyyah/screens/gift_moment_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/opening_screen.dart';
@@ -66,11 +67,15 @@ void main() {
     await launch(tester);
     await tester.tap(find.byKey(MapScreen.continueKey));
     await tester.pumpAndSettle();
-    var families = 0, taps = 0;
+    var families = 0, fruits = 0, taps = 0;
     while (find.byType(BabDoneScreen).evaluate().isEmpty) {
       expect(taps++, lessThan(4000), reason: 'the way on is lost');
       if (find.text(t.actionPutInBook).evaluate().isNotEmpty) {
         await tapText(tester, t.actionPutInBook);
+      } else if (find.byType(GiftMomentScreen).evaluate().isNotEmpty) {
+        fruits++;
+        await tapText(tester, t.giftTogether);
+        await tapText(tester, t.giftKeep);
       } else if (find.byType(FamilyScreen).evaluate().isNotEmpty) {
         if (find.text(t.familyYes).evaluate().isNotEmpty) {
           await tapText(tester, t.familyYes);
@@ -103,6 +108,7 @@ void main() {
     ], isEmpty);
     expect(families, store.active.families.length);
     expect(families, 64, reason: 'the fourth step of every letter');
+    expect(fruits, 21, reason: 'one after every three letters');
 
     expect(find.text(t.babDone(content.babs.first.nameAr)), findsOneWidget);
     expect(find.text(t.praiseDrawFor('boy', 'يوسف')), findsOneWidget);

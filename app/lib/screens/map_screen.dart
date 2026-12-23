@@ -41,6 +41,7 @@ class MapScreen extends StatefulWidget {
   static const parentKey = Key('map-parent');
   static const palmKey = Key('map-palm');
   static const practiseKey = Key('map-practise');
+  static const habitsKey = Key('map-habits');
   static const familyKey = Key('map-family');
   static const farmKey = Key('map-farm');
   static const continueKey = Key('map-continue');
@@ -74,6 +75,7 @@ class _MapScreenState extends State<MapScreen> {
     final grew = _lastStage != null && stage > _lastStage!;
     _lastStage = stage;
     final practise = _play.practice().isNotEmpty;
+    final fruitWaits = widget.progress.waitingGifts.isNotEmpty;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s2, MdSpace.s3, 0),
       child: LayoutBuilder(
@@ -123,9 +125,15 @@ class _MapScreenState extends State<MapScreen> {
               ],
               IconButton(
                 key: MapScreen.parentKey,
-                tooltip: t.parentAreaButton,
+                // A gold dot while a fruit waits for the parents.
+                tooltip: fruitWaits ? '${t.parentAreaButton}: ${t.fruitWaits}' : t.parentAreaButton,
                 constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
-                icon: Icon(MdIcons.lock, color: MdTheme.of(context).colors.inkMuted),
+                icon: Badge(
+                  isLabelVisible: fruitWaits,
+                  smallSize: 12,
+                  backgroundColor: MdTheme.of(context).colors.gold,
+                  child: Icon(MdIcons.lock, color: MdTheme.of(context).colors.inkMuted),
+                ),
                 onPressed: () => _play.openParent(context),
               ),
             ],
@@ -345,6 +353,8 @@ class _MapScreenState extends State<MapScreen> {
                                           onPressed: () => _play.openFarm(context, farm),
                                         ),
                                       ),
+                                    const SizedBox(width: MdSpace.s3),
+                                    HabitsButton(key: MapScreen.habitsKey, onTap: () => _play.openHabits(context)),
                                   ],
                                 ),
                               ],

@@ -19,6 +19,17 @@ const spokenPrompts = <String>{
   'reviewTime',
   'levelDone',
   'stopLevelQuestion',
+  // The fruit after every three letters, and the healthy habits.
+  'giftKidCall',
+  'habitsAsk',
+  'habitWashHands',
+  'habitWater',
+  'habitTeeth',
+  'habitSleep',
+  'habitFruit',
+  'habitMove',
+  'habitRightHand',
+  'habitChew',
   ...sayItPrompts,
 };
 
