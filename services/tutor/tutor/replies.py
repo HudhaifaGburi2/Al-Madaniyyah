@@ -1,7 +1,7 @@
 """From a meaning to the next lines. Plain rules, no model.
 
-Both functions return a list of (line id, letter id). The family session keeps no state
-of its own: what the tutor already said is the state.
+A turn is a list of (line id, letter id). The family session keeps no state of its
+own: what the tutor already said is the state.
 """
 
 from __future__ import annotations
@@ -9,20 +9,6 @@ from __future__ import annotations
 Said = tuple[str, str | None]
 
 MAX_TUTOR_TURNS = 30
-
-
-def in_lesson(meaning: str, letter: str) -> list[Said]:
-    """A child asks something during a lesson about one letter."""
-    return {
-        "again": [("this_is", letter)],
-        "which_letter": [("this_is", letter)],
-        "how_many": [("how_many", None)],
-        "help": [("grown_up", None)],
-        "yes": [("repeat", None)],
-        "no": [("repeat", None)],
-        "stop": [("fam_bye", None)],
-        "unclear": [("not_heard", None)],
-    }.get(meaning, [("only_qaida", None)])
 
 
 def in_family(history: list[list[Said]], meaning: str, letters: list[str]) -> list[Said]:

@@ -558,4 +558,45 @@ class L10nMs extends L10n {
 
   @override
   String get familyGrownUp => 'A grown-up answers';
+
+  @override
+  String get askTutor => 'Ask the tutor';
+
+  @override
+  String get askTutorNote =>
+      'For parents: ask how to teach your child with the Qaida Madaniyyah. The answers are the book\'s own words, and an AI picks the right page.';
+
+  @override
+  String get askTutorHint => 'Type your question';
+
+  @override
+  String get actionSend => 'Send';
+
+  @override
+  String get askTutorPrivacy =>
+      'Only your question is sent, to an AI service. Please don\'t write your child\'s name.';
+
+  @override
+  String askTutorPage(String page) {
+    return 'From the book, page $page';
+  }
+
+  @override
+  String get askTutorOutside =>
+      'That is outside what I teach. I only answer from the first chapter of the Qaida Madaniyyah.';
+
+  @override
+  String get askTutorUnclear =>
+      'I didn\'t understand. Try asking another way, or pick a question above.';
+
+  @override
+  String get askTutorAway =>
+      'The tutor can\'t be reached right now. The ready questions above work without internet.';
+
+  @override
+  String get askTutorWaiting => 'Looking in the book…';
+
+  @override
+  String get askTutorOpen =>
+      'Questions about teaching your child, answered from the book';
 }

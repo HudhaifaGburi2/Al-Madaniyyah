@@ -578,4 +578,44 @@ class L10nAr extends L10n {
 
   @override
   String get familyGrownUp => 'يجيب عن الأسئلة أحد الكبار';
+
+  @override
+  String get askTutor => 'اسأل المعلّم';
+
+  @override
+  String get askTutorNote =>
+      'للأب والأم: اسألوا كيف تعلّمون طفلكم من القاعدة المدنية. الجواب من كلام الكتاب نفسه، ومعلّم آلي يختار الصفحة المناسبة.';
+
+  @override
+  String get askTutorHint => 'اكتب سؤالك';
+
+  @override
+  String get actionSend => 'إرسال';
+
+  @override
+  String get askTutorPrivacy =>
+      'يُرسَل سؤالك وحده إلى خدمة ذكاء اصطناعي. لا تكتب اسم طفلك.';
+
+  @override
+  String askTutorPage(String page) {
+    return 'من الكتاب، ص $page';
+  }
+
+  @override
+  String get askTutorOutside =>
+      'هذا خارج ما أعلّمه. أنا أجيب من الباب الأول من القاعدة المدنية فقط.';
+
+  @override
+  String get askTutorUnclear =>
+      'لم أفهم السؤال. اكتبه بطريقة أخرى، أو اختر سؤالًا من الأعلى.';
+
+  @override
+  String get askTutorAway =>
+      'لا يمكن الوصول إلى المعلّم الآن. الأسئلة الجاهزة في الأعلى تعمل بلا إنترنت.';
+
+  @override
+  String get askTutorWaiting => 'أبحث في الكتاب…';
+
+  @override
+  String get askTutorOpen => 'أسئلة عن تعليم طفلك، وجوابها من الكتاب';
 }

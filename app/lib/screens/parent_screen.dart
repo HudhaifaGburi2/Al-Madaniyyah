@@ -18,6 +18,7 @@ import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
+import 'ask_tutor_screen.dart';
 import 'voice_consent.dart';
 import '../progress/review.dart';
 import '../progress/streak.dart';
@@ -102,6 +103,7 @@ class ParentScreen extends StatelessWidget {
 
   static const closeKey = Key('parent-close');
   static const addChildKey = Key('parent-add-child');
+  static const askTutorKey = Key('parent-ask-tutor');
   static const effectsKey = Key('parent-effects');
   static const speakingKey = Key('parent-speaking');
   static const followPhoneKey = Key('parent-follow-phone');
@@ -142,6 +144,17 @@ class ParentScreen extends StatelessWidget {
                     _Children(progress: progress),
                     const SizedBox(height: MdSpace.s6),
                     _Progress(progress: progress, content: content, audio: audio),
+                    const SizedBox(height: MdSpace.s6),
+                    Card(
+                      child: ListTile(
+                        key: askTutorKey,
+                        leading: Icon(MdIcons.leaf, color: md.colors.brandStrong),
+                        title: Text(t.askTutor, style: md.text.label),
+                        subtitle: Text(t.askTutorOpen),
+                        trailing: const Icon(MdIcons.chevronForward),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AskTutorScreen())),
+                      ),
+                    ),
                     const SizedBox(height: MdSpace.s6),
                     _Settings(progress: progress),
                   ],
