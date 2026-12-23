@@ -21,11 +21,15 @@ class _Turn {
 enum _Note { outside, unclear, away }
 
 class AskTutorScreen extends StatefulWidget {
-  const AskTutorScreen({super.key, this.answers, this.ask = askTutorServer});
+  const AskTutorScreen({super.key, this.answers, AskTutor? ask})
+    : ask = ask ?? (tutorUrl == '' ? null : askTutorServer);
 
   /// Loaded from the app when null.
   final TutorAnswers? answers;
-  final AskTutor ask;
+
+  /// Null when the app was built without a tutor server: then only the ready
+  /// questions are offered.
+  final AskTutor? ask;
 
   static const fieldKey = Key('ask-tutor-field');
   static const sendKey = Key('ask-tutor-send');
@@ -74,14 +78,15 @@ class _AskTutorScreenState extends State<AskTutorScreen> {
   Future<void> _send() async {
     final question = _field.text.trim();
     final answers = _answers;
-    if (question.isEmpty || _waiting || answers == null) return;
+    final ask = widget.ask;
+    if (question.isEmpty || _waiting || answers == null || ask == null) return;
     _field.clear();
     final turn = _Turn(question);
     _waiting = true;
     _show(turn);
     Object reply;
     try {
-      reply = switch (await widget.ask(question)) {
+      reply = switch (await ask(question)) {
         'outside' => _Note.outside,
         final id => answers[id] ?? _Note.unclear,
       };
@@ -148,40 +153,44 @@ class _AskTutorScreenState extends State<AskTutorScreen> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s2, MdSpace.s4, MdSpace.s3),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              key: AskTutorScreen.fieldKey,
-                              controller: _field,
-                              maxLength: AskTutorScreen.maxLength,
-                              minLines: 1,
-                              maxLines: 3,
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (_) => _send(),
-                              decoration: InputDecoration(hintText: t.askTutorHint, counterText: ''),
+                if (widget.ask != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s2, MdSpace.s4, MdSpace.s3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                key: AskTutorScreen.fieldKey,
+                                controller: _field,
+                                maxLength: AskTutorScreen.maxLength,
+                                minLines: 1,
+                                maxLines: 3,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _send(),
+                                decoration: InputDecoration(hintText: t.askTutorHint, counterText: ''),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: MdSpace.s2),
-                          IconButton.filled(
-                            key: AskTutorScreen.sendKey,
-                            tooltip: t.actionSend,
-                            constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
-                            onPressed: _waiting ? null : _send,
-                            icon: const Icon(MdIcons.arrowForward),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: MdSpace.s2),
-                      Text(t.askTutorPrivacy, style: md.text.caption.copyWith(color: md.colors.inkMuted)),
-                    ],
+                            const SizedBox(width: MdSpace.s2),
+                            IconButton.filled(
+                              key: AskTutorScreen.sendKey,
+                              tooltip: t.actionSend,
+                              constraints: const BoxConstraints(
+                                minWidth: MdSize.tapParent,
+                                minHeight: MdSize.tapParent,
+                              ),
+                              onPressed: _waiting ? null : _send,
+                              icon: const Icon(MdIcons.arrowForward),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: MdSpace.s2),
+                        Text(t.askTutorPrivacy, style: md.text.caption.copyWith(color: md.colors.inkMuted)),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -226,10 +235,7 @@ class _Reply extends StatelessWidget {
           TutorAnswer() => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!arabic) ...[
-                Text(reply.english, style: md.text.body),
-                const SizedBox(height: MdSpace.s3),
-              ],
+              if (!arabic) ...[Text(reply.english, style: md.text.body), const SizedBox(height: MdSpace.s3)],
               // The author's words, always in Arabic.
               if (arabic || reply.page != null)
                 Text(
@@ -239,7 +245,10 @@ class _Reply extends StatelessWidget {
                 ),
               if (reply.page case final page?) ...[
                 const SizedBox(height: MdSpace.s3),
-                Text(t.askTutorPage(mdDigits(page, md.locale)), style: md.text.caption.copyWith(color: md.colors.brandStrong)),
+                Text(
+                  t.askTutorPage(mdDigits(page, md.locale)),
+                  style: md.text.caption.copyWith(color: md.colors.brandStrong),
+                ),
               ],
             ],
           ),

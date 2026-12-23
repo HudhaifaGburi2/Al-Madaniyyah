@@ -32,8 +32,8 @@ question is outside the Qaida. The service returns only that entry's id, and the
 the text it already holds. The ready questions on the screen work with no internet.
 No child's voice, text or name goes to it.
 
-Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, typed questions
-get "the tutor can't be reached". To see how a real model does on 38 marked questions:
+Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, only the
+ready questions are offered. To see how a real model does on 38 marked questions:
 
 ```sh
 OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
@@ -89,6 +89,19 @@ or a chat. Set a spending limit on each key at the provider.
 OpenRouter is asked to use only providers that keep nothing (`zdr`) and collect nothing,
 and that enforce the fixed list. OpenRouter's public list (23 December 2026) shows one such
 provider for the default model, Google. If it is away, the tutor says it can't be reached.
+
+## Running it on Coolify
+
+Hg chose a Coolify server (23 December 2026), after the first demo, which has no server.
+
+1. New application from this repository, branch `main`, build pack **Dockerfile**, base
+   directory `/services/tutor`, port `8080`.
+2. Add a domain with `https://`. The app refuses plain `http`.
+3. Environment variable `OPENROUTER_API_KEY`, with "Build time" set to not available.
+4. Leave Coolify's own health check off: the Dockerfile has one, and the image has no curl.
+5. Deploy, then open `https://<host>/healthz`: it should say `"model": true`.
+
+Steps 1 to 4 follow Coolify's documentation; they have not been tried on the server yet.
 
 ## Routes
 

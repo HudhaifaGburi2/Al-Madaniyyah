@@ -21,4 +21,7 @@ COPY tutor/ tutor/
 USER 10001
 ENV PORT=8080
 EXPOSE 8080
+# The image has no curl or wget, so the check uses Python.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD \
+    ["python", "-c", "import os, urllib.request as u; u.urlopen(f\"http://127.0.0.1:{os.environ['PORT']}/healthz\", timeout=4)"]
 CMD ["python", "-m", "tutor"]
