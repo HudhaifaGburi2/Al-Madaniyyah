@@ -14,14 +14,24 @@ class TutorSpeech {
 }
 
 class TutorLines {
-  TutorLines.fromJson(String source) : _lines = (jsonDecode(source) as Map<String, dynamic>);
+  TutorLines.fromJson(String source, {String names = '{}'})
+    : _lines = (jsonDecode(source) as Map<String, dynamic>),
+      _names = (jsonDecode(names) as Map).cast<String, String>();
 
   static const asset = 'assets/tutor/lines.json';
   static const clipFolder = 'assets/audio/tutor/';
 
-  static Future<TutorLines> load([AssetBundle? bundle]) async => TutorLines.fromJson(await (bundle ?? rootBundle).loadString(asset));
+  static const namesAsset = 'assets/tutor/names.json';
+
+  static Future<TutorLines> load([AssetBundle? bundle]) async {
+    final from = bundle ?? rootBundle;
+    return TutorLines.fromJson(await from.loadString(asset), names: await from.loadString(namesAsset));
+  }
 
   final Map<String, dynamic> _lines;
+
+  /// Spelling of a common name -> its recording.
+  final Map<String, String> _names;
 
   /// Throws an [ArgumentError] for a line or letter that does not exist.
   TutorSpeech say(String id, {String? letter, String? name, bool girl = false}) {
@@ -29,18 +39,25 @@ class TutorLines {
     final line = _lines[key] as Map<String, dynamic>?;
     if (line == null) throw ArgumentError('No tutor line $key');
     final called = (name ?? '').trim();
+    final nameFile = _names[spelling(called)];
     final clips = [
       for (final c in line['clips'] as List)
         if (!(c as String).contains('{name}'))
           '$clipFolder$c'
-        else if (called.isNotEmpty)
-          clipFolder + c.replaceFirst('{name}', _fileName(called)),
+        else if (nameFile != null)
+          clipFolder + c.replaceFirst('{name}', nameFile),
     ];
     final text = called.isEmpty ? line['text'] as String : (line['named'] as String).replaceFirst('{name}', called);
     return TutorSpeech(text, clips);
   }
 
-  /// The recorder names a file without vowel marks (services/tutor/tutor/record.py).
-  static String _fileName(String name) =>
-      name.replaceAll(RegExp('[\u0610-\u061a\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ');
+  /// One form for the ways a family may type the same name: the same rule as
+  /// spelling() in services/tutor/tutor/names.py.
+  static String spelling(String name) => name
+      .replaceAll(RegExp('[\u0610-\u061a\u064b-\u065f\u0670\u0640]'), '')
+      .toLowerCase()
+      .replaceAll(RegExp('[أإآٱ]'), 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه')
+      .replaceAll(RegExp(r"[\s\-']"), '');
 }

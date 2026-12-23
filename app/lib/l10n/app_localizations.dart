@@ -989,6 +989,72 @@ abstract class L10n {
   /// **'A grown-up answers'**
   String get familyGrownUp;
 
+  /// No description provided for @askTutor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the tutor'**
+  String get askTutor;
+
+  /// No description provided for @askTutorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For parents: ask how to teach your child with the Qaida Madaniyyah. The answers are the book\'s own words, and an AI picks the right page.'**
+  String get askTutorNote;
+
+  /// No description provided for @askTutorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question'**
+  String get askTutorHint;
+
+  /// No description provided for @actionSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get actionSend;
+
+  /// No description provided for @askTutorPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your question is sent, to an AI service. Please don\'t write your child\'s name.'**
+  String get askTutorPrivacy;
+
+  /// No description provided for @askTutorPage.
+  ///
+  /// In en, this message translates to:
+  /// **'From the book, page {page}'**
+  String askTutorPage(String page);
+
+  /// No description provided for @askTutorOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'That is outside what I teach. I only answer from the first chapter of the Qaida Madaniyyah.'**
+  String get askTutorOutside;
+
+  /// No description provided for @askTutorUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn\'t understand. Try asking another way, or pick a question above.'**
+  String get askTutorUnclear;
+
+  /// No description provided for @askTutorAway.
+  ///
+  /// In en, this message translates to:
+  /// **'The tutor can\'t be reached right now. The ready questions above work without internet.'**
+  String get askTutorAway;
+
+  /// No description provided for @askTutorWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking in the book…'**
+  String get askTutorWaiting;
+
+  /// No description provided for @askTutorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about teaching your child, answered from the book'**
+  String get askTutorOpen;
+
   /// No description provided for @sameLetterName.
   ///
   /// In en, this message translates to:

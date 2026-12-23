@@ -20,8 +20,8 @@ from starlette.routing import Route
 from . import config as cfg_mod
 from .curriculum import BY_ID, LETTERS
 from .lines import FORMS, all_sentences, clean_name, plain, render
-from .replies import Said, in_family, in_lesson
-from .understand import Model, OpenRouter, meaning_of
+from .replies import Said, in_family
+from .understand import Model, ModelDown, OpenRouter, answer_for, meaning_of
 
 log = logging.getLogger("tutor")
 MAX_BODY = 64_000
@@ -109,17 +109,16 @@ def create_app(config: cfg_mod.Config | None = None, model: Model | None = None,
         return JSONResponse({"status": "ok", "model": model is not None, "live": config.live})
 
     async def ask(request: Request) -> Response:
-        """A question during a lesson, as text. Answers with line ids, which the app
-        plays from its own recordings, and the words to show."""
-        data = await _body(request)
-        letter, said = data.get("letter"), data.get("said")
-        if letter not in BY_ID or not isinstance(said, str):
+        """A grown-up's question (Hg: the live AI is for ages 18 and over). Returns the id
+        of one of the book's texts; the app holds the texts and shows no others."""
+        question = (await _body(request)).get("question")
+        if not isinstance(question, str):
             raise Bad(400, "bad_request")
-        name, form = _who(data)
-        meaning = await meaning_of(said, "", paid_model(), name)
-        return JSONResponse({"say": [
-            {"line": line, "letter": x, "text": render(line, x, name, form)}
-            for line, x in in_lesson(meaning, letter)]}, headers=NO_STORE)
+        try:
+            answer = await answer_for(question, paid_model())
+        except ModelDown:
+            raise Bad(503, "tutor_away") from None
+        return JSONResponse({"answer": answer}, headers=NO_STORE)
 
     async def live(request: Request) -> Response:
         """Opens a live family session, for adult testers only (README, "Live voice")."""
@@ -183,7 +182,7 @@ def create_app(config: cfg_mod.Config | None = None, model: Model | None = None,
 
     return Starlette(routes=[
         Route("/healthz", safely(healthz)),
-        Route("/v1/ask", safely(ask), methods=["POST"]),
+        Route("/v1/parent/ask", safely(ask), methods=["POST"]),
         Route("/v1/family/live", safely(live), methods=["POST"]),
         Route("/v1/agent/chat/completions", safely(agent), methods=["POST"]),
     ])

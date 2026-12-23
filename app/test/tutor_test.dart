@@ -13,9 +13,19 @@ void main() {
     expect(lines.say('draw', letter: 'alif', name: 'سارة', girl: true).text, 'ارْسُمِي حَرْفَ الْأَلِفِ، يَا سارة.');
     expect(lines.say('praise', name: 'مُحَمَّد').clips, [
       'assets/audio/tutor/praise.m.1.mp3',
-      'assets/audio/tutor/names/محمد.mp3',
+      'assets/audio/tutor/names/muhammad.mp3',
       'assets/audio/tutor/praise.m.2.mp3',
     ]);
+  });
+
+  test('a name is found however it is typed, and a rare one is only shown', () {
+    for (final typed in ['محمد', 'Mohammed', 'مُحَمَّد']) {
+      expect(lines.say('praise', name: typed).clips[1], 'assets/audio/tutor/names/muhammad.mp3');
+    }
+    expect(lines.say('praise', name: 'عبد الله').clips[1], contains('/abdullah.mp3'));
+    final rare = lines.say('praise', name: 'قطربل');
+    expect(rare.text, contains('قطربل'));
+    expect(rare.clips, hasLength(2));
   });
 
   test('without a name the line still reads well', () {
