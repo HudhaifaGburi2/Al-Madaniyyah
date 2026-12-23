@@ -554,7 +554,7 @@ inputs_needed:
   - {id: IN-14, from: Hg, status: waiting, text: "For the ear's tuning after launch (Q-15, P3-02): children for teacher-led recording sessions a few times a year, each parent's written consent, and the date the clips are deleted."}
   - {id: IN-13, from: Hg, status: waiting, text: "Hg's review of the privacy policy drafts (docs/privacy-policy.en.md and .ar.md): the [[HG: ...]] facts (legal name, contact, retention, server region), approval of the text, and the public web address it will be published at, which the app's parent area and both store consoles link to."}
   - {id: IN-15, from: Hg, status: waiting, text: "For the tutor: a teacher's check of its lines (services/tutor, script.tsv), a voice for them (a person, or ElevenLabs once they agree in writing to use in a children's app), and a list of common children's names."}
-  - {id: IN-16, from: Hg, status: waiting, text: "An OpenRouter key with a spending limit, saved as a secret (never in chat or the repo). The server will run on Hg's Coolify after the first demo, which is the APK alone (Hg, 2026-12-23)."}
+  - {id: IN-16, from: Hg, status: waiting, text: "An OpenRouter key with a spending limit, saved as a secret (never in chat or the repo). The server runs on Hg's Coolify, and the key is entered only there (Hg, 2026-12-23)."}
 
 # ---------------------------------------------------------------------------
 # Phases, tasks and gates. Week numbers are a rough estimate for one developer.

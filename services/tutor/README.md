@@ -58,15 +58,23 @@ uv pip install --python .venv/bin/python --require-hashes -r requirements.txt -r
 
 ## Making the voice files
 
+In a shell on the tutor's own server (Coolify: the application's Terminal), where the key
+already is:
+
 ```sh
-OPENROUTER_API_KEY=... python -m tutor.record --out voice [--voice NAME]
+python -m tutor.record --samples        # three voices; listen at /voice/sample-<voice>.mp3
+python -m tutor.record --voice sarah    # every clip, then /voice/voice.zip
 ```
 
-One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. Copy the
-result to `app/assets/audio/tutor/`. It is made once, before release, so the app holds no
-key and works offline. Each of the 179 common names in `tutor/names.py` becomes a clip
-("يا محمد"). The child's own name is never sent: the app looks it up on the phone, however
-it is spelled, and a name that is not on the list is shown but not spoken.
+A second run goes on where the first stopped. Files are in `/tmp/voice` and are gone after
+the next deployment. The `/voice/` addresses only hand over finished files, so nobody can
+spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`.
+
+One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. The clips are
+made once, before release, so the app holds no key and works offline. Each of the 179
+common names in `tutor/names.py` becomes a clip ("يا محمد"). The child's own name is never
+sent: the app looks it up on the phone, however it is spelled, and a name that is not on
+the list is shown but not spoken.
 
 At OpenRouter's price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
 about $1.40. No clip has been made yet, and it is not known how well v4 follows Arabic
@@ -92,7 +100,7 @@ provider for the default model, Google. If it is away, the tutor says it can't b
 
 ## Running it on Coolify
 
-Hg chose a Coolify server (23 December 2026), after the first demo, which has no server.
+Hg chose their Coolify server (23 December 2026).
 
 1. New application from this repository, branch `main`, build pack **Dockerfile**, base
    directory `/services/tutor`, port `8080`.
@@ -110,6 +118,7 @@ Steps 1 to 4 follow Coolify's documentation; they have not been tried on the ser
 | `POST /v1/parent/ask` `{question}` | A grown-up's question. Returns `{answer}`: an id from `answers.py`, `outside` or `unclear`. 503 when the model can't be reached |
 | `POST /v1/family/live` with `X-Tester-Code` | A link for a live session, for **adult testers only** |
 | `POST /v1/agent/chat/completions` | What the ElevenLabs agent calls for each reply, in place of a model of its own |
+| `GET /voice/{file}` | The finished voice samples and zip, if made on this server |
 | `GET /healthz` | Is it up, and what is switched on |
 
 `form` is `m` or `f`. Nothing said is stored or logged. The app calls only

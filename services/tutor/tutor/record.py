@@ -1,6 +1,7 @@
 """Makes the tutor's voice files once, before release, with Eleven v4 through OpenRouter.
 
-    OPENROUTER_API_KEY=... python -m tutor.record --out DIR [--voice NAME] [--dry-run]
+    python -m tutor.record --samples          one short clip in each voice
+    python -m tutor.record --voice sarah      every clip, then voice.zip
 
 The app then plays files: no key in the app, no wait, no internet, and no child's name
 sent anywhere. A teacher listens to every file before it ships (G-17). Files already in
@@ -18,6 +19,8 @@ import argparse
 import os
 import re
 import sys
+import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -29,6 +32,10 @@ from .names import NAMES
 
 MODEL = "elevenlabs/eleven-v4"
 URL = "https://openrouter.ai/api/v1/audio/speech"
+VOICES = ("sarah", "matilda", "george")
+OUT = Path("/tmp/voice")
+# What the service lets anyone download: it holds nothing private and costs nothing.
+DOWNLOADS = {f"sample-{v}.mp3": "audio/mpeg" for v in VOICES} | {"voice.zip": "application/zip"}
 _MARK = "\u0000"
 
 
@@ -76,41 +83,71 @@ def script() -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="tutor.record")
-    p.add_argument("--voice", default="sarah")
+    p.add_argument("--voice", choices=VOICES, help="record everything in this voice, then zip it")
+    p.add_argument("--samples", action="store_true", help="one short clip in each voice, to choose from")
     p.add_argument("--model", default=MODEL)
-    p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--only", nargs="*", default=[], help="file names that start with one of these, to compare voices")
+    p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--dry-run", action="store_true", help="only write script.tsv, for the teacher or a human reader")
     a = p.parse_args(argv)
-    todo = {f: w for f, w in script().items() if not a.only or f.startswith(tuple(a.only))}
-    a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "script.tsv").write_text("".join(f"{f}\t{t}\n" for f, t in todo.items()), "utf-8")
-    print(f"{len(todo)} files, {sum(map(len, todo.values()))} characters")
+    clips_ = script()
     if a.dry_run:
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "script.tsv").write_text("".join(f"{f}\t{t}\n" for f, t in clips_.items()), "utf-8")
+        print(f"{len(clips_)} files, {sum(map(len, clips_.values()))} characters")
         return 0
+    if a.samples == bool(a.voice):
+        p.error("choose --samples or --voice")
     key = os.environ.get("OPENROUTER_API_KEY", "")
     if not key:
         print("needs OPENROUTER_API_KEY", file=sys.stderr)
         return 2
+    if a.samples:
+        sample = " ".join((clips_["praise.m.1.mp3"], clips_["names/muhammad.mp3"], clips_["praise.m.2.mp3"]))
+        todo = [(a.out / f"sample-{v}.mp3", sample, v) for v in VOICES]
+    else:
+        todo = [(a.out / a.voice / f, words, a.voice) for f, words in clips_.items()]
+    failures: list[str] = []
 
-    def one(client: httpx.Client, file: str, words: str) -> str | None:
-        path = a.out / file
-        if path.exists():
-            return None
-        r = client.post(URL, headers={"Authorization": f"Bearer {key}"}, json={
-            "model": a.model, "input": words, "voice": a.voice, "response_format": "mp3",
-            "provider": {"options": {"elevenlabs": {"language_code": "ar"}}}})
-        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("audio/"):
-            return f"{file}: refused with {r.status_code}"
-        path.parent.mkdir(exist_ok=True)
-        path.write_bytes(r.content)
-        return None
+    def one(client: httpx.Client, path: Path, words: str, voice: str) -> None:
+        if failures or path.exists():
+            return
+        for wait in (2, 8, 0):
+            try:
+                r = client.post(URL, headers={"Authorization": f"Bearer {key}"}, json={
+                    "model": a.model, "input": words, "voice": voice, "response_format": "mp3",
+                    "provider": {"options": {"elevenlabs": {"language_code": "ar"}}}})
+            except httpx.HTTPError as e:
+                problem = type(e).__name__
+            else:
+                if r.status_code == 200 and r.headers.get("content-type", "").startswith("audio/"):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    part = path.with_suffix(".part")
+                    part.write_bytes(r.content)
+                    part.replace(path)
+                    return
+                problem = f"{r.status_code} {r.text[:200]}"
+                if r.status_code not in (408, 429) and r.status_code < 500:
+                    break
+            time.sleep(wait)
+        failures.append(f"{path.name}: {problem}")
 
-    with httpx.Client(timeout=60) as client, ThreadPoolExecutor(4) as pool:
-        failed = [x for x in pool.map(lambda fw: one(client, *fw), todo.items()) if x]
-    if failed:
-        print(*failed[:5], f"{len(failed)} files failed; run again to go on", sep="\n", file=sys.stderr)
-    return 1 if failed else 0
+    with httpx.Client(timeout=90) as client, ThreadPoolExecutor(4) as pool:
+        for n, _ in enumerate(pool.map(lambda t: one(client, *t), todo), 1):
+            if n % 25 == 0:
+                print(f"{n} of {len(todo)}", flush=True)
+    if failures:
+        print(failures[0], "Stopped. Run it again to go on from here.", sep="\n", file=sys.stderr)
+        return 1
+    if a.samples:
+        print("Ready:", *(f"/voice/{path.name}" for path, *_ in todo))
+        return 0
+    part = a.out / "voice.part"
+    with zipfile.ZipFile(part, "w") as z:
+        for file in clips_:
+            z.write(a.out / a.voice / file, file)
+    part.replace(a.out / "voice.zip")
+    print("Ready: /voice/voice.zip")
+    return 0
 
 
 if __name__ == "__main__":
