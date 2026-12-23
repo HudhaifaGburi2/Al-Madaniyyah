@@ -215,6 +215,7 @@ abstract final class MdGrove {
   static const frond = Color(0xFF2E7D32), frondLight = Color(0xFF4CAF50), frondFar = Color(0xFF9CC5A0);
   static const date = Color(0xFFF9A825);
   static const wood = Color(0xFF8D6A3B), woodDark = Color(0xFF6B4E28), woodLight = Color(0xFFB08D57);
+  static const signGreen = Color(0xFF1B5E20);
   static const wall = Color(0xFFEAD9B5), wallEdge = Color(0xFFD2BC8E);
 }
 

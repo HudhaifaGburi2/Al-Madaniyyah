@@ -199,10 +199,7 @@ class _AskTutorScreenState extends State<AskTutorScreen> {
                             IconButton.filled(
                               key: AskTutorScreen.sendKey,
                               tooltip: t.actionSend,
-                              constraints: const BoxConstraints(
-                                minWidth: MdSize.tapParent,
-                                minHeight: MdSize.tapParent,
-                              ),
+                              constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
                               onPressed: _waiting ? null : _send,
                               icon: const Icon(MdIcons.arrowForward),
                             ),
@@ -267,10 +264,7 @@ class _Reply extends StatelessWidget {
                 ),
               if (reply.page case final page?) ...[
                 const SizedBox(height: MdSpace.s3),
-                Text(
-                  t.askTutorPage(mdDigits(page, md.locale)),
-                  style: md.text.caption.copyWith(color: md.colors.brandStrong),
-                ),
+                Text(t.askTutorPage(mdDigits(page, md.locale)), style: md.text.caption.copyWith(color: md.colors.brandStrong)),
               ],
             ],
           ),

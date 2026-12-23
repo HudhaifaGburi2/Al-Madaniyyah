@@ -63,6 +63,9 @@ class WalkPainter extends CustomPainter {
       }
     }
 
+    final gateScale = scaleAt(_gateZ), gateFoot = at(0, _gateZ);
+    final gateBox = Rect.fromLTWH(gateFoot.dx - .42 * gateScale, gateFoot.dy - 1.02 * gateScale, .84 * gateScale, 1.02 * gateScale);
+
     // Far to near, so nearer things cover farther ones.
     final things = <(double, void Function())>[
       for (var r = 0; r < _rows; r++)
@@ -86,20 +89,14 @@ class WalkPainter extends CustomPainter {
       (
         _gateZ,
         () {
-          final s = scaleAt(_gateZ);
-          final foot = at(0, _gateZ);
-          paintGate(
-            canvas,
-            Rect.fromLTWH(foot.dx - .42 * s, foot.dy - 1.02 * s, .84 * s, 1.02 * s),
-            open: Curves.easeInOut.transform((gate.value / .6).clamp(0, 1)),
-            wall: true,
-          );
+          paintGate(canvas, gateBox, open: Curves.easeInOut.transform((gate.value / .6).clamp(0, 1)), wall: true);
         },
       ),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
     for (final (z, draw) in things) {
       if (z - eye > .24) draw();
     }
+    if (_gateZ - eye > .24) paintGateSign(canvas, gateBox);
   }
 
   static Path _hump(double cx, double base, double width, double height) => Path()

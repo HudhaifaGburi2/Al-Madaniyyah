@@ -7,12 +7,28 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'device_audio.dart';
+import 'lesson_audio.dart';
 
 AudioBackend phoneAudio() => JustAudioBackend();
 
 class JustAudioBackend implements AudioBackend {
   final AudioPlayer _player = AudioPlayer();
   final AudioPlayer _taps = AudioPlayer();
+
+  /// Loads a sound before the first one is asked for, so that one is not late.
+  JustAudioBackend() {
+    _ready(_player);
+    _ready(_taps);
+  }
+
+  Future<void> _ready(AudioPlayer player) async {
+    try {
+      await player.setAsset(DeviceLessonAudio.effectPath(SoundEffect.tap));
+    } on Exception catch (e) {
+      debugPrint('No sound yet: $e'); // or a first sound came sooner
+    }
+  }
+
   Set<String>? _assets;
 
   /// Bumped by every play and stop, so a clip that was cut off does not pause
@@ -61,10 +77,12 @@ class JustAudioBackend implements AudioBackend {
     }
   }
 
+  /// Pauses rather than stops: stop() gives the phone's decoder back, and the next
+  /// letter would wait while a new one starts.
   @override
   Future<void> stopAll() async {
     _turn++;
-    await _player.stop();
+    await _player.pause();
   }
 
   @override

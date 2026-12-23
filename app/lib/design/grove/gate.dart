@@ -1,14 +1,64 @@
 // A garden gate in a low mud-brick wall, as the farms of Madinah have: two wooden
 // leaves under a pointed arch. The opening scene walks through one, and each bab of
 // the book is one on the hill.
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../md_theme.dart';
 import '../tokens.dart';
+
+/// The book's name on the board over the field's gate. Laid out once, and scaled with
+/// the gate, so it stays sharp and never leaves its board while the child walks closer.
+const gateSignText = 'القاعدة المدنية';
+TextPainter? _signText;
+TextPainter _sign() => _signText ??= TextPainter(
+  text: const TextSpan(text: gateSignText, style: MdQaidaStyle.gateSign),
+  textDirection: TextDirection.rtl,
+)..layout();
+
+/// The board over the door of the gate that fills [box]: wood, green with a thin gold line
+/// inside. It is drawn after the palms, so no frond crosses the name.
+void paintGateSign(Canvas canvas, Rect box) {
+  final w = box.width;
+  final board = Rect.fromLTWH(box.left - w * .01, box.top + box.height * .165 - w * .25, w * 1.02, w * .25);
+  final u = board.height;
+  final fill = Paint();
+  RRect inset(double d, double r) => RRect.fromRectAndRadius(board.deflate(u * d), Radius.circular(u * r));
+  canvas
+    ..drawCircle(Offset(board.center.dx, board.top - u * .06), u * .14, fill..color = MdGrove.date)
+    ..drawRRect(inset(0, .26), fill..color = MdGrove.wood)
+    ..drawRRect(inset(.08, .2), fill..color = MdGrove.signGreen)
+    ..drawRRect(
+      inset(.14, .15),
+      Paint()
+        ..color = MdGrove.date
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = u * .025,
+    );
+  final text = _sign();
+  final room = Rect.fromCenter(center: board.center, width: board.width - u * .7, height: u * .74);
+  final scale = math.min(room.width / text.width, room.height / text.height);
+  canvas
+    ..save()
+    ..translate(board.center.dx, board.center.dy)
+    ..scale(scale);
+  text.paint(canvas, Offset(-text.width / 2, -text.height / 2));
+  canvas.restore();
+}
 
 /// Draws a gate standing on the middle of [box]'s bottom edge and filling it.
 /// [open] is 0 shut to 1 open; [behind] is what shows through it. A gate that is
 /// not [ready] is paler.
-void paintGate(Canvas canvas, Rect box, {double open = 0, Color behind = MdGrove.sky, bool ready = true, bool wall = false}) {
+void paintGate(
+  Canvas canvas,
+  Rect box, {
+  double open = 0,
+  Color behind = MdGrove.sky,
+  bool ready = true,
+  bool wall = false,
+  bool sign = false,
+}) {
   final w = box.width, h = box.height;
   double x(double f) => box.left + w * f;
   double y(double f) => box.top + h * f;

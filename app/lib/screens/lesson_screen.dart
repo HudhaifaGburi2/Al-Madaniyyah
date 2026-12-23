@@ -49,6 +49,15 @@ class _LessonScreenState extends State<LessonScreen> {
     super.dispose();
   }
 
+  /// The book's pages are ready before the child opens them.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final page in widget.section.pages) {
+      if (page.image case final image?) precacheImage(AssetImage(image), context, onError: (_, _) {});
+    }
+  }
+
   void _showCurrent() {
     final ctx = _currentKey.currentContext;
     if (ctx == null || !mounted) return;
