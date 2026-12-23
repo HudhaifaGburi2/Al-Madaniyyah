@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/content/model.dart';
 import 'package:madaniyyah/tutor/family_session.dart';
 import 'package:madaniyyah/tutor/tutor_lines.dart';
 
@@ -39,8 +40,8 @@ void main() {
     expect(() => lines.say('draw', letter: 'x'), throwsArgumentError);
   });
 
-  test('a whole family session', () {
-    final s = FamilySession(['ba', 'ta']);
+  test('a whole family session: the grown-up reads, the child reads, then one thing together', () {
+    final s = FamilySession('ba');
     final heard = <String>[];
     void hear() => heard.add(s.current.map((t) => [t.line, ?t.letter].join(':')).join(' '));
     hear();
@@ -49,15 +50,31 @@ void main() {
       hear();
     }
     expect(heard, [
-      'fam_hello', 'fam_call', 'fam_welcome fam_read:ba', 'fam_again:ba', 'fam_well_done fam_read:ta',
-      'fam_read:ta', 'fam_well_done fam_draw:ta', 'fam_wait', 'fam_bye', //
+      'fam_hello', 'fam_call', 'fam_welcome fam_grown:ba', 'fam_again:ba', 'fam_well_done fam_child:ba',
+      'fam_child:ba', 'fam_well_done fam_draw:ba', 'fam_wait', 'fam_well_done fam_thank', //
     ]);
     expect(s.finished, isTrue);
+    expect(s.readTogether, isTrue);
+  });
+
+  test('every game a lesson names has its words', () {
+    for (final game in TeachingMethod.knownFamilyGames) {
+      for (final letter in ['ba', 'hamza', 'hamza-mamduda', 'alif-maqsura']) {
+        final s = FamilySession(letter, game: game, first: false);
+        while (!s.finished) {
+          for (final turn in s.current) {
+            lines.say(turn.line, letter: turn.letter);
+            lines.say(turn.line, letter: turn.letter, name: 'سارة', girl: true);
+          }
+          s.answer(FamilyAnswer.yes);
+        }
+      }
+    }
   });
 
   test('every path ends, and every line on it exists', () {
     void walk(List<FamilyAnswer> path) {
-      final s = FamilySession(['ba', 'hamza']);
+      final s = FamilySession('hamza');
       path.forEach(s.answer);
       for (final t in s.current) {
         lines.say(t.line, letter: t.letter, name: 'سارة', girl: true);
@@ -69,7 +86,7 @@ void main() {
     }
 
     walk([]);
-    final alone = FamilySession(['ba'])..answer(FamilyAnswer.no)..answer(FamilyAnswer.no);
+    final alone = FamilySession('ba')..answer(FamilyAnswer.no)..answer(FamilyAnswer.no);
     expect(alone.finished, isTrue);
     expect(alone.readTogether, isFalse);
   });

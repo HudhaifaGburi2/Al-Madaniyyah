@@ -18,6 +18,7 @@ class LetterTile extends StatelessWidget {
     required this.semanticsLabel,
     required this.onTap,
     this.stars = 0,
+    this.family = false,
     this.spread = false,
   });
 
@@ -29,6 +30,9 @@ class LetterTile extends StatelessWidget {
 
   /// 0 to 3, shown on done tiles only.
   final int stars;
+
+  /// The family sat together over this letter.
+  final bool family;
   final String semanticsLabel;
 
   /// Called for locked tiles too, so the screen can say "Finish the glowing one first".
@@ -108,6 +112,7 @@ class LetterTile extends StatelessWidget {
                         LevelState.done => [
                           for (var i = 0; i < 3; i++)
                             Icon(i < stars ? MdIcons.star : MdIcons.starOutline, size: 18, color: i < stars ? c.gold : c.lineStrong),
+                          if (family) Icon(MdIcons.people, size: 18, color: c.brand),
                         ],
                         LevelState.current || LevelState.open => [Icon(MdIcons.play, size: 18, color: c.brand)],
                         LevelState.locked => [Icon(MdIcons.lock, size: 16, color: c.lockedInk)],

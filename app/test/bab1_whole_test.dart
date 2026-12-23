@@ -12,6 +12,7 @@ import 'package:madaniyyah/screens/bab_done_screen.dart';
 import 'package:madaniyyah/screens/bab_screen.dart';
 import 'package:madaniyyah/screens/family_screen.dart';
 import 'package:madaniyyah/screens/lesson_screen.dart';
+import 'package:madaniyyah/screens/gift_moment_screen.dart';
 import 'package:madaniyyah/screens/level_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/opening_screen.dart';
@@ -66,14 +67,25 @@ void main() {
     await launch(tester);
     await tester.tap(find.byKey(MapScreen.continueKey));
     await tester.pumpAndSettle();
-    var families = 0, taps = 0;
+    var families = 0, fruits = 0, taps = 0;
     while (find.byType(BabDoneScreen).evaluate().isEmpty) {
       expect(taps++, lessThan(4000), reason: 'the way on is lost');
       if (find.text(t.actionPutInBook).evaluate().isNotEmpty) {
         await tapText(tester, t.actionPutInBook);
+      } else if (find.byType(GiftMomentScreen).evaluate().isNotEmpty) {
+        fruits++;
+        await tapText(tester, t.giftTogether);
+        await tapText(tester, t.giftKeep);
       } else if (find.byType(FamilyScreen).evaluate().isNotEmpty) {
         if (find.text(t.familyYes).evaluate().isNotEmpty) {
           await tapText(tester, t.familyYes);
+        } else if (find.text(t.familyStart).evaluate().isNotEmpty) {
+          if (families == 0) {
+            await tester.ensureVisible(find.byKey(FamilyScreen.memberKey(FamilyMember.mother)));
+            await tester.tap(find.byKey(FamilyScreen.memberKey(FamilyMember.mother)));
+            await tester.pumpAndSettle();
+          }
+          await tapText(tester, t.familyStart);
         } else {
           families++;
           await tapText(tester, t.actionContinue);
@@ -95,7 +107,8 @@ void main() {
         if (!store.isDone(l.id)) l.id,
     ], isEmpty);
     expect(families, store.active.families.length);
-    expect(families, greaterThan(10));
+    expect(families, 64, reason: 'the fourth step of every letter');
+    expect(fruits, 21, reason: 'one after every three letters');
 
     expect(find.text(t.babDone(content.babs.first.nameAr)), findsOneWidget);
     expect(find.text(t.praiseDrawFor('boy', 'يوسف')), findsOneWidget);
@@ -114,18 +127,16 @@ void main() {
       await tester.tap(find.byKey(BabScreen.lessonKey(n)));
       await tester.pumpAndSettle();
       expect(audio.log.last, 'clips:bab1-lesson$n.m4a', reason: 'the reciter says the title');
-      expect(find.text(t.familySession), findsWidgets);
+      expect(find.text(t.reviewRow), findsWidgets);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(LessonScreen), findsNothing);
     }
-    await tester.ensureVisible(find.byKey(BabScreen.lessonKey(1)));
-    await tester.tap(find.byKey(BabScreen.lessonKey(1)));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(t.familySession).first);
-    await tester.tap(find.text(t.familySession).first);
+    await tester.tap(find.byKey(MapScreen.familyKey));
     await tester.pumpAndSettle();
-    expect(find.text(t.familyYes), findsOneWidget);
+    expect(find.text(t.familyStart), findsOneWidget);
     expect(find.text(t.familyAgain), findsNothing, reason: 'nothing to hear again until the tutor is recorded');
   });
 

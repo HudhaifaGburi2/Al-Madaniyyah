@@ -911,30 +911,6 @@ abstract class L10n {
   /// **'May Allah bless you, {child}. {who, select, other{Well done!}}'**
   String praiseDrawFor(String who, String child);
 
-  /// No description provided for @voiceAskOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'For your father or mother'**
-  String get voiceAskOverline;
-
-  /// No description provided for @voiceAskTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your child\'s voice'**
-  String get voiceAskTitle;
-
-  /// No description provided for @voiceAskBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A parent decides if the child\'s voice may be used for learning. The app works without it too.'**
-  String get voiceAskBody;
-
-  /// No description provided for @voiceAskAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'Parent: answer now'**
-  String get voiceAskAnswer;
-
   /// No description provided for @childBoy.
   ///
   /// In en, this message translates to:
@@ -1114,6 +1090,96 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{who, select, other{You planted}} the palm of {name}'**
   String palmPlanted(String who, String name);
+
+  /// No description provided for @familyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, mother{Mother} father{Father} grandmother{Grandmother} grandfather{Grandfather} sibling{Brother or sister} other{Another grown-up}}'**
+  String familyMember(String who);
+
+  /// No description provided for @familyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start'**
+  String get familyStart;
+
+  /// No description provided for @familyNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody now'**
+  String get familyNobody;
+
+  /// No description provided for @familyTutor.
+  ///
+  /// In en, this message translates to:
+  /// **'AI tutor'**
+  String get familyTutor;
+
+  /// No description provided for @familyChild.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{Student}}'**
+  String familyChild(String who);
+
+  /// No description provided for @familyElder.
+  ///
+  /// In en, this message translates to:
+  /// **'Grown-up'**
+  String get familyElder;
+
+  /// No description provided for @familyTurnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s turn'**
+  String familyTurnOf(String name);
+
+  /// No description provided for @familyTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'All together'**
+  String get familyTogether;
+
+  /// No description provided for @familyHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter to hear it'**
+  String get familyHear;
+
+  /// No description provided for @familyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: student, parent and tutor'**
+  String familyInvite(String name);
+
+  /// No description provided for @familyHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'The family sat together'**
+  String get familyHeld;
+
+  /// No description provided for @familyStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, find, draw, then the family session'**
+  String get familyStageLabel;
+
+  /// No description provided for @gateWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is learning today?'**
+  String get gateWho;
+
+  /// No description provided for @gateSomeoneElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else'**
+  String get gateSomeoneElse;
+
+  /// No description provided for @familyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sessions: {done} of {total}'**
+  String familyCount(String done, String total);
 
   /// No description provided for @welcomeOverline.
   ///
@@ -1438,6 +1504,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'I chew my food well'**
   String get habitChew;
+
+  /// No description provided for @familySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sessions'**
+  String get familySessions;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

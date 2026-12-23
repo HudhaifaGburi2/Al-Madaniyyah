@@ -114,6 +114,7 @@ class ChildScreen extends StatelessWidget {
               children: [
                 _Stat(value: digits(done), label: t.childLetters),
                 _Stat(value: digits(child.levels.values.fold<int>(0, (a, b) => a + b)), label: t.childStars),
+                _Stat(value: digits(child.families.length), label: t.familySessions),
                 _Stat(value: digits(streak.week.where((d) => d.practised).length), label: t.childDays),
               ],
             ),

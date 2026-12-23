@@ -1,5 +1,5 @@
-// The one place a parent agrees to the use of the child's voice: from the opening
-// page and from the parent area, always behind the parent gate. Until they agree the
+// The one place a parent agrees to the use of the child's voice: from the parent area,
+// behind the parent gate. The welcome page's consent does not cover the voice. Until they agree the
 // microphone cannot be reached (canUseMicrophone) and the rest of the app works as usual.
 import 'package:material_ui/material_ui.dart';
 
@@ -35,9 +35,7 @@ Future<bool> askVoiceConsent(BuildContext context, ProgressStore progress) async
     ),
   );
   if (agreed == true) {
-    progress.updateSettings((s) => s.copyWith(micConsent: true, speakingOn: true, voiceAsked: true));
-  } else if (agreed == false) {
-    progress.updateSettings((s) => s.copyWith(voiceAsked: true));
+    progress.updateSettings((s) => s.copyWith(micConsent: true, speakingOn: true));
   }
   return agreed == true;
 }

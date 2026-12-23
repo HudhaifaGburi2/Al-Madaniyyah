@@ -540,19 +540,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get voiceAskOverline => 'للأب أو الأم';
-
-  @override
-  String get voiceAskTitle => 'صوت طفلك';
-
-  @override
-  String get voiceAskBody =>
-      'يقرر الوالدان هل يُستخدم صوت الطفل في التعليم. ويعمل التطبيق بدونه أيضًا.';
-
-  @override
-  String get voiceAskAnswer => 'للوالدين: أجيبوا الآن';
-
-  @override
   String get childBoy => 'ولد';
 
   @override
@@ -664,6 +651,73 @@ class L10nAr extends L10n {
       'other': 'غرستَ',
     });
     return '$_temp0 نخلة $name';
+  }
+
+  @override
+  String familyMember(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'mother': 'أمي',
+      'father': 'أبي',
+      'grandmother': 'جدتي',
+      'grandfather': 'جدي',
+      'sibling': 'أخي أو أختي',
+      'other': 'كبير من أهلي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get familyStart => 'هيا نبدأ';
+
+  @override
+  String get familyNobody => 'لا أحد الآن';
+
+  @override
+  String get familyTutor => 'المعلّم الآلي';
+
+  @override
+  String familyChild(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'الطالبة',
+      'other': 'الطالب',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get familyElder => 'الكبير';
+
+  @override
+  String familyTurnOf(String name) {
+    return 'دور $name';
+  }
+
+  @override
+  String get familyTogether => 'معًا';
+
+  @override
+  String get familyHear => 'المسوا الحرف لتسمعوه';
+
+  @override
+  String familyInvite(String name) {
+    return '$name: الطالب ووالداه والمعلّم';
+  }
+
+  @override
+  String get familyHeld => 'جلست العائلة معًا';
+
+  @override
+  String get familyStageLabel => 'استمع، ثم ابحث، ثم ارسم، ثم جلسة العائلة';
+
+  @override
+  String get gateWho => 'من يتعلّم اليوم؟';
+
+  @override
+  String get gateSomeoneElse => 'طالب آخر';
+
+  @override
+  String familyCount(String done, String total) {
+    return 'جلسات العائلة: $done من $total';
   }
 
   @override
@@ -892,4 +946,7 @@ class L10nAr extends L10n {
 
   @override
   String get habitChew => 'أمضغ طعامي جيدًا';
+
+  @override
+  String get familySessions => 'جلسات العائلة';
 }

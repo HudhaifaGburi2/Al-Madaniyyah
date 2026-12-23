@@ -87,7 +87,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final md = MdTheme.of(context);
     final play = widget.play;
     final locale = Localizations.localeOf(context);
-    final groups = play.familyGroupsOf(widget.section);
+    final groups = play.reviewGroupsOf(widget.section);
     String digits(int n) => mdDigits(n, md.locale);
     String label(LevelPlan l) {
       final level = switch (play.stateOf(l)) {
@@ -95,9 +95,10 @@ class _LessonScreenState extends State<LessonScreen> {
         LevelState.locked => t.levelLockedLabel(digits(l.number)),
         LevelState.current || LevelState.open => t.levelLabel(digits(l.number)),
       };
+      final held = play.familyMet(l) ? '. ${t.familyHeld}' : '';
       return switch (l.letter) {
-        final letter? => '${letter.nameFor(locale)}. $level',
-        null => level,
+        final letter? => '${letter.nameFor(locale)}. $level$held',
+        null => '$level$held',
       };
     }
 
@@ -151,6 +152,7 @@ class _LessonScreenState extends State<LessonScreen> {
                                         glyphs: [for (final item in l.items) item.text],
                                         spread: l.letter != null && l.items.length > 1,
                                         state: play.stateOf(l),
+                                        family: play.familyMet(l),
                                         stars: play.progress.starsFor(l.id) ?? 0,
                                         semanticsLabel: label(l),
                                         onTap: () => _open(l),
@@ -177,8 +179,7 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 }
 
-/// After each row of the page: read it with the family, then go over it again. Both
-/// open once the row's letters are done, and neither holds up the next letter.
+/// After each row of the page: going over it again, once its letters are done.
 class _AfterRow extends StatelessWidget {
   const _AfterRow({required this.section, required this.row, required this.play});
   final Section section;
@@ -187,31 +188,14 @@ class _AfterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = L10n.of(context);
     if (!play.progress.settings.allOpen && !row.every((l) => play.progress.isDone(l.id))) return const SizedBox(height: MdSpace.s2);
-    final done = play.familyDone(row);
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s5),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(MdSize.tapKid)),
-              onPressed: () => play.openFamily(context, section, row),
-              icon: Icon(done ? MdIcons.checkCircle : MdIcons.people),
-              label: Text(t.familySession, textAlign: TextAlign.center),
-            ),
-          ),
-          const SizedBox(width: MdSpace.s3),
-          Expanded(
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(MdSize.tapKid)),
-              onPressed: () => play.review(context, section, row),
-              icon: const Icon(MdIcons.refresh),
-              label: Text(t.reviewRow, textAlign: TextAlign.center),
-            ),
-          ),
-        ],
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(MdSize.tapKid)),
+        onPressed: () => play.review(context, section, row),
+        icon: const Icon(MdIcons.refresh),
+        label: Text(L10n.of(context).reviewRow, textAlign: TextAlign.center),
       ),
     );
   }

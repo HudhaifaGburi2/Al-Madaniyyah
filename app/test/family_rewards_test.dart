@@ -67,6 +67,18 @@ void main() {
     await passGate(tester);
   }
 
+  testWidgets('on the hill: a dot tells the parents a fruit waits, and the child opens the habits', (tester) async {
+    await launch(tester);
+    bool dot() => tester.widget<Badge>(find.descendant(of: find.byKey(MapScreen.parentKey), matching: find.byType(Badge))).isLabelVisible;
+    expect(dot(), isFalse);
+    finish(store, 0, 3);
+    await tester.pumpAndSettle();
+    expect(dot(), isTrue);
+    await tester.tap(find.byKey(MapScreen.habitsKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(HabitsScreen), findsOneWidget);
+  });
+
   group('consent', () {
     setUp(() => WelcomeScreen.enabled = true);
     tearDown(() => WelcomeScreen.enabled = false);

@@ -39,6 +39,7 @@ class LevelScreen extends StatefulWidget {
     this.random,
     this.practice = false,
     this.nextLabel,
+    this.family,
   });
 
   final LevelPlan level;
@@ -56,6 +57,10 @@ class LevelScreen extends StatefulWidget {
 
   /// What follows, offered on the stars screen ("Next: Ba"); popping with true asks for it.
   final String? nextLabel;
+
+  /// The letter's fourth step, after listen, find and draw: the family sits together. The
+  /// level goes on when it returns, held or not, so a child alone is never kept.
+  final Future<void> Function(BuildContext context)? family;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -115,6 +120,15 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
 
   int get _total => _fixedCount + _reviewTotal;
 
+  bool _familyAsked = false;
+
+  Future<void> _holdFamily() async {
+    if (_familyAsked) return;
+    setState(() => _familyAsked = true);
+    await _sound.stop();
+    if (mounted) await widget.family?.call(context);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -156,6 +170,15 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
       _firstTryRight = resume.firstTryRight;
       if (resume.index >= _fixedCount) _planReview();
       _index = resume.index;
+    }
+    _familyAsked = widget.family == null || _index > _fixedCount;
+    if (_index == _fixedCount && !_familyAsked) {
+      // The app was closed before the family's step.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _holdFamily();
+        if (mounted) _sound.play(_introFor(_steps[_index], startsReview: true));
+      });
+      return;
     }
     _sound.play(_introFor(_steps[_index], startsReview: _index == _fixedCount));
   }
@@ -281,7 +304,11 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     await _sound.play(drawing ? _praiseSounds : [Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
   }
 
-  void _next() {
+  Future<void> _next() async {
+    if (_index + 1 == _fixedCount && !_familyAsked) {
+      await _holdFamily();
+      if (!mounted) return;
+    }
     if (_index + 1 < _total) {
       final startsReview = _index + 1 == _fixedCount;
       if (startsReview) _planReview();
@@ -402,6 +429,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                 padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s5, 0),
                 child: LessonProgress(done: _index + (_answered ? 1 : 0), total: _total, closeLabel: t.actionClose, onClose: _confirmClose),
               ),
+              if (widget.family != null && _index < _fixedCount) _Stages(step: step),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -447,6 +475,60 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four steps of a letter, with the one the child is at: listen, find, draw, family.
+class _Stages extends StatelessWidget {
+  const _Stages({required this.step});
+  final LessonStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final c = MdTheme.of(context).colors;
+    final at = switch (step) {
+      ListenStep() => 0,
+      FindStep() => 1,
+      TraceStep() => 2,
+    };
+    return Semantics(
+      label: t.familyStageLabel,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: MdSpace.s2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final (i, icon) in const [MdIcons.ear, MdIcons.search, MdIcons.pencil, MdIcons.people].indexed) ...[
+              if (i > 0)
+                SizedBox(
+                  width: MdSpace.s5,
+                  child: Divider(color: i <= at ? c.brand : c.lineStrong, thickness: 2),
+                ),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == at ? c.brand : c.surfaceRaised,
+                  border: Border.all(color: i <= at ? c.brand : c.lineStrong, width: 2),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: i == at
+                      ? c.onBrand
+                      : i < at
+                      ? c.brand
+                      : c.inkMuted,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

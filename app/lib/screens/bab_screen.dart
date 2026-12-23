@@ -134,6 +134,19 @@ class _LessonCard extends StatelessWidget {
                         MdProgressBar(value: total == 0 ? 0 : done / total),
                         const SizedBox(height: MdSpace.s1),
                         Text(t.stickerCount(mdDigits(done, md.locale), mdDigits(total, md.locale)), style: md.text.caption),
+                        if (play.familiesIn(section) case (final held, final all) when all > 0)
+                          Row(
+                            children: [
+                              Icon(MdIcons.people, size: MdSize.iconSm, color: c.brand),
+                              const SizedBox(width: MdSpace.s1),
+                              Expanded(
+                                child: Text(
+                                  t.familyCount(mdDigits(held, md.locale), mdDigits(all, md.locale)),
+                                  style: md.text.caption.copyWith(color: c.brand),
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ],
                   ),

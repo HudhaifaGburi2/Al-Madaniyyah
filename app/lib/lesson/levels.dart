@@ -94,9 +94,9 @@ List<List<LevelPlan>>? pageRows(List<LevelPlan> levels) {
   return rows;
 }
 
-/// What the family reads in one session: a row of the page's letters or, where each level
-/// is one letter's row of shapes, up to [TeachingMethod.familyEvery] of those rows from one page.
-List<List<LevelPlan>> familyGroups(Section section, List<LevelPlan> levels) {
+/// What is gone over again in one review: a row of the page's letters or, where each level
+/// is one letter's row of shapes, up to [TeachingMethod.reviewEvery] of those rows from one page.
+List<List<LevelPlan>> reviewGroups(Section section, List<LevelPlan> levels) {
   if (!section.method.family) return const [];
   final rows = pageRows(levels);
   if (rows != null) return rows;
@@ -104,7 +104,7 @@ List<List<LevelPlan>> familyGroups(Section section, List<LevelPlan> levels) {
   final groups = <List<LevelPlan>>[];
   for (final page in section.pages) {
     final here = levels.where((l) => l.pageId == page.id).toList();
-    final n = (here.length / section.method.familyEvery).ceil();
+    final n = (here.length / section.method.reviewEvery).ceil();
     for (var g = 0, start = 0; g < n; g++) {
       final size = here.length ~/ n + (g < here.length % n ? 1 : 0);
       groups.add(here.sublist(start, start += size));

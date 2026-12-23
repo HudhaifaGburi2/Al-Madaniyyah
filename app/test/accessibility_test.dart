@@ -10,6 +10,7 @@ import 'package:madaniyyah/audio/lesson_audio.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/design/components/parent_gate.dart';
+import 'package:madaniyyah/design/components/parent_progress.dart';
 import 'package:madaniyyah/design/focus_ring.dart';
 import 'package:madaniyyah/design/tokens.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
@@ -232,6 +233,10 @@ void main() {
       await tester.tap(find.byKey(MapScreen.parentKey));
       await tester.pumpAndSettle();
       await _passGateByKeyboard(tester);
+      await tester.tap(find.byKey(ParentScreen.childKey(store.active.id)));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byType(ParentProgress), 200, scrollable: find.byType(Scrollable).last);
+      await tester.pumpAndSettle();
       expectGlyphsNamed(tester);
       handle.dispose();
     });

@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../components/md_components.dart';
+import '../icons.dart';
 import '../md_theme.dart';
 import '../tokens.dart';
 import 'breeze.dart';
@@ -14,6 +15,7 @@ class FarmSpot extends StatelessWidget {
     super.key,
     required this.width,
     required this.glyph,
+    this.family = false,
     required this.planted,
     required this.semanticsLabel,
     this.phase = 0,
@@ -24,6 +26,9 @@ class FarmSpot extends StatelessWidget {
 
   /// The letter as the lesson shows it.
   final String glyph;
+
+  /// The family sat together over this letter: a small mark beside the board.
+  final bool family;
   final bool planted;
   final String semanticsLabel;
   final double phase;
@@ -91,6 +96,16 @@ class FarmSpot extends StatelessWidget {
                 ),
               ),
             ),
+            if (family)
+              PositionedDirectional(
+                bottom: width * .28,
+                end: width * .08,
+                child: Container(
+                  padding: EdgeInsets.all(width * .04),
+                  decoration: BoxDecoration(color: md.colors.brand, shape: BoxShape.circle),
+                  child: Icon(MdIcons.people, size: width * .16, color: md.colors.onBrand),
+                ),
+              ),
           ],
         ),
       ),
