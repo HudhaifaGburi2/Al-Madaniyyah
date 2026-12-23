@@ -17,7 +17,7 @@ void main() {
   late TutorAnswers answers;
   setUpAll(() async => answers = await TutorAnswers.load(rootBundle));
 
-  Future<void> open(WidgetTester tester, AskTutor ask, {Locale locale = ar}) async {
+  Future<void> open(WidgetTester tester, AskTutor? ask, {Locale locale = ar}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -63,6 +63,14 @@ void main() {
     await tester.tap(find.text(answers['lesson1']!.question('ar')));
     await tester.pumpAndSettle();
     expect(find.text(answers['lesson1']!.arabic), findsOneWidget);
+  });
+
+  testWidgets('built without a server, only the ready questions are offered', (tester) async {
+    await open(tester, null);
+    expect(find.byKey(AskTutorScreen.fieldKey), findsNothing);
+    await tester.tap(find.text(answers['letters']!.question('ar')));
+    await tester.pumpAndSettle();
+    expect(find.text(answers['letters']!.arabic), findsOneWidget);
   });
 
   testWidgets('words from the server are never shown', (tester) async {
