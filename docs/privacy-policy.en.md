@@ -27,7 +27,8 @@ Only two things are ever sent to us. One is a short voice clip for the speaking 
 
 - **Progress:** stars, which items were missed and when, practice days and badges, the minutes played each day (for the daily time limit, kept for two weeks), and where your child stopped inside a level (kept for one day, so the level can carry on).
 - **Up to 4 child profiles,** each with a nickname and a picture picked from the app (an avatar). Please use a nickname, not a real name.
-- **Settings:** language, sound, the speaking check, a daily time limit and your consents.
+- **Family and habits:** which family sessions were held and what kind of relative joined (never a name), the fruits suggested to you and whether you gave them, and the days your child marked a healthy habit (kept for two weeks).
+- **Settings:** language, sound, the speaking check, a daily time limit, the fruit suggestions, and your consents with the day you gave them.
 
 The app does not send any of this to us. If your phone backs up apps to iCloud or Google, that backup may copy the progress file into your own account. Apple or Google handle that copy; we cannot see it. You can turn backup off in the phone's settings.
 
