@@ -1,7 +1,6 @@
 // Earning a sticker (BadgeSticker README): a full-screen moment once, the
 // sticker grows in, a chime, then one button, "Put it in my book". Never more
 // than one moment per level.
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/badge_sticker.dart';
@@ -10,15 +9,16 @@ import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/progress/rewards.dart';
-import 'package:madaniyyah/screens/map_screen.dart';
+import 'package:madaniyyah/screens/lesson_screen.dart';
 import 'package:madaniyyah/screens/sticker_moment_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/audio.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
   final t = lookupL10n(const Locale('en'));
   late ProgressStore store;
   late RecordingAudio audio;
@@ -50,6 +50,7 @@ void main() {
   testWidgets('a level that earns a sticker ends with its moment, once, and Put it in my book closes it', (tester) async {
     await launch(tester);
     audio.log.clear();
+    await openLesson(tester);
     await play(tester, 1, finish: true);
     expect(find.byType(StickerMomentScreen), findsOneWidget);
     expect(tester.widget<StickerMomentScreen>(find.byType(StickerMomentScreen)).sticker, Sticker.firstLevel);
@@ -62,7 +63,7 @@ void main() {
     await tester.tap(find.text(t.actionPutInBook));
     await tester.pumpAndSettle();
     expect(find.byType(StickerMomentScreen), findsNothing);
-    expect(find.byType(MapScreen), findsOneWidget);
+    expect(find.byType(LessonScreen), findsOneWidget);
 
     await play(tester, 2, finish: false);
     expect(find.byType(StickerMomentScreen), findsNothing, reason: 'nothing new was earned');

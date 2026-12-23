@@ -15,8 +15,8 @@ void main() {
     expect(_strokes, returnsNormally);
   });
 
-  test('every letter item of the sample section has strokes', () {
-    final sample = json.decode(File('assets/content/sample-letters.json').readAsStringSync()) as Map<String, dynamic>;
+  test('every letter of Bab 1 lesson 1 has strokes', () {
+    final sample = json.decode(File('assets/content/bab1-letters.json').readAsStringSync()) as Map<String, dynamic>;
     final letters = [
       for (final page in sample['pages'] as List)
         for (final item in (page as Map<String, dynamic>)['items'] as List)

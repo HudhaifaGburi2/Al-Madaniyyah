@@ -3,6 +3,8 @@
 // and one suggestion, never grades or comparing children.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../audio/lesson_audio.dart';
 import '../content/library.dart';
 import '../design/components/language_picker.dart';
@@ -16,6 +18,7 @@ import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
+import 'voice_consent.dart';
 import '../progress/review.dart';
 import '../progress/streak.dart';
 import 'level_screen.dart';
@@ -207,7 +210,7 @@ class _Children extends StatelessWidget {
                             key: ParentScreen.editKey(child.id),
                             tooltip: t.editChild(_nameOf(t, md.locale, progress, child)),
                             constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
-                            icon: const Icon(Icons.edit_rounded),
+                            icon: const Icon(MdIcons.pencil),
                             onPressed: () => _editChild(context, progress, child),
                           ),
                         ],
@@ -224,7 +227,7 @@ class _Children extends StatelessWidget {
           OutlinedButton.icon(
             key: ParentScreen.addChildKey,
             onPressed: () => _editChild(context, progress, null),
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(MdIcons.add),
             label: Text(t.addChild),
           ),
         ],
@@ -254,6 +257,7 @@ class _ChildEditor extends StatefulWidget {
 
 class _ChildEditorState extends State<_ChildEditor> {
   late final _name = TextEditingController(text: widget.child?.nickname ?? '');
+  late bool? _girl = widget.child?.girl;
   late int _avatar = widget.child?.avatar ?? widget.progress.profiles.length % avatarCount;
 
   @override
@@ -265,9 +269,9 @@ class _ChildEditorState extends State<_ChildEditor> {
   void _save() {
     final child = widget.child;
     if (child == null) {
-      widget.progress.addProfile(nickname: _name.text, avatar: _avatar);
+      widget.progress.addProfile(nickname: _name.text, avatar: _avatar, girl: _girl);
     } else {
-      widget.progress.editProfile(child.id, nickname: _name.text, avatar: _avatar);
+      widget.progress.editProfile(child.id, nickname: _name.text, avatar: _avatar, girl: _girl);
     }
     Navigator.of(context).pop();
   }
@@ -324,6 +328,17 @@ class _ChildEditorState extends State<_ChildEditor> {
                 maxLength: maxNicknameLength,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(labelText: t.nicknameLabel, helperText: t.nicknameHint),
+              ),
+              const SizedBox(height: MdSpace.s4),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                emptySelectionAllowed: true,
+                segments: [
+                  ButtonSegment(value: false, label: Text(t.childBoy)),
+                  ButtonSegment(value: true, label: Text(t.childGirl)),
+                ],
+                selected: {?_girl},
+                onSelectionChanged: (v) => setState(() => _girl = v.firstOrNull),
               ),
               const SizedBox(height: MdSpace.s4),
               Text(t.avatarLabel, style: md.text.label),
@@ -437,7 +452,7 @@ class _Progress extends StatelessWidget {
               );
               navigator.popUntil((route) => route.isFirst);
             },
-            icon: const Icon(Icons.replay_rounded),
+            icon: const Icon(MdIcons.refresh),
             label: Text(t.practiseTogether),
           ),
         ],
@@ -455,33 +470,7 @@ class _Settings extends StatelessWidget {
   Future<void> _turnSpeaking(BuildContext context, bool on) async {
     if (!on) return _set((s) => s.copyWith(speakingOn: false));
     if (progress.settings.micConsent) return _set((s) => s.copyWith(speakingOn: true));
-    final t = L10n.of(context);
-    final md = MdTheme.of(context);
-    final agreed = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true, // the full consent text, on a small phone too
-      backgroundColor: md.colors.surfaceRaised,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(MdRadius.xl))),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(t.micConsentTitle, style: md.text.heading),
-              const SizedBox(height: MdSpace.s3),
-              Text(t.micConsentBody, style: md.text.body),
-              const SizedBox(height: MdSpace.s5),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.actionAgree)),
-              const SizedBox(height: MdSpace.s2),
-              OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text(t.actionNotNow)),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (agreed == true) _set((s) => s.copyWith(micConsent: true, speakingOn: true));
+    await askVoiceConsent(context, progress);
   }
 
   @override

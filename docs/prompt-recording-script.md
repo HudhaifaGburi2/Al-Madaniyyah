@@ -41,3 +41,18 @@ The text below comes from `app/lib/l10n/app_ar.arb` and `app_en.arb`. If the tex
 | `stepSayIt` | قُله | Say it |
 | `micHint` | اضغط وقُله | Press and say it |
 | `feedbackCouldntHear` | لم أسمعك. قرّب الهاتف قليلًا. | I couldn't hear you. Hold the phone closer. |
+
+## Lines about one letter, and to one child
+
+Put each file in `app/assets/audio/lines/<language>/` (`ar`, `en`). A line with no file falls
+back to the older prompt above, or is silent, with the words on the screen (lib/audio/lines.dart).
+
+| File | Said |
+|---|---|
+| `ar/basmala.m4a` (or `.mp3`) | The sheikh's basmala, at every opening. Waiting for Hg. |
+| `findLetter_<letter id>.m4a` | أين الألف؟ / Where is Alif? One for each of the 28 letters. |
+| `drawLetter_<letter id>.m4a` | ارسم حرف الألف / Draw Alif. One for each letter. |
+| `praiseDraw.m4a` | بارك الله فيك، أحسنت / May Allah bless you. Well done! |
+
+Letter ids are in `app/assets/content/bab1-letters.json`. The same lines with the child's name
+come from the tutor's voice (`NamedVoice`), not from this list.

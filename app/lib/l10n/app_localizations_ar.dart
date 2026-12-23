@@ -140,7 +140,8 @@ class L10nAr extends L10n {
   String get streakShieldReady => 'درع السلسلة جاهز';
 
   @override
-  String get languageNote => 'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
+  String get languageNote =>
+      'الدروس بالعربية دائمًا. هذا يغيّر كلمات التطبيق وصوته.';
 
   @override
   String get languageFollowPhone => 'مثل لغة الهاتف';
@@ -190,7 +191,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get noRecordingsNote => 'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
+  String get noRecordingsNote =>
+      'لا نحتفظ بأي تسجيل، فلا يوجد ما يُعاد تشغيله.';
 
   @override
   String get chooseLanguage => 'اختر اللغة';
@@ -420,17 +422,18 @@ class L10nAr extends L10n {
   String get speakingNote => 'عند الإيقاف: يستمع طفلك وينقر فقط.';
 
   @override
-  String get speakingNotReady => 'ما زال التحقق من النطق قيد الاختبار، وسيبدأ في تحديث قادم حين يكون جاهزًا.';
+  String get speakingNotReady =>
+      'ما زال التحقق من النطق قيد الاختبار، وسيبدأ في تحديث قادم حين يكون جاهزًا.';
 
   @override
   String get languageTitle => 'اللغة';
 
   @override
-  String get micConsentTitle => 'السماح باستخدام الميكروفون؟';
+  String get micConsentTitle => 'هل توافقون على استخدام صوت الطفل؟';
 
   @override
   String get micConsentBody =>
-      'حين ينطق طفلك حرفًا أو كلمة، يُرسَل مقطع من ثانية إلى ثلاث ثوانٍ إلى خادمنا، فيُفحص ثم يُحذف فورًا. لا يُحفظ شيء.';
+      'ماذا نرسل: مقطعًا قصيرًا من صوت طفلك وهو يقرأ الحرف.\nلماذا: للتحقق من قراءته فقط، لغرض التعليم.\nإلى أين: إلى خادمنا نحن، ولا يصل إلى أي شركة أخرى.\nلا نحتفظ بشيء: يُحذف المقطع فور التحقق منه.\nيمكنكم إيقاف ذلك في أي وقت من ركن الوالدين.\nهذه الميزة لم تبدأ بعد، ولن يعمل الميكروفون قبل أن تصبح جاهزة.';
 
   @override
   String get actionAgree => 'أوافق';
@@ -463,4 +466,95 @@ class L10nAr extends L10n {
   String starsOfThree(String earned, String total) {
     return '$earned من $total نجوم';
   }
+
+  @override
+  String openingWelcome(String name) {
+    return 'أهلًا وسهلًا يا $name';
+  }
+
+  @override
+  String get openingAskName => 'ما اسمك؟';
+
+  @override
+  String get openingNameLabel => 'الاسم الأول أو اللقب';
+
+  @override
+  String get openGate => 'افتح الباب';
+
+  @override
+  String get enterWithoutName => 'ادخل بلا اسم';
+
+  @override
+  String get gateSoon => 'قريبًا';
+
+  @override
+  String get gateSoonNote => 'يُفتح هذا الباب قريبًا إن شاء الله.';
+
+  @override
+  String get lessonSoonNote => 'يُفتح هذا الدرس قريبًا إن شاء الله.';
+
+  @override
+  String nextLetter(String name) {
+    return 'التالي: $name';
+  }
+
+  @override
+  String whereIsLetter(String name) {
+    return 'أين $name؟';
+  }
+
+  @override
+  String drawLetter(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'ارسمي',
+      'other': 'ارسم',
+    });
+    return '$_temp0 حرف $name';
+  }
+
+  @override
+  String drawLetterFor(String who, String name, String child) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'ارسمي',
+      'other': 'ارسم',
+    });
+    return '$_temp0 حرف $name يا $child';
+  }
+
+  @override
+  String praiseDraw(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'أحسنتِ',
+      'other': 'أحسنت',
+    });
+    return 'بارك الله فيك، $_temp0';
+  }
+
+  @override
+  String praiseDrawFor(String who, String child) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'أحسنتِ',
+      'other': 'أحسنت',
+    });
+    return 'بارك الله فيك يا $child، $_temp0';
+  }
+
+  @override
+  String get voiceAskOverline => 'للأب أو الأم';
+
+  @override
+  String get voiceAskTitle => 'صوت طفلك';
+
+  @override
+  String get voiceAskBody =>
+      'يقرر الوالدان هل يُستخدم صوت الطفل في التعليم. ويعمل التطبيق بدونه أيضًا.';
+
+  @override
+  String get voiceAskAnswer => 'للوالدين: أجيبوا الآن';
+
+  @override
+  String get childBoy => 'ولد';
+
+  @override
+  String get childGirl => 'بنت';
 }

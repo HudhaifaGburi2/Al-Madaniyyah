@@ -13,10 +13,12 @@ import 'design/fallback_localizations.dart';
 import 'design/focus_ring.dart';
 import 'design/locales.dart';
 import 'design/md_theme.dart';
+import 'design/tokens.dart';
 import 'l10n/app_localizations.dart';
 import 'progress/progress_store.dart';
 import 'screens/first_run_screen.dart';
 import 'screens/map_screen.dart';
+import 'screens/opening_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +65,28 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
   // Without a saved store (tests, previews) the first run is already done.
   late final ProgressStore _progress = widget.progress ?? ProgressStore.memory(settings: const AppSettings(firstRunDone: true));
 
+  final _navigator = GlobalKey<NavigatorState>();
+
+  /// The child has walked through the gate in this session.
+  bool _inside = !OpeningScreen.enabled;
+  DateTime? _leftAt;
+
+  /// Away this long, coming back is a new session: the walk and the basmala again.
+  static const _newSessionAfter = Duration(minutes: 30);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _leftAt ??= _progress.now;
+      return;
+    }
+    final left = _leftAt;
+    _leftAt = null;
+    if (left == null || !OpeningScreen.enabled || _progress.now.difference(left) < _newSessionAfter) return;
+    _navigator.currentState?.popUntil((r) => r.isFirst); // a level left open has saved its place
+    setState(() => _inside = false);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -89,6 +113,7 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
             ? mdLocaleFor(forced)
             : mdAppLocale(chosenTag: settings.localeTag, phoneLocales: WidgetsBinding.instance.platformDispatcher.locales);
         return MaterialApp(
+          navigatorKey: _navigator,
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (c) => L10n.of(c).appTitle,
           locale: forced ?? meta.locale,
@@ -110,9 +135,17 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
             final tap = widget.onButtonRelease;
             return tap == null ? scaled : MdButtonSound(onRelease: tap, child: scaled);
           },
-          home: settings.firstRunDone
-              ? MapScreen(content: widget.content, progress: _progress, audio: widget.audio)
-              : FirstRunScreen(progress: _progress, current: meta, audio: widget.audio),
+          home: Builder(
+            builder: (context) => AnimatedSwitcher(
+              duration: MdMotion.of(context, MdMotion.celebrate),
+              layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
+              child: !settings.firstRunDone
+                  ? FirstRunScreen(progress: _progress, current: meta, audio: widget.audio)
+                  : !_inside
+                  ? OpeningScreen(progress: _progress, audio: widget.audio, onEnter: () => setState(() => _inside = true))
+                  : MapScreen(content: widget.content, progress: _progress, audio: widget.audio),
+            ),
+          ),
         );
       },
     );

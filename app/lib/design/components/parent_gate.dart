@@ -9,6 +9,8 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../locales.dart';
 import '../md_theme.dart';
@@ -120,7 +122,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                           painter: _Ring(_hold.value, track: c.surfaceSunken, fill: c.brand),
                           child: SizedBox.square(
                             dimension: 120,
-                            child: Icon(Icons.key_rounded, size: MdSize.iconLg, color: c.ink),
+                            child: Icon(MdIcons.key, size: MdSize.iconLg, color: c.ink),
                           ),
                         ),
                       ),
@@ -139,7 +141,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                   Container(
                     height: MdSize.tapParent,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rSm),
+                    decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: MdRadius.rMd),
                     child: Text(mdDigits(_answer, md.locale), style: md.text.number.copyWith(fontSize: md.text.title.fontSize)),
                   ),
                   const SizedBox(height: MdSpace.s3),
@@ -162,7 +164,7 @@ class ParentGateState extends State<ParentGate> with SingleTickerProviderStateMi
                                 child: OutlinedButton(
                                   onPressed: () =>
                                       setState(() => _answer = _answer.isEmpty ? '' : _answer.substring(0, _answer.length - 1)),
-                                  child: Icon(Icons.backspace_rounded, semanticLabel: t.actionDelete, size: MdSize.iconSm),
+                                  child: Icon(MdIcons.backspace, semanticLabel: t.actionDelete, size: MdSize.iconSm),
                                 ),
                               ),
                             ),

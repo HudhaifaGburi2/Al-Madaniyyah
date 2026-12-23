@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import '../content/model.dart';
 import '../progress/progress_store.dart';
 import 'lesson_audio.dart';
+import 'lines.dart';
 
 enum Haptic { light, medium }
 
@@ -27,6 +28,9 @@ enum Haptic { light, medium }
 abstract interface class AudioBackend {
   Future<bool> hasAsset(String path);
   Future<void> playAsset(String path);
+
+  /// A clip saved on the phone, such as a line with the child's name.
+  Future<void> playFile(String path);
 
   /// A very short sound on a channel of its own: it stops nothing and
   /// [stopAll] does not stop it.
@@ -38,13 +42,16 @@ abstract interface class AudioBackend {
 }
 
 class DeviceLessonAudio implements LessonAudio {
-  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode});
+  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode, this.namedVoice});
 
   final AudioBackend backend;
   final ValueListenable<AppSettings> settings;
 
   /// The language the app is shown in now, such as 'ar' or 'en'.
   final String Function() languageCode;
+
+  /// Lines with the child's name; none until the tutor's voice is connected.
+  final NamedVoice? namedVoice;
 
   static String promptPath(String language, String key) => 'assets/audio/prompts/$language/$key.m4a';
   static String effectPath(SoundEffect effect) => 'assets/audio/effects/${effect.name}.wav';
@@ -65,6 +72,25 @@ class DeviceLessonAudio implements LessonAudio {
       final path = promptPath(language, key);
       if (await backend.hasAsset(path)) return backend.playAsset(path);
     }
+  }
+
+  @override
+  Future<void> playLine(SpokenLine line) async {
+    final language = line.key == LineKey.basmala ? 'ar' : languageCode();
+    final voice = namedVoice;
+    if (voice != null && line.childName.isNotEmpty) {
+      final file = await voice(line, language);
+      if (file != null) return backend.playFile(file);
+    }
+    final item = line.item;
+    for (final name in [if (item != null) '${line.key.name}_${item.id}', line.key.name]) {
+      for (final type in const ['m4a', 'mp3']) {
+        final path = 'assets/audio/lines/$language/$name.$type';
+        if (await backend.hasAsset(path)) return backend.playAsset(path);
+      }
+    }
+    final prompt = line.key.fallbackPrompt;
+    if (prompt != null) await playPrompt(prompt);
   }
 
   /// The soft tap of a released ChunkyButton (wired through MdButtonSound). The

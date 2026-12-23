@@ -42,11 +42,12 @@ class LevelPlan {
 }
 
 List<LevelPlan> buildLevels(Section section) {
+  final most = section.itemsPerLevel ?? maxItemsPerLevel;
   final levels = <LevelPlan>[];
   for (final page in section.pages) {
     final n = page.items.length;
     if (n == 0) continue;
-    final groups = (n + maxItemsPerLevel - 1) ~/ maxItemsPerLevel;
+    final groups = (n + most - 1) ~/ most;
     var start = 0;
     for (var g = 0; g < groups; g++) {
       final size = n ~/ groups + (g < n % groups ? 1 : 0);

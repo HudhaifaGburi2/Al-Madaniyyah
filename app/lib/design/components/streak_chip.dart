@@ -2,6 +2,8 @@
 // Cool grey before today's practice, warm gold after. A lost streak is never shamed.
 import 'package:material_ui/material_ui.dart';
 
+import '../icons.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../locales.dart';
 import '../md_theme.dart';
@@ -51,7 +53,7 @@ class StreakChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.local_fire_department_rounded, size: 28, color: practisedToday ? c.gold : c.inkMuted),
+                Icon(MdIcons.flame, size: 28, color: practisedToday ? c.gold : c.inkMuted),
                 const SizedBox(width: MdSpace.s2),
                 Text(
                   mdDigits(days, md.locale),
@@ -64,7 +66,7 @@ class StreakChip extends StatelessWidget {
                     decoration: BoxDecoration(
                       border: BorderDirectional(start: BorderSide(color: c.gold, width: 2)),
                     ),
-                    child: Icon(Icons.shield_rounded, size: 22, color: c.sky),
+                    child: Icon(MdIcons.shield, size: 22, color: c.sky),
                   ),
               ],
             ),

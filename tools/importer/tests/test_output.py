@@ -131,7 +131,7 @@ def test_a_broken_index_is_not_overwritten(tmp_path):
 def test_import_adds_itself_to_an_existing_index(tmp_path):
     content = tmp_path / "app" / "assets" / "content"
     content.mkdir(parents=True)
-    sample = REPO / "app" / "assets" / "content" / "sample-letters.json"
+    sample = REPO / "app" / "test" / "fixtures" / "sample-letters.json"
     (content / "sample-letters.json").write_bytes(sample.read_bytes())
     (content / "index.json").write_text('{\n "format": 1,\n "sections": [\n  "sample-letters.json"\n ]\n}')
     run_import(tmp_path, order=2)
@@ -159,7 +159,7 @@ def test_reimport_keeps_names_and_recordings_of_unchanged_items(tmp_path):
 
 
 def test_names_from_another_section(tmp_path):
-    sample = REPO / "app" / "assets" / "content" / "sample-letters.json"
+    sample = REPO / "app" / "test" / "fixtures" / "sample-letters.json"
     result, _, _ = run_import(tmp_path, names_from=sample, images=False)
     ba = next(i for i in items(result.section) if i["text"] == "ب")
     assert ba["names"]["en"] == "Ba"

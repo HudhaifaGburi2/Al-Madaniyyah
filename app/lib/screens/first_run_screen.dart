@@ -2,6 +2,8 @@
 // whose text is ready are offered (tracker D-11); a choice applies at once.
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+
 import '../audio/lesson_audio.dart';
 import '../design/components/language_picker.dart';
 import '../design/components/md_components.dart';
@@ -56,7 +58,7 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
                   const SizedBox(height: MdSpace.s5),
                   ChunkyButton(
                     label: t.actionStart,
-                    icon: Icons.arrow_forward_rounded,
+                    icon: MdIcons.arrowForward,
                     // Nothing picked means the phone's language, and it follows the phone after.
                     onPressed: () => widget.progress.updateSettings((s) => s.copyWith(firstRunDone: true)),
                   ),

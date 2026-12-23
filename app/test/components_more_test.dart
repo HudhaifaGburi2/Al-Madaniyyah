@@ -17,6 +17,7 @@ import 'package:madaniyyah/design/locales.dart';
 import 'package:madaniyyah/design/tokens.dart';
 import 'package:madaniyyah/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:madaniyyah/design/icons.dart';
 
 import 'helpers/app.dart';
 import 'helpers/fonts.dart';
@@ -92,7 +93,7 @@ void main() {
         ),
       );
       expect(tester.widgetList<QaidaText>(find.byType(QaidaText)).map((q) => q.text), ['كَتَبَ']);
-      expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+      expect(find.byIcon(MdIcons.lock), findsOneWidget);
       expect(find.bySemanticsLabel('First word'), findsOneWidget);
       expect(find.bySemanticsLabel(tEn.badgeNotYet('All letters')), findsOneWidget);
       expect(tester.getSize(find.byType(BadgeSticker).first), const Size(112, 112));
@@ -103,7 +104,7 @@ void main() {
     testWidgets('shows the days in the locale digits and the shield when it is ready', (tester) async {
       await pumpMd(tester, const StreakChip(days: 12, shieldAvailable: true, practisedToday: true), locale: const Locale('ur'));
       expect(find.text('۱۲'), findsOneWidget);
-      expect(find.byIcon(Icons.shield_rounded), findsOneWidget);
+      expect(find.byIcon(MdIcons.shield), findsOneWidget);
     });
 
     testWidgets('takes the keyboard focus, and Enter opens it, for a keyboard or a switch', (tester) async {
@@ -127,7 +128,7 @@ void main() {
       Color fill() => (tester.widget<Container>(find.byKey(StreakChip.chipKey)).decoration! as BoxDecoration).color!;
       await pumpMd(tester, const StreakChip(days: 3, shieldAvailable: false, practisedToday: false));
       expect(fill(), MdColorTokens.light.surfaceSunken);
-      expect(find.byIcon(Icons.shield_rounded), findsNothing);
+      expect(find.byIcon(MdIcons.shield), findsNothing);
       await pumpMd(tester, const StreakChip(days: 3, shieldAvailable: false, practisedToday: true));
       expect(fill(), MdColorTokens.light.goldSoft);
       expect(find.bySemanticsLabel(tEn.streakDays(3)), findsOneWidget);
@@ -145,8 +146,8 @@ void main() {
         ),
       );
       expect(find.text(tEn.languageNote), findsOneWidget);
-      expect(tester.widget<Text>(find.text('اردو')).style!.fontFamily, MdFonts.arabic);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget, reason: 'only the current language is ticked');
+      expect(tester.widget<Text>(find.text('اردو')).style!.fontFamily, MdFonts.cairo);
+      expect(find.byIcon(MdIcons.check), findsOneWidget, reason: 'only the current language is ticked');
       await tester.tap(find.text('English').first);
       expect(picked, const Locale('en'));
       expect(tester.getSize(find.ancestor(of: find.text('اردو'), matching: find.byType(InkWell))).height, greaterThanOrEqualTo(56));
@@ -285,7 +286,7 @@ void main() {
     // and press them too.
     testWidgets('takes the keyboard focus, and Enter or Space presses it', (tester) async {
       var pressed = 0;
-      await pumpMd(tester, MdRoundButton(icon: Icons.hearing_rounded, label: 'Practise', onTap: () => pressed++));
+      await pumpMd(tester, MdRoundButton(icon: MdIcons.ear, label: 'Practise', onTap: () => pressed++));
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final focused = FocusManager.instance.primaryFocus?.context;

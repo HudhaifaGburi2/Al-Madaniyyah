@@ -13,7 +13,7 @@ The design system shipped as a small Flutter kit (`flutter-kit.zip` here). In th
 | `lib/design/components/md_components.dart` | `QaidaText`, `ChunkyButton`, `ChoiceTile`, `MicButton`, `StarRow`, `FeedbackBanner`; `MdButtonSound` (the soft tap a ChunkyButton makes on release, supplied by the app) and `PulseOnce` (grow a little and back, once; off under reduced motion). |
 | `lib/design/components/letter_card.dart` | `LetterCard`, `PlayButton`. |
 | `lib/design/components/lesson_progress.dart` | `LessonProgress`. |
-| `lib/design/components/map_node.dart` | `MapNode`. |
+| `lib/design/components/letter_tile.dart` | `LetterTile`, one letter of a lesson. It replaced `MapNode` on 2026-12-23 (D-20). |
 | `lib/design/components/trace_pad.dart` | `TracePad` (rules in `lib/lesson/tracing.dart`). |
 | `lib/design/components/book_page.dart` | `BookPageView`, the printed page (see BookPage). |
 | `lib/design/components/round_buttons.dart` | `MdRoundButton`, `MdCloseButton`. |

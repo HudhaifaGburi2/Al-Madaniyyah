@@ -80,7 +80,8 @@ import 'app_localizations_uz.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -99,10 +100,11 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -762,13 +764,13 @@ abstract class L10n {
   /// No description provided for @micConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow the microphone?'**
+  /// **'May we use your child\'s voice?'**
   String get micConsentTitle;
 
   /// No description provided for @micConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.'**
+  /// **'What is sent: a short clip of your child reading a letter.\nWhy: only to check the reading, for learning.\nWhere: to our own server, and to no other company.\nNothing is kept: the clip is deleted as soon as it is checked.\nYou can turn this off at any time in the parent area.\nThis has not started yet, and the microphone stays off until it is ready.'**
   String get micConsentBody;
 
   /// No description provided for @actionAgree.
@@ -824,6 +826,126 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{earned} of {total} stars'**
   String starsOfThree(String earned, String total);
+
+  /// No description provided for @openingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}!'**
+  String openingWelcome(String name);
+
+  /// No description provided for @openingAskName.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your name?'**
+  String get openingAskName;
+
+  /// No description provided for @openingNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First name or nickname'**
+  String get openingNameLabel;
+
+  /// No description provided for @openGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the gate'**
+  String get openGate;
+
+  /// No description provided for @enterWithoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'Go in without a name'**
+  String get enterWithoutName;
+
+  /// No description provided for @gateSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get gateSoon;
+
+  /// No description provided for @gateSoonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This gate opens soon, in sha Allah.'**
+  String get gateSoonNote;
+
+  /// No description provided for @lessonSoonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson opens soon, in sha Allah.'**
+  String get lessonSoonNote;
+
+  /// No description provided for @nextLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String nextLetter(String name);
+
+  /// No description provided for @whereIsLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is {name}?'**
+  String whereIsLetter(String name);
+
+  /// No description provided for @drawLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{Draw}} {name}'**
+  String drawLetter(String who, String name);
+
+  /// No description provided for @drawLetterFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{Draw}} {name}, {child}'**
+  String drawLetterFor(String who, String name, String child);
+
+  /// No description provided for @praiseDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah bless you. {who, select, other{Well done!}}'**
+  String praiseDraw(String who);
+
+  /// No description provided for @praiseDrawFor.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah bless you, {child}. {who, select, other{Well done!}}'**
+  String praiseDrawFor(String who, String child);
+
+  /// No description provided for @voiceAskOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'For your father or mother'**
+  String get voiceAskOverline;
+
+  /// No description provided for @voiceAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child\'s voice'**
+  String get voiceAskTitle;
+
+  /// No description provided for @voiceAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A parent decides if the child\'s voice may be used for learning. The app works without it too.'**
+  String get voiceAskBody;
+
+  /// No description provided for @voiceAskAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent: answer now'**
+  String get voiceAskAnswer;
+
+  /// No description provided for @childBoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Boy'**
+  String get childBoy;
+
+  /// No description provided for @childGirl.
+  ///
+  /// In en, this message translates to:
+  /// **'Girl'**
+  String get childGirl;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1,0 +1,452 @@
+{
+ "format": 1,
+ "id": "bab1-letters",
+ "order": 1,
+ "title": {
+  "ar": "الحروف الهجائية"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/15.jpg",
+  "note": "Typed from the printed page 15 (Bab 1, lesson 1) and checked against it. The teacher has not signed it off yet."
+ },
+ "itemsPerLevel": 1,
+ "method": {
+  "listen": 3,
+  "draw": 10
+ },
+ "pages": [
+  {
+   "id": "p15",
+   "number": 15,
+   "image": "assets/pages/bab1/p15.webp",
+   "size": [
+    2008,
+    2835
+   ],
+   "items": [
+    {
+     "id": "alif",
+     "text": "ا",
+     "kind": "letter",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [
+      0.6938,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "ba",
+     "text": "ب",
+     "kind": "letter",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [
+      0.5002,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "ta",
+     "text": "ت",
+     "kind": "letter",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [
+      0.3066,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "tha",
+     "text": "ث",
+     "kind": "letter",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [
+      0.1129,
+      0.1843,
+      0.1936,
+      0.0914
+     ]
+    },
+    {
+     "id": "jim",
+     "text": "ج",
+     "kind": "letter",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [
+      0.6293,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "hha",
+     "text": "ح",
+     "kind": "letter",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [
+      0.3711,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "kha",
+     "text": "خ",
+     "kind": "letter",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [
+      0.1129,
+      0.2757,
+      0.2582,
+      0.1114
+     ]
+    },
+    {
+     "id": "dal",
+     "text": "د",
+     "kind": "letter",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [
+      0.6938,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "dhal",
+     "text": "ذ",
+     "kind": "letter",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [
+      0.5002,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "ra",
+     "text": "ر",
+     "kind": "letter",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [
+      0.3066,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "zay",
+     "text": "ز",
+     "kind": "letter",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [
+      0.1129,
+      0.3871,
+      0.1936,
+      0.1021
+     ]
+    },
+    {
+     "id": "sin",
+     "text": "س",
+     "kind": "letter",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [
+      0.6938,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "shin",
+     "text": "ش",
+     "kind": "letter",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [
+      0.5002,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "sad",
+     "text": "ص",
+     "kind": "letter",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [
+      0.3066,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "dad",
+     "text": "ض",
+     "kind": "letter",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [
+      0.1129,
+      0.4893,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "tta",
+     "text": "ط",
+     "kind": "letter",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [
+      0.6938,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "zza",
+     "text": "ظ",
+     "kind": "letter",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [
+      0.5002,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "ayn",
+     "text": "ع",
+     "kind": "letter",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [
+      0.3066,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "ghayn",
+     "text": "غ",
+     "kind": "letter",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [
+      0.1129,
+      0.5771,
+      0.1936,
+      0.0886
+     ]
+    },
+    {
+     "id": "fa",
+     "text": "ف",
+     "kind": "letter",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [
+      0.6938,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "qaf",
+     "text": "ق",
+     "kind": "letter",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [
+      0.5002,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "kaf",
+     "text": "ك",
+     "kind": "letter",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [
+      0.3066,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "lam",
+     "text": "ل",
+     "kind": "letter",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [
+      0.1129,
+      0.6657,
+      0.1936,
+      0.0879
+     ]
+    },
+    {
+     "id": "mim",
+     "text": "م",
+     "kind": "letter",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [
+      0.6938,
+      0.7536,
+      0.1936,
+      0.0979
+     ]
+    },
+    {
+     "id": "nun",
+     "text": "ن",
+     "kind": "letter",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [
+      0.5002,
+      0.7536,
+      0.1936,
+      0.0979
+     ]
+    },
+    {
+     "id": "ha",
+     "text": "ه\u200d",
+     "kind": "letter",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [
+      0.3711,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    },
+    {
+     "id": "waw",
+     "text": "و",
+     "kind": "letter",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [
+      0.242,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    },
+    {
+     "id": "ya",
+     "text": "ي",
+     "kind": "letter",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [
+      0.1129,
+      0.7536,
+      0.1291,
+      0.0979
+     ]
+    }
+   ]
+  }
+ ]
+}

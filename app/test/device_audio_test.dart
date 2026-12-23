@@ -24,6 +24,9 @@ class FakeBackend implements AudioBackend {
   Future<void> playAsset(String path) async => played.add(path);
 
   @override
+  Future<void> playFile(String path) async => played.add('file:$path');
+
+  @override
   Future<void> playOver(String path) async => over.add(path);
 
   @override

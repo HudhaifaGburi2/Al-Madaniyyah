@@ -8,14 +8,38 @@ import 'model.dart';
 import 'strokes.dart';
 
 class ContentLibrary {
-  ContentLibrary({required this.sections, required this.strokes}) : _levels = {for (final s in sections) s.id: buildLevels(s)} {
+  ContentLibrary({required this.sections, required this.strokes, List<Bab>? babs})
+    : babs = babs ?? _oneBab(sections),
+      _levels = {for (final s in sections) s.id: buildLevels(s)} {
     final ids = <String>{};
     for (final s in sections) {
       if (!ids.add(s.id)) throw FormatException('section id "${s.id}" is used twice');
     }
+    for (final b in this.babs) {
+      for (final l in b.lessons) {
+        if (l.sectionId != null && !ids.contains(l.sectionId)) {
+          throw FormatException('bab ${b.number} lesson ${l.number}: no section "${l.sectionId}"');
+        }
+      }
+    }
   }
 
-  /// Sections in book order: one world each on the map.
+  /// Content with no list of babs (tests, previews) is one bab with a lesson per section.
+  static List<Bab> _oneBab(List<Section> sections) => [
+    Bab(
+      number: 1,
+      nameAr: 'الباب الأول',
+      titleAr: sections.isEmpty ? '' : sections.first.titleAr,
+      lessons: [for (final (i, s) in sections.indexed) BabLesson(number: i + 1, titleAr: s.titleAr, sectionId: s.id)],
+    ),
+  ];
+
+  /// The book's babs, in order: the gates on the hill.
+  final List<Bab> babs;
+
+  Section? sectionById(String? id) => sections.where((s) => s.id == id).firstOrNull;
+
+  /// Sections in book order.
   final List<Section> sections;
 
   /// Tracing strokes per bare letter.
@@ -55,6 +79,7 @@ class ContentLibrary {
         Section.fromJson(json.decode(await bundle.loadString('$_root/$file')) as Map<String, dynamic>),
     ];
     final strokes = LetterStrokes.parseFile(await bundle.loadString('$_root/strokes.json'));
-    return ContentLibrary(sections: sections, strokes: strokes);
+    final babs = [for (final b in (index['babs'] as List? ?? const []).cast<Map<String, dynamic>>()) Bab.fromJson(b)];
+    return ContentLibrary(sections: sections, strokes: strokes, babs: babs.isEmpty ? null : babs);
   }
 }

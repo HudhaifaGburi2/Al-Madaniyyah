@@ -13,6 +13,24 @@ class LetterStrokes {
   final List<List<Offset>> strokes;
   final List<Offset> dots;
 
+  /// The same letter, bigger and in the middle of the square, so a small letter such
+  /// as ه is as easy for a finger as a wide one.
+  LetterStrokes fitted({double fill = .64, double most = 2}) {
+    final all = [...strokes.expand((s) => s), ...dots];
+    var r = Rect.fromPoints(all.first, all.first);
+    for (final p in all) {
+      r = r.expandToInclude(Rect.fromPoints(p, p));
+    }
+    final scale = [most, fill / r.width, fill / r.height].reduce((a, b) => a < b ? a : b);
+    Offset at(Offset p) => (p - r.center) * scale + const Offset(.5, .5);
+    return LetterStrokes(
+      strokes: [
+        for (final s in strokes) [for (final p in s) at(p)],
+      ],
+      dots: [for (final d in dots) at(d)],
+    );
+  }
+
   factory LetterStrokes.fromJson(Map<String, dynamic> j, String letter) {
     Offset point(Object? p) {
       if (p is! List || p.length != 2 || p.any((v) => v is! num)) {

@@ -1,6 +1,5 @@
 // First run: the language picker, then the map (tracker P1-09). The phone's
 // language is chosen when it is ready; switching applies at once.
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/language_picker.dart';
@@ -8,10 +7,11 @@ import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   Future<void> launch(WidgetTester tester, ProgressStore store, List<Locale> phone) async {
     tester.platformDispatcher.localesTestValue = phone;

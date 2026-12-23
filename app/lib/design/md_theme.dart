@@ -22,8 +22,8 @@ class MdTextStyles {
 
   factory MdTextStyles.forLocale(MdLocale l, Color ink, Color muted) {
     final s = l.lineHeightScale;
-    TextStyle t(double size, double height, FontWeight w, [Color? c]) => TextStyle(
-      fontFamily: l.uiFont,
+    TextStyle t(double size, double height, FontWeight w, {Color? c, String? font}) => TextStyle(
+      fontFamily: font ?? l.uiFont,
       fontFamilyFallback: MdFonts.fallback,
       fontSize: size,
       height: height * s,
@@ -32,14 +32,14 @@ class MdTextStyles {
       leadingDistribution: TextLeadingDistribution.even,
     );
     return MdTextStyles(
-      display: t(36, 44 / 36, FontWeight.w800),
-      title: t(26, 34 / 26, FontWeight.w700),
-      heading: t(22, 30 / 22, FontWeight.w700),
-      bodyKid: t(20, 28 / 20, FontWeight.w500),
-      body: t(17, 26 / 17, FontWeight.w400),
-      label: t(19, 24 / 19, FontWeight.w700),
-      caption: t(14, 20 / 14, FontWeight.w500, muted),
-      number: t(32, 36 / 32, FontWeight.w800),
+      display: t(30, 1.2, FontWeight.w700),
+      title: t(24, 1.3, FontWeight.w700),
+      heading: t(20, 1.3, FontWeight.w700),
+      bodyKid: t(18, 1.5, FontWeight.w600),
+      body: t(16, 1.6, FontWeight.w400),
+      label: t(18, 1.3, FontWeight.w700),
+      caption: t(14, 1.5, FontWeight.w500, c: muted, font: l.captionFont),
+      number: t(30, 1.2, FontWeight.w700),
     );
   }
 
@@ -123,7 +123,7 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
     onPrimaryContainer: c.brandStrong,
     secondary: c.sky,
     onSecondary: c.onSky,
-    secondaryContainer: c.skySoft,
+    secondaryContainer: c.brandSoft,
     onSecondaryContainer: c.skyStrong,
     tertiary: c.gold,
     onTertiary: c.onGold,
@@ -142,7 +142,7 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
     scrim: c.scrim,
   );
 
-  final pill = RoundedRectangleBorder(borderRadius: MdRadius.rLg);
+  final button = RoundedRectangleBorder(borderRadius: MdRadius.rMd);
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -161,36 +161,35 @@ ThemeData buildMdTheme({required Brightness brightness, required MdLocale locale
       bodySmall: text.caption,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size(MdSize.tapParent, MdSize.tapParent), shape: pill, textStyle: text.label),
+      style: FilledButton.styleFrom(minimumSize: const Size(MdSize.tapParent, MdSize.tapParent), shape: button, textStyle: text.label),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(MdSize.tapParent, MdSize.tapParent),
-        shape: pill,
-        side: BorderSide(color: c.lineStrong, width: 2),
-        foregroundColor: c.ink,
+        shape: button,
+        side: BorderSide(color: c.brand, width: 2),
+        foregroundColor: c.brand,
         textStyle: text.label,
       ),
     ),
     cardTheme: CardThemeData(
       color: c.surfaceRaised,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: MdRadius.rMd,
-        side: BorderSide(color: c.line, width: 1.5),
-      ),
+      elevation: 2, // a soft shadow, no border
+      shadowColor: c.scrim,
+      surfaceTintColor: c.surfaceRaised,
+      shape: const RoundedRectangleBorder(borderRadius: MdRadius.rLg),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: c.surfaceRaised,
+      fillColor: c.surface,
       border: OutlineInputBorder(
         borderRadius: MdRadius.rMd,
         borderSide: BorderSide(color: c.lineStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: MdRadius.rMd,
-        borderSide: BorderSide(color: c.focus, width: 3),
+        borderSide: BorderSide(color: c.brand, width: 2),
       ),
     ),
     focusColor: c.focus.withValues(alpha: .24),

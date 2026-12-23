@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/audio/lesson_audio.dart';
+import 'package:madaniyyah/audio/lines.dart';
 import 'package:madaniyyah/content/model.dart';
 
 /// Remembers what the app asked to play, so tests can check the child hears it,
@@ -25,6 +26,9 @@ class RecordingAudio implements LessonAudio {
     prompts.add(key);
     log.add('prompt:$key');
   }
+
+  @override
+  Future<void> playLine(SpokenLine line) async => log.add('line:$line');
 
   @override
   Future<void> playEffect(SoundEffect effect) async {
@@ -81,6 +85,9 @@ class PlayingAudio implements LessonAudio {
 
   @override
   Future<void> playPrompt(String key) => _start('prompt:$key');
+
+  @override
+  Future<void> playLine(SpokenLine line) => _start('line:$line');
 
   @override
   Future<void> playEffect(SoundEffect effect) => _start('effect:${effect.name}');

@@ -24,10 +24,15 @@ class JustAudioBackend implements AudioBackend {
   }
 
   @override
-  Future<void> playAsset(String path) async {
+  Future<void> playAsset(String path) => _play(path, () => _player.setAsset(path));
+
+  @override
+  Future<void> playFile(String path) => _play(path, () => _player.setFilePath(path));
+
+  Future<void> _play(String path, Future<Duration?> Function() load) async {
     final turn = ++_turn;
     try {
-      await _player.setAsset(path);
+      await load();
       if (turn != _turn) return;
       await _player.play(); // completes when the clip ends or is stopped
       // A clip that ended on its own leaves the player "playing"; pause it so the

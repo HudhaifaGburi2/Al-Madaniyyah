@@ -7,7 +7,6 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madaniyyah/content/library.dart';
 import 'package:madaniyyah/design/components/badge_sticker.dart';
@@ -32,6 +31,7 @@ import 'helpers/app.dart';
 import 'helpers/audio.dart';
 import 'helpers/fonts.dart';
 import 'helpers/gate.dart';
+import 'helpers/content.dart';
 
 late ContentLibrary content;
 final skip = !Platform.isLinux;
@@ -77,7 +77,7 @@ const pastFirstRun = AppSettings(firstRunDone: true);
 void main() {
   setUpAll(() async {
     await loadMdFonts();
-    content = await ContentLibrary.load(rootBundle);
+    content = sampleContent();
   });
 
   for (final locale in const [en, ar]) {
@@ -93,6 +93,8 @@ void main() {
         await tester.pumpWidget(MadaniyyahApp(content: content, progress: progress, audio: RecordingAudio(), initialLocale: locale));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/map_$lang$suffix.png'));
+        await openLesson(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/lesson_$lang$suffix.png'));
       });
 
       testWidgets('listen ($locale$suffix)', skip: skip, (tester) async {

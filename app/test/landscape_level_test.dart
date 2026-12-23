@@ -12,10 +12,11 @@ import 'package:madaniyyah/screens/level_screen.dart';
 
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
+import 'helpers/content.dart';
 
 void main() {
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   for (final locale in const [en, ar]) {
     for (final scale in [1.0, 1.5]) {

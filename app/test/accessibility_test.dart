@@ -17,6 +17,7 @@ import 'package:madaniyyah/lesson/steps.dart';
 import 'package:madaniyyah/main.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/progress/rewards.dart';
+import 'package:madaniyyah/screens/bab_screen.dart';
 import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
 import 'package:madaniyyah/screens/sticker_moment_screen.dart';
@@ -24,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app.dart';
 import 'helpers/audio.dart';
+import 'helpers/content.dart';
 
 double _contrast(Color a, Color b) {
   final (la, lb) = (a.computeLuminance(), b.computeLuminance());
@@ -73,7 +75,7 @@ void main() {
   });
 
   late ContentLibrary content;
-  setUpAll(() async => content = await ContentLibrary.load(rootBundle));
+  setUpAll(() => content = sampleContent());
 
   Future<ProgressStore> launch(WidgetTester tester, Locale locale) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -120,7 +122,13 @@ void main() {
       final handle = tester.ensureSemantics();
       await launch(tester, locale);
       final t = lookupL10n(locale);
-      await checkScreen(tester, glyphs: false);
+      await checkScreen(tester, glyphs: false); // the hill
+      await tester.tap(find.byKey(MapScreen.gateKey(1)));
+      await tester.pumpAndSettle();
+      await checkScreen(tester, glyphs: false); // the bab
+      await tester.tap(find.byKey(BabScreen.lessonKey(1)));
+      await tester.pumpAndSettle();
+      await checkScreen(tester, glyphs: false); // the lesson
       await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
       await tester.pumpAndSettle();
       await checkScreen(tester); // Listen
@@ -146,6 +154,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final t = lookupL10n(locale);
+      await openLesson(tester);
       await tester.tap(find.bySemanticsLabel(t.levelLabel('1')));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChunkyButton, t.actionContinue));
@@ -201,19 +210,24 @@ void main() {
       store.recordAnswer(itemKey(section.id, page.id, page.items[1]), firstTry: false, mixedWith: page.items[2].text);
       await tester.pumpAndSettle();
 
+      await openLesson(tester);
       await tester.tap(find.bySemanticsLabel(t.openBook).first);
       await tester.pumpAndSettle();
       expectGlyphsNamed(tester);
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline)); // small items grow with zoom (BookPage README)
-      await tester.binding.handlePopRoute(); // Android back
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.binding.handlePopRoute(); // Android back: the page, the lesson, the bab
+        await tester.pumpAndSettle();
+      }
 
       await tester.tap(find.byKey(MapScreen.palmKey));
       await tester.pumpAndSettle();
       expectGlyphsNamed(tester, someShown: false); // today's stickers carry no letter
-      await tester.binding.handlePopRoute(); // Android back
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.binding.handlePopRoute(); // Android back: the page, the lesson, the bab
+        await tester.pumpAndSettle();
+      }
 
       await tester.tap(find.byKey(MapScreen.parentKey));
       await tester.pumpAndSettle();

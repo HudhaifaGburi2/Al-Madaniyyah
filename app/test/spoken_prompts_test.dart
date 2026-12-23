@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:madaniyyah/audio/lines.dart';
 import 'package:madaniyyah/audio/prompts.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
         used.add(literal!.group(1)!);
       }
     }
+    used.addAll([for (final l in LineKey.values) ?l.fallbackPrompt]); // played when a line has no recording of its own
     expect(used.difference(spokenPrompts), isEmpty, reason: 'played but not on the list');
     expect(spokenPrompts.difference(used).difference(sayItPrompts), isEmpty, reason: 'on the list but never played');
   });

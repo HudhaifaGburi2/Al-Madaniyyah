@@ -74,6 +74,7 @@ class AppSettings {
     this.effectsOn = true,
     this.speakingOn = false,
     this.micConsent = false,
+    this.voiceAsked = false,
     this.dailyLimitMinutes = 0,
     this.voice,
     this.firstRunDone = false,
@@ -89,6 +90,9 @@ class AppSettings {
   final bool speakingOn;
   final bool micConsent;
 
+  /// A parent has answered the voice question on the opening page, yes or no; it is not asked there again.
+  final bool voiceAsked;
+
   /// 0 means no limit; otherwise 10, 15 or 20 minutes a day.
   final int dailyLimitMinutes;
 
@@ -101,6 +105,7 @@ class AppSettings {
     bool? effectsOn,
     bool? speakingOn,
     bool? micConsent,
+    bool? voiceAsked,
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
@@ -111,6 +116,7 @@ class AppSettings {
     effectsOn: effectsOn ?? this.effectsOn,
     speakingOn: speakingOn ?? this.speakingOn,
     micConsent: micConsent ?? this.micConsent,
+    voiceAsked: voiceAsked ?? this.voiceAsked,
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
     voice: voice ?? this.voice,
     firstRunDone: firstRunDone ?? this.firstRunDone,
@@ -121,6 +127,7 @@ class AppSettings {
     'effects': effectsOn,
     'speaking': speakingOn,
     'micConsent': micConsent,
+    'voiceAsked': voiceAsked,
     'dailyLimit': dailyLimitMinutes,
     if (voice != null) 'voice': voice,
     'firstRunDone': firstRunDone,
@@ -131,6 +138,7 @@ class AppSettings {
     effectsOn: j['effects'] as bool? ?? true,
     speakingOn: j['speaking'] as bool? ?? false,
     micConsent: j['micConsent'] as bool? ?? false,
+    voiceAsked: j['voiceAsked'] as bool? ?? false,
     dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
     voice: j['voice'] as String?,
     firstRunDone: j['firstRunDone'] as bool? ?? false,
@@ -194,6 +202,9 @@ class ChildProfile {
   final String id;
   String nickname;
   int avatar;
+
+  /// Arabic speaks to a girl and a boy differently (ارسمي, ارسم). Null when not said.
+  bool? girl;
   final Map<String, int> levels = {};
   final Map<String, ItemRecord> items = {};
 
@@ -210,6 +221,7 @@ class ChildProfile {
     'id': id,
     'nickname': nickname,
     'avatar': avatar,
+    if (girl != null) 'girl': girl,
     'levels': levels,
     'items': {for (final MapEntry(:key, :value) in items.entries) key: value.toJson()},
     'days': (days.toList()..sort()),
@@ -220,7 +232,7 @@ class ChildProfile {
   };
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) {
-    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']));
+    final p = ChildProfile._(j['id'] as String, _cleanNickname(j['nickname'] as String? ?? ''), _cleanAvatar(j['avatar']))..girl = j['girl'] as bool?;
     p.levels.addAll(_levels(j['levels']));
     p.items.addAll({
       for (final MapEntry(:key, :value) in (j['items'] as Map<String, dynamic>? ?? const {}).entries)
@@ -371,22 +383,23 @@ class ProgressStore extends ChangeNotifier {
   ChildProfile get active => _active;
   bool get canAddProfile => _profiles.length < maxProfiles;
 
-  ChildProfile addProfile({required String nickname, required int avatar}) {
+  ChildProfile addProfile({required String nickname, required int avatar, bool? girl}) {
     if (!canAddProfile) throw StateError('A family has at most $maxProfiles profiles');
     var n = _profiles.length + 1;
     while (_profiles.any((p) => p.id == 'p$n')) {
       n++;
     }
-    final p = ChildProfile._('p$n', _cleanNickname(nickname), _cleanAvatar(avatar));
+    final p = ChildProfile._('p$n', _cleanNickname(nickname), _cleanAvatar(avatar))..girl = girl;
     _profiles.add(p);
     _changed();
     return p;
   }
 
-  void editProfile(String id, {String? nickname, int? avatar}) {
+  void editProfile(String id, {String? nickname, int? avatar, bool? girl}) {
     final p = _profiles.firstWhere((p) => p.id == id);
     if (nickname != null) p.nickname = _cleanNickname(nickname);
     if (avatar != null) p.avatar = _cleanAvatar(avatar);
+    if (girl != null) p.girl = girl;
     _changed();
   }
 

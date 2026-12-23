@@ -34,7 +34,8 @@ class L10nKk extends L10n {
   String get feedbackTryAgain => 'Close! Listen again and try once more.';
 
   @override
-  String get feedbackCouldntHear => 'I couldn\'t hear you. Hold the phone closer.';
+  String get feedbackCouldntHear =>
+      'I couldn\'t hear you. Hold the phone closer.';
 
   @override
   String get actionContinue => 'Continue';
@@ -44,13 +45,24 @@ class L10nKk extends L10n {
 
   @override
   String starsEarned(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stars', one: '1 star', zero: 'No stars yet');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+      zero: 'No stars yet',
+    );
     return '$_temp0';
   }
 
   @override
   String streakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days in a row', one: '1 day in a row');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+    );
     return '$_temp0';
   }
 
@@ -123,7 +135,8 @@ class L10nKk extends L10n {
   String get streakShieldReady => 'Streak shield ready';
 
   @override
-  String get languageNote => 'Lessons are always in Arabic. This changes the app\'s words and voice.';
+  String get languageNote =>
+      'Lessons are always in Arabic. This changes the app\'s words and voice.';
 
   @override
   String get languageFollowPhone => 'Same as the phone';
@@ -173,7 +186,8 @@ class L10nKk extends L10n {
   }
 
   @override
-  String get noRecordingsNote => 'No recordings are kept, so there is nothing to play back.';
+  String get noRecordingsNote =>
+      'No recordings are kept, so there is nothing to play back.';
 
   @override
   String get chooseLanguage => 'Choose a language';
@@ -400,17 +414,18 @@ class L10nKk extends L10n {
   String get speakingNote => 'Off: your child listens and taps only.';
 
   @override
-  String get speakingNotReady => 'Speaking checks are still being tested. They will start in an update once they are ready.';
+  String get speakingNotReady =>
+      'Speaking checks are still being tested. They will start in an update once they are ready.';
 
   @override
   String get languageTitle => 'Language';
 
   @override
-  String get micConsentTitle => 'Allow the microphone?';
+  String get micConsentTitle => 'May we use your child\'s voice?';
 
   @override
   String get micConsentBody =>
-      'When your child says an item, a 1 to 3 second clip goes to our server, is checked, and is deleted at once. Nothing is kept.';
+      'What is sent: a short clip of your child reading a letter.\nWhy: only to check the reading, for learning.\nWhere: to our own server, and to no other company.\nNothing is kept: the clip is deleted as soon as it is checked.\nYou can turn this off at any time in the parent area.\nThis has not started yet, and the microphone stays off until it is ready.';
 
   @override
   String get actionAgree => 'I agree';
@@ -443,4 +458,83 @@ class L10nKk extends L10n {
   String starsOfThree(String earned, String total) {
     return '$earned of $total stars';
   }
+
+  @override
+  String openingWelcome(String name) {
+    return 'Welcome, $name!';
+  }
+
+  @override
+  String get openingAskName => 'What is your name?';
+
+  @override
+  String get openingNameLabel => 'First name or nickname';
+
+  @override
+  String get openGate => 'Open the gate';
+
+  @override
+  String get enterWithoutName => 'Go in without a name';
+
+  @override
+  String get gateSoon => 'Soon';
+
+  @override
+  String get gateSoonNote => 'This gate opens soon, in sha Allah.';
+
+  @override
+  String get lessonSoonNote => 'This lesson opens soon, in sha Allah.';
+
+  @override
+  String nextLetter(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String whereIsLetter(String name) {
+    return 'Where is $name?';
+  }
+
+  @override
+  String drawLetter(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Draw'});
+    return '$_temp0 $name';
+  }
+
+  @override
+  String drawLetterFor(String who, String name, String child) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Draw'});
+    return '$_temp0 $name, $child';
+  }
+
+  @override
+  String praiseDraw(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Well done!'});
+    return 'May Allah bless you. $_temp0';
+  }
+
+  @override
+  String praiseDrawFor(String who, String child) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Well done!'});
+    return 'May Allah bless you, $child. $_temp0';
+  }
+
+  @override
+  String get voiceAskOverline => 'For your father or mother';
+
+  @override
+  String get voiceAskTitle => 'Your child\'s voice';
+
+  @override
+  String get voiceAskBody =>
+      'A parent decides if the child\'s voice may be used for learning. The app works without it too.';
+
+  @override
+  String get voiceAskAnswer => 'Parent: answer now';
+
+  @override
+  String get childBoy => 'Boy';
+
+  @override
+  String get childGirl => 'Girl';
 }

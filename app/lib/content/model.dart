@@ -28,7 +28,7 @@ class PageBox {
 @immutable
 class ContentSource {
   const ContentSource({required this.kind, this.file, this.note});
-  final String kind; // 'sample' (typed by hand) or 'indesign' (imported)
+  final String kind; // 'sample' (stand-in), 'book-page' (typed from a printed page) or 'indesign' (imported)
   final String? file, note;
 
   factory ContentSource.fromJson(Map<String, dynamic> j) =>
@@ -67,6 +67,9 @@ class Item {
       audio: _textMap(j, 'audio', 'item $id'),
     );
   }
+
+  /// The letter with its article in Arabic, as a teacher says it ("الألف"); the plain name elsewhere.
+  String calledFor(Locale l) => l.languageCode == 'ar' && kind == ItemKind.letter ? 'ال${nameFor(l)}' : nameFor(l);
 
   /// The item's name in the UI language, else English, else the Arabic text itself.
   String nameFor(Locale l) => names[l.languageCode] ?? names['en'] ?? text;
@@ -107,7 +110,68 @@ class BookPage {
   }
 }
 
-/// One section of the book: a world on the map.
+/// How often a child repeats a letter before moving on. These numbers live in the
+/// lesson's file, so the approved teaching research changes one line there.
+@immutable
+class TeachingMethod {
+  const TeachingMethod({this.listen = 1, this.draw = 1});
+
+  /// Times the letter is heard in Listen before Continue takes the lead.
+  final int listen;
+
+  /// Times the letter is drawn.
+  final int draw;
+
+  factory TeachingMethod.fromJson(Object? j, String where) {
+    if (j == null) return const TeachingMethod();
+    if (j is! Map<String, dynamic>) throw FormatException('$where: "method" must be a map');
+    int times(String key) {
+      final v = j[key] ?? 1;
+      if (v is! int || v < 1 || v > 30) throw FormatException('$where: "$key" must be a whole number from 1 to 30');
+      return v;
+    }
+
+    return TeachingMethod(listen: times('listen'), draw: times('draw'));
+  }
+}
+
+/// One lesson of a bab, as named in the book. [sectionId] is null until its content is in the app.
+@immutable
+class BabLesson {
+  const BabLesson({required this.number, required this.titleAr, this.sectionId});
+  final int number;
+  final String titleAr;
+  final String? sectionId;
+}
+
+/// One of the book's 13 babs: a gate on the hill.
+@immutable
+class Bab {
+  const Bab({required this.number, required this.nameAr, required this.titleAr, this.lessons = const []});
+  final int number;
+
+  /// Such as "الباب الأول", and what it teaches.
+  final String nameAr, titleAr;
+  final List<BabLesson> lessons;
+
+  /// A gate opens once at least one of its lessons is in the app.
+  bool get ready => lessons.any((l) => l.sectionId != null);
+
+  factory Bab.fromJson(Map<String, dynamic> j) {
+    final n = j['number'] as int;
+    return Bab(
+      number: n,
+      nameAr: _str(j, 'name', 'bab $n'),
+      titleAr: _str(j, 'title', 'bab $n'),
+      lessons: [
+        for (final l in (j['lessons'] as List? ?? const []).cast<Map<String, dynamic>>())
+          BabLesson(number: l['number'] as int, titleAr: _str(l, 'title', 'bab $n lesson'), sectionId: l['section'] as String?),
+      ],
+    );
+  }
+}
+
+/// One section of the book: a lesson with its pages and items.
 @immutable
 class Section {
   const Section({
@@ -117,8 +181,14 @@ class Section {
     required this.sample,
     required this.source,
     required this.pages,
+    this.itemsPerLevel,
+    this.method = const TeachingMethod(),
   });
   final String id;
+
+  /// Items in one level; null leaves the usual split (lib/lesson/levels.dart).
+  final int? itemsPerLevel;
+  final TeachingMethod method;
   final int order;
   final String titleAr;
 
@@ -139,6 +209,8 @@ class Section {
       order: j['order'] as int? ?? 0,
       titleAr: _str(j['title'] as Map<String, dynamic>? ?? const {}, 'ar', 'section $id title'),
       sample: j['sample'] == true,
+      itemsPerLevel: j['itemsPerLevel'] as int?,
+      method: TeachingMethod.fromJson(j['method'], 'section $id'),
       source: ContentSource.fromJson(j['source'] as Map<String, dynamic>? ?? const {'kind': 'unknown'}),
       pages: [for (final p in _list(j, 'pages', 'section $id')) BookPage.fromJson(p)],
     );

@@ -10,7 +10,7 @@ import pytest
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = TOOL_DIR.parents[1]
-SAMPLE = REPO_ROOT / "app" / "assets" / "content" / "sample-letters.json"
+SAMPLE = REPO_ROOT / "app" / "test" / "fixtures" / "sample-letters.json"
 
 sys.path.insert(0, str(TOOL_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))

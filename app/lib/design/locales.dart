@@ -32,11 +32,19 @@ class MdLocale {
 
   bool get isRtl => direction == TextDirection.rtl;
 
-  String get uiFont => switch (script) {
-    MdScript.arabic => MdFonts.arabic,
-    MdScript.bengali => MdFonts.bengali,
-    _ => MdFonts.sans,
-  };
+  /// Languages whose every letter is in Cairo (checked against the font files).
+  static const _cairo = {'ar', 'en', 'ur', 'fa', 'tr', 'fr', 'id', 'ms', 'sw', 'so', 'uz'};
+  static const _tajawal = {'ar', 'en', 'id', 'ms', 'sw', 'so'};
+
+  String get uiFont => _cairo.contains(locale.languageCode)
+      ? MdFonts.cairo
+      : switch (script) {
+          MdScript.arabic => MdFonts.arabic,
+          MdScript.bengali => MdFonts.bengali,
+          _ => MdFonts.sans,
+        };
+
+  String get captionFont => _tajawal.contains(locale.languageCode) ? MdFonts.tajawal : uiFont;
 
   /// Arabic-script UI text needs more line height for dots and harakat.
   double get lineHeightScale => script == MdScript.arabic ? 1.25 : 1.0;
