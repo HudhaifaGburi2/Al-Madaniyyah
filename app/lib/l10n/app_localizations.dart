@@ -988,6 +988,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'A grown-up answers'**
   String get familyGrownUp;
+
+  /// No description provided for @sameLetterName.
+  ///
+  /// In en, this message translates to:
+  /// **'A new shape, the same name: {letter}'**
+  String sameLetterName(String letter);
+
+  /// No description provided for @allLessonsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open all lessons'**
+  String get allLessonsOpen;
+
+  /// No description provided for @allLessonsOpenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child can start any lesson without finishing the ones before it.'**
+  String get allLessonsOpenNote;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

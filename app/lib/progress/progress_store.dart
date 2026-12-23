@@ -78,6 +78,7 @@ class AppSettings {
     this.dailyLimitMinutes = 0,
     this.voice,
     this.firstRunDone = false,
+    this.allOpen = false,
   });
 
   /// The interface language picked by the family; null follows the phone.
@@ -100,6 +101,9 @@ class AppSettings {
   final String? voice;
   final bool firstRunDone;
 
+  /// A grown-up opened every lesson, so none waits for the one before it.
+  final bool allOpen;
+
   AppSettings copyWith({
     String? localeTag,
     bool? effectsOn,
@@ -109,6 +113,7 @@ class AppSettings {
     int? dailyLimitMinutes,
     String? voice,
     bool? firstRunDone,
+    bool? allOpen,
     bool followPhone = false,
   }) => AppSettings(
     // followPhone clears the family's choice: the phone's language decides again.
@@ -120,6 +125,7 @@ class AppSettings {
     dailyLimitMinutes: dailyLimitMinutes ?? this.dailyLimitMinutes,
     voice: voice ?? this.voice,
     firstRunDone: firstRunDone ?? this.firstRunDone,
+    allOpen: allOpen ?? this.allOpen,
   );
 
   Map<String, Object?> toJson() => {
@@ -131,6 +137,7 @@ class AppSettings {
     'dailyLimit': dailyLimitMinutes,
     if (voice != null) 'voice': voice,
     'firstRunDone': firstRunDone,
+    'allOpen': allOpen,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -142,6 +149,7 @@ class AppSettings {
     dailyLimitMinutes: dailyLimitChoices.contains(j['dailyLimit']) ? j['dailyLimit'] as int : 0,
     voice: j['voice'] as String?,
     firstRunDone: j['firstRunDone'] as bool? ?? false,
+    allOpen: j['allOpen'] as bool? ?? false,
   );
 }
 

@@ -1,0 +1,1784 @@
+{
+ "format": 1,
+ "id": "bab1-shapes",
+ "order": 2,
+ "title": {
+  "ar": "أشكال الحروف الهجائية"
+ },
+ "sample": false,
+ "source": {
+  "kind": "book-page",
+  "file": "bab-1/16.jpg, bab-1/17.jpg, bab-1/18.jpg, bab-1/19.jpg",
+  "note": "Typed from the printed page and checked against it. The teacher has not signed it off yet."
+ },
+ "method": {
+  "listen": 1,
+  "draw": 2,
+  "reviewDraw": 1,
+  "family": true,
+  "familyEvery": 4
+ },
+ "pages": [
+  {
+   "id": "p16",
+   "number": 16,
+   "image": "assets/pages/bab1/p16.webp",
+   "size": [2008, 2835],
+   "levels": [4, 4, 6, 4, 4, 4, 4],
+   "items": [
+    {
+     "id": "alif-1",
+     "text": "ا",
+     "kind": "letter",
+     "letter": "alif",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [0.68, 0.1834, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/alif-1.m4a"
+     },
+     "alike": ["kaf-1", "lam-1"]
+    },
+    {
+     "id": "alif-2",
+     "text": "ا",
+     "kind": "letter",
+     "letter": "alif",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [0.4967, 0.1834, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/alif-2.m4a"
+     },
+     "alike": ["kaf-1", "lam-1"]
+    },
+    {
+     "id": "alif-3",
+     "text": "ـا",
+     "kind": "letter",
+     "letter": "alif",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [0.3133, 0.1834, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/alif-3.m4a"
+     },
+     "alike": ["kaf-4", "lam-4"]
+    },
+    {
+     "id": "alif-4",
+     "text": "ـا",
+     "kind": "letter",
+     "letter": "alif",
+     "names": {
+      "en": "Alif",
+      "ar": "ألف"
+     },
+     "box": [0.13, 0.1834, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/alif-4.m4a"
+     },
+     "alike": ["kaf-4", "lam-4"]
+    },
+    {
+     "id": "ba-1",
+     "text": "ب",
+     "kind": "letter",
+     "letter": "ba",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [0.68, 0.2833, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ba-1.m4a"
+     },
+     "alike": ["ta-1", "ta-6", "tha-1", "nun-1", "ya-1"]
+    },
+    {
+     "id": "ba-2",
+     "text": "بـ",
+     "kind": "letter",
+     "letter": "ba",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [0.4967, 0.2833, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ba-2.m4a"
+     },
+     "alike": ["ta-2", "tha-2", "nun-2", "ya-2"]
+    },
+    {
+     "id": "ba-3",
+     "text": "ـبـ",
+     "kind": "letter",
+     "letter": "ba",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [0.3133, 0.2833, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ba-3.m4a"
+     },
+     "alike": ["ta-3", "tha-3", "nun-3", "ya-3"]
+    },
+    {
+     "id": "ba-4",
+     "text": "ـب",
+     "kind": "letter",
+     "letter": "ba",
+     "names": {
+      "en": "Ba",
+      "ar": "باء"
+     },
+     "box": [0.13, 0.2833, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ba-4.m4a"
+     },
+     "alike": ["ta-4", "ta-5", "tha-4", "nun-4", "ya-4"]
+    },
+    {
+     "id": "ta-1",
+     "text": "ت",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.68, 0.3832, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-1.m4a"
+     },
+     "alike": ["ba-1", "tha-1", "nun-1", "ya-1"]
+    },
+    {
+     "id": "ta-2",
+     "text": "تـ",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.497, 0.3832, 0.183, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-2.m4a"
+     },
+     "alike": ["ba-2", "tha-2", "nun-2", "ya-2"]
+    },
+    {
+     "id": "ta-3",
+     "text": "ـتـ",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.345, 0.3832, 0.152, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-3.m4a"
+     },
+     "alike": ["ba-3", "tha-3", "nun-3", "ya-3"]
+    },
+    {
+     "id": "ta-4",
+     "text": "ـت",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.242, 0.3832, 0.103, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-4.m4a"
+     },
+     "alike": ["ba-4", "tha-4", "nun-4", "ya-4"]
+    },
+    {
+     "id": "ta-5",
+     "text": "ـة",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.17, 0.3832, 0.072, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-5.m4a"
+     },
+     "alike": ["ha-4", "mim-4", "dal-3"]
+    },
+    {
+     "id": "ta-6",
+     "text": "ة",
+     "kind": "letter",
+     "letter": "ta",
+     "names": {
+      "en": "Ta",
+      "ar": "تاء"
+     },
+     "box": [0.13, 0.3832, 0.04, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ta-6.m4a"
+     },
+     "alike": ["ha-5", "mim-1", "waw-1"]
+    },
+    {
+     "id": "tha-1",
+     "text": "ث",
+     "kind": "letter",
+     "letter": "tha",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [0.68, 0.4831, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tha-1.m4a"
+     },
+     "alike": ["ba-1", "ta-1", "ta-6", "nun-1", "ya-1"]
+    },
+    {
+     "id": "tha-2",
+     "text": "ثـ",
+     "kind": "letter",
+     "letter": "tha",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [0.4967, 0.4831, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tha-2.m4a"
+     },
+     "alike": ["ba-2", "ta-2", "nun-2", "ya-2"]
+    },
+    {
+     "id": "tha-3",
+     "text": "ـثـ",
+     "kind": "letter",
+     "letter": "tha",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [0.3133, 0.4831, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tha-3.m4a"
+     },
+     "alike": ["ba-3", "ta-3", "nun-3", "ya-3"]
+    },
+    {
+     "id": "tha-4",
+     "text": "ـث",
+     "kind": "letter",
+     "letter": "tha",
+     "names": {
+      "en": "Tha",
+      "ar": "ثاء"
+     },
+     "box": [0.13, 0.4831, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tha-4.m4a"
+     },
+     "alike": ["ba-4", "ta-4", "ta-5", "nun-4", "ya-4"]
+    },
+    {
+     "id": "jim-1",
+     "text": "ج",
+     "kind": "letter",
+     "letter": "jim",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [0.68, 0.5829, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/jim-1.m4a"
+     },
+     "alike": ["hha-1", "kha-1"]
+    },
+    {
+     "id": "jim-2",
+     "text": "جـ",
+     "kind": "letter",
+     "letter": "jim",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [0.4967, 0.5829, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/jim-2.m4a"
+     },
+     "alike": ["hha-2", "kha-2"]
+    },
+    {
+     "id": "jim-3",
+     "text": "ـجـ",
+     "kind": "letter",
+     "letter": "jim",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [0.3133, 0.5829, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/jim-3.m4a"
+     },
+     "alike": ["hha-3", "kha-3"]
+    },
+    {
+     "id": "jim-4",
+     "text": "ـج",
+     "kind": "letter",
+     "letter": "jim",
+     "names": {
+      "en": "Jim",
+      "ar": "جيم"
+     },
+     "box": [0.13, 0.5829, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/jim-4.m4a"
+     },
+     "alike": ["hha-4", "kha-4"]
+    },
+    {
+     "id": "hha-1",
+     "text": "ح",
+     "kind": "letter",
+     "letter": "hha",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [0.68, 0.6828, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/hha-1.m4a"
+     },
+     "alike": ["jim-1", "kha-1"]
+    },
+    {
+     "id": "hha-2",
+     "text": "حـ",
+     "kind": "letter",
+     "letter": "hha",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [0.4967, 0.6828, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/hha-2.m4a"
+     },
+     "alike": ["jim-2", "kha-2"]
+    },
+    {
+     "id": "hha-3",
+     "text": "ـحـ",
+     "kind": "letter",
+     "letter": "hha",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [0.3133, 0.6828, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/hha-3.m4a"
+     },
+     "alike": ["jim-3", "kha-3"]
+    },
+    {
+     "id": "hha-4",
+     "text": "ـح",
+     "kind": "letter",
+     "letter": "hha",
+     "names": {
+      "en": "Ḥa",
+      "ar": "حاء"
+     },
+     "box": [0.13, 0.6828, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/hha-4.m4a"
+     },
+     "alike": ["jim-4", "kha-4"]
+    },
+    {
+     "id": "kha-1",
+     "text": "خ",
+     "kind": "letter",
+     "letter": "kha",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [0.68, 0.7827, 0.189, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kha-1.m4a"
+     },
+     "alike": ["jim-1", "hha-1"]
+    },
+    {
+     "id": "kha-2",
+     "text": "خـ",
+     "kind": "letter",
+     "letter": "kha",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [0.4967, 0.7827, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kha-2.m4a"
+     },
+     "alike": ["jim-2", "hha-2"]
+    },
+    {
+     "id": "kha-3",
+     "text": "ـخـ",
+     "kind": "letter",
+     "letter": "kha",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [0.3133, 0.7827, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kha-3.m4a"
+     },
+     "alike": ["jim-3", "hha-3"]
+    },
+    {
+     "id": "kha-4",
+     "text": "ـخ",
+     "kind": "letter",
+     "letter": "kha",
+     "names": {
+      "en": "Kha",
+      "ar": "خاء"
+     },
+     "box": [0.13, 0.7827, 0.1833, 0.0999],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kha-4.m4a"
+     },
+     "alike": ["jim-4", "hha-4"]
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "number": 17,
+   "image": "assets/pages/bab1/p17.webp",
+   "size": [2008, 2835],
+   "levels": [4, 4, 4, 4, 4, 4, 4, 4],
+   "items": [
+    {
+     "id": "dal-1",
+     "text": "د",
+     "kind": "letter",
+     "letter": "dal",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [0.689, 0.1162, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dal-1.m4a"
+     },
+     "alike": ["dhal-1", "ra-1", "zay-1"]
+    },
+    {
+     "id": "dal-2",
+     "text": "د",
+     "kind": "letter",
+     "letter": "dal",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [0.5, 0.1162, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dal-2.m4a"
+     },
+     "alike": ["dhal-1", "ra-1", "zay-1"]
+    },
+    {
+     "id": "dal-3",
+     "text": "ـد",
+     "kind": "letter",
+     "letter": "dal",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [0.311, 0.1162, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dal-3.m4a"
+     },
+     "alike": ["dhal-3", "ra-3", "zay-3"]
+    },
+    {
+     "id": "dal-4",
+     "text": "ـد",
+     "kind": "letter",
+     "letter": "dal",
+     "names": {
+      "en": "Dal",
+      "ar": "دال"
+     },
+     "box": [0.122, 0.1162, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dal-4.m4a"
+     },
+     "alike": ["dhal-3", "ra-3", "zay-3"]
+    },
+    {
+     "id": "dhal-1",
+     "text": "ذ",
+     "kind": "letter",
+     "letter": "dhal",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [0.689, 0.212, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dhal-1.m4a"
+     },
+     "alike": ["dal-1", "ra-1", "zay-1"]
+    },
+    {
+     "id": "dhal-2",
+     "text": "ذ",
+     "kind": "letter",
+     "letter": "dhal",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [0.5, 0.212, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dhal-2.m4a"
+     },
+     "alike": ["dal-1", "ra-1", "zay-1"]
+    },
+    {
+     "id": "dhal-3",
+     "text": "ـذ",
+     "kind": "letter",
+     "letter": "dhal",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [0.311, 0.212, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dhal-3.m4a"
+     },
+     "alike": ["dal-3", "ra-3", "zay-3"]
+    },
+    {
+     "id": "dhal-4",
+     "text": "ـذ",
+     "kind": "letter",
+     "letter": "dhal",
+     "names": {
+      "en": "Dhal",
+      "ar": "ذال"
+     },
+     "box": [0.122, 0.212, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dhal-4.m4a"
+     },
+     "alike": ["dal-3", "ra-3", "zay-3"]
+    },
+    {
+     "id": "ra-1",
+     "text": "ر",
+     "kind": "letter",
+     "letter": "ra",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [0.689, 0.3078, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ra-1.m4a"
+     },
+     "alike": ["dal-1", "dhal-1", "zay-1"]
+    },
+    {
+     "id": "ra-2",
+     "text": "ر",
+     "kind": "letter",
+     "letter": "ra",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [0.5, 0.3078, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ra-2.m4a"
+     },
+     "alike": ["dal-1", "dhal-1", "zay-1"]
+    },
+    {
+     "id": "ra-3",
+     "text": "ـر",
+     "kind": "letter",
+     "letter": "ra",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [0.311, 0.3078, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ra-3.m4a"
+     },
+     "alike": ["dal-3", "dhal-3", "zay-3"]
+    },
+    {
+     "id": "ra-4",
+     "text": "ـر",
+     "kind": "letter",
+     "letter": "ra",
+     "names": {
+      "en": "Ra",
+      "ar": "راء"
+     },
+     "box": [0.122, 0.3078, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ra-4.m4a"
+     },
+     "alike": ["dal-3", "dhal-3", "zay-3"]
+    },
+    {
+     "id": "zay-1",
+     "text": "ز",
+     "kind": "letter",
+     "letter": "zay",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [0.689, 0.4035, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zay-1.m4a"
+     },
+     "alike": ["dal-1", "dhal-1", "ra-1"]
+    },
+    {
+     "id": "zay-2",
+     "text": "ز",
+     "kind": "letter",
+     "letter": "zay",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [0.5, 0.4035, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zay-2.m4a"
+     },
+     "alike": ["dal-1", "dhal-1", "ra-1"]
+    },
+    {
+     "id": "zay-3",
+     "text": "ـز",
+     "kind": "letter",
+     "letter": "zay",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [0.311, 0.4035, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zay-3.m4a"
+     },
+     "alike": ["dal-3", "dhal-3", "ra-3"]
+    },
+    {
+     "id": "zay-4",
+     "text": "ـز",
+     "kind": "letter",
+     "letter": "zay",
+     "names": {
+      "en": "Zay",
+      "ar": "زاي"
+     },
+     "box": [0.122, 0.4035, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zay-4.m4a"
+     },
+     "alike": ["dal-3", "dhal-3", "ra-3"]
+    },
+    {
+     "id": "sin-1",
+     "text": "س",
+     "kind": "letter",
+     "letter": "sin",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [0.689, 0.4993, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sin-1.m4a"
+     },
+     "alike": ["shin-1"]
+    },
+    {
+     "id": "sin-2",
+     "text": "سـ",
+     "kind": "letter",
+     "letter": "sin",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [0.5, 0.4993, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sin-2.m4a"
+     },
+     "alike": ["shin-2"]
+    },
+    {
+     "id": "sin-3",
+     "text": "ـسـ",
+     "kind": "letter",
+     "letter": "sin",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [0.311, 0.4993, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sin-3.m4a"
+     },
+     "alike": ["shin-3"]
+    },
+    {
+     "id": "sin-4",
+     "text": "ـس",
+     "kind": "letter",
+     "letter": "sin",
+     "names": {
+      "en": "Sin",
+      "ar": "سين"
+     },
+     "box": [0.122, 0.4993, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sin-4.m4a"
+     },
+     "alike": ["shin-4"]
+    },
+    {
+     "id": "shin-1",
+     "text": "ش",
+     "kind": "letter",
+     "letter": "shin",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [0.689, 0.5951, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/shin-1.m4a"
+     },
+     "alike": ["sin-1"]
+    },
+    {
+     "id": "shin-2",
+     "text": "شـ",
+     "kind": "letter",
+     "letter": "shin",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [0.5, 0.5951, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/shin-2.m4a"
+     },
+     "alike": ["sin-2"]
+    },
+    {
+     "id": "shin-3",
+     "text": "ـشـ",
+     "kind": "letter",
+     "letter": "shin",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [0.311, 0.5951, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/shin-3.m4a"
+     },
+     "alike": ["sin-3"]
+    },
+    {
+     "id": "shin-4",
+     "text": "ـش",
+     "kind": "letter",
+     "letter": "shin",
+     "names": {
+      "en": "Shin",
+      "ar": "شين"
+     },
+     "box": [0.122, 0.5951, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/shin-4.m4a"
+     },
+     "alike": ["sin-4"]
+    },
+    {
+     "id": "sad-1",
+     "text": "ص",
+     "kind": "letter",
+     "letter": "sad",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [0.689, 0.6909, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sad-1.m4a"
+     },
+     "alike": ["dad-1"]
+    },
+    {
+     "id": "sad-2",
+     "text": "صـ",
+     "kind": "letter",
+     "letter": "sad",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [0.5, 0.6909, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sad-2.m4a"
+     },
+     "alike": ["dad-2"]
+    },
+    {
+     "id": "sad-3",
+     "text": "ـصـ",
+     "kind": "letter",
+     "letter": "sad",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [0.311, 0.6909, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sad-3.m4a"
+     },
+     "alike": ["dad-3"]
+    },
+    {
+     "id": "sad-4",
+     "text": "ـص",
+     "kind": "letter",
+     "letter": "sad",
+     "names": {
+      "en": "Ṣad",
+      "ar": "صاد"
+     },
+     "box": [0.122, 0.6909, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/sad-4.m4a"
+     },
+     "alike": ["dad-4"]
+    },
+    {
+     "id": "dad-1",
+     "text": "ض",
+     "kind": "letter",
+     "letter": "dad",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [0.689, 0.7867, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dad-1.m4a"
+     },
+     "alike": ["sad-1"]
+    },
+    {
+     "id": "dad-2",
+     "text": "ضـ",
+     "kind": "letter",
+     "letter": "dad",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [0.5, 0.7867, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dad-2.m4a"
+     },
+     "alike": ["sad-2"]
+    },
+    {
+     "id": "dad-3",
+     "text": "ـضـ",
+     "kind": "letter",
+     "letter": "dad",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [0.311, 0.7867, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dad-3.m4a"
+     },
+     "alike": ["sad-3"]
+    },
+    {
+     "id": "dad-4",
+     "text": "ـض",
+     "kind": "letter",
+     "letter": "dad",
+     "names": {
+      "en": "Ḍad",
+      "ar": "ضاد"
+     },
+     "box": [0.122, 0.7867, 0.189, 0.0958],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/dad-4.m4a"
+     },
+     "alike": ["sad-4"]
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "number": 18,
+   "image": "assets/pages/bab1/p18.webp",
+   "size": [2008, 2835],
+   "levels": [4, 4, 4, 4, 4, 4],
+   "items": [
+    {
+     "id": "tta-1",
+     "text": "ط",
+     "kind": "letter",
+     "letter": "tta",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [0.69, 0.1502, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tta-1.m4a"
+     },
+     "alike": ["zza-1"]
+    },
+    {
+     "id": "tta-2",
+     "text": "طـ",
+     "kind": "letter",
+     "letter": "tta",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [0.5007, 0.1502, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tta-2.m4a"
+     },
+     "alike": ["zza-2"]
+    },
+    {
+     "id": "tta-3",
+     "text": "ـطـ",
+     "kind": "letter",
+     "letter": "tta",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [0.3113, 0.1502, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tta-3.m4a"
+     },
+     "alike": ["zza-3"]
+    },
+    {
+     "id": "tta-4",
+     "text": "ـط",
+     "kind": "letter",
+     "letter": "tta",
+     "names": {
+      "en": "Ṭa",
+      "ar": "طاء"
+     },
+     "box": [0.122, 0.1502, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/tta-4.m4a"
+     },
+     "alike": ["zza-4"]
+    },
+    {
+     "id": "zza-1",
+     "text": "ظ",
+     "kind": "letter",
+     "letter": "zza",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [0.69, 0.2627, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zza-1.m4a"
+     },
+     "alike": ["tta-1"]
+    },
+    {
+     "id": "zza-2",
+     "text": "ظـ",
+     "kind": "letter",
+     "letter": "zza",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [0.5007, 0.2627, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zza-2.m4a"
+     },
+     "alike": ["tta-2"]
+    },
+    {
+     "id": "zza-3",
+     "text": "ـظـ",
+     "kind": "letter",
+     "letter": "zza",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [0.3113, 0.2627, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zza-3.m4a"
+     },
+     "alike": ["tta-3"]
+    },
+    {
+     "id": "zza-4",
+     "text": "ـظ",
+     "kind": "letter",
+     "letter": "zza",
+     "names": {
+      "en": "Ẓa",
+      "ar": "ظاء"
+     },
+     "box": [0.122, 0.2627, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/zza-4.m4a"
+     },
+     "alike": ["tta-4"]
+    },
+    {
+     "id": "ayn-1",
+     "text": "ع",
+     "kind": "letter",
+     "letter": "ayn",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [0.69, 0.3752, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ayn-1.m4a"
+     },
+     "alike": ["ghayn-1"]
+    },
+    {
+     "id": "ayn-2",
+     "text": "عـ",
+     "kind": "letter",
+     "letter": "ayn",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [0.5007, 0.3752, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ayn-2.m4a"
+     },
+     "alike": ["ghayn-2"]
+    },
+    {
+     "id": "ayn-3",
+     "text": "ـعـ",
+     "kind": "letter",
+     "letter": "ayn",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [0.3113, 0.3752, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ayn-3.m4a"
+     },
+     "alike": ["ghayn-3"]
+    },
+    {
+     "id": "ayn-4",
+     "text": "ـع",
+     "kind": "letter",
+     "letter": "ayn",
+     "names": {
+      "en": "ʿAyn",
+      "ar": "عين"
+     },
+     "box": [0.122, 0.3752, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ayn-4.m4a"
+     },
+     "alike": ["ghayn-4"]
+    },
+    {
+     "id": "ghayn-1",
+     "text": "غ",
+     "kind": "letter",
+     "letter": "ghayn",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [0.69, 0.4877, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ghayn-1.m4a"
+     },
+     "alike": ["ayn-1"]
+    },
+    {
+     "id": "ghayn-2",
+     "text": "غـ",
+     "kind": "letter",
+     "letter": "ghayn",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [0.5007, 0.4877, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ghayn-2.m4a"
+     },
+     "alike": ["ayn-2"]
+    },
+    {
+     "id": "ghayn-3",
+     "text": "ـغـ",
+     "kind": "letter",
+     "letter": "ghayn",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [0.3113, 0.4877, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ghayn-3.m4a"
+     },
+     "alike": ["ayn-3"]
+    },
+    {
+     "id": "ghayn-4",
+     "text": "ـغ",
+     "kind": "letter",
+     "letter": "ghayn",
+     "names": {
+      "en": "Ghayn",
+      "ar": "غين"
+     },
+     "box": [0.122, 0.4877, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ghayn-4.m4a"
+     },
+     "alike": ["ayn-4"]
+    },
+    {
+     "id": "fa-1",
+     "text": "ف",
+     "kind": "letter",
+     "letter": "fa",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [0.69, 0.6002, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/fa-1.m4a"
+     },
+     "alike": ["qaf-1", "waw-1"]
+    },
+    {
+     "id": "fa-2",
+     "text": "فـ",
+     "kind": "letter",
+     "letter": "fa",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [0.5007, 0.6002, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/fa-2.m4a"
+     },
+     "alike": ["qaf-2"]
+    },
+    {
+     "id": "fa-3",
+     "text": "ـفـ",
+     "kind": "letter",
+     "letter": "fa",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [0.3113, 0.6002, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/fa-3.m4a"
+     },
+     "alike": ["qaf-3"]
+    },
+    {
+     "id": "fa-4",
+     "text": "ـف",
+     "kind": "letter",
+     "letter": "fa",
+     "names": {
+      "en": "Fa",
+      "ar": "فاء"
+     },
+     "box": [0.122, 0.6002, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/fa-4.m4a"
+     },
+     "alike": ["qaf-4", "waw-3"]
+    },
+    {
+     "id": "qaf-1",
+     "text": "ق",
+     "kind": "letter",
+     "letter": "qaf",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [0.69, 0.7127, 0.188, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/qaf-1.m4a"
+     },
+     "alike": ["fa-1", "waw-1"]
+    },
+    {
+     "id": "qaf-2",
+     "text": "قـ",
+     "kind": "letter",
+     "letter": "qaf",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [0.5007, 0.7127, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/qaf-2.m4a"
+     },
+     "alike": ["fa-2"]
+    },
+    {
+     "id": "qaf-3",
+     "text": "ـقـ",
+     "kind": "letter",
+     "letter": "qaf",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [0.3113, 0.7127, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/qaf-3.m4a"
+     },
+     "alike": ["fa-3"]
+    },
+    {
+     "id": "qaf-4",
+     "text": "ـق",
+     "kind": "letter",
+     "letter": "qaf",
+     "names": {
+      "en": "Qaf",
+      "ar": "قاف"
+     },
+     "box": [0.122, 0.7127, 0.1893, 0.1125],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/qaf-4.m4a"
+     },
+     "alike": ["fa-4", "waw-3"]
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "number": 19,
+   "image": "assets/pages/bab1/p19.webp",
+   "size": [2008, 2835],
+   "levels": [4, 4, 4, 4, 5, 4, 4],
+   "items": [
+    {
+     "id": "kaf-1",
+     "text": "ك",
+     "kind": "letter",
+     "letter": "kaf",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [0.706, 0.1494, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kaf-1.m4a"
+     },
+     "alike": ["alif-1", "lam-1"]
+    },
+    {
+     "id": "kaf-2",
+     "text": "كـ",
+     "kind": "letter",
+     "letter": "kaf",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [0.514, 0.1494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kaf-2.m4a"
+     },
+     "alike": ["lam-2"]
+    },
+    {
+     "id": "kaf-3",
+     "text": "ـكـ",
+     "kind": "letter",
+     "letter": "kaf",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [0.322, 0.1494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kaf-3.m4a"
+     },
+     "alike": ["lam-3"]
+    },
+    {
+     "id": "kaf-4",
+     "text": "ـك",
+     "kind": "letter",
+     "letter": "kaf",
+     "names": {
+      "en": "Kaf",
+      "ar": "كاف"
+     },
+     "box": [0.13, 0.1494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/kaf-4.m4a"
+     },
+     "alike": ["alif-3", "lam-4"]
+    },
+    {
+     "id": "lam-1",
+     "text": "ل",
+     "kind": "letter",
+     "letter": "lam",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [0.706, 0.2494, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/lam-1.m4a"
+     },
+     "alike": ["alif-1", "kaf-1"]
+    },
+    {
+     "id": "lam-2",
+     "text": "لـ",
+     "kind": "letter",
+     "letter": "lam",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [0.514, 0.2494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/lam-2.m4a"
+     },
+     "alike": ["kaf-2"]
+    },
+    {
+     "id": "lam-3",
+     "text": "ـلـ",
+     "kind": "letter",
+     "letter": "lam",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [0.322, 0.2494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/lam-3.m4a"
+     },
+     "alike": ["kaf-3"]
+    },
+    {
+     "id": "lam-4",
+     "text": "ـل",
+     "kind": "letter",
+     "letter": "lam",
+     "names": {
+      "en": "Lam",
+      "ar": "لام"
+     },
+     "box": [0.13, 0.2494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/lam-4.m4a"
+     },
+     "alike": ["alif-3", "kaf-4"]
+    },
+    {
+     "id": "mim-1",
+     "text": "م",
+     "kind": "letter",
+     "letter": "mim",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [0.706, 0.3494, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/mim-1.m4a"
+     },
+     "alike": ["ha-1", "ha-5", "waw-1"]
+    },
+    {
+     "id": "mim-2",
+     "text": "مـ",
+     "kind": "letter",
+     "letter": "mim",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [0.514, 0.3494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/mim-2.m4a"
+     },
+     "alike": ["ha-2"]
+    },
+    {
+     "id": "mim-3",
+     "text": "ـمـ",
+     "kind": "letter",
+     "letter": "mim",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [0.322, 0.3494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/mim-3.m4a"
+     },
+     "alike": ["ha-3"]
+    },
+    {
+     "id": "mim-4",
+     "text": "ـم",
+     "kind": "letter",
+     "letter": "mim",
+     "names": {
+      "en": "Mim",
+      "ar": "ميم"
+     },
+     "box": [0.13, 0.3494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/mim-4.m4a"
+     },
+     "alike": ["ha-4", "waw-3"]
+    },
+    {
+     "id": "nun-1",
+     "text": "ن",
+     "kind": "letter",
+     "letter": "nun",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [0.706, 0.4494, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/nun-1.m4a"
+     },
+     "alike": ["ba-1", "ta-1", "ta-6", "tha-1", "ya-1"]
+    },
+    {
+     "id": "nun-2",
+     "text": "نـ",
+     "kind": "letter",
+     "letter": "nun",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [0.514, 0.4494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/nun-2.m4a"
+     },
+     "alike": ["ba-2", "ta-2", "tha-2", "ya-2"]
+    },
+    {
+     "id": "nun-3",
+     "text": "ـنـ",
+     "kind": "letter",
+     "letter": "nun",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [0.322, 0.4494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/nun-3.m4a"
+     },
+     "alike": ["ba-3", "ta-3", "tha-3", "ya-3"]
+    },
+    {
+     "id": "nun-4",
+     "text": "ـن",
+     "kind": "letter",
+     "letter": "nun",
+     "names": {
+      "en": "Nun",
+      "ar": "نون"
+     },
+     "box": [0.13, 0.4494, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/nun-4.m4a"
+     },
+     "alike": ["ba-4", "ta-4", "ta-5", "tha-4", "ya-4"]
+    },
+    {
+     "id": "ha-1",
+     "text": "ه‍",
+     "kind": "letter",
+     "letter": "ha",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [0.706, 0.5493, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ha-1.m4a"
+     },
+     "alike": ["mim-1", "waw-1"]
+    },
+    {
+     "id": "ha-2",
+     "text": "هـ",
+     "kind": "letter",
+     "letter": "ha",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [0.514, 0.5493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ha-2.m4a"
+     },
+     "alike": ["mim-2"]
+    },
+    {
+     "id": "ha-3",
+     "text": "ـهـ",
+     "kind": "letter",
+     "letter": "ha",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [0.322, 0.5493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ha-3.m4a"
+     },
+     "alike": ["mim-3"]
+    },
+    {
+     "id": "ha-4",
+     "text": "ـه",
+     "kind": "letter",
+     "letter": "ha",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [0.212, 0.5493, 0.11, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ha-4.m4a"
+     },
+     "alike": ["mim-4", "waw-3"]
+    },
+    {
+     "id": "ha-5",
+     "text": "ه",
+     "kind": "letter",
+     "letter": "ha",
+     "names": {
+      "en": "Ha",
+      "ar": "هاء"
+     },
+     "box": [0.13, 0.5493, 0.082, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ha-5.m4a"
+     },
+     "alike": ["mim-1", "waw-1"]
+    },
+    {
+     "id": "waw-1",
+     "text": "و",
+     "kind": "letter",
+     "letter": "waw",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [0.706, 0.6493, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/waw-1.m4a"
+     },
+     "alike": ["fa-1", "qaf-1", "mim-1", "ha-1", "ha-5"]
+    },
+    {
+     "id": "waw-2",
+     "text": "و",
+     "kind": "letter",
+     "letter": "waw",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [0.514, 0.6493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/waw-2.m4a"
+     },
+     "alike": ["fa-1", "qaf-1", "mim-1", "ha-1", "ha-5"]
+    },
+    {
+     "id": "waw-3",
+     "text": "ـو",
+     "kind": "letter",
+     "letter": "waw",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [0.322, 0.6493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/waw-3.m4a"
+     },
+     "alike": ["fa-4", "qaf-4", "mim-4", "ha-4"]
+    },
+    {
+     "id": "waw-4",
+     "text": "ـو",
+     "kind": "letter",
+     "letter": "waw",
+     "names": {
+      "en": "Waw",
+      "ar": "واو"
+     },
+     "box": [0.13, 0.6493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/waw-4.m4a"
+     },
+     "alike": ["fa-4", "qaf-4", "mim-4", "ha-4"]
+    },
+    {
+     "id": "ya-1",
+     "text": "ي",
+     "kind": "letter",
+     "letter": "ya",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [0.706, 0.7493, 0.177, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ya-1.m4a"
+     },
+     "alike": ["ba-1", "ta-1", "ta-6", "tha-1", "nun-1"]
+    },
+    {
+     "id": "ya-2",
+     "text": "يـ",
+     "kind": "letter",
+     "letter": "ya",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [0.514, 0.7493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ya-2.m4a"
+     },
+     "alike": ["ba-2", "ta-2", "tha-2", "nun-2"]
+    },
+    {
+     "id": "ya-3",
+     "text": "ـيـ",
+     "kind": "letter",
+     "letter": "ya",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [0.322, 0.7493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ya-3.m4a"
+     },
+     "alike": ["ba-3", "ta-3", "tha-3", "nun-3"]
+    },
+    {
+     "id": "ya-4",
+     "text": "ـي",
+     "kind": "letter",
+     "letter": "ya",
+     "names": {
+      "en": "Ya",
+      "ar": "ياء"
+     },
+     "box": [0.13, 0.7493, 0.192, 0.1],
+     "audio": {
+      "alwaili": "assets/audio/bab1-lesson2/ya-4.m4a"
+     },
+     "alike": ["ba-4", "ta-4", "ta-5", "tha-4", "nun-4"]
+    }
+   ]
+  }
+ ]
+}

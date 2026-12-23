@@ -303,8 +303,8 @@ class _MapScreenState extends State<MapScreen> {
                             constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
                             child: ChunkyButton(
                               key: MapScreen.continueKey,
-                              label: level.items.length == 1
-                                  ? t.nextLetter(level.items.single.nameFor(Localizations.localeOf(context)))
+                              label: level.letter != null
+                                  ? t.nextLetter(level.letter!.nameFor(Localizations.localeOf(context)))
                                   : t.nextLetter(t.levelLabel(mdDigits(level.number, md.locale))),
                               icon: MdIcons.play,
                               onPressed: () => _play.open(context, section, level),

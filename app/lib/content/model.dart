@@ -38,13 +38,33 @@ class ContentSource {
 /// One letter, syllable, word or ayah of the Qaida.
 @immutable
 class Item {
-  const Item({required this.id, required this.text, required this.kind, this.names = const {}, this.box, this.audio = const {}});
+  const Item({
+    required this.id,
+    required this.text,
+    required this.kind,
+    this.names = const {},
+    this.box,
+    this.audio = const {},
+    String? letter,
+    this.alike = const [],
+  }) : letter = letter ?? id;
 
   final String id;
 
   /// Arabic, in the Uthmani encoding the lesson font expects.
   final String text;
   final ItemKind kind;
+
+  /// The letter this is a shape of (بـ and ـب are both "ba"); its own id when it is the letter itself.
+  final String letter;
+
+  /// Ids of items a child could take it for, from any lesson of the bab. They are offered
+  /// first in Find it.
+  final List<String> alike;
+
+  /// Do both have one name? Then either is a right answer, so they are never offered together.
+  bool sameName(Item other) => _name == other._name;
+  String get _name => names['ar'] ?? names['en'] ?? text;
 
   /// The item's name per UI language code, e.g. {'en': 'Ba', 'ar': 'باء'}.
   final Map<String, String> names;
@@ -65,11 +85,14 @@ class Item {
       names: _textMap(j, 'names', 'item $id'),
       box: j['box'] == null ? null : PageBox.fromJson(j['box'], 'item $id'),
       audio: _textMap(j, 'audio', 'item $id'),
+      letter: j['letter'] as String?,
+      alike: (j['alike'] as List? ?? const []).cast<String>(),
     );
   }
 
   /// The letter with its article in Arabic, as a teacher says it ("الألف"); the plain name elsewhere.
-  String calledFor(Locale l) => l.languageCode == 'ar' && kind == ItemKind.letter ? 'ال${nameFor(l)}' : nameFor(l);
+  String calledFor(Locale l) =>
+      l.languageCode == 'ar' && kind == ItemKind.letter ? nameFor(l).split(' ').map((w) => 'ال$w').join(' ') : nameFor(l);
 
   /// The item's name in the UI language, else English, else the Arabic text itself.
   String nameFor(Locale l) => names[l.languageCode] ?? names['en'] ?? text;
@@ -81,13 +104,17 @@ class Item {
 /// One printed page of the book.
 @immutable
 class BookPage {
-  const BookPage({required this.id, required this.number, required this.items, this.image, this.size});
+  const BookPage({required this.id, required this.number, required this.items, this.image, this.size, this.levelSizes});
   final String id;
   final int number;
   final List<Item> items;
 
   /// Asset path of the page artwork exported from InDesign, when there is one.
   final String? image;
+
+  /// How many items each level of this page takes, in order, when the book groups them itself
+  /// (a letter's row of shapes); null leaves the usual split.
+  final List<int>? levelSizes;
 
   /// The printed page's size (any unit); gives the page's shape before its artwork loads.
   final Size? size;
@@ -100,12 +127,18 @@ class BookPage {
     if (size != null && (size is! List || size.length != 2 || size.any((v) => v is! num || v <= 0))) {
       throw FormatException('page $id: size must be [width, height]');
     }
+    final items = [for (final i in _list(j, 'items', 'page $id')) Item.fromJson(i)];
+    final levels = (j['levels'] as List?)?.cast<int>();
+    if (levels != null && (levels.any((n) => n < 1) || levels.fold(0, (a, b) => a + b) != items.length)) {
+      throw FormatException('page $id: "levels" must add up to its ${items.length} items');
+    }
     return BookPage(
       id: id,
       number: number,
       image: j['image'] as String?,
       size: size == null ? null : Size((size[0] as num).toDouble(), (size[1] as num).toDouble()),
-      items: [for (final i in _list(j, 'items', 'page $id')) Item.fromJson(i)],
+      items: items,
+      levelSizes: levels,
     );
   }
 }
@@ -114,7 +147,7 @@ class BookPage {
 /// lesson's file, so the approved teaching research changes one line there.
 @immutable
 class TeachingMethod {
-  const TeachingMethod({this.listen = 1, this.draw = 1, this.reviewDraw = 1, this.family = false});
+  const TeachingMethod({this.listen = 1, this.draw = 1, this.reviewDraw = 1, this.family = false, this.familyEvery = 4});
 
   /// Times the letter is heard in Listen before Continue takes the lead.
   final int listen;
@@ -128,16 +161,25 @@ class TeachingMethod {
   /// A family session and a review follow each row of the book's page.
   final bool family;
 
+  /// Where a level is a whole row (a letter's shapes), the most rows read in one session.
+  final int familyEvery;
+
   factory TeachingMethod.fromJson(Object? j, String where) {
     if (j == null) return const TeachingMethod();
     if (j is! Map<String, dynamic>) throw FormatException('$where: "method" must be a map');
-    int times(String key) {
-      final v = j[key] ?? 1;
+    int times(String key, [int usual = 1]) {
+      final v = j[key] ?? usual;
       if (v is! int || v < 1 || v > 30) throw FormatException('$where: "$key" must be a whole number from 1 to 30');
       return v;
     }
 
-    return TeachingMethod(listen: times('listen'), draw: times('draw'), reviewDraw: times('reviewDraw'), family: j['family'] == true);
+    return TeachingMethod(
+      listen: times('listen'),
+      draw: times('draw'),
+      reviewDraw: times('reviewDraw'),
+      family: j['family'] == true,
+      familyEvery: times('familyEvery', 4),
+    );
   }
 }
 

@@ -8,7 +8,8 @@ only bundles files inside the app folder.
 
 - `index.json`: `{"format": 1, "sections": ["letters.json", ...]}`, in book order.
 - One file per section of the book, which becomes one world on the map.
-- `strokes.json`: how each letter is traced, drawn once per letter. Printed pages
+- `strokes.json`: how each letter and joined shape is traced, drawn once each. The shapes come
+  from `tools/strokes/shapes.py`; `docs/strokes-shapes-sheet.png` shows them for a teacher's check. Printed pages
   do not carry stroke order.
 
 ## A section
@@ -53,7 +54,13 @@ only bundles files inside the app folder.
   `assets/pages/letters/` and `assets/audio/letters/`) must be listed under `assets:` in
   `app/pubspec.yaml`: Flutter does not include sub-folders by itself. A missing picture
   shows a plain sunken page whose items can still be tapped.
+- `levels` (page, optional): how many items each level takes, when the book groups them
+  itself, such as a letter's row of shapes. The numbers must add up to the page's items.
 - `items`: in book order on the page.
+  - `letter` (optional): the letter this is a shape of. Items with the same name are never
+    offered together in Find it, since each would be a right answer.
+  - `alike` (optional): ids of items from any lesson that a child could take it for. They
+    are offered first in Find it.
   - `id`: unique within the section, stable across imports. A level's stars are kept under its
     section, page and item ids, so a level whose items stay the same keeps its stars after an
     update, and a level that changed starts fresh.

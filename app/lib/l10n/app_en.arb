@@ -377,5 +377,9 @@
   "familyNo": "No",
   "familyAgain": "Say it again",
   "familyStop": "End the session",
-  "familyGrownUp": "A grown-up answers"
+  "familyGrownUp": "A grown-up answers",
+  "sameLetterName": "A new shape, the same name: {letter}",
+  "@sameLetterName": {"placeholders": {"letter": {"type": "String"}}},
+  "allLessonsOpen": "Open all lessons",
+  "allLessonsOpenNote": "Your child can start any lesson without finishing the ones before it."
 }

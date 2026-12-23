@@ -103,6 +103,7 @@ class ParentScreen extends StatelessWidget {
   static const closeKey = Key('parent-close');
   static const addChildKey = Key('parent-add-child');
   static const effectsKey = Key('parent-effects');
+  static const allOpenKey = Key('all-open');
   static const speakingKey = Key('parent-speaking');
   static const followPhoneKey = Key('parent-follow-phone');
   static Key editKey(String profileId) => Key('parent-edit-$profileId');
@@ -504,6 +505,13 @@ class _Settings extends StatelessWidget {
                 onChanged: (v) => _set((x) => x.copyWith(effectsOn: v)),
                 title: Text(t.soundEffects),
                 subtitle: Text(t.soundEffectsNote),
+              ),
+              SwitchListTile(
+                key: ParentScreen.allOpenKey,
+                value: s.allOpen,
+                onChanged: (v) => _set((x) => x.copyWith(allOpen: v)),
+                title: Text(t.allLessonsOpen),
+                subtitle: Text(t.allLessonsOpenNote),
               ),
               SwitchListTile(
                 key: ParentScreen.speakingKey,

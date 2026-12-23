@@ -212,10 +212,15 @@ class _TracePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final strokes = session.strokes;
     final guideDot = Paint()..color = colors.lineStrong;
+    // Where a line goes back over itself, one row of dots is enough.
+    final drawn = <Offset>[];
     for (final s in strokes) {
       for (final metric in _path(s).computeMetrics()) {
         for (var d = 0.0; d <= metric.length; d += 24) {
-          canvas.drawCircle(metric.getTangentForOffset(d)!.position, 7, guideDot);
+          final at = metric.getTangentForOffset(d)!.position;
+          if (drawn.any((o) => (o - at).distance < 15)) continue;
+          drawn.add(at);
+          canvas.drawCircle(at, 7, guideDot);
         }
       }
     }
