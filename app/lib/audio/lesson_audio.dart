@@ -19,6 +19,9 @@ abstract interface class LessonAudio {
   /// Clips of one spoken sentence, in order; one that is not in the app yet is skipped.
   Future<void> playClips(List<String> paths);
 
+  /// Is this clip in the app? The tutor's sentences are recorded later than the screens.
+  Future<bool> hasClip(String path);
+
   /// A short effect. A parent setting may mute effects, never the reciter.
   Future<void> playEffect(SoundEffect effect);
 
@@ -40,6 +43,9 @@ class SilentLessonAudio implements LessonAudio {
 
   @override
   Future<void> playClips(List<String> paths) async {}
+
+  @override
+  Future<bool> hasClip(String path) async => false;
 
   @override
   Future<void> playEffect(SoundEffect effect) async {}

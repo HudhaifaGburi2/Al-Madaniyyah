@@ -8,6 +8,7 @@ import '../content/library.dart';
 import '../content/model.dart';
 import '../design/components/letter_tile.dart';
 import '../design/components/md_components.dart';
+import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ import '../progress/progress_store.dart';
 import '../progress/review.dart';
 import '../progress/rewards.dart';
 import '../tutor/tutor_lines.dart';
+import 'bab_done_screen.dart';
 import 'family_screen.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
@@ -41,8 +43,9 @@ class Play {
     return group == null || familyDone(group) ? null : group;
   }
 
-  /// Reading a group's letters with the family, then going over them again.
-  Future<void> openFamily(BuildContext context, Section section, List<LevelPlan> group) async {
+  /// Reading a group's letters with the family, then going over them again. True when the
+  /// child asks for what [nextLabel] names.
+  Future<bool> openFamily(BuildContext context, Section section, List<LevelPlan> group, {String? nextLabel}) async {
     final letters = <String, List<Item>>{};
     for (final l in group) {
       (letters[l.letter!.letter] ??= []).addAll(l.distinct);
@@ -58,9 +61,10 @@ class Play {
         ),
       ),
     );
-    if (readTogether != true) return;
+    if (readTogether != true) return false;
     progress.recordFamily(group.first.id);
-    if (context.mounted) await review(context, section, group);
+    if (!context.mounted) return false;
+    return review(context, section, group, nextLabel: nextLabel);
   }
 
   /// About this many items make a review.
@@ -68,10 +72,10 @@ class Play {
 
   /// The group's letters again: hear, find and draw each a little. Of a letter with many
   /// shapes, a few come back, different ones each time.
-  Future<void> review(BuildContext context, Section section, List<LevelPlan> group) {
+  Future<bool> review(BuildContext context, Section section, List<LevelPlan> group, {String? nextLabel}) {
     final page = section.pages.firstWhere((p) => p.id == group.first.pageId);
     final each = (_reviewItems / group.length).ceil();
-    return open(
+    return _playLevel(
       context,
       section,
       practicePlan([
@@ -79,6 +83,7 @@ class Play {
           for (final item in (l.distinct..shuffle()).take(each)) (l.keyFor(item), (section: section, page: page, item: item)),
       ]),
       practice: true,
+      nextLabel: nextLabel,
     );
   }
 
@@ -129,57 +134,107 @@ class Play {
     return limit > 0 && progress.playedToday >= Duration(minutes: limit);
   }
 
+  /// The lesson of the bab that holds [section], and that bab.
+  (Bab, int)? _placeOf(Section section) {
+    for (final b in content.babs) {
+      final i = b.lessons.indexWhere((l) => l.sectionId == section.id);
+      if (i >= 0) return (b, i);
+    }
+    return null;
+  }
+
+  /// Every lesson of the bab that is in the app is finished.
+  bool _babDone(Bab bab) =>
+      bab.lessons.every((l) => l.sectionId == null || content.levelsFor(l.sectionId!).every((v) => progress.isDone(v.id)));
+
+  /// Plays a level, then whatever the child asks for next: the family session, the next
+  /// letter, the next lesson, and at the end of the last one, the end of the bab.
   Future<void> open(BuildContext context, Section section, LevelPlan level, {bool practice = false}) async {
+    if (practice) {
+      await _playLevel(context, section, level, practice: true);
+      return;
+    }
     final t = L10n.of(context);
     final locale = Localizations.localeOf(context);
-    final levels = content.levelsFor(section.id);
+    final place = _placeOf(section);
+    final bab = place?.$1;
+    final wasDone = bab == null || _babDone(bab);
+    var lesson = section;
     LevelPlan? now = level;
     while (now != null) {
-      if (_restTime) return _showRest(context);
+      final levels = content.levelsFor(lesson.id);
       final at = levels.indexOf(now);
-      final next = !practice && at >= 0 && at + 1 < levels.length ? levels[at + 1] : null;
-      final row = practice ? null : _groupEndedBy(section, now);
-      final nextLabel = row != null
-          ? t.nextLetter(t.familySession)
-          : next?.letter != null
-          ? t.nextLetter(next!.letter!.nameFor(locale))
-          : null;
-      final before = earnedStickers(facts(context));
-      final route = MaterialPageRoute<bool>(
-        builder: (_) => LevelScreen(
-          level: now!,
-          section: section,
-          content: content,
-          progress: progress,
-          audio: audio,
-          practice: practice,
-          nextLabel: nextLabel,
-        ),
-      );
-      final goOn = await Navigator.of(context).push(route) ?? false;
-      // The level stops its sound as it is taken down; wait until it is gone, so
-      // that stop cannot cut the sticker's chime.
-      await route.completed;
-      await WidgetsBinding.instance.endOfFrame;
+      var nextLesson = lesson;
+      LevelPlan? next = at >= 0 && at + 1 < levels.length ? levels[at + 1] : null;
+      String? label = next?.letter == null ? null : t.nextLetter(next!.letter!.nameFor(locale));
+      if (next == null && bab != null) {
+        final i = bab.lessons.indexWhere((l) => l.sectionId == lesson.id) + 1;
+        final following = i < bab.lessons.length ? content.sectionById(bab.lessons[i].sectionId) : null;
+        if (following != null) {
+          nextLesson = following;
+          next = content.levelsFor(following.id).firstOrNull;
+          label = t.nextLetter(t.worldTitle(mdDigits(bab.lessons[i].number, MdTheme.of(context).locale)));
+        }
+      }
+      final group = _groupEndedBy(lesson, now);
+      var goOn = await _playLevel(context, lesson, now, nextLabel: group == null ? label : t.nextLetter(t.familySession));
       if (!context.mounted) return;
-      // A sticker earned in this level gets its moment, once; never more than one
-      // per level (BadgeSticker README). Any others are already in the book.
-      final after = earnedStickers(facts(context));
-      final fresh = [
-        for (final s in Sticker.values)
-          if (after.contains(s) && !before.contains(s)) s,
-      ];
-      if (fresh.isNotEmpty) {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => StickerMomentScreen(sticker: fresh.first, audio: audio),
-          ),
-        );
+      if (goOn && group != null) {
+        goOn = await openFamily(context, lesson, group, nextLabel: label);
         if (!context.mounted) return;
       }
-      if (goOn && row != null) return openFamily(context, section, row);
+      if (bab != null && !wasDone && _babDone(bab)) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BabDoneScreen(bab: bab, audio: audio, childName: progress.active.nickname, girl: progress.active.girl == true),
+          ),
+        );
+        return;
+      }
+      lesson = nextLesson;
       now = goOn ? next : null;
     }
+  }
+
+  /// One level, and the sticker it earned. True when the child asks for what follows.
+  Future<bool> _playLevel(BuildContext context, Section section, LevelPlan level, {bool practice = false, String? nextLabel}) async {
+    if (_restTime) {
+      await _showRest(context);
+      return false;
+    }
+    final before = earnedStickers(facts(context));
+    final route = MaterialPageRoute<bool>(
+      builder: (_) => LevelScreen(
+        level: level,
+        section: section,
+        content: content,
+        progress: progress,
+        audio: audio,
+        practice: practice,
+        nextLabel: nextLabel,
+      ),
+    );
+    final goOn = await Navigator.of(context).push(route) ?? false;
+    // The level stops its sound as it is taken down; wait until it is gone, so
+    // that stop cannot cut the sticker's chime.
+    await route.completed;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return false;
+    // A sticker earned in this level gets its moment, once; never more than one
+    // per level (BadgeSticker README). Any others are already in the book.
+    final after = earnedStickers(facts(context));
+    final fresh = [
+      for (final s in Sticker.values)
+        if (after.contains(s) && !before.contains(s)) s,
+    ];
+    if (fresh.isNotEmpty) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => StickerMomentScreen(sticker: fresh.first, audio: audio),
+        ),
+      );
+    }
+    return goOn;
   }
 
   /// The daily time limit is up: a calm stop, no countdown, and only a grown-up can change it.

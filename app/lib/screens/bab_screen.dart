@@ -74,7 +74,7 @@ class _LessonCard extends StatelessWidget {
       } else {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => LessonScreen(section: section, number: lesson.number, play: play),
+            builder: (_) => LessonScreen(section: section, number: lesson.number, play: play, titleAudio: lesson.audio),
           ),
         );
       }

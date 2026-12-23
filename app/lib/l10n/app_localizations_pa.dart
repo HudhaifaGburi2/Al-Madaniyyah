@@ -569,7 +569,12 @@ class L10nPa extends L10n {
 
   @override
   String get allLessonsOpenNote =>
-      'Your child can start any lesson without finishing the ones before it.';
+      'Start any lesson or family session, and skip drawings, without waiting.';
+
+  @override
+  String babDone(String bab) {
+    return 'You finished $bab!';
+  }
 }
 
 /// The translations for Panjabi Punjabi, using the Arabic script (`pa_Arab`).

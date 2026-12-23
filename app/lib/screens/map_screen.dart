@@ -267,6 +267,7 @@ class _MapScreenState extends State<MapScreen> {
         ..showSnackBar(SnackBar(content: Text(L10n.of(context).gateSoonNote)));
       return;
     }
+    if (bab.audio case final title?) widget.audio.playClips([title]);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BabScreen(bab: bab, play: _play),

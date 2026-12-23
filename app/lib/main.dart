@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'audio/device_audio.dart';
-import 'audio/just_audio_backend.dart';
+import 'audio/just_audio_backend.dart' if (dart.library.js_interop) 'audio/web_backend.dart';
 import 'audio/lesson_audio.dart';
 import 'content/library.dart';
 import 'design/components/md_components.dart';
@@ -25,10 +25,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final content = await ContentLibrary.load(rootBundle); // bundled: lessons work offline
   final progress = await openSavedProgress(getApplicationSupportDirectory); // private to the app
+  // tools/web/build.sh: the page for showing the app starts with every lesson open.
+  if (const bool.fromEnvironment('DEMO')) progress.updateSettings((s) => s.copyWith(allOpen: true));
   final tutorLines = await TutorLines.load(rootBundle);
   final audio = DeviceLessonAudio(
     tutorLines: tutorLines,
-    backend: JustAudioBackend(),
+    backend: phoneAudio(),
     settings: progress.settingsListenable,
     languageCode: () => mdAppLocale(
       chosenTag: progress.settings.localeTag,

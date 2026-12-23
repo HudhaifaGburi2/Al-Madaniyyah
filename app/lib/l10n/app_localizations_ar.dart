@@ -589,5 +589,10 @@ class L10nAr extends L10n {
 
   @override
   String get allLessonsOpenNote =>
-      'يمكن للطفل أن يبدأ أي درس دون انتظار ما قبله.';
+      'يمكن بدء أي درس أو جلسة عائلة، وتخطي الرسم، دون انتظار.';
+
+  @override
+  String babDone(String bab) {
+    return 'أتممت $bab!';
+  }
 }

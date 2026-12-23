@@ -1004,8 +1004,14 @@ abstract class L10n {
   /// No description provided for @allLessonsOpenNote.
   ///
   /// In en, this message translates to:
-  /// **'Your child can start any lesson without finishing the ones before it.'**
+  /// **'Start any lesson or family session, and skip drawings, without waiting.'**
   String get allLessonsOpenNote;
+
+  /// No description provided for @babDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {bab}!'**
+  String babDone(String bab);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -19,11 +19,14 @@ import 'page_screen.dart';
 import 'play.dart';
 
 class LessonScreen extends StatefulWidget {
-  const LessonScreen({super.key, required this.section, required this.number, required this.play});
+  const LessonScreen({super.key, required this.section, required this.number, required this.play, this.titleAudio});
   final Section section;
 
   /// The lesson's place in its bab.
   final int number;
+
+  /// The reciter saying the lesson's title, heard as it opens.
+  final String? titleAudio;
   final Play play;
 
   @override
@@ -36,7 +39,14 @@ class _LessonScreenState extends State<LessonScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.titleAudio case final title?) widget.play.audio.playClips([title]);
     WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
+  }
+
+  @override
+  void dispose() {
+    widget.play.audio.stop();
+    super.dispose();
   }
 
   void _showCurrent() {
@@ -169,7 +179,7 @@ class _AfterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    if (!row.every((l) => play.progress.isDone(l.id))) return const SizedBox(height: MdSpace.s2);
+    if (!play.progress.settings.allOpen && !row.every((l) => play.progress.isDone(l.id))) return const SizedBox(height: MdSpace.s2);
     final done = play.familyDone(row);
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s5),

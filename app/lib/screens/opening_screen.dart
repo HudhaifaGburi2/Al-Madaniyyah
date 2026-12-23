@@ -137,7 +137,8 @@ class _OpeningScreenState extends State<OpeningScreen> with TickerProviderStateM
                   children: [
                     Container(
                       margin: const EdgeInsetsDirectional.fromSTEB(MdSpace.s4, MdSpace.s4, MdSpace.s4, 0),
-                      padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5),
+                      // The Mushaf font reaches well below its line.
+                      padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s5, 0, MdSpace.s5, MdSpace.s5),
                       decoration: BoxDecoration(color: md.colors.surfaceRaised.withValues(alpha: .92), borderRadius: MdRadius.rXl),
                       child: FittedBox(
                         child: Text(

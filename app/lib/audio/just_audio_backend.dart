@@ -8,6 +8,8 @@ import 'package:just_audio/just_audio.dart';
 
 import 'device_audio.dart';
 
+AudioBackend phoneAudio() => JustAudioBackend();
+
 class JustAudioBackend implements AudioBackend {
   final AudioPlayer _player = AudioPlayer();
   final AudioPlayer _taps = AudioPlayer();

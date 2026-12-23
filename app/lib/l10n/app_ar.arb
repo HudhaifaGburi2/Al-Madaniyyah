@@ -145,5 +145,6 @@
   "familyGrownUp": "يجيب عن الأسئلة أحد الكبار",
   "sameLetterName": "تغيّر شكله، واسمه واحد: {letter}",
   "allLessonsOpen": "فتح كل الدروس",
-  "allLessonsOpenNote": "يمكن للطفل أن يبدأ أي درس دون انتظار ما قبله."
+  "allLessonsOpenNote": "يمكن بدء أي درس أو جلسة عائلة، وتخطي الرسم، دون انتظار.",
+  "babDone": "أتممت {bab}!"
 }

@@ -38,6 +38,10 @@ class _FamilyScreenState extends State<FamilyScreen> {
   late final SoundQueue _sound = SoundQueue(widget.audio);
   late final FamilySession _session = FamilySession(widget.letters.keys.toList());
 
+  /// Whether the tutor's voice is recorded. Until then its words are read from the
+  /// screen, and "Say it again" is not offered.
+  bool _voiced = false;
+
   TutorSpeech _speech(TutorTurn turn) => widget.lines.say(turn.line, letter: turn.letter, name: widget.childName, girl: widget.girl);
 
   List<Item> get _shapes => widget.letters[_session.current.last.letter] ?? const [];
@@ -47,6 +51,9 @@ class _FamilyScreenState extends State<FamilyScreen> {
   void initState() {
     super.initState();
     _say();
+    widget.audio.hasClip(_speech(_session.current.first).clips.first).then((v) {
+      if (mounted && v) setState(() => _voiced = true);
+    });
   }
 
   @override
@@ -170,7 +177,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                                 Wrap(
                                   alignment: WrapAlignment.center,
                                   children: [
-                                    TextButton(onPressed: () => _answer(FamilyAnswer.again), child: Text(t.familyAgain)),
+                                    if (_voiced) TextButton(onPressed: () => _answer(FamilyAnswer.again), child: Text(t.familyAgain)),
                                     TextButton(onPressed: () => _answer(FamilyAnswer.stop), child: Text(t.familyStop)),
                                   ],
                                 ),

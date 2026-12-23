@@ -419,6 +419,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                             title: _drawText(t, step),
                             onDone: () => _traced(step),
                             onSkip: _skipDrawing,
+                            canSkip: widget.progress.settings.allOpen,
                           ),
                         },
                       ),
@@ -688,6 +689,7 @@ class _TraceView extends StatefulWidget {
     required this.praising,
     required this.onDone,
     required this.onSkip,
+    required this.canSkip,
   });
   final TraceStep step;
   final String title;
@@ -701,6 +703,9 @@ class _TraceView extends StatefulWidget {
   /// (tracker P0-20), and at once with a screen reader. Whether switch access
   /// counts as accessible navigation is checked on phones (P1-16).
   final VoidCallback onSkip;
+
+  /// Continue is there from the first drawing: a grown-up opened every lesson.
+  final bool canSkip;
 
   /// Missed strokes before Continue appears. Trace it does not count for stars.
   static const missesBeforeSkip = 3;
@@ -758,7 +763,7 @@ class _TraceViewState extends State<_TraceView> {
           if (step.rounds > 1) ...[const SizedBox(height: MdSpace.s4), _DateCount(done: step.round - (_done ? 0 : 1), total: step.rounds)],
           // With a screen reader there are no strokes to miss, so
           // Continue is there from the start.
-          if (!_done && (_misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
+          if (!_done && (widget.canSkip || _misses >= _TraceView.missesBeforeSkip || MediaQuery.accessibleNavigationOf(context))) ...[
             const SizedBox(height: MdSpace.s5),
             ChunkyButton(label: t.actionContinue, tone: ChunkyTone.neutral, icon: MdIcons.arrowForward, onPressed: widget.onSkip),
           ],

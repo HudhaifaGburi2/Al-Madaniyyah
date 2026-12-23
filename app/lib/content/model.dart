@@ -186,21 +186,27 @@ class TeachingMethod {
 /// One lesson of a bab, as named in the book. [sectionId] is null until its content is in the app.
 @immutable
 class BabLesson {
-  const BabLesson({required this.number, required this.titleAr, this.sectionId});
+  const BabLesson({required this.number, required this.titleAr, this.sectionId, this.audio});
   final int number;
   final String titleAr;
   final String? sectionId;
+
+  /// The reciter saying the lesson's title.
+  final String? audio;
 }
 
 /// One of the book's 13 babs: a gate on the hill.
 @immutable
 class Bab {
-  const Bab({required this.number, required this.nameAr, required this.titleAr, this.lessons = const []});
+  const Bab({required this.number, required this.nameAr, required this.titleAr, this.lessons = const [], this.audio});
   final int number;
 
   /// Such as "الباب الأول", and what it teaches.
   final String nameAr, titleAr;
   final List<BabLesson> lessons;
+
+  /// The reciter saying the bab's title.
+  final String? audio;
 
   /// A gate opens once at least one of its lessons is in the app.
   bool get ready => lessons.any((l) => l.sectionId != null);
@@ -211,9 +217,15 @@ class Bab {
       number: n,
       nameAr: _str(j, 'name', 'bab $n'),
       titleAr: _str(j, 'title', 'bab $n'),
+      audio: j['audio'] as String?,
       lessons: [
         for (final l in (j['lessons'] as List? ?? const []).cast<Map<String, dynamic>>())
-          BabLesson(number: l['number'] as int, titleAr: _str(l, 'title', 'bab $n lesson'), sectionId: l['section'] as String?),
+          BabLesson(
+            number: l['number'] as int,
+            titleAr: _str(l, 'title', 'bab $n lesson'),
+            sectionId: l['section'] as String?,
+            audio: l['audio'] as String?,
+          ),
       ],
     );
   }

@@ -381,5 +381,7 @@
   "sameLetterName": "A new shape, the same name: {letter}",
   "@sameLetterName": {"placeholders": {"letter": {"type": "String"}}},
   "allLessonsOpen": "Open all lessons",
-  "allLessonsOpenNote": "Your child can start any lesson without finishing the ones before it."
+  "allLessonsOpenNote": "Start any lesson or family session, and skip drawings, without waiting.",
+  "babDone": "You finished {bab}!",
+  "@babDone": {"placeholders": {"bab": {"type": "String"}}}
 }

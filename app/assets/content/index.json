@@ -16,29 +16,35 @@
     {
      "number": 1,
      "title": "الحروف الهجائية",
-     "section": "bab1-letters"
+     "section": "bab1-letters",
+     "audio": "assets/audio/titles/bab1-lesson1.m4a"
     },
     {
      "number": 2,
      "title": "أشكال الحروف الهجائية",
-     "section": "bab1-shapes"
+     "section": "bab1-shapes",
+     "audio": "assets/audio/titles/bab1-lesson2.m4a"
     },
     {
      "number": 3,
      "title": "الهمزة",
-     "section": "bab1-hamza"
+     "section": "bab1-hamza",
+     "audio": "assets/audio/titles/bab1-lesson3.m4a"
     },
     {
      "number": 4,
      "title": "الهمزة الممدودة",
-     "section": "bab1-hamza-mamduda"
+     "section": "bab1-hamza-mamduda",
+     "audio": "assets/audio/titles/bab1-lesson4.m4a"
     },
     {
      "number": 5,
      "title": "الألف المقصورة",
-     "section": "bab1-alif-maqsura"
+     "section": "bab1-alif-maqsura",
+     "audio": "assets/audio/titles/bab1-lesson5.m4a"
     }
-   ]
+   ],
+   "audio": "assets/audio/titles/bab1.m4a"
   },
   {
    "number": 2,
