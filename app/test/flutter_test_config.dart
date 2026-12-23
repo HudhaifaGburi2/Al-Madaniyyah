@@ -5,9 +5,11 @@ import 'dart:async';
 
 import 'package:madaniyyah/design/grove/breeze.dart';
 import 'package:madaniyyah/screens/opening_screen.dart';
+import 'package:madaniyyah/screens/welcome_screen.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   Breeze.enabled = false;
   OpeningScreen.enabled = false;
+  WelcomeScreen.enabled = false;
   await testMain();
 }

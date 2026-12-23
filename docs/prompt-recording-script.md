@@ -34,6 +34,21 @@ The text below comes from `app/lib/l10n/app_ar.arb` and `app_en.arb`. If the tex
 | `levelDone` | أنهيت المستوى! | You did it! |
 | `stopLevelQuestion` | هل تريد إيقاف هذا المستوى؟ | Stop this level? |
 
+## Fruits and healthy habits
+
+| Key | Arabic | English |
+|---|---|---|
+| `giftKidCall` | نادِ أمك أو أباك | Call your mother or father |
+| `habitsAsk` | ماذا فعلت اليوم؟ | What did you do today? |
+| `habitWashHands` | أغسل يديّ قبل الأكل | I wash my hands before I eat |
+| `habitWater` | أشرب الماء | I drink water |
+| `habitTeeth` | أنظّف أسناني | I brush my teeth |
+| `habitSleep` | أنام مبكرًا | I go to sleep early |
+| `habitFruit` | آكل الفاكهة كل يوم | I eat fruit every day |
+| `habitMove` | ألعب وأتحرّك | I play and move |
+| `habitRightHand` | أسمّي الله وآكل بيميني | I say Bismillah and eat with my right hand |
+| `habitChew` | أمضغ طعامي جيدًا | I chew my food well |
+
 ## Say it (recorded now, used when the speaking check ships)
 
 | Key | Arabic | English |

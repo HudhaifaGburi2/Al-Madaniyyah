@@ -7,22 +7,22 @@ import '../design/icons.dart';
 
 import '../audio/lesson_audio.dart';
 import '../content/library.dart';
+import '../design/components/green_banner.dart' show MdProgressBar;
 import '../design/components/language_picker.dart';
 import '../design/components/parent_gate.dart';
-import '../design/components/parent_progress.dart';
 import '../design/components/profile_avatar.dart';
 import '../design/components/round_buttons.dart';
 import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
-import '../lesson/steps.dart';
 import '../progress/progress_store.dart';
 import 'ask_tutor_screen.dart';
+import 'child_editor.dart';
+import 'child_screen.dart';
+import 'gift_card.dart';
+import 'gift_words.dart';
 import 'voice_consent.dart';
-import '../progress/review.dart';
-import '../progress/streak.dart';
-import 'level_screen.dart';
 
 /// Opens the parent area: straight in while the gate is still open (5 minutes
 /// after it was passed), otherwise through the gate first.
@@ -108,6 +108,9 @@ class ParentScreen extends StatelessWidget {
   static const allOpenKey = Key('all-open');
   static const speakingKey = Key('parent-speaking');
   static const followPhoneKey = Key('parent-follow-phone');
+  static const giftsKey = Key('parent-gifts');
+  static const withdrawKey = Key('parent-withdraw');
+  static Key childKey(String profileId) => Key('parent-child-$profileId');
   static Key editKey(String profileId) => Key('parent-edit-$profileId');
 
   @override
@@ -142,9 +145,8 @@ class ParentScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: MdSpace.s4),
-                    _Children(progress: progress),
-                    const SizedBox(height: MdSpace.s6),
-                    _Progress(progress: progress, content: content, audio: audio),
+                    _Gifts(progress: progress, content: content),
+                    _Children(progress: progress, content: content, audio: audio),
                     const SizedBox(height: MdSpace.s6),
                     Card(
                       child: ListTile(
@@ -169,23 +171,11 @@ class ParentScreen extends StatelessWidget {
   }
 }
 
-String _nameOf(L10n t, MdLocale m, ProgressStore p, ChildProfile c) =>
-    c.nickname.isNotEmpty ? c.nickname : t.unnamedChild(mdDigits(p.profiles.indexOf(c) + 1, m));
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
-    child: Semantics(header: true, child: Text(text, style: MdTheme.of(context).text.heading)),
-  );
-}
-
 class _Children extends StatelessWidget {
-  const _Children({required this.progress});
+  const _Children({required this.progress, required this.content, required this.audio});
   final ProgressStore progress;
+  final ContentLibrary content;
+  final LessonAudio audio;
 
   @override
   Widget build(BuildContext context) {
@@ -195,43 +185,52 @@ class _Children extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Heading(t.childrenTitle),
+        ParentHeading(t.childrenTitle),
         Card(
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               for (final child in progress.profiles) ...[
                 if (child != progress.profiles.first) Divider(height: 1, color: c.line),
-                InkWell(
-                  onTap: () => progress.switchTo(child.id),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 64),
+                if ((childName(t, md.locale, progress, child), stepsOf(content, child)) case (final name, (final done, final total)))
+                  InkWell(
+                    key: ParentScreen.childKey(child.id),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChildScreen(childId: child.id, progress: progress, content: content, audio: audio),
+                      ),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s3, vertical: MdSpace.s2),
+                      padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s3, vertical: MdSpace.s3),
                       child: Row(
                         children: [
                           ProfileAvatar(index: child.avatar, semanticsLabel: t.avatarName('${child.avatar}')),
                           const SizedBox(width: MdSpace.s3),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(_nameOf(t, md.locale, progress, child), style: md.text.label),
+                                Text(name, style: md.text.label),
                                 if (child == progress.active) Text(t.playingNow, style: md.text.caption.copyWith(color: c.brandStrong)),
+                                const SizedBox(height: MdSpace.s1),
+                                MdProgressBar(value: total == 0 ? 0 : done / total),
+                                const SizedBox(height: MdSpace.s1),
+                                Text(t.childProgressOf(mdDigits(done, md.locale), mdDigits(total, md.locale)), style: md.text.caption),
                               ],
                             ),
                           ),
                           IconButton(
                             key: ParentScreen.editKey(child.id),
-                            tooltip: t.editChild(_nameOf(t, md.locale, progress, child)),
+                            tooltip: t.editChild(name),
                             constraints: const BoxConstraints(minWidth: MdSize.tapParent, minHeight: MdSize.tapParent),
                             icon: const Icon(MdIcons.pencil),
-                            onPressed: () => _editChild(context, progress, child),
+                            onPressed: () => editChild(context, progress, child),
                           ),
+                          const Icon(MdIcons.chevronForward),
                         ],
                       ),
                     ),
                   ),
-                ),
               ],
             ],
           ),
@@ -240,7 +239,7 @@ class _Children extends StatelessWidget {
           const SizedBox(height: MdSpace.s3),
           OutlinedButton.icon(
             key: ParentScreen.addChildKey,
-            onPressed: () => _editChild(context, progress, null),
+            onPressed: () => addChild(context, progress),
             icon: const Icon(MdIcons.add),
             label: Text(t.addChild),
           ),
@@ -250,226 +249,28 @@ class _Children extends StatelessWidget {
   }
 }
 
-Future<void> _editChild(BuildContext context, ProgressStore progress, ChildProfile? child) async {
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: MdTheme.of(context).colors.surfaceRaised,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(MdRadius.xl))),
-    builder: (_) => _ChildEditor(progress: progress, child: child),
-  );
-}
-
-class _ChildEditor extends StatefulWidget {
-  const _ChildEditor({required this.progress, required this.child});
-  final ProgressStore progress;
-  final ChildProfile? child;
-
-  @override
-  State<_ChildEditor> createState() => _ChildEditorState();
-}
-
-class _ChildEditorState extends State<_ChildEditor> {
-  late final _name = TextEditingController(text: widget.child?.nickname ?? '');
-  late bool? _girl = widget.child?.girl;
-  late int _avatar = widget.child?.avatar ?? widget.progress.profiles.length % avatarCount;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final child = widget.child;
-    if (child == null) {
-      widget.progress.addProfile(nickname: _name.text, avatar: _avatar, girl: _girl);
-    } else {
-      widget.progress.editProfile(child.id, nickname: _name.text, avatar: _avatar, girl: _girl);
-    }
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _delete() async {
-    final t = L10n.of(context);
-    final md = MdTheme.of(context);
-    final child = widget.child!;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(t.deleteChildQuestion(_nameOf(t, md.locale, widget.progress, child)), style: md.text.body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.actionCancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: md.colors.danger),
-            child: Text(t.actionDelete),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
-    // The last child is cleared rather than removed, so the app always has someone to play.
-    if (widget.progress.profiles.length == 1) {
-      widget.progress.resetProfile(child.id);
-    } else {
-      widget.progress.removeProfile(child.id);
-    }
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = L10n.of(context);
-    final md = MdTheme.of(context);
-    final c = md.colors;
-    return Padding(
-      padding: EdgeInsetsDirectional.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(MdSpace.s5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.child == null ? t.addChild : t.editChild(_nameOf(t, md.locale, widget.progress, widget.child!)),
-                style: md.text.heading,
-              ),
-              const SizedBox(height: MdSpace.s4),
-              TextField(
-                controller: _name,
-                maxLength: maxNicknameLength,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: t.nicknameLabel, helperText: t.nicknameHint),
-              ),
-              const SizedBox(height: MdSpace.s4),
-              SegmentedButton<bool>(
-                showSelectedIcon: false,
-                emptySelectionAllowed: true,
-                segments: [
-                  ButtonSegment(value: false, label: Text(t.childBoy)),
-                  ButtonSegment(value: true, label: Text(t.childGirl)),
-                ],
-                selected: {?_girl},
-                onSelectionChanged: (v) => setState(() => _girl = v.firstOrNull),
-              ),
-              const SizedBox(height: MdSpace.s4),
-              Text(t.avatarLabel, style: md.text.label),
-              const SizedBox(height: MdSpace.s2),
-              Wrap(
-                spacing: MdSpace.s2,
-                runSpacing: MdSpace.s2,
-                children: [
-                  for (var i = 0; i < avatarCount; i++)
-                    Semantics(
-                      selected: i == _avatar,
-                      button: true,
-                      child: InkWell(
-                        key: ProfileAvatar.choiceKey(i),
-                        customBorder: const CircleBorder(),
-                        onTap: () => setState(() => _avatar = i),
-                        child: Container(
-                          padding: const EdgeInsetsDirectional.all(3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: i == _avatar ? c.brandStrong : Colors.transparent, width: 3),
-                          ),
-                          child: ProfileAvatar(index: i, semanticsLabel: t.avatarName('$i')),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: MdSpace.s5),
-              FilledButton(onPressed: _save, child: Text(t.actionSave)),
-              if (widget.child != null) ...[
-                const SizedBox(height: MdSpace.s2),
-                TextButton(
-                  onPressed: _delete,
-                  style: TextButton.styleFrom(foregroundColor: c.danger, minimumSize: const Size(MdSize.tapParent, MdSize.tapParent)),
-                  child: Text(t.actionDelete),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress({required this.progress, required this.content, required this.audio});
+/// The fruits to give, one for each child at most; any others are on the child's page.
+class _Gifts extends StatelessWidget {
+  const _Gifts({required this.progress, required this.content});
   final ProgressStore progress;
   final ContentLibrary content;
-  final LessonAudio audio;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final md = MdTheme.of(context);
-    final locale = Localizations.localeOf(context);
-    final child = progress.active;
-    final stars = child.levels.values.fold(0, (a, b) => a + b);
-    final streak = streakOf(child.days, today: progress.today, firstDayOfWeek: MaterialLocalizations.of(context).firstDayOfWeekIndex);
-    final missed = [
-      for (final key in topMissed(child.items, keep: (k) => content.itemByKey(k) != null))
-        if (content.itemByKey(key) case final found?) (key, found),
-    ];
+    final waiting = [for (final child in progress.profiles) ?progress.waitingGifts.where((g) => g.$1 == child).firstOrNull];
+    if (waiting.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Heading(t.progressTitle),
-        ParentProgress(
-          summary:
-              '${t.progressSummary(mdDigits(child.levels.length, md.locale), mdDigits(stars, md.locale))}\n${t.streakTitle(streak.count)}',
-          items: [
-            for (final (key, found) in missed)
-              ProgressRow(
-                glyph: found.item.text,
-                name: found.item.nameFor(locale),
-                status: switch (statusOf(child.items[key])) {
-                  ItemStatus.mastered => MasteryStatus.mastered,
-                  ItemStatus.practise => MasteryStatus.practise,
-                  ItemStatus.fresh => MasteryStatus.fresh,
-                },
-                mixedWith: child.items[key]?.mixedWith,
-              ),
-          ],
-        ),
-        const SizedBox(height: MdSpace.s3),
-        if (missed.isEmpty)
-          Text(t.nothingMissed, style: md.text.body)
-        else ...[
-          Text(t.keepsMissing, style: md.text.caption),
-          const SizedBox(height: MdSpace.s2),
-          FilledButton.icon(
-            onPressed: () async {
-              final first = missed.first.$2;
-              final navigator = Navigator.of(context);
-              // The phone goes to the child: the gate's 5 minutes end now, and when
-              // the level ends, by Continue or Stop, the child is back on the map,
-              // never in the parent area (G-11).
-              progress.closeParentGate();
-              await navigator.push(
-                MaterialPageRoute<void>(
-                  builder: (_) => LevelScreen(
-                    level: practicePlan(missed),
-                    section: first.section,
-                    content: content,
-                    progress: progress,
-                    audio: audio,
-                    practice: true,
-                  ),
-                ),
-              );
-              navigator.popUntil((route) => route.isFirst);
-            },
-            icon: const Icon(MdIcons.refresh),
-            label: Text(t.practiseTogether),
+        ParentHeading(t.fruitTitle),
+        for (final (child, gift) in waiting)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
+            child: GiftCard(progress: progress, content: content, child: child, gift: gift),
           ),
-        ],
+        Text(t.fruitCare, style: MdTheme.of(context).text.caption),
+        const SizedBox(height: MdSpace.s6),
       ],
     );
   }
@@ -480,6 +281,26 @@ class _Settings extends StatelessWidget {
   final ProgressStore progress;
 
   void _set(AppSettings Function(AppSettings) change) => progress.updateSettings(change);
+
+  /// Taking the consent back takes the voice consent with it, and the welcome page
+  /// stands in front of everything until a parent agrees again.
+  Future<void> _withdraw(BuildContext context) async {
+    final t = L10n.of(context);
+    final navigator = Navigator.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(t.consentWithdrawQuestion, style: MdTheme.of(context).text.body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.actionCancel)),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.withdrawConsent)),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    _set((s) => s.copyWith(withdrawConsent: true, micConsent: false, speakingOn: false));
+    navigator.popUntil((r) => r.isFirst);
+  }
 
   Future<void> _turnSpeaking(BuildContext context, bool on) async {
     if (!on) return _set((s) => s.copyWith(speakingOn: false));
@@ -496,7 +317,7 @@ class _Settings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Heading(t.settingsTitle),
+        ParentHeading(t.settingsTitle),
         Text(t.dailyLimit, style: md.text.label),
         const SizedBox(height: MdSpace.s2),
         SegmentedButton<int>(
@@ -518,6 +339,13 @@ class _Settings extends StatelessWidget {
                 onChanged: (v) => _set((x) => x.copyWith(effectsOn: v)),
                 title: Text(t.soundEffects),
                 subtitle: Text(t.soundEffectsNote),
+              ),
+              SwitchListTile(
+                key: ParentScreen.giftsKey,
+                value: s.giftsOn,
+                onChanged: (v) => _set((x) => x.copyWith(giftsOn: v)),
+                title: Text(t.fruitSwitch),
+                subtitle: Text(t.fruitSwitchNote),
               ),
               SwitchListTile(
                 key: ParentScreen.allOpenKey,
@@ -554,7 +382,7 @@ class _Settings extends StatelessWidget {
           ),
         ),
         const SizedBox(height: MdSpace.s5),
-        _Heading(t.languageTitle),
+        ParentHeading(t.languageTitle),
         Card(
           child: SwitchListTile(
             key: ParentScreen.followPhoneKey,
@@ -574,8 +402,19 @@ class _Settings extends StatelessWidget {
           ),
         ),
         const SizedBox(height: MdSpace.s5),
-        _Heading(t.privacyTitle),
+        ParentHeading(t.privacyTitle),
         Text(t.privacyNote, style: md.text.body),
+        if (s.consentDay case final day?) ...[
+          const SizedBox(height: MdSpace.s4),
+          Card(
+            child: ListTile(
+              leading: Icon(MdIcons.shieldCheck, color: md.colors.brand),
+              title: Text(t.consentCardTitle, style: md.text.label),
+              subtitle: Text(t.consentGivenOn(dayWords(context, day))),
+              trailing: TextButton(key: ParentScreen.withdrawKey, onPressed: () => _withdraw(context), child: Text(t.withdrawConsent)),
+            ),
+          ),
+        ],
       ],
     );
   }

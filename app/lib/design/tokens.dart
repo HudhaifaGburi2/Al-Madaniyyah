@@ -219,6 +219,18 @@ abstract final class MdGrove {
   static const wall = Color(0xFFEAD9B5), wallEdge = Color(0xFFD2BC8E);
 }
 
+/// The fruits a family is offered (design/grove/fruit.dart). Only pictures use these.
+abstract final class MdFruit {
+  static const date = Color(0xFF7B3F1D), dateLight = Color(0xFFA9622F);
+  static const banana = Color(0xFFFBC02D), bananaDark = Color(0xFFE09B12), tip = Color(0xFF5D4323);
+  static const red = Color(0xFFC62828), redLight = Color(0xFFE25B52);
+  static const orange = Color(0xFFF57C00), orangeLight = Color(0xFFFFA94D);
+  static const purple = Color(0xFF5E3A87), purpleLight = Color(0xFF8A66B5);
+  static const seeds = Color(0xFFB3203A), flesh = Color(0xFFF6C9A8);
+  static const rind = Color(0xFF2E7D32), rindPale = Color(0xFFE3F1D5), melon = Color(0xFFE5484D), pip = Color(0xFF3A2418);
+  static const shine = Color(0x59FFFFFF);
+}
+
 /// Motion. Every animation must check [MdMotion.reduced] first.
 abstract final class MdMotion {
   static const Duration tap = Duration(milliseconds: 90);

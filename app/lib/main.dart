@@ -19,6 +19,7 @@ import 'progress/progress_store.dart';
 import 'screens/first_run_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/opening_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'tutor/tutor_lines.dart';
 
 Future<void> main() async {
@@ -150,6 +151,8 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
               layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
               child: !settings.firstRunDone
                   ? FirstRunScreen(progress: _progress, current: meta, audio: widget.audio)
+                  : WelcomeScreen.enabled && settings.consentDay == null
+                  ? WelcomeScreen(progress: _progress, audio: widget.audio)
                   : !_inside
                   ? OpeningScreen(progress: _progress, audio: widget.audio, onEnter: () => setState(() => _inside = true))
                   : MapScreen(content: widget.content, progress: _progress, audio: widget.audio, tutorLines: widget.tutorLines),
