@@ -4,6 +4,7 @@ whatever the model does, the reply is made only of lines in tutor/lines.py."""
 import asyncio
 import io
 import json
+import re
 import zipfile
 
 import httpx
@@ -302,3 +303,18 @@ def test_every_line_the_app_says_is_recorded():
     app = "\n".join(p.read_text("utf-8") for p in lib.rglob("*.dart"))
     assert NOT_IN_APP <= set(LINES)
     assert [x for x in NOT_IN_APP if f"'{x}'" in app or f"'{x.removeprefix('fam_')}'" in app] == []
+
+
+def test_the_apps_own_prompts_are_recorded_in_its_words():
+    from tutor.prompts import PROMPTS
+    app = APP_DIR.parents[1] / "lib"
+    ar, en = (json.loads((app / f"l10n/app_{x}.arb").read_text("utf-8")) for x in ("ar", "en"))
+    keys = re.findall(r"^  '(\w+)',|'(stepSayIt|micHint|feedbackCouldntHear)'", (app / "audio/prompts.dart").read_text("utf-8"), re.M)
+    keys = {a or b for a, b in keys}
+    assert len(keys) > 10 and keys <= set(PROMPTS)
+
+    def bare(text):
+        return re.sub("[\u064b-\u0652]", "", text)
+    for key in keys:
+        assert (bare(PROMPTS[key][0]), PROMPTS[key][1]) == (bare(ar[key]), en[key])
+        assert f"prompts/ar/{key}.mp3" in script() and f"prompts/en/{key}.mp3" in script()
