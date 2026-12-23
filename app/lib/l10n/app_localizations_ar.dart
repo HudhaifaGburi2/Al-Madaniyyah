@@ -635,4 +635,34 @@ class L10nAr extends L10n {
   String babDone(String bab) {
     return 'أتممت $bab!';
   }
+
+  @override
+  String get farmTitle => 'مزرعتي';
+
+  @override
+  String farmCount(String done, String total) {
+    return 'غُرست $done من $total نخلة';
+  }
+
+  @override
+  String get farmEmpty => 'أتمم حرفًا لتُغرس أول نخلة في مزرعتك';
+
+  @override
+  String farmPalm(String name) {
+    return 'نخلة $name';
+  }
+
+  @override
+  String farmPlace(String name) {
+    return 'مكان نخلة $name';
+  }
+
+  @override
+  String palmPlanted(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'girl': 'غرستِ',
+      'other': 'غرستَ',
+    });
+    return '$_temp0 نخلة $name';
+  }
 }

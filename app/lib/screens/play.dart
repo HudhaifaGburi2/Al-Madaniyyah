@@ -20,6 +20,7 @@ import '../progress/rewards.dart';
 import '../tutor/tutor_lines.dart';
 import 'bab_done_screen.dart';
 import 'family_screen.dart';
+import 'farm_screen.dart';
 import 'level_screen.dart';
 import 'parent_screen.dart';
 import 'sticker_moment_screen.dart';
@@ -107,6 +108,28 @@ class Play {
       : progress.settings.allOpen
       ? LevelState.open
       : LevelState.locked;
+
+  /// The palms planted in a bab's farm, and all it has room for: one for each letter.
+  (int, int) palmsOf(Bab bab) {
+    final levels = [
+      for (final l in bab.lessons)
+        if (content.sectionById(l.sectionId) case final s?) ...content.levelsFor(s.id),
+    ];
+    return (levels.where((l) => progress.isDone(l.id)).length, levels.length);
+  }
+
+  /// The farm of the bab the child is in, or of the last one that is ready.
+  Bab? get farmNow {
+    final ready = content.babs.where((b) => b.ready);
+    final now = current?.$1;
+    return (now == null ? null : _placeOf(now)?.$1) ?? ready.lastOrNull;
+  }
+
+  Future<void> openFarm(BuildContext context, Bab bab) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => FarmScreen(play: this, bab: bab),
+    ),
+  );
 
   int doneIn(Section section) => content.levelsFor(section.id).where((l) => progress.isDone(l.id)).length;
 

@@ -616,4 +616,31 @@ class L10nUz extends L10n {
   String babDone(String bab) {
     return 'You finished $bab!';
   }
+
+  @override
+  String get farmTitle => 'My farm';
+
+  @override
+  String farmCount(String done, String total) {
+    return '$done of $total palms planted';
+  }
+
+  @override
+  String get farmEmpty => 'Finish a letter to plant your first palm';
+
+  @override
+  String farmPalm(String name) {
+    return 'Palm of $name';
+  }
+
+  @override
+  String farmPlace(String name) {
+    return 'Place for the palm of $name';
+  }
+
+  @override
+  String palmPlanted(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'You planted'});
+    return '$_temp0 the palm of $name';
+  }
 }

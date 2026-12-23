@@ -157,5 +157,11 @@
   "sameLetterName": "تغيّر شكله، واسمه واحد: {letter}",
   "allLessonsOpen": "فتح كل الدروس",
   "allLessonsOpenNote": "يمكن بدء أي درس أو جلسة عائلة، وتخطي الرسم، دون انتظار.",
-  "babDone": "أتممت {bab}!"
+  "babDone": "أتممت {bab}!",
+  "farmTitle": "مزرعتي",
+  "farmCount": "غُرست {done} من {total} نخلة",
+  "farmEmpty": "أتمم حرفًا لتُغرس أول نخلة في مزرعتك",
+  "farmPalm": "نخلة {name}",
+  "farmPlace": "مكان نخلة {name}",
+  "palmPlanted": "{who, select, girl{غرستِ} other{غرستَ}} نخلة {name}"
 }

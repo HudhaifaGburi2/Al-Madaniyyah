@@ -438,6 +438,10 @@ claude_calls:
     text: "tools/web/build.sh makes a page that shows the app in a browser, for an iPhone or a laptop. It starts with every lesson open and forgets progress when closed. It is for demos; the phone apps stay the product."
     cost_if_wrong: "app/web, tools/web and lib/audio/web_backend.dart."
     confirmed_by_hg: false
+  - id: C-60
+    text: "In the farm of achievement a palm is one finished level: a letter in lesson 1, a letter's shapes in lesson 2, a sign in lessons 3 to 5. Bab 1's farm holds 64 palms. The farms of later babs can be seen but stay empty until the bab is in the app. Practising a letter again plants no second palm."
+    cost_if_wrong: "Play.palmsOf and lib/screens/farm_screen.dart."
+    confirmed_by_hg: false
 
 open_questions:
   # Answered on 2026-12-19: Hg asked for Claude's recommended answers. Policy questions
@@ -767,6 +771,7 @@ phases:
       - {id: P1-26, title: "Bab 1 lessons 2 to 5: the shapes of the letters, hamza, long hamza, short alif", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every item of pages 16 to 20 can be heard, found and drawn, with a family session and review. Tested.", evidence: "C-54, C-55. test/bab1_shapes_test.dart; item places checked over the page pictures. The 89 drawing guides (tools/strokes/shapes.py) and the clips need a teacher's check. Not tried on a phone."}
       - {id: P1-27, title: "Ask the tutor, for grown-ups, and the child's name in the tutor's voice", owner: Claude, status: blocked, serves: [GOAL-4], needs: [IN-15, IN-16], done_when: "A parent's typed question gets the book's answer from the running server, outside questions are turned down by a real model, and the tutor's clips are in the app.", evidence: "C-56, C-57. Screen, service, names and recorder built and tested with a stand-in model (ask_tutor_test.dart, test_only_qaida.py). No real model or voice call made yet."}
       - {id: P1-28, title: "Bab 1 from alif to its end without going back: next lesson, titles, an ending; ready to show", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "A test follows only the Next buttons through all 64 levels, family sessions and reviews to the end of the bab.", evidence: "C-58, C-59. test/bab1_whole_test.dart. The reciter's titles play as the bab and each lesson open. The web page was played in Chromium at phone size with its sounds; not tried on an iPhone, nor the app on an Android phone."}
+      - {id: P1-29, title: "Hg's notes on the pilot: letters answer at once, the book's name over the gate, a farm for each bab", owner: Claude, status: done, serves: [GOAL-2, GOAL-3], needs: [], done_when: "Every clip starts within 25 ms, the sign shows on phone and tablet, and a finished letter is a palm in its bab's farm.", evidence: "C-60. tools/audio/trim_start.py, test/farm_test.dart. Not measured on a real phone."}
 
   - id: P2
     name: Full Qaida
@@ -850,3 +855,4 @@ change_log:
   - {date: 2026-12-23, by: Hg, change: "On 'now complete the building of app': Bab 1 lessons 2 to 5 built (P1-26); Claude's calls are C-54 and C-55."}
   - {date: 2026-12-23, by: Hg, change: "The live tutor is on OpenRouter for ages 18 and over (D-21) and an AI voice says the child's name (D-22). P1-27, IN-16, C-56 and C-57 added."}
   - {date: 2026-12-23, by: Hg, change: "For a pilot today, 'we complete all phase 1 bab1 lessons': Bab 1 plays through to an ending (P1-28); Claude's calls are C-58 and C-59."}
+  - {date: 2026-12-23, by: Hg, change: "After trying the pilot: an instant answer to a tap on a letter, القاعدة المدنية over the gate, and 'when student achive letter he will have farm of achivment ... a palm ... foreach letter and a frarm of each bab' (P1-29). Claude's call is C-60."}

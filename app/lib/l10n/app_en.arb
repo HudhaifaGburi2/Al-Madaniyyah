@@ -395,5 +395,15 @@
   "allLessonsOpen": "Open all lessons",
   "allLessonsOpenNote": "Start any lesson or family session, and skip drawings, without waiting.",
   "babDone": "You finished {bab}!",
-  "@babDone": {"placeholders": {"bab": {"type": "String"}}}
+  "@babDone": {"placeholders": {"bab": {"type": "String"}}},
+  "farmTitle": "My farm",
+  "farmCount": "{done} of {total} palms planted",
+  "@farmCount": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "farmEmpty": "Finish a letter to plant your first palm",
+  "farmPalm": "Palm of {name}",
+  "@farmPalm": {"placeholders": {"name": {"type": "String"}}},
+  "farmPlace": "Place for the palm of {name}",
+  "@farmPlace": {"placeholders": {"name": {"type": "String"}}},
+  "palmPlanted": "{who, select, other{You planted}} the palm of {name}",
+  "@palmPlanted": {"placeholders": {"who": {"type": "String"}, "name": {"type": "String"}}}
 }

@@ -16,6 +16,7 @@ import '../design/components/letter_card.dart';
 import '../design/components/md_components.dart';
 import '../design/components/trace_pad.dart';
 import '../design/grove/breeze.dart';
+import '../design/grove/farm.dart';
 import '../design/grove/grove_backdrop.dart';
 import '../design/locales.dart';
 import '../design/md_theme.dart';
@@ -306,6 +307,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     final checked = _steps.where((s) => s.isChecked).length;
     final stars = _finalStars = starsFor(firstTryRight: _firstTryRight, checked: checked);
     if (!widget.practice) {
+      _newPalm = !widget.progress.isDone(widget.level.id);
       widget.progress.clearResume(widget.level.id);
       widget.progress.recordLevel(widget.level.id, stars);
     }
@@ -343,6 +345,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
     }
   }
 
+  bool _newPalm = false;
   String get _who => _girl ? 'girl' : 'boy';
 
   String _drawText(L10n t, TraceStep step) {
@@ -370,6 +373,8 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         body: SafeArea(
           child: _LevelComplete(
             stars: stars,
+            palm: _newPalm ? widget.level : null,
+            who: _who,
             nextLabel: widget.nextLabel,
             onNext: () => Navigator.of(context).pop(true),
             onContinue: () => Navigator.of(context).pop(),
@@ -773,10 +778,55 @@ class _TraceViewState extends State<_TraceView> {
   }
 }
 
+/// The palm of a letter just finished comes up in its corner of the farm.
+class _Planted extends StatelessWidget {
+  const _Planted({required this.level, required this.who});
+  final LevelPlan level;
+  final String who;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final item = level.letter ?? level.items.first;
+    final name = item.nameFor(Localizations.localeOf(context));
+    return Breeze(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.all(MdSpace.s4),
+        decoration: const BoxDecoration(color: MdGrove.nearHill, borderRadius: MdRadius.rLg),
+        child: Column(
+          children: [
+            FarmSpot(
+              width: 132,
+              glyph: level.items.first.text,
+              planted: true,
+              semanticsLabel: t.farmPalm(name),
+              sways: true,
+              growing: true,
+            ),
+            const SizedBox(height: MdSpace.s3),
+            Text(t.palmPlanted(who, name), style: MdTheme.of(context).text.heading, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LevelComplete extends StatelessWidget {
-  const _LevelComplete({required this.stars, required this.nextLabel, required this.onNext, required this.onContinue});
+  const _LevelComplete({
+    required this.palm,
+    required this.who,
+    required this.stars,
+    required this.nextLabel,
+    required this.onNext,
+    required this.onContinue,
+  });
   final int stars;
 
+  /// Finished for the first time: its palm is planted in the farm.
+  final LevelPlan? palm;
+  final String who;
   final String? nextLabel;
   final VoidCallback onNext;
   final VoidCallback onContinue;
@@ -788,7 +838,7 @@ class _LevelComplete extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(MdSpace.s5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -796,7 +846,8 @@ class _LevelComplete extends StatelessWidget {
               Text(t.levelDone, style: md.text.display, textAlign: TextAlign.center),
               const SizedBox(height: MdSpace.s5),
               StarRow(earned: stars, size: 56, celebrate: true),
-              const SizedBox(height: MdSpace.s7),
+              const SizedBox(height: MdSpace.s5),
+              if (palm case final level?) ...[_Planted(level: level, who: who), const SizedBox(height: MdSpace.s5)],
               if (nextLabel case final next?) ...[
                 ChunkyButton(label: next, icon: MdIcons.play, onPressed: onNext),
                 const SizedBox(height: MdSpace.s3),

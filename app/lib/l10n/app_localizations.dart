@@ -1078,6 +1078,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You finished {bab}!'**
   String babDone(String bab);
+
+  /// No description provided for @farmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My farm'**
+  String get farmTitle;
+
+  /// No description provided for @farmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} palms planted'**
+  String farmCount(String done, String total);
+
+  /// No description provided for @farmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a letter to plant your first palm'**
+  String get farmEmpty;
+
+  /// No description provided for @farmPalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Palm of {name}'**
+  String farmPalm(String name);
+
+  /// No description provided for @farmPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place for the palm of {name}'**
+  String farmPlace(String name);
+
+  /// No description provided for @palmPlanted.
+  ///
+  /// In en, this message translates to:
+  /// **'{who, select, other{You planted}} the palm of {name}'**
+  String palmPlanted(String who, String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

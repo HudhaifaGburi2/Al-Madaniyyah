@@ -9,6 +9,7 @@ import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
+import 'farm_card.dart';
 import 'lesson_screen.dart';
 import 'play.dart';
 
@@ -32,6 +33,15 @@ class BabScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(MdSpace.s4),
                 children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(bottom: MdSpace.s3),
+                        child: FarmCard(bab: bab, play: play),
+                      ),
+                    ),
+                  ),
                   for (final l in bab.lessons)
                     Center(
                       child: ConstrainedBox(
