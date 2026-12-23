@@ -16,7 +16,7 @@ from tutor.config import Config
 from tutor.curriculum import LETTERS
 from tutor.export import APP_DIR, FILES
 from tutor.lines import LINES, all_sentences, clean_name, render
-from tutor.record import clips, script
+from tutor.record import NOT_IN_APP, clips, script
 from tutor.replies import MAX_TUTOR_TURNS
 from tutor.understand import MEANINGS, OUTSIDE, UNCLEAR, OpenRouter, answer_for, meaning_of
 
@@ -228,6 +228,8 @@ def test_letters_are_the_books():
 def test_every_line_has_its_recordings():
     todo = script()
     for line in LINES.values():
+        if line.id in NOT_IN_APP:
+            continue
         for form in ("m", "f"):
             for letter in ("ba", "hamza") if line.needs_letter else (None,):
                 files = clips(line.id, letter, form, "muhammad")
@@ -272,7 +274,7 @@ def test_recording_goes_through_openrouter(monkeypatch, tmp_path):
     assert web.get("/voice/sample-sarah.mp3").content == b"mp3"
     for _ in range(2):  # the second run pays for nothing
         assert record.main(["--out", str(tmp_path), "--voice", "sarah"]) == 0
-    assert len(seen) == 3 + len(record.script())
+    assert len(seen) == 3 + len(set(record.script().values()))
     assert seen[-1]["model"] == "elevenlabs/eleven-v4"
     zipped = zipfile.ZipFile(io.BytesIO(web.get("/voice/voice.zip").content))
     assert set(zipped.namelist()) == set(record.script())
@@ -293,3 +295,10 @@ def test_recording_stops_at_the_first_refusal(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     assert record.main(["--out", str(tmp_path), "--voice", "sarah"]) == 1
     assert len(seen) <= 4 and not (tmp_path / "voice.zip").exists()
+
+
+def test_every_line_the_app_says_is_recorded():
+    lib = APP_DIR.parents[1] / "lib"
+    app = "\n".join(p.read_text("utf-8") for p in lib.rglob("*.dart"))
+    assert NOT_IN_APP <= set(LINES)
+    assert [x for x in NOT_IN_APP if f"'{x}'" in app or f"'{x.removeprefix('fam_')}'" in app] == []
