@@ -341,6 +341,9 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
+    // On a narrow phone the word "next" needs the room in languages where it is long.
+    final narrow = MediaQuery.sizeOf(context).width < 380;
+    final gap = narrow ? MdSpace.s2 : MdSpace.s3;
     return Scaffold(
       backgroundColor: MdGrove.sky,
       body: ListenableBuilder(
@@ -361,7 +364,7 @@ class _MapScreenState extends State<MapScreen> {
                     child: SafeArea(
                       top: false,
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
+                        padding: EdgeInsetsDirectional.symmetric(horizontal: narrow ? MdSpace.s3 : MdSpace.s5, vertical: MdSpace.s3),
                         child: Center(
                           heightFactor: 1,
                           child: ConstrainedBox(
@@ -392,7 +395,7 @@ class _MapScreenState extends State<MapScreen> {
                                           onPressed: () => _play.open(context, section, level),
                                         ),
                                       ),
-                                    if (next != null && farm != null) const SizedBox(width: MdSpace.s3),
+                                    if (next != null && farm != null) SizedBox(width: gap),
                                     if (farm != null && next != null)
                                       FarmButton(key: MapScreen.farmKey, onTap: () => _play.openFarm(context, farm))
                                     else if (farm != null)
@@ -404,7 +407,7 @@ class _MapScreenState extends State<MapScreen> {
                                           onPressed: () => _play.openFarm(context, farm),
                                         ),
                                       ),
-                                    const SizedBox(width: MdSpace.s3),
+                                    SizedBox(width: gap),
                                     HabitsButton(key: MapScreen.habitsKey, onTap: () => _play.openHabits(context)),
                                   ],
                                 ),
