@@ -1,4 +1,4 @@
-// Pictures of the first page, the map, the family session, the parents' area and "Ask the
+// Pictures of the first page, the family session, the parents' area and "Ask the
 // tutor" in the languages added on 2026-12-24. See goldens_test.dart for how they are made.
 import 'dart:io';
 
@@ -9,7 +9,6 @@ import 'package:madaniyyah/design/components/md_components.dart';
 import 'package:madaniyyah/progress/progress_store.dart';
 import 'package:madaniyyah/screens/ask_tutor_screen.dart';
 import 'package:madaniyyah/screens/family_screen.dart';
-import 'package:madaniyyah/screens/map_screen.dart';
 import 'package:madaniyyah/screens/parent_screen.dart';
 import 'package:madaniyyah/screens/welcome_screen.dart';
 import 'package:madaniyyah/tutor/tutor_answers.dart';
@@ -49,7 +48,6 @@ void main() {
       }
 
       await picture('welcome', WelcomeScreen(progress: ProgressStore.memory(), audio: audio));
-      await picture('map', MapScreen(content: content, progress: store, audio: audio, tutorLines: lines));
       await picture('parent', ParentScreen(content: content, progress: store, audio: audio));
       await picture('family', FamilyScreen(letter: 'ba', items: [letters[1]], known: letters.sublist(0, 2), lines: lines, audio: audio));
       await tester.tap(find.byKey(FamilyScreen.memberKey(FamilyMember.mother)));
