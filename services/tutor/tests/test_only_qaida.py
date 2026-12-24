@@ -235,7 +235,9 @@ def test_every_line_has_its_recordings():
             for letter in ("ba", "hamza") if line.needs_letter else (None,):
                 files = clips(line.id, letter, form, "muhammad")
                 assert files and all(f in todo for f in files)
-    assert clips("praise", None, "f", "sara") == ["praise.f.1.mp3", "names/sara.mp3", "praise.f.2.mp3"]
+    assert clips("praise", None, "f", "sara") == ["f/praise.1.mp3", "f/names/sara.mp3", "f/praise.2.mp3"]
+    assert {f[2:] for f in todo if f[0] == "m"} == {f[2:] for f in todo if f[0] == "f"}
+    assert (todo["m/draw.ba.1.mp3"], todo["f/draw.ba.1.mp3"]) == ("ارْسُمْ حَرْفَ الْبَاءِ", "ارْسُمِي حَرْفَ الْبَاءِ")
     assert not any("{" in words or "\u0000" in words for words in todo.values())
 
 
@@ -285,16 +287,21 @@ def test_recording_goes_through_openrouter(monkeypatch, tmp_path):
     monkeypatch.setattr(service, "OUT", tmp_path)
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     web = TestClient(create_app(Config()))
-    assert web.get("/voice/voice.zip").status_code == 404
+    assert web.get("/voice/voice.zip").status_code == 404 and "<audio" not in web.get("/voice/").text
     assert record.main(["--out", str(tmp_path), "--samples"]) == 0 and len(seen) == 3
     assert web.get("/voice/sample-sarah.mp3").content == b"mp3"
+    page = web.get("/voice/").text
+    assert page.count("<audio") == 3 and 'src="/voice/sample-sarah.mp3"' in page and "voice.zip" not in page
     for _ in range(2):  # the second run pays for nothing
-        assert record.main(["--out", str(tmp_path), "--voice", "sarah"]) == 0
-    assert len(seen) == 3 + len(set(record.script().values()))
+        assert record.main(["--out", str(tmp_path), "--boy", "george", "--girl", "sarah"]) == 0
+    assert len(seen) == 3 + len({(f[0], words) for f, words in record.script().items()})
+    said = {(x["voice"], x["input"]) for x in seen}
+    assert ("george", "ارْسُمْ حَرْفَ الْبَاءِ") in said and ("sarah", "ارْسُمِي حَرْفَ الْبَاءِ") in said
+    assert ("george", "ارْسُمِي حَرْفَ الْبَاءِ") not in said and ("sarah", "ارْسُمْ حَرْفَ الْبَاءِ") not in said
     assert seen[-1]["model"] == "elevenlabs/eleven-v4"
     zipped = zipfile.ZipFile(io.BytesIO(web.get("/voice/voice.zip").content))
     assert set(zipped.namelist()) == set(record.script())
-    for other in ("script.tsv", "..%2f..%2fetc%2fpasswd", "sarah/praise.m.1.mp3"):
+    for other in ("script.tsv", "..%2f..%2fetc%2fpasswd", "sarah/f/praise.1.mp3"):
         assert web.get(f"/voice/{other}").status_code == 404
 
 
@@ -311,14 +318,15 @@ def test_recording_with_an_elevenlabs_key_goes_straight_there(monkeypatch, tmp_p
     monkeypatch.setenv("OPENROUTER_API_KEY", "k-chat")
     monkeypatch.setenv("ELEVENLABS_API_KEY", "k-voice")
     mine = "AbCdEfGhIjKlMnOpQrSt"
-    assert record.main(["--out", str(tmp_path), "--samples"]) == 0 and len(seen) == 3
-    assert record.main(["--out", str(tmp_path), "--samples", mine]) == 0 and len(seen) == 4
+    assert record.main(["--out", str(tmp_path), "--samples"]) == 0 and len(seen) == 6
+    assert sum("سَارَة" in json.loads(r.content)["text"] for r in seen) == 3
+    assert record.main(["--out", str(tmp_path), "--samples", mine]) == 0 and len(seen) == 7
     assert {r.url.host for r in seen} == {"api.elevenlabs.io"} and seen[-1].url.path.endswith(mine)
     assert all(r.headers["xi-api-key"] == "k-voice" and "authorization" not in r.headers for r in seen)
     assert json.loads(seen[0].content)["model_id"] == "eleven_v4"
-    for bad in ("sarah", "../x"):
+    for bad in (["--boy", "sarah", "--girl", mine], ["--boy", "../x", "--girl", mine], ["--boy", "saud"]):
         with pytest.raises(SystemExit):
-            record.main(["--out", str(tmp_path), "--voice", bad])
+            record.main(["--out", str(tmp_path), *bad])
 
 
 def test_recording_stops_at_the_first_refusal(monkeypatch, tmp_path):
@@ -332,7 +340,7 @@ def test_recording_stops_at_the_first_refusal(monkeypatch, tmp_path):
     real = httpx.Client
     monkeypatch.setattr(record.httpx, "Client", lambda **k: real(transport=httpx.MockTransport(refuse)))
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
-    assert record.main(["--out", str(tmp_path), "--voice", "sarah"]) == 1
+    assert record.main(["--out", str(tmp_path), "--boy", "george", "--girl", "sarah"]) == 1
     assert len(seen) <= 4 and not (tmp_path / "voice.zip").exists()
 
 
@@ -344,7 +352,8 @@ def test_every_line_the_app_says_is_recorded():
 
 
 def test_the_apps_own_prompts_are_recorded_in_its_words():
-    from tutor.prompts import PROMPTS
+    from tutor.prompts import GIRL, PROMPTS
+    assert set(GIRL) <= set(PROMPTS)
     app = APP_DIR.parents[1] / "lib"
     ar, en = (json.loads((app / f"l10n/app_{x}.arb").read_text("utf-8")) for x in ("ar", "en"))
     keys = re.findall(r"^  '(\w+)',|'(stepSayIt|micHint|feedbackCouldntHear)'", (app / "audio/prompts.dart").read_text("utf-8"), re.M)
@@ -355,4 +364,4 @@ def test_the_apps_own_prompts_are_recorded_in_its_words():
         return re.sub("[\u064b-\u0652]", "", text)
     for key in keys:
         assert (bare(PROMPTS[key][0]), PROMPTS[key][1]) == (bare(ar[key]), en[key])
-        assert f"prompts/ar/{key}.mp3" in script() and f"prompts/en/{key}.mp3" in script()
+        assert all(f"{who}/prompts/{x}/{key}.mp3" in script() for who in "mf" for x in ("ar", "en"))

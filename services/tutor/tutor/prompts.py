@@ -1,4 +1,4 @@
-"""The app's own short prompts (app/lib/audio/prompts.dart), recorded in the same voice as
+"""The app's own short prompts (app/lib/audio/prompts.dart), recorded in the same voices as
 the tutor's lines. The Arabic is the app's text with its vowel marks, so it is read right;
 a test compares both languages with the app's texts."""
 
@@ -28,4 +28,23 @@ PROMPTS: dict[str, tuple[str, str]] = {
     "stepSayIt": ("قُلْهُ", "Say it"),
     "micHint": ("اضْغَطْ وَقُلْهُ", "Press and say it"),
     "feedbackCouldntHear": ("لَمْ أَسْمَعْكَ. قَرِّبِ الْهَاتِفَ قَلِيلًا.", "I couldn't hear you. Hold the phone closer."),
+}
+
+# What the woman's voice says to a girl, where Arabic needs other words.
+GIRL: dict[str, str] = {
+    "chooseLanguage": "اخْتَارِي اللُّغَةَ",
+    "mapLocked": "أَنْهِي الْمُسْتَوَى الْمُضِيءَ أَوَّلًا",
+    "restBody": "عُودِي غَدًا لِتَنْمُوَ نَخْلَتُكِ.",
+    "stepListen": "اسْتَمِعِي",
+    "stepFindIt": "اعْثُرِي عَلَيْهِ",
+    "stepTraceIt": "ارْسُمِيهِ",
+    "feedbackRight": "أَحْسَنْتِ!",
+    "feedbackTryAgain": "قَرِيبٌ! اسْتَمِعِي مَرَّةً أُخْرَى وَحَاوِلِي مِنْ جَدِيدٍ.",
+    "levelDone": "أَنْهَيْتِ الْمُسْتَوَى!",
+    "stopLevelQuestion": "هَلْ تُرِيدِينَ إِيقَافَ هَذَا الْمُسْتَوَى؟",
+    "giftKidCall": "نَادِي أُمَّكِ أَوْ أَبَاكِ",
+    "habitsAsk": "مَاذَا فَعَلْتِ الْيَوْمَ؟",
+    "stepSayIt": "قُولِيهِ",
+    "micHint": "اضْغَطِي وَقُولِيهِ",
+    "feedbackCouldntHear": "لَمْ أَسْمَعْكِ. قَرِّبِي الْهَاتِفَ قَلِيلًا.",
 }

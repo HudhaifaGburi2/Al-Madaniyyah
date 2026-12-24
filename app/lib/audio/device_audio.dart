@@ -4,7 +4,9 @@
 //
 // - The reciter: the item's clip for the chosen voice (D-10), or the first voice
 //   that has one. Never muted (D-12).
-// - Prompts: assets/audio/prompts/<language>/<key>.m4a in the app's language.
+// - Prompts: in the tutor's voice for this child, a man's for a boy and a woman's for
+//   a girl (assets/audio/tutor/<m or f>/prompts/<language>/<key>.mp3), or else the plain
+//   assets/audio/prompts/<language>/<key>.m4a, in the app's language.
 //   When that recording is missing, the English voice says it, while the
 //   screen shows the words in the app's language (tracker P2-06); when English
 //   is missing too, it is silence. No other language stands in.
@@ -43,7 +45,7 @@ abstract interface class AudioBackend {
 }
 
 class DeviceLessonAudio implements LessonAudio {
-  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode, this.tutorLines});
+  DeviceLessonAudio({required this.backend, required this.settings, required this.languageCode, this.tutorLines, this.girl});
 
   final AudioBackend backend;
   final ValueListenable<AppSettings> settings;
@@ -53,6 +55,9 @@ class DeviceLessonAudio implements LessonAudio {
 
   /// The tutor's sentences and their clips (Arabic); null leaves the plain recordings.
   final TutorLines? tutorLines;
+
+  /// Whether a girl is learning now, for the voice that speaks to her.
+  final bool Function()? girl;
 
   static String promptPath(String language, String key) => 'assets/audio/prompts/$language/$key.m4a';
   static String effectPath(SoundEffect effect) => 'assets/audio/effects/${effect.name}.wav';
@@ -70,8 +75,9 @@ class DeviceLessonAudio implements LessonAudio {
   @override
   Future<void> playPrompt(String key) async {
     for (final language in {languageCode(), 'en'}) {
-      final path = promptPath(language, key);
-      if (await backend.hasAsset(path)) return backend.playAsset(path);
+      for (final path in [TutorLines.promptPath(language, key, girl: girl?.call() ?? false), promptPath(language, key)]) {
+        if (await backend.hasAsset(path)) return backend.playAsset(path);
+      }
     }
   }
 
