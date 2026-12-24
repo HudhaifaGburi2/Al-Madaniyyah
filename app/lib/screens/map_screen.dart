@@ -16,6 +16,7 @@ import '../design/components/streak_chip.dart';
 import '../design/grove/breeze.dart';
 import '../design/grove/gate.dart';
 import '../design/grove/hill.dart';
+import '../design/grove/open_land.dart';
 import '../design/grove/palm.dart';
 import '../design/icons.dart';
 import '../design/locales.dart';
@@ -44,6 +45,7 @@ class MapScreen extends StatefulWidget {
   static const habitsKey = Key('map-habits');
   static const familyKey = Key('map-family');
   static const farmKey = Key('map-farm');
+  static const landKey = Key('map-land');
   static const continueKey = Key('map-continue');
   static Key gateKey(int bab) => Key('map-gate-$bab');
 
@@ -153,7 +155,7 @@ class _MapScreenState extends State<MapScreen> {
         final shape = HillShape(
           gates: babs.length,
           rowHeight: rowHeight,
-          topHeight: max(box.maxHeight - rowHeight * babs.length, 180),
+          topHeight: max(box.maxHeight - rowHeight * babs.length, 320),
           gateFoot: _gateTop + _gate.height,
           width: box.maxWidth,
         );
@@ -177,7 +179,7 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                       ),
                     ),
-                    if (!last) ..._row(context, babs[i], shape, i, current: i == currentBab),
+                    if (last) ..._land(context, shape) else ..._row(context, babs[i], shape, i, current: i == currentBab),
                   ],
                 ),
               );
@@ -186,6 +188,51 @@ class _MapScreenState extends State<MapScreen> {
         );
       },
     );
+  }
+
+  /// Behind the last gate: the open land with every palm the child has planted, in all
+  /// the babs together. A tap opens the farm, where each palm carries its letter.
+  List<Widget> _land(BuildContext context, HillShape shape) {
+    final t = L10n.of(context);
+    final md = MdTheme.of(context);
+    final farms = [for (final b in widget.content.babs) _play.palmsOf(b)];
+    final planted = farms.fold(0, (n, f) => n + f.$1), room = farms.fold(0, (n, f) => n + f.$2);
+    final farm = _play.farmNow;
+    final words = planted == 0 ? t.farmEmpty : t.farmCount(mdDigits(planted, md.locale), mdDigits(room, md.locale));
+    return [
+      Positioned.fill(
+        child: Semantics(
+          button: farm != null,
+          label: words,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: MapScreen.landKey,
+            behavior: HitTestBehavior.opaque,
+            onTap: farm == null ? null : () => _play.openFarm(context, farm),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: OpenLand(palms: planted, horizon: shape.horizon),
+                ),
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: Container(
+                    margin: const EdgeInsetsDirectional.all(MdSpace.s3),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s4, vertical: MdSpace.s2),
+                    decoration: BoxDecoration(
+                      color: md.colors.surfaceRaised,
+                      borderRadius: MdRadius.rLg,
+                      boxShadow: MdShadow.card(Theme.of(context).brightness),
+                    ),
+                    child: Text(words, style: md.text.label, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _row(BuildContext context, Bab bab, HillShape shape, int i, {required bool current}) {
@@ -198,10 +245,13 @@ class _MapScreenState extends State<MapScreen> {
     final done = sections.fold(0, (n, s) => n + _play.doneIn(s));
     final far = i / shape.gates;
     return [
-      // Palms on the sides the gate leaves free.
+      // Palms on the sides the gate leaves free. None at the last gate: the palms seen
+      // from there are the child's own, and a child may count them.
       for (final (x, h, phase) in [
-        (side > .1 ? -.92 : .92, 150.0 - 40 * far, i * .29),
-        (side > .1 ? -.5 : (side < -.1 ? .5 : -.92), 116.0 - 30 * far, i * .53 + .4),
+        if (i < shape.gates - 1) ...[
+          (side > .1 ? -.92 : .92, 150.0 - 40 * far, i * .29),
+          (side > .1 ? -.5 : (side < -.1 ? .5 : -.92), 116.0 - 30 * far, i * .53 + .4),
+        ],
       ])
         Align(
           alignment: Alignment(x * (1 - .25 * far), -.35),
@@ -291,6 +341,9 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
+    // On a narrow phone the word "next" needs the room in languages where it is long.
+    final narrow = MediaQuery.sizeOf(context).width < 380;
+    final gap = narrow ? MdSpace.s2 : MdSpace.s3;
     return Scaffold(
       backgroundColor: MdGrove.sky,
       body: ListenableBuilder(
@@ -311,7 +364,7 @@ class _MapScreenState extends State<MapScreen> {
                     child: SafeArea(
                       top: false,
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(horizontal: MdSpace.s5, vertical: MdSpace.s3),
+                        padding: EdgeInsetsDirectional.symmetric(horizontal: narrow ? MdSpace.s3 : MdSpace.s5, vertical: MdSpace.s3),
                         child: Center(
                           heightFactor: 1,
                           child: ConstrainedBox(
@@ -319,12 +372,13 @@ class _MapScreenState extends State<MapScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (family case (final section, final level)) ...[
+                                if (family case (:final section, :final level, :final open)) ...[
                                   FamilyCard(
                                     key: MapScreen.familyKey,
                                     play: _play,
                                     level: level,
-                                    onTap: () => _play.openFamily(context, section, level),
+                                    locked: !open,
+                                    onTap: () => open ? _play.openFamily(context, section, level) : widget.audio.playPrompt('mapLocked'),
                                   ),
                                   const SizedBox(height: MdSpace.s3),
                                 ],
@@ -341,7 +395,7 @@ class _MapScreenState extends State<MapScreen> {
                                           onPressed: () => _play.open(context, section, level),
                                         ),
                                       ),
-                                    if (next != null && farm != null) const SizedBox(width: MdSpace.s3),
+                                    if (next != null && farm != null) SizedBox(width: gap),
                                     if (farm != null && next != null)
                                       FarmButton(key: MapScreen.farmKey, onTap: () => _play.openFarm(context, farm))
                                     else if (farm != null)
@@ -353,7 +407,7 @@ class _MapScreenState extends State<MapScreen> {
                                           onPressed: () => _play.openFarm(context, farm),
                                         ),
                                       ),
-                                    const SizedBox(width: MdSpace.s3),
+                                    SizedBox(width: gap),
                                     HabitsButton(key: MapScreen.habitsKey, onTap: () => _play.openHabits(context)),
                                   ],
                                 ),

@@ -716,10 +716,6 @@ class L10nKy extends L10n {
   String get familyHeld => 'Үй-бүлө чогуу отурду';
 
   @override
-  String get familyStageLabel =>
-      'Угуу, табуу, жазуу, андан кийин үй-бүлөлүк сабак';
-
-  @override
   String get gateWho => 'Бүгүн ким окуйт?';
 
   @override
@@ -951,4 +947,24 @@ class L10nKy extends L10n {
 
   @override
   String get familySessions => 'Үй-бүлөлүк сабактар';
+
+  @override
+  String get familyLocked =>
+      'Адегенде тамганы жаз, андан кийин үй-бүлөлүк сабак ачылат';
+
+  @override
+  String familyAfterDrawing(String name) {
+    return 'Бул тамганы жазгандан кийин ачылат: $name';
+  }
+
+  @override
+  String letterStage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'listen': 'Угуу',
+      'find': 'Табуу',
+      'draw': 'Жазуу',
+      'other': 'Үй-бүлөлүк сабак',
+    });
+    return '$_temp0';
+  }
 }

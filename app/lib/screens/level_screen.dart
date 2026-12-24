@@ -62,6 +62,8 @@ class LevelScreen extends StatefulWidget {
   /// level goes on when it returns, held or not, so a child alone is never kept.
   final Future<void> Function(BuildContext context)? family;
 
+  static Key stageKey(LetterStage stage) => Key('stage-${stage.name}');
+
   @override
   State<LevelScreen> createState() => _LevelScreenState();
 }
@@ -121,6 +123,107 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   int get _total => _fixedCount + _reviewTotal;
 
   bool _familyAsked = false;
+
+  // Going back to a step (Hg, 2026-12-23) ---------------------------------------
+
+  /// The steps being done again, while the level itself waits where it was: nothing done
+  /// again changes its stars, its answers or where it resumes.
+  List<LessonStep>? _again;
+  int _againAt = 0;
+  bool _againAnswered = false;
+
+  /// A letter finished before, or everything opened by a grown-up: its steps open in any order.
+  late final bool _free = widget.progress.settings.allOpen || widget.progress.isDone(widget.level.id);
+
+  LessonStep get _step => _again?[_againAt] ?? _steps[_index];
+  bool get _stepAnswered => _again == null ? _answered : _againAnswered;
+
+  /// The stage on the screen; null in the questions that end the level.
+  LetterStage? get _stage => _again == null && _index >= _fixedCount ? null : LetterStage.of(_step);
+
+  bool get _drawn => _index >= _fixedCount || (_index == _fixedCount - 1 && _answered);
+
+  /// The steps of a stage the child has done already in this level, each item once.
+  List<LessonStep> _doneIn(LetterStage stage) {
+    final keys = <String>{};
+    return [
+      for (final s in _steps.take(min(_fixedCount, _index + (_answered ? 1 : 0))))
+        if (LetterStage.of(s) == stage && keys.add(s.key))
+          // One drawing of each shape, not all ten again.
+          if (s is TraceStep) TraceStep(s.item, s.strokes, key: s.key) else s,
+    ];
+  }
+
+  bool _canOpen(LetterStage stage) =>
+      _free ||
+      (stage == LetterStage.family ? _drawn : stage == _stage || LetterStage.of(_steps[_index]) == stage || _doneIn(stage).isNotEmpty);
+
+  void _goTo(LetterStage stage) {
+    if (_praising || stage == _stage) return;
+    if (!_canOpen(stage)) {
+      if (stage != LetterStage.family) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(L10n.of(context).familyLocked)));
+      return;
+    }
+    if (stage == LetterStage.family) {
+      _familyNow();
+      return;
+    }
+    // Back to where the level waits, when that is the step asked for.
+    if (_again != null && !_answered && _index < _fixedCount && LetterStage.of(_steps[_index]) == stage) {
+      _endAgain();
+      return;
+    }
+    final done = _doneIn(stage);
+    if (done.isNotEmpty) {
+      setState(() {
+        _again = done;
+        _againAt = 0;
+        _againAnswered = false;
+      });
+    } else {
+      final ahead = _steps.indexWhere((s) => LetterStage.of(s) == stage);
+      if (ahead < 0) return;
+      setState(() {
+        _again = null;
+        _index = ahead;
+        _answered = false;
+      });
+      _saveResume();
+    }
+    _sound.play(_introFor(_step));
+  }
+
+  Future<void> _familyNow() async {
+    if (!_familyAsked && _drawn) {
+      setState(() => _again = null);
+      return _next(); // its own turn has come
+    }
+    await _sound.stop();
+    if (mounted) await widget.family?.call(context);
+    if (mounted && !_stepAnswered) _sound.play(_introFor(_step));
+  }
+
+  void _nextAgain() {
+    if (_againAt + 1 >= _again!.length) return _endAgain();
+    setState(() {
+      _againAt++;
+      _againAnswered = false;
+    });
+    _sound.play(_introFor(_step));
+  }
+
+  /// The level goes on from where it waited.
+  void _endAgain() {
+    setState(() => _again = null);
+    if (_answered) {
+      _next();
+    } else {
+      _sound.play(_introFor(_steps[_index]));
+    }
+  }
 
   Future<void> _holdFamily() async {
     if (_familyAsked) return;
@@ -272,6 +375,10 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   /// A Find it answered right: [firstTry] counts for stars; [mixedWith] is the
   /// Arabic text tapped first by mistake, if any.
   Future<void> _found(FindStep step, {required bool firstTry, String? mixedWith}) async {
+    if (_again != null) {
+      setState(() => _againAnswered = true);
+      return _sound.play([Sound.effect(SoundEffect.right), Sound.prompt('feedbackRight')]);
+    }
     if (firstTry) _firstTryRight++;
     // Misses before the review round shape it; later ones are saved as answers only.
     if (!firstTry && _index < _fixedCount && !_missedHere.contains(step.item)) _missedHere.add(step.item);
@@ -280,6 +387,11 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   }
 
   Future<void> _traced(TraceStep step) async {
+    if (_again != null) {
+      _praise.forward(from: 0);
+      setState(() => _againAnswered = true);
+      return _sound.play(_praiseSounds);
+    }
     widget.progress.recordTrace(step.key);
     if (step.round == step.rounds) return _celebrate(drawing: true);
     // The same letter again: praise, then a clean pad, with no button in between.
@@ -305,6 +417,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   }
 
   Future<void> _next() async {
+    if (_again != null) return _nextAgain();
     if (_index + 1 == _fixedCount && !_familyAsked) {
       await _holdFamily();
       if (!mounted) return;
@@ -385,6 +498,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   /// A child who cannot follow the strokes is never kept: skipping one drawing skips
   /// the rest of that letter's.
   void _skipDrawing() {
+    if (_again != null) return _endAgain();
     while (_index + 1 < _fixedCount && _steps[_index + 1] is TraceStep && _steps[_index + 1].key == _steps[_index].key) {
       _index++;
     }
@@ -409,7 +523,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         ),
       );
     }
-    final step = _steps[_index];
+    final step = _step;
     // Android back asks the same question as the close button; on iPhone the edge
     // swipe is switched off while a level is open. The stars screen above lets
     // back go freely.
@@ -422,14 +536,14 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
         body: _InGrove(
           drawing: step is TraceStep,
           cheer: _praise,
-          cheering: _praising || (_answered && step is TraceStep),
+          cheering: _praising || (_stepAnswered && step is TraceStep),
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(MdSpace.s3, MdSpace.s2, MdSpace.s5, 0),
                 child: LessonProgress(done: _index + (_answered ? 1 : 0), total: _total, closeLabel: t.actionClose, onClose: _confirmClose),
               ),
-              if (widget.family != null && _index < _fixedCount) _Stages(step: step),
+              if (widget.family != null) _Stages(at: _stage, canOpen: _canOpen, onTap: _goTo),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -437,7 +551,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: MdSize.contentMaxWidth),
                       child: KeyedSubtree(
-                        key: ValueKey(_index),
+                        key: _again == null ? ValueKey(_index) : ObjectKey(step),
                         child: switch (step) {
                           ListenStep() => _ListenView(step: step, times: widget.section.method.listen, sound: _sound, onContinue: _next),
                           FindStep() => _FindView(
@@ -460,7 +574,7 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
                   ),
                 ),
               ),
-              if (_answered)
+              if (_stepAnswered)
                 TweenAnimationBuilder<Offset>(
                   tween: Tween(begin: const Offset(0, 1), end: Offset.zero),
                   duration: MdMotion.of(context, MdMotion.standard),
@@ -481,56 +595,100 @@ class _LevelScreenState extends State<LevelScreen> with WidgetsBindingObserver, 
   }
 }
 
-/// The four steps of a letter, with the one the child is at: listen, find, draw, family.
+/// The four steps of a letter (Hg, 2026-12-23).
+enum LetterStage {
+  listen(MdIcons.ear),
+  find(MdIcons.search),
+  draw(MdIcons.pencil),
+  family(MdIcons.people);
+
+  const LetterStage(this.icon);
+  final IconData icon;
+
+  static LetterStage of(LessonStep step) => switch (step) {
+    ListenStep() => listen,
+    FindStep() => find,
+    TraceStep() => draw,
+  };
+}
+
+/// The four steps at the top of a letter. A step already done opens again with a tap; the
+/// family's shows a lock until the letter is drawn.
 class _Stages extends StatelessWidget {
-  const _Stages({required this.step});
-  final LessonStep step;
+  const _Stages({required this.at, required this.canOpen, required this.onTap});
+  final LetterStage? at;
+  final bool Function(LetterStage) canOpen;
+  final void Function(LetterStage) onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final c = MdTheme.of(context).colors;
-    final at = switch (step) {
-      ListenStep() => 0,
-      FindStep() => 1,
-      TraceStep() => 2,
-    };
-    return Semantics(
-      label: t.familyStageLabel,
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(top: MdSpace.s2),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final (i, icon) in const [MdIcons.ear, MdIcons.search, MdIcons.pencil, MdIcons.people].indexed) ...[
-              if (i > 0)
-                SizedBox(
-                  width: MdSpace.s5,
-                  child: Divider(color: i <= at ? c.brand : c.lineStrong, thickness: 2),
+    Widget button(LetterStage stage) {
+      final here = stage == at, open = canOpen(stage);
+      final locked = !open && stage == LetterStage.family;
+      return Semantics(
+        button: true,
+        enabled: open,
+        selected: here,
+        label: locked ? '${t.letterStage(stage.name)}. ${t.familyLocked}' : t.letterStage(stage.name),
+        excludeSemantics: true,
+        child: InkResponse(
+          key: LevelScreen.stageKey(stage),
+          onTap: () => onTap(stage),
+          radius: MdSize.iconMd,
+          child: SizedBox(
+            width: MdSize.tapKid,
+            height: MdSize.tapParent,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: here
+                        ? c.brand
+                        : open
+                        ? c.brandSoft
+                        : c.surfaceSunken,
+                    border: Border.all(color: open ? c.brand : c.lineStrong, width: 2),
+                  ),
+                  child: Icon(
+                    stage.icon,
+                    size: MdSize.iconSm,
+                    color: here
+                        ? c.onBrand
+                        : open
+                        ? c.brand
+                        : c.lockedInk,
+                  ),
                 ),
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == at ? c.brand : c.surfaceRaised,
-                  border: Border.all(color: i <= at ? c.brand : c.lineStrong, width: 2),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: i == at
-                      ? c.onBrand
-                      : i < at
-                      ? c.brand
-                      : c.inkMuted,
-                ),
-              ),
-            ],
-          ],
+                if (locked)
+                  PositionedDirectional(
+                    end: 4,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.all(3),
+                      decoration: BoxDecoration(
+                        color: c.surfaceRaised,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: c.lineStrong),
+                      ),
+                      child: Icon(MdIcons.lock, size: 12, color: c.lockedInk),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: MdSpace.s2),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (final stage in LetterStage.values) button(stage)]),
     );
   }
 }

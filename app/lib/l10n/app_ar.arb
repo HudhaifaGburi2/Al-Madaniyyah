@@ -172,7 +172,6 @@
   "familyHear": "المسوا الحرف لتسمعوه",
   "familyInvite": "{name}: الطالب ووالداه والمعلّم",
   "familyHeld": "جلست العائلة معًا",
-  "familyStageLabel": "استمع، ثم ابحث، ثم ارسم، ثم جلسة العائلة",
   "gateWho": "من يتعلّم اليوم؟",
   "gateSomeoneElse": "طالب آخر",
   "familyCount": "جلسات العائلة: {done} من {total}",
@@ -230,5 +229,8 @@
   "habitMove": "ألعب وأتحرّك",
   "habitRightHand": "أسمّي الله وآكل بيميني",
   "habitChew": "أمضغ طعامي جيدًا",
-  "familySessions": "جلسات العائلة"
+  "familySessions": "جلسات العائلة",
+  "familyLocked": "ارسم الحرف أولًا، ثم تُفتح جلسة العائلة",
+  "familyAfterDrawing": "تُفتح بعد رسم: {name}",
+  "letterStage": "{stage, select, listen{استماع} find{بحث} draw{رسم} other{جلسة العائلة}}"
 }

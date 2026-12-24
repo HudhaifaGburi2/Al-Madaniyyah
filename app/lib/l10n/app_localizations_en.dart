@@ -715,9 +715,6 @@ class L10nEn extends L10n {
   String get familyHeld => 'The family sat together';
 
   @override
-  String get familyStageLabel => 'Listen, find, draw, then the family session';
-
-  @override
   String get gateWho => 'Who is learning today?';
 
   @override
@@ -948,4 +945,24 @@ class L10nEn extends L10n {
 
   @override
   String get familySessions => 'Family sessions';
+
+  @override
+  String get familyLocked =>
+      'Draw the letter first, then the family session opens';
+
+  @override
+  String familyAfterDrawing(String name) {
+    return 'Opens after drawing $name';
+  }
+
+  @override
+  String letterStage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'listen': 'Listen',
+      'find': 'Find it',
+      'draw': 'Draw',
+      'other': 'Family session',
+    });
+    return '$_temp0';
+  }
 }

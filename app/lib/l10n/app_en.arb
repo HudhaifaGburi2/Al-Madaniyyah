@@ -422,7 +422,6 @@
   "familyInvite": "{name}: student, parent and tutor",
   "@familyInvite": {"placeholders": {"name": {"type": "String"}}},
   "familyHeld": "The family sat together",
-  "familyStageLabel": "Listen, find, draw, then the family session",
   "gateWho": "Who is learning today?",
   "gateSomeoneElse": "Someone else",
   "familyCount": "Family sessions: {done} of {total}",
@@ -492,5 +491,10 @@
   "habitMove": "I play and move",
   "habitRightHand": "I say Bismillah and eat with my right hand",
   "habitChew": "I chew my food well",
-  "familySessions": "Family sessions"
+  "familySessions": "Family sessions",
+  "familyLocked": "Draw the letter first, then the family session opens",
+  "familyAfterDrawing": "Opens after drawing {name}",
+  "letterStage": "{stage, select, listen{Listen} find{Find it} draw{Draw} other{Family session}}",
+  "@familyAfterDrawing": {"placeholders": {"name": {"type": "String"}}},
+  "@letterStage": {"placeholders": {"stage": {"type": "String"}}}
 }

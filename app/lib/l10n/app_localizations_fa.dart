@@ -717,10 +717,6 @@ class L10nFa extends L10n {
   String get familyHeld => 'خانواده کنار هم نشستند';
 
   @override
-  String get familyStageLabel =>
-      'گوش دادن، پیدا کردن، نوشتن، سپس جلسهٔ خانوادگی';
-
-  @override
   String get gateWho => 'امروز چه کسی یاد می‌گیرد؟';
 
   @override
@@ -952,4 +948,23 @@ class L10nFa extends L10n {
 
   @override
   String get familySessions => 'جلسه‌های خانوادگی';
+
+  @override
+  String get familyLocked => 'اول حرف را بنویس، بعد جلسهٔ خانوادگی باز می‌شود';
+
+  @override
+  String familyAfterDrawing(String name) {
+    return 'پس از نوشتن $name باز می‌شود';
+  }
+
+  @override
+  String letterStage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'listen': 'گوش دادن',
+      'find': 'پیدا کردن',
+      'draw': 'نوشتن',
+      'other': 'جلسهٔ خانوادگی',
+    });
+    return '$_temp0';
+  }
 }

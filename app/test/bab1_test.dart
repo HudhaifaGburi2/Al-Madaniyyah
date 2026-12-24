@@ -353,8 +353,60 @@ void main() {
       expect(store.active.families, isEmpty);
     });
 
-    testWidgets('can be opened from the hill before any letter is finished', (tester) async {
+    testWidgets('stays locked until the letter is drawn, in the letter and on the hill', (tester) async {
       await launch(tester);
+      await tester.tap(find.byKey(MapScreen.familyKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(FamilyScreen), findsNothing);
+      expect(find.text(t.familyAfterDrawing('ألف')), findsOneWidget);
+      await tester.tap(find.byKey(MapScreen.continueKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.family)));
+      await tester.pumpAndSettle();
+      expect(find.byType(FamilyScreen), findsNothing);
+      expect(find.text(t.familyLocked), findsOneWidget);
+      // Nor can a new letter be drawn before it is heard and found.
+      await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.draw)));
+      await tester.pumpAndSettle();
+      expect(find.byType(TracePad), findsNothing);
+    });
+
+    for (var n = 0; n < 5; n++) {
+      testWidgets('going back and the lock work in lesson ${n + 1}', (tester) async {
+        await launch(tester);
+        for (final before in content.sections.take(n)) {
+          for (final l in content.levelsFor(before.id)) {
+            store.recordLevel(l.id, 3);
+            store.recordFamily(l.id, {FamilyMember.mother});
+          }
+        }
+        // The first drawing, after listen and find of every shape.
+        final level = content.levelsFor(content.sections[n].id).first;
+        store.saveResume(
+          level.id,
+          LevelResume(seed: 1, index: 2 * level.distinct.length, firstTryRight: 1, missed: const [], due: const [], known: const []),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(MapScreen.continueKey));
+        await tester.pumpAndSettle();
+        expect(find.byType(TracePad), findsOneWidget);
+        await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.family)));
+        await tester.pumpAndSettle();
+        expect(find.byType(FamilyScreen), findsNothing);
+        await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.listen)));
+        await tester.pumpAndSettle();
+        expect(find.byType(TracePad), findsNothing);
+        await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.draw)));
+        await tester.pumpAndSettle();
+        expect(find.byType(TracePad), findsOneWidget);
+      });
+    }
+
+    testWidgets('a finished letter the family missed opens from the hill', (tester) async {
+      await launch(tester);
+      final alif = content.levelsFor('bab1-letters').first;
+      store.recordLevel(alif.id, 3);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(MapScreen.familyKey));
       await tester.pumpAndSettle();
       await pick(tester, FamilyMember.mother);
@@ -363,8 +415,70 @@ void main() {
         await answer(tester, t.familyYes);
       }
       await answer(tester, t.actionContinue);
-      expect(find.byType(MapScreen), findsOneWidget);
-      expect(store.active.families, hasLength(1));
+      expect(store.active.families, {alif.id});
+    });
+
+    testWidgets('the child goes back to listen, find and draw, and loses nothing', (tester) async {
+      await launch(tester);
+      final alif = content.levelsFor('bab1-letters').first;
+      Future<void> stage(LetterStage s) async {
+        await tester.tap(find.byKey(LevelScreen.stageKey(s)));
+        await tester.pumpAndSettle();
+      }
+
+      // At the fifth drawing.
+      store.saveResume(alif.id, const LevelResume(seed: 1, index: 6, firstTryRight: 1, missed: [], due: [], known: []));
+      await tester.tap(find.byKey(MapScreen.continueKey));
+      await tester.pumpAndSettle();
+      final fifth = find.bySemanticsLabel(t.stickerCount('4', '10'));
+      expect(fifth, findsOneWidget);
+
+      await stage(LetterStage.listen);
+      expect(find.byType(TracePad), findsNothing);
+      expect(audio.log.last, 'item:ا');
+      await answer(tester, t.actionContinue);
+      expect(fifth, findsOneWidget, reason: 'back at the same drawing');
+
+      final record = store.active.items.toString();
+      await stage(LetterStage.find);
+      await tester.tap(find.byWidgetPredicate((w) => w is ChoiceTile && w.glyph == 'ا'));
+      await tester.pumpAndSettle();
+      await answer(tester, t.actionContinue);
+      expect(fifth, findsOneWidget);
+      expect(store.active.items.toString(), record, reason: 'done again is practice, not a new answer');
+
+      await stage(LetterStage.listen);
+      await stage(LetterStage.draw);
+      expect(fifth, findsOneWidget, reason: 'the drawing icon leads back too');
+      expect(store.resumeFor(alif.id)!.index, 6);
+    });
+
+    testWidgets('a finished letter opens at any step, and one drawing is enough to do it again', (tester) async {
+      await launch(tester);
+      final alif = content.levelsFor('bab1-letters').first;
+      store.recordLevel(alif.id, 3);
+      store.saveResume(alif.id, const LevelResume(seed: 1, index: 12, firstTryRight: 1, missed: [], due: [], known: []));
+      await tester.pumpAndSettle();
+      await openLesson(tester);
+      await tester.tap(find.byType(LetterTile).first);
+      await tester.pumpAndSettle();
+      if (find.byType(FamilyScreen).evaluate().isNotEmpty) {
+        await answer(tester, t.familyNobody);
+        await answer(tester, t.familyNobody);
+        await answer(tester, t.actionContinue);
+      }
+      expect(find.byType(ChoiceTile), findsWidgets);
+      await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.draw)));
+      await tester.pumpAndSettle();
+      expect(find.byType(TracePad), findsOneWidget);
+      await draw(tester);
+      await tester.pumpAndSettle();
+      await answer(tester, t.actionContinue);
+      expect(find.byType(ChoiceTile), findsWidgets, reason: 'the last questions go on');
+      await tester.tap(find.byKey(LevelScreen.stageKey(LetterStage.family)));
+      await tester.pumpAndSettle();
+      expect(find.byType(FamilyScreen), findsOneWidget);
+      expect(store.starsFor(alif.id), 3);
     });
 
     testWidgets('the last letter of a row leads to going over the row', (tester) async {

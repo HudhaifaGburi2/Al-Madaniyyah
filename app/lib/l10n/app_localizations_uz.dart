@@ -719,9 +719,6 @@ class L10nUz extends L10n {
   String get familyHeld => 'Oila birga oʻtirdi';
 
   @override
-  String get familyStageLabel => 'Tinglash, topish, yozish, keyin oilaviy dars';
-
-  @override
   String get gateWho => 'Bugun kim oʻqiydi?';
 
   @override
@@ -953,4 +950,23 @@ class L10nUz extends L10n {
 
   @override
   String get familySessions => 'Oilaviy darslar';
+
+  @override
+  String get familyLocked => 'Avval harfni yoz, keyin oilaviy dars ochiladi';
+
+  @override
+  String familyAfterDrawing(String name) {
+    return 'Bu harf yozilgandan keyin ochiladi: $name';
+  }
+
+  @override
+  String letterStage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'listen': 'Tinglash',
+      'find': 'Topish',
+      'draw': 'Yozish',
+      'other': 'Oilaviy dars',
+    });
+    return '$_temp0';
+  }
 }
