@@ -272,9 +272,11 @@ def test_recording_goes_through_openrouter(monkeypatch, tmp_path):
     monkeypatch.setattr(service, "OUT", tmp_path)
     monkeypatch.setenv("OPENROUTER_API_KEY", "k")
     web = TestClient(create_app(Config()))
-    assert web.get("/voice/voice.zip").status_code == 404
+    assert web.get("/voice/voice.zip").status_code == 404 and "<audio" not in web.get("/voice/").text
     assert record.main(["--out", str(tmp_path), "--samples"]) == 0 and len(seen) == 3
     assert web.get("/voice/sample-sarah.mp3").content == b"mp3"
+    page = web.get("/voice/").text
+    assert page.count("<audio") == 3 and 'src="/voice/sample-sarah.mp3"' in page and "voice.zip" not in page
     for _ in range(2):  # the second run pays for nothing
         assert record.main(["--out", str(tmp_path), "--boy", "george", "--girl", "sarah"]) == 0
     assert len(seen) == 3 + len({(f[0], words) for f, words in record.script().items()})
@@ -307,7 +309,7 @@ def test_recording_with_an_elevenlabs_key_goes_straight_there(monkeypatch, tmp_p
     assert {r.url.host for r in seen} == {"api.elevenlabs.io"} and seen[-1].url.path.endswith(mine)
     assert all(r.headers["xi-api-key"] == "k-voice" and "authorization" not in r.headers for r in seen)
     assert json.loads(seen[0].content)["model_id"] == "eleven_v4"
-    for bad in (["--boy", "sarah", "--girl", mine], ["--boy", "../x", "--girl", mine], ["--boy", "anas"]):
+    for bad in (["--boy", "sarah", "--girl", mine], ["--boy", "../x", "--girl", mine], ["--boy", "saud"]):
         with pytest.raises(SystemExit):
             record.main(["--out", str(tmp_path), *bad])
 

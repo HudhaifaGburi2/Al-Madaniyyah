@@ -3,7 +3,7 @@ when ELEVENLABS_API_KEY is set, or else through OpenRouter.
 
     python -m tutor.record --samples                    one short clip in each voice
     python -m tutor.record --samples VOICE_ID           the same with any ElevenLabs voice
-    python -m tutor.record --boy ashraf --girl habibah  every clip, then voice.zip
+    python -m tutor.record --boy abdulrahman --girl ghaida  every clip, then voice.zip
 
 Hg (24 December 2026): a man's voice for a boy, a woman's for a girl. So there are two
 whole sets, m/ and f/, each with the words for that child. Every name is in both: some
@@ -40,14 +40,15 @@ from .prompts import GIRL, PROMPTS
 OPENROUTER = "https://openrouter.ai/api/v1/audio/speech"
 OPENROUTER_VOICES = {"george": ("m", "george"), "sarah": ("f", "sarah"), "matilda": ("f", "matilda")}
 ELEVENLABS = "https://api.elevenlabs.io/v1/text-to-speech/"
-# Modern Standard Arabic voices from ElevenLabs' library, which needs a paid plan.
+# From ElevenLabs' library, which needs a paid plan: men from the Gulf and women from the
+# Levant (Hg, 24 December 2026). They read our lines, which are Modern Standard Arabic.
 ELEVENLABS_VOICES = {
-    "anas": ("m", "R6nda3uM038xEEKi7GFl"),
-    "ashraf": ("m", "t8atLZaWuCcW6gENDwwa"),
-    "yahya": ("m", "QRq5hPRAKf5ZhSlTBH6r"),
-    "asmaa": ("f", "qi4PkV9c01kb869Vh7Su"),
-    "habibah": ("f", "w4LX7bK479eHGM1k15Em"),
-    "sana": ("f", "mRdG9GYEjJmIzqbYTidv"),
+    "sultan": ("m", "rUaPbzcZIu8df8iNL9WZ"),
+    "abdulrahman": ("m", "KfYUTAF49N2CPU3iKuMi"),
+    "saud": ("m", "3nav5pHC1EYvWOd5LmnA"),
+    "ghaida": ("f", "Wim44P0dU9HtjyzNnFsv"),
+    "sara": ("f", "jAAHNNqlbAX9iWjJPEtE"),
+    "farah": ("f", "4wf10lgibMnboGJGCLrP"),
 }
 _VOICE_ID = re.compile(r"[A-Za-z0-9]{20}")
 OUT = Path("/tmp/voice")
@@ -195,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         print(failures[0], "Stopped. Run it again to go on from here.", sep="\n", file=sys.stderr)
         return 1
     if a.samples is not None:
-        print("Ready:", *(f"/voice/{path.name}" for path, *_ in todo))
+        print("Ready: listen to them all at /voice/")
         return 0
     part = a.out / "voice.part"
     with zipfile.ZipFile(part, "w") as z:

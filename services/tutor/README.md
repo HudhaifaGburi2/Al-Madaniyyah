@@ -64,8 +64,8 @@ In a shell on the tutor's own server (Coolify: the application's Terminal), wher
 already is:
 
 ```sh
-python -m tutor.record --samples                      # six voices; listen at /voice/sample-<voice>.mp3
-python -m tutor.record --boy ashraf --girl habibah    # every clip, then /voice/voice.zip
+python -m tutor.record --samples                      # six voices; listen to them all at /voice/
+python -m tutor.record --boy abdulrahman --girl ghaida   # every clip, then /voice/voice.zip
 ```
 
 Hg (24 December 2026): a man's voice for a boy, a woman's for a girl. The app picks by
@@ -78,9 +78,10 @@ for that one. Files are in `/tmp/voice` and are gone after the next deployment. 
 them. Unzip `voice.zip` into `app/assets/audio/tutor/`, as it is.
 
 With `ELEVENLABS_API_KEY` set, the clips come straight from ElevenLabs and use its credits;
-the key needs only "Text to Speech". The voices are Modern Standard Arabic ones from its
-library, `anas`, `ashraf` and `yahya` for men, `asmaa`, `habibah` and `sana` for women
-(chosen from their descriptions, not by listening), or any voice ID from that library. ElevenLabs gives library
+the key needs only "Text to Speech". The voices are from its library: `sultan`, `abdulrahman` and
+`saud`, men from the Gulf, and `ghaida`, `sara` and `farah`, women from the Levant (Hg's
+wish; chosen from their descriptions, not by listening), or any voice ID from that library.
+They read our Modern Standard Arabic lines; a listener has to check that no dialect slips in. ElevenLabs gives library
 voices to paid plans only. Without that key, `OPENROUTER_API_KEY` pays, and the
 voices are `george`, `sarah` and `matilda`, which ElevenLabs ends on 31 December 2026.
 
@@ -132,6 +133,7 @@ Steps 1 to 4 follow Coolify's documentation; they have not been tried on the ser
 | `POST /v1/parent/ask` `{question}` | A grown-up's question. Returns `{answer}`: an id from `answers.py`, `outside` or `unclear`. 503 when the model can't be reached |
 | `POST /v1/family/live` with `X-Tester-Code` | A link for a live session, for **adult testers only** |
 | `POST /v1/agent/chat/completions` | What the ElevenLabs agent calls for each reply, in place of a model of its own |
+| `GET /voice/` | A page to listen to the finished samples |
 | `GET /voice/{file}` | The finished voice samples and zip, if made on this server |
 | `GET /healthz` | Is it up, and what is switched on |
 

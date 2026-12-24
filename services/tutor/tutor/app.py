@@ -14,7 +14,7 @@ import time
 import httpx
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
 from . import config as cfg_mod
@@ -129,6 +129,16 @@ def create_app(config: cfg_mod.Config | None = None, model: Model | None = None,
             raise Bad(404, "not_found")
         return FileResponse(OUT / name, media_type="application/zip" if name.endswith(".zip") else "audio/mpeg", headers=NO_STORE)
 
+    async def voices(request: Request) -> Response:
+        """The finished samples on one page, to listen to on a phone."""
+        names = sorted(p.name for p in OUT.glob("*") if DOWNLOAD.fullmatch(p.name))
+        rows = "".join(f'<p>{n[7:-4]}<br><audio controls preload="none" src="/voice/{n}"></audio></p>'
+                       for n in names if n.startswith("sample-"))
+        if "voice.zip" in names:
+            rows += '<p><a href="/voice/voice.zip">voice.zip</a></p>'
+        return HTMLResponse('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                            f'<title>Voices</title>{rows or "<p>No samples yet.</p>"}', headers=NO_STORE)
+
     async def live(request: Request) -> Response:
         """Opens a live family session, for adult testers only (README, "Live voice")."""
         if not config.live:
@@ -192,6 +202,7 @@ def create_app(config: cfg_mod.Config | None = None, model: Model | None = None,
     return Starlette(routes=[
         Route("/healthz", safely(healthz)),
         Route("/v1/parent/ask", safely(ask), methods=["POST"]),
+        Route("/voice/", safely(voices)),
         Route("/voice/{name}", safely(voice)),
         Route("/v1/family/live", safely(live), methods=["POST"]),
         Route("/v1/agent/chat/completions", safely(agent), methods=["POST"]),
