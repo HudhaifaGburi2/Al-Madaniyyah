@@ -15,6 +15,7 @@ import 'app_localizations_fr.dart';
 import 'app_localizations_ha.dart';
 import 'app_localizations_id.dart';
 import 'app_localizations_kk.dart';
+import 'app_localizations_ky.dart';
 import 'app_localizations_ms.dart';
 import 'app_localizations_pa.dart';
 import 'app_localizations_ps.dart';
@@ -118,6 +119,7 @@ abstract class L10n {
     Locale('ha'),
     Locale('id'),
     Locale('kk'),
+    Locale('ky'),
     Locale('ms'),
     Locale('pa'),
     Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab'),
@@ -953,6 +955,12 @@ abstract class L10n {
   /// **'Say it again'**
   String get familyAgain;
 
+  /// What the tutor's Arabic words in the family session mean, shown under them. The Arabic is in services/tutor/tutor/lines.py.
+  ///
+  /// In en, this message translates to:
+  /// **'{line, select, fam_hello{Peace be upon you. I am an AI tutor for the Qaida Madaniyyah. Is a grown-up from your family with you?} fam_next{Is a grown-up from your family with you now?} fam_call{Call a grown-up from your family. Are they here?} fam_later{That\'s all right. We will meet when someone from your family is with you.} fam_welcome{Welcome, everyone.} fam_grown{The grown-up\'s turn. Read the letter\'s name, {letter}, then say it again together. Was it read correctly?} fam_child{Now it is your turn. Read the letter\'s name, {letter}, while your family listens. Was it read correctly?} fam_again{That\'s all right. Listen to the letter {letter}, then say it together. Is it read correctly now?} fam_well_done{May Allah bless you all.} fam_thank{Thank the person who sat with you.} fam_wait{Take your time. Have you finished?} fam_teach{Now you are the teacher. Point to one letter after another, and your family reads it. Have you finished?} fam_point{The grown-up says a letter\'s name, and you put your finger on it. Then swap turns. Have you finished?} fam_palm{Draw a letter with your finger on your partner\'s palm, and let them guess it. Then swap turns. Have you finished?} fam_draw{Now take a sheet of paper and draw the letter {letter} together. Have you finished?} fam_shapes{Take a sheet of paper, and each of you draws one shape of the letter {letter}. Have you finished?} fam_search{Open the book and look on the page together for the letter {letter}. Have you finished?} fam_show{Teach the person with you how to draw the letter {letter}, then draw it together. Have you finished?} other{}}'**
+  String familySays(String line, String letter);
+
   /// No description provided for @familyStop.
   ///
   /// In en, this message translates to:
@@ -1532,6 +1540,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
     'ha',
     'id',
     'kk',
+    'ky',
     'ms',
     'pa',
     'ps',
@@ -1583,6 +1592,8 @@ L10n lookupL10n(Locale locale) {
       return L10nId();
     case 'kk':
       return L10nKk();
+    case 'ky':
+      return L10nKy();
     case 'ms':
       return L10nMs();
     case 'pa':

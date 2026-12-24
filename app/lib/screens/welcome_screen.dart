@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/lesson_audio.dart';
 import '../design/components/green_banner.dart';
+import '../design/components/language_picker.dart';
 import '../design/components/md_components.dart';
 import '../design/components/profile_avatar.dart';
 import '../design/icons.dart';
+import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -23,6 +25,7 @@ class WelcomeScreen extends StatefulWidget {
   /// Tests of the other screens start with the consent given.
   static bool enabled = true;
 
+  static const languageKey = Key('welcome-language');
   static const agreeKey = Key('welcome-agree');
   static const addKey = Key('welcome-add');
   static const continueKey = Key('welcome-continue');
@@ -45,6 +48,40 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
     ),
   );
+
+  /// The app opens in the phone's language; a family that reads another changes it here.
+  void _pickLanguage() {
+    widget.audio.playPrompt('chooseLanguage');
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: MdTheme.of(context).colors.surface,
+      builder: (sheet) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: .75,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(MdSpace.s4),
+            child: Column(
+              children: [
+                Text(L10n.of(sheet).chooseLanguage, style: MdTheme.of(sheet).text.title),
+                const SizedBox(height: MdSpace.s3),
+                Expanded(
+                  child: LanguagePicker(
+                    locales: mdReadyLocales,
+                    selected: MdTheme.of(sheet).locale.locale,
+                    onSelected: (l) {
+                      widget.progress.updateSettings((s) => s.copyWith(localeTag: mdLocaleFor(l).tag));
+                      Navigator.of(sheet).pop();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   void _finish() => widget.progress.updateSettings((s) => s.copyWith(consentDay: widget.progress.today));
 
@@ -102,6 +139,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The language's own name, so it is found whatever the page is written in.
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Semantics(
+            label: t.languageTitle,
+            child: TextButton.icon(
+              key: WelcomeScreen.languageKey,
+              onPressed: _pickLanguage,
+              icon: const Icon(MdIcons.language),
+              label: Text(md.locale.nativeName),
+            ),
+          ),
+        ),
         Card(
           child: Padding(
             padding: const EdgeInsetsDirectional.symmetric(vertical: MdSpace.s2),

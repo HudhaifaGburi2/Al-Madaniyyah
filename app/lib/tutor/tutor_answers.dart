@@ -30,8 +30,8 @@ class TutorAnswer {
   /// The book's own words.
   String get arabic => _text['ar']!;
 
-  /// Our translation, for a grown-up who does not read Arabic.
-  String get english => _text['en']!;
+  /// Our translation, for a grown-up who does not read Arabic; English when there is none.
+  String translation(String language) => _text[language] ?? _text['en']!;
 }
 
 class TutorAnswers {

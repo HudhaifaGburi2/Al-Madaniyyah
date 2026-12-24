@@ -13,44 +13,44 @@ class L10nUz extends L10n {
   String get appTitle => 'Al-Madaniyyah';
 
   @override
-  String get stepListen => 'Listen';
+  String get stepListen => 'Tingla';
 
   @override
-  String get stepFindIt => 'Find it';
+  String get stepFindIt => 'Top';
 
   @override
-  String get stepTraceIt => 'Trace it';
+  String get stepTraceIt => 'Yoz';
 
   @override
-  String get stepSayIt => 'Say it';
+  String get stepSayIt => 'Ayt';
 
   @override
-  String get micHint => 'Press and say it';
+  String get micHint => 'Bosib turib ayt';
 
   @override
-  String get feedbackRight => 'That\'s right!';
+  String get feedbackRight => 'Toʻgʻri!';
 
   @override
-  String get feedbackTryAgain => 'Close! Listen again and try once more.';
+  String get feedbackTryAgain =>
+      'Oz qoldi! Qayta tingla va yana bir bor urinib koʻr.';
 
   @override
-  String get feedbackCouldntHear =>
-      'I couldn\'t hear you. Hold the phone closer.';
+  String get feedbackCouldntHear => 'Seni eshitmadim. Telefonni yaqinroq tut.';
 
   @override
-  String get actionContinue => 'Continue';
+  String get actionContinue => 'Davom etish';
 
   @override
-  String get actionListenAgain => 'Listen again';
+  String get actionListenAgain => 'Qayta tinglash';
 
   @override
   String starsEarned(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '1 star',
-      zero: 'No stars yet',
+      other: '$count ta yulduz',
+      one: '1 ta yulduz',
+      zero: 'Hozircha yulduz yoʻq',
     );
     return '$_temp0';
   }
@@ -60,98 +60,98 @@ class L10nUz extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
+      other: 'Ketma-ket $count kun',
+      one: 'Ketma-ket 1 kun',
     );
     return '$_temp0';
   }
 
   @override
-  String get parentGateHint => 'Grown-ups: press and hold for 3 seconds';
+  String get parentGateHint => 'Kattalar uchun: bosib, 3 soniya ushlab turing';
 
   @override
   String worldTitle(String number) {
-    return 'Lesson $number';
+    return '$number-dars';
   }
 
   @override
-  String get sampleContent => 'Sample content';
+  String get sampleContent => 'Namuna matn';
 
   @override
   String levelLabel(String number) {
-    return 'Level $number';
+    return '$number-bosqich';
   }
 
   @override
   String levelLockedLabel(String number) {
-    return 'Level $number, locked';
+    return '$number-bosqich, qulflangan';
   }
 
   @override
   String levelDoneLabel(String number, String stars, String total) {
-    return 'Level $number, $stars of $total stars';
+    return '$number-bosqich, $total yulduzdan $stars tasi olindi';
   }
 
   @override
-  String get mapLocked => 'Finish the glowing one first';
+  String get mapLocked => 'Avval porlab turganini tugat';
 
   @override
-  String get stopLevelQuestion => 'Stop this level?';
+  String get stopLevelQuestion => 'Bu bosqichni toʻxtatasanmi?';
 
   @override
-  String get actionKeepGoing => 'Keep going';
+  String get actionKeepGoing => 'Davom etish';
 
   @override
-  String get actionStop => 'Stop';
+  String get actionStop => 'Toʻxtatish';
 
   @override
-  String get actionClose => 'Close';
+  String get actionClose => 'Yopish';
 
   @override
-  String get levelDone => 'You did it!';
+  String get levelDone => 'Barakalla, tugatding!';
 
   @override
   String traceLabel(String name) {
-    return 'Trace $name';
+    return '$name harfini yoz';
   }
 
   @override
-  String get openBook => 'See the book pages';
+  String get openBook => 'Kitob sahifalarini koʻrish';
 
   @override
   String pageLabel(String number) {
-    return 'Page $number';
+    return '$number-sahifa';
   }
 
   @override
-  String get companionLabel => 'Your palm tree';
+  String get companionLabel => 'Sening xurmo daraxting';
 
   @override
   String badgeNotYet(String title) {
-    return '$title, not yet';
+    return '$title, hali olinmagan';
   }
 
   @override
-  String get streakShieldReady => 'Streak shield ready';
+  String get streakShieldReady => 'Ketma-ket kunlar qalqoni tayyor';
 
   @override
   String get languageNote =>
-      'Lessons are always in Arabic. This changes the app\'s words and voice.';
+      'Darslar doim arab tilida. Bu faqat ilovaning soʻzlari va ovozini oʻzgartiradi.';
 
   @override
-  String get languageFollowPhone => 'Same as the phone';
+  String get languageFollowPhone => 'Telefon tilidek';
 
   @override
   String numberWord(String n) {
     String _temp0 = intl.Intl.selectLogic(n, {
-      '2': 'two',
-      '3': 'three',
-      '4': 'four',
-      '5': 'five',
-      '6': 'six',
-      '7': 'seven',
-      '8': 'eight',
-      '9': 'nine',
+      '2': 'ikki',
+      '3': 'uch',
+      '4': 'toʻrt',
+      '5': 'besh',
+      '6': 'olti',
+      '7': 'yetti',
+      '8': 'sakkiz',
+      '9': 'toʻqqiz',
       'other': '$n',
     });
     return '$_temp0';
@@ -159,722 +159,760 @@ class L10nUz extends L10n {
 
   @override
   String gateQuestion(String a, String b) {
-    return 'Grown-ups: what is $a plus $b?';
+    return 'Kattalar uchun: $a qoʻshuv $b nechaga teng?';
   }
 
   @override
-  String get actionOk => 'OK';
+  String get actionOk => 'Boʻldi';
 
   @override
-  String get actionDelete => 'Delete';
+  String get actionDelete => 'Oʻchirish';
 
   @override
-  String get weekTitle => 'This week';
+  String get weekTitle => 'Shu hafta';
 
   @override
-  String get tagMastered => 'Mastered';
+  String get tagMastered => 'Oʻzlashtirildi';
 
   @override
-  String get tagPractise => 'Practise';
+  String get tagPractise => 'Mashq kerak';
 
   @override
-  String get tagNew => 'New';
+  String get tagNew => 'Yangi';
 
   @override
   String mixedWith(String letter) {
-    return 'mixed with $letter';
+    return '$letter bilan adashtiradi';
   }
 
   @override
   String get noRecordingsNote =>
-      'No recordings are kept, so there is nothing to play back.';
+      'Hech qanday yozuv saqlanmaydi, shuning uchun qayta eshitadigan narsa yoʻq.';
 
   @override
-  String get chooseLanguage => 'Choose a language';
+  String get chooseLanguage => 'Tilni tanlang';
 
   @override
-  String get actionStart => 'Start';
+  String get actionStart => 'Boshlash';
 
   @override
-  String get parentAreaButton => 'For grown-ups';
+  String get parentAreaButton => 'Kattalar uchun';
 
   @override
-  String get stickerBook => 'Sticker book';
+  String get stickerBook => 'Stikerlar daftari';
 
   @override
-  String get stickerNew => 'A new sticker!';
+  String get stickerNew => 'Yangi stiker!';
 
   @override
-  String get actionPutInBook => 'Put it in my book';
+  String get actionPutInBook => 'Daftarimga qoʻyish';
 
   @override
   String stickerCount(String earned, String total) {
-    return '$earned of $total';
+    return '$earned / $total';
   }
 
   @override
-  String get restTitle => 'Time to rest';
+  String get restTitle => 'Dam olish vaqti';
 
   @override
-  String get restBody => 'Come back tomorrow to grow your palm.';
+  String get restBody => 'Xurmo daraxting oʻsishi uchun ertaga yana kel.';
 
   @override
-  String get actionAskGrownUp => 'Ask a grown-up';
+  String get actionAskGrownUp => 'Kattalarni chaqir';
 
   @override
-  String get reviewTime => 'Let\'s look again';
+  String get reviewTime => 'Keling, takrorlaymiz';
 
   @override
   String streakDayPlayed(String day) {
-    return '$day: played';
+    return '$day: oʻqidi';
   }
 
   @override
   String streakDayShielded(String day) {
-    return '$day: kept by the shield';
+    return '$day: qalqon saqlab qoldi';
   }
 
   @override
   String streakDayNotPlayed(String day) {
-    return '$day: not played';
+    return '$day: oʻqimadi';
   }
 
   @override
   String streakDayToday(String day) {
-    return '$day: today';
+    return '$day: bugun';
   }
 
   @override
-  String get streakShieldUsed => 'This week\'s shield is used';
+  String get streakShieldUsed => 'Shu haftaning qalqoni ishlatildi';
 
   @override
   String streakTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
-      zero: 'No streak yet',
+      other: 'Ketma-ket $count kun',
+      one: 'Ketma-ket 1 kun',
+      zero: 'Ketma-ket kunlar hali yoʻq',
     );
     return '$_temp0';
   }
 
   @override
-  String get badgeFirstLevel => 'First level';
+  String get badgeFirstLevel => 'Birinchi bosqich';
 
   @override
-  String get badgeFirstWorld => 'A whole lesson';
+  String get badgeFirstWorld => 'Butun bir dars';
 
   @override
-  String get badgeAllLetters => 'All the letters';
+  String get badgeAllLetters => 'Barcha harflar';
 
   @override
-  String get badgeThreeStarsTen => 'Star collector';
+  String get badgeThreeStarsTen => 'Yulduz yigʻuvchi';
 
   @override
-  String get badgeWholeBook => 'The whole book';
+  String get badgeWholeBook => 'Butun kitob';
 
   @override
-  String get badgeFirstWord => 'First word';
+  String get badgeFirstWord => 'Birinchi soʻz';
 
   @override
-  String get badgeMastered10 => 'Sound explorer';
+  String get badgeMastered10 => 'Tovush izlovchi';
 
   @override
-  String get badgeMastered50 => 'Sound master';
+  String get badgeMastered50 => 'Tovush ustasi';
 
   @override
-  String get badgeMixupFixed => 'Mix-up fixed';
+  String get badgeMixupFixed => 'Adashish tuzatildi';
 
   @override
-  String get badgeTraced10 => 'Careful hand';
+  String get badgeTraced10 => 'Chaqqon qoʻl';
 
   @override
-  String get badgeStreak3 => 'Three days';
+  String get badgeStreak3 => 'Uch kun';
 
   @override
-  String get badgeStreak7 => 'A whole week';
+  String get badgeStreak7 => 'Butun hafta';
 
   @override
-  String get badgeStreak30 => 'A whole month';
+  String get badgeStreak30 => 'Butun oy';
 
   @override
-  String get badgeShieldSaved => 'Saved by the shield';
+  String get badgeShieldSaved => 'Qalqon saqlab qoldi';
 
   @override
-  String get badgeDays10 => 'Ten days of practice';
+  String get badgeDays10 => 'Oʻn kun mashq';
 
   @override
-  String get parentTitle => 'Parent area';
+  String get parentTitle => 'Ota-onalar boʻlimi';
 
   @override
-  String get childrenTitle => 'Children';
+  String get childrenTitle => 'Bolalar';
 
   @override
-  String get addChild => 'Add a child';
+  String get addChild => 'Bola qoʻshish';
 
   @override
   String editChild(String name) {
-    return 'Edit $name';
+    return '$name: oʻzgartirish';
   }
 
   @override
-  String get nicknameLabel => 'Nickname';
+  String get nicknameLabel => 'Laqabi';
 
   @override
-  String get nicknameHint => 'Use a nickname, not a real name';
+  String get nicknameHint => 'Haqiqiy ismini emas, laqabini yozing';
 
   @override
-  String get avatarLabel => 'Picture';
+  String get avatarLabel => 'Rasm';
 
   @override
   String avatarName(String n) {
     String _temp0 = intl.Intl.selectLogic(n, {
-      '0': 'Star',
-      '1': 'Moon',
-      '2': 'Leaf',
-      '3': 'Drop',
-      '4': 'Sun',
-      '5': 'Book',
-      '6': 'Flower',
-      '7': 'Mountain',
-      'other': 'Picture',
+      '0': 'Yulduz',
+      '1': 'Oy',
+      '2': 'Barg',
+      '3': 'Tomchi',
+      '4': 'Quyosh',
+      '5': 'Kitob',
+      '6': 'Gul',
+      '7': 'Togʻ',
+      'other': 'Rasm',
     });
     return '$_temp0';
   }
 
   @override
   String unnamedChild(String n) {
-    return 'Child $n';
+    return '$n-bola';
   }
 
   @override
-  String get playingNow => 'Playing now';
+  String get playingNow => 'Hozir oʻqiyapti';
 
   @override
   String actionPlayAs(String name) {
-    return 'Play as $name';
+    return '$name boʻlib boshlash';
   }
 
   @override
-  String get actionSave => 'Save';
+  String get actionSave => 'Saqlash';
 
   @override
-  String get actionCancel => 'Cancel';
+  String get actionCancel => 'Bekor qilish';
 
   @override
   String deleteChildQuestion(String name) {
-    return 'Delete $name and all their progress?';
+    return '$name va uning barcha natijalari oʻchirilsinmi?';
   }
 
   @override
-  String get progressTitle => 'Progress';
+  String get progressTitle => 'Natijalar';
 
   @override
   String progressSummary(String levels, String stars) {
-    return 'Levels done: $levels · Stars: $stars';
+    return 'Tugatilgan bosqichlar: $levels · Yulduzlar: $stars';
   }
 
   @override
-  String get keepsMissing => 'Keeps missing';
+  String get keepsMissing => 'Koʻp adashadi';
 
   @override
-  String get nothingMissed => 'Nothing missed yet.';
+  String get nothingMissed => 'Hozircha xato yoʻq.';
 
   @override
-  String get practiseTogether => 'Practise together';
+  String get practiseTogether => 'Birga mashq qilish';
 
   @override
-  String get practiseAlone => 'Practise';
+  String get practiseAlone => 'Mashq qilish';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Sozlamalar';
 
   @override
-  String get dailyLimit => 'Daily time limit';
+  String get dailyLimit => 'Kunlik vaqt chegarasi';
 
   @override
-  String get limitOff => 'Off';
+  String get limitOff => 'Cheksiz';
 
   @override
   String limitMinutes(String n) {
-    return '$n min';
+    return '$n daq';
   }
 
   @override
-  String get soundEffects => 'Sound effects';
+  String get soundEffects => 'Tovush effektlari';
 
   @override
-  String get soundEffectsNote => 'The reciter is never muted.';
+  String get soundEffectsNote => 'Qorining ovozi hech qachon oʻchirilmaydi.';
 
   @override
-  String get speakingChecks => 'Speaking checks';
+  String get speakingChecks => 'Talaffuzni tekshirish';
 
   @override
-  String get speakingNote => 'Off: your child listens and taps only.';
+  String get speakingNote =>
+      'Oʻchirilgan boʻlsa, bola faqat tinglaydi va bosadi.';
 
   @override
   String get speakingNotReady =>
-      'Speaking checks are still being tested. They will start in an update once they are ready.';
+      'Talaffuzni tekshirish hali sinovda. Tayyor boʻlgach, yangilanish bilan ishga tushadi.';
 
   @override
-  String get languageTitle => 'Language';
+  String get languageTitle => 'Til';
 
   @override
-  String get micConsentTitle => 'May we use your child\'s voice?';
+  String get micConsentTitle =>
+      'Farzandingizning ovozidan foydalanishga ruxsat berasizmi?';
 
   @override
   String get micConsentBody =>
-      'What is sent: a short clip of your child reading a letter.\nWhy: only to check the reading, for learning.\nWhere: to our own server, and to no other company.\nNothing is kept: the clip is deleted as soon as it is checked.\nYou can turn this off at any time in the parent area.\nThis has not started yet, and the microphone stays off until it is ready.';
+      'Nima yuboriladi: farzandingiz harf oʻqigan qisqa yozuv.\nNima uchun: faqat taʼlim maqsadida, oʻqishini tekshirish uchun.\nQayerga: oʻzimizning serverimizga, boshqa hech bir kompaniyaga emas.\nHech narsa saqlanmaydi: yozuv tekshirilishi bilan oʻchiriladi.\nBuni ota-onalar boʻlimida istalgan vaqtda oʻchirib qoʻyishingiz mumkin.\nBu hali boshlanmagan, tayyor boʻlguncha mikrofon oʻchiq turadi.';
 
   @override
-  String get actionAgree => 'I agree';
+  String get actionAgree => 'Roziman';
 
   @override
-  String get actionNotNow => 'Not now';
+  String get actionNotNow => 'Hozir emas';
 
   @override
-  String get micConsentGiven => 'Microphone allowed';
+  String get micConsentGiven => 'Mikrofonga ruxsat berilgan';
 
   @override
-  String get withdrawConsent => 'Withdraw consent';
+  String get withdrawConsent => 'Rozilikni qaytarib olish';
 
   @override
-  String get privacyTitle => 'Privacy';
+  String get privacyTitle => 'Maxfiylik';
 
   @override
   String get privacyNote =>
-      'No ads, no purchases and no tracking. Progress is kept on this phone and is not sent to us; your phone\'s own backup may copy it.';
+      'Reklama ham, xarid ham, kuzatuv ham yoʻq. Natijalar shu telefonda saqlanadi va bizga yuborilmaydi; telefoningizning zaxira nusxasi ularni koʻchirishi mumkin.';
 
   @override
-  String get gateTitle => 'For grown-ups';
+  String get gateTitle => 'Kattalar uchun';
 
   @override
   String progressRowMixed(String name, String letter) {
-    return '$name · mixed with $letter';
+    return '$name · $letter bilan adashtiradi';
   }
 
   @override
   String starsOfThree(String earned, String total) {
-    return '$earned of $total stars';
+    return '$earned / $total yulduz';
   }
 
   @override
   String openingWelcome(String name) {
-    return 'Welcome, $name!';
+    return 'Xush kelibsan, $name!';
   }
 
   @override
-  String get openingAskName => 'What is your name?';
+  String get openingAskName => 'Isming nima?';
 
   @override
-  String get openingNameLabel => 'First name or nickname';
+  String get openingNameLabel => 'Ismi yoki laqabi';
 
   @override
-  String get openGate => 'Open the gate';
+  String get openGate => 'Darvozani och';
 
   @override
-  String get enterWithoutName => 'Go in without a name';
+  String get enterWithoutName => 'Ismsiz kirish';
 
   @override
-  String get gateSoon => 'Soon';
+  String get gateSoon => 'Tez orada';
 
   @override
-  String get gateSoonNote => 'This gate opens soon, in sha Allah.';
+  String get gateSoonNote => 'Bu darvoza tez orada ochiladi, inshaalloh.';
 
   @override
-  String get lessonSoonNote => 'This lesson opens soon, in sha Allah.';
+  String get lessonSoonNote => 'Bu dars tez orada ochiladi, inshaalloh.';
 
   @override
   String nextLetter(String name) {
-    return 'Next: $name';
+    return 'Keyingisi: $name';
   }
 
   @override
   String whereIsLetter(String name) {
-    return 'Where is $name?';
+    return '$name qayerda?';
   }
 
   @override
   String drawLetter(String who, String name) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Draw'});
-    return '$_temp0 $name';
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'yoz'});
+    return '$name harfini $_temp0';
   }
 
   @override
   String drawLetterFor(String who, String name, String child) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Draw'});
-    return '$_temp0 $name, $child';
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'yoz'});
+    return '$child, $name harfini $_temp0';
   }
 
   @override
   String praiseDraw(String who) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Well done!'});
-    return 'May Allah bless you. $_temp0';
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Barakalla!'});
+    return 'Alloh senga baraka bersin. $_temp0';
   }
 
   @override
   String praiseDrawFor(String who, String child) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Well done!'});
-    return 'May Allah bless you, $child. $_temp0';
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Barakalla!'});
+    return '$child, Alloh senga baraka bersin. $_temp0';
   }
 
   @override
-  String get childBoy => 'Boy';
+  String get childBoy => 'Oʻgʻil';
 
   @override
-  String get childGirl => 'Girl';
+  String get childGirl => 'Qiz';
 
   @override
-  String get familySession => 'Family session';
+  String get familySession => 'Oilaviy dars';
 
   @override
-  String get reviewRow => 'Review';
+  String get reviewRow => 'Takrorlash';
 
   @override
-  String get familyYes => 'Yes';
+  String get familyYes => 'Ha';
 
   @override
-  String get familyNo => 'No';
+  String get familyNo => 'Yoʻq';
 
   @override
-  String get familyAgain => 'Say it again';
+  String get familyAgain => 'Qayta ayt';
 
   @override
-  String get familyStop => 'End the session';
-
-  @override
-  String get familyGrownUp => 'A grown-up answers';
-
-  @override
-  String get askTutor => 'Ask the tutor';
-
-  @override
-  String get askTutorNote =>
-      'For parents: ask how to teach your child with the Qaida Madaniyyah. The answers are the book\'s own words, and an AI picks the right page.';
-
-  @override
-  String get askTutorHint => 'Type your question';
-
-  @override
-  String get actionSend => 'Send';
-
-  @override
-  String get askTutorPrivacy =>
-      'Only your question is sent, to an AI service. Please don\'t write your child\'s name.';
-
-  @override
-  String askTutorPage(String page) {
-    return 'From the book, page $page';
-  }
-
-  @override
-  String get askTutorOutside =>
-      'That is outside what I teach. I only answer from the first chapter of the Qaida Madaniyyah.';
-
-  @override
-  String get askTutorUnclear =>
-      'I didn\'t understand. Try asking another way, or pick a question above.';
-
-  @override
-  String get askTutorAway =>
-      'The tutor can\'t be reached right now. The ready questions above work without internet.';
-
-  @override
-  String get askTutorWaiting => 'Looking in the book…';
-
-  @override
-  String get askTutorOpen =>
-      'Questions about teaching your child, answered from the book';
-
-  @override
-  String sameLetterName(String letter) {
-    return 'A new shape, the same name: $letter';
-  }
-
-  @override
-  String get allLessonsOpen => 'Open all lessons';
-
-  @override
-  String get allLessonsOpenNote =>
-      'Start any lesson or family session, and skip drawings, without waiting.';
-
-  @override
-  String babDone(String bab) {
-    return 'You finished $bab!';
-  }
-
-  @override
-  String get farmTitle => 'My farm';
-
-  @override
-  String farmCount(String done, String total) {
-    return '$done of $total palms planted';
-  }
-
-  @override
-  String get farmEmpty => 'Finish a letter to plant your first palm';
-
-  @override
-  String farmPalm(String name) {
-    return 'Palm of $name';
-  }
-
-  @override
-  String farmPlace(String name) {
-    return 'Place for the palm of $name';
-  }
-
-  @override
-  String palmPlanted(String who, String name) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'You planted'});
-    return '$_temp0 the palm of $name';
-  }
-
-  @override
-  String familyMember(String who) {
-    String _temp0 = intl.Intl.selectLogic(who, {
-      'mother': 'Mother',
-      'father': 'Father',
-      'grandmother': 'Grandmother',
-      'grandfather': 'Grandfather',
-      'sibling': 'Brother or sister',
-      'other': 'Another grown-up',
+  String familySays(String line, String letter) {
+    String _temp0 = intl.Intl.selectLogic(line, {
+      'fam_hello': 'Assalomu alaykum. Men «Madaniya» alifbosini oʻrgatadigan sunʼiy intellekt ustozman. Yoningda oilangdan katta odam bormi?',
+      'fam_next': 'Hozir yoningda oilangdan katta odam bormi?',
+      'fam_call': 'Oilangdan katta odamni chaqir. Keldimi?',
+      'fam_later':
+          'Hechqisi yoʻq. Yoningda oilangdan kimdir boʻlganda yigʻilamiz.',
+      'fam_welcome': 'Hammangizga xush kelibsiz.',
+      'fam_grown':
+          'Katta odamning navbati. Bu harfning nomini oʻqing: $letter. Keyin birga takrorlang. Toʻgʻri oʻqildimi?',
+      'fam_child':
+          'Endi sening navbating. Bu harfning nomini oʻqi: $letter. Oilang tinglab turadi. Toʻgʻri oʻqildimi?',
+      'fam_again':
+          'Hechqisi yoʻq. Bu harfni tinglang, keyin birga ayting: $letter. Endi toʻgʻri oʻqildimi?',
+      'fam_well_done': 'Alloh hammangizga baraka bersin.',
+      'fam_thank': 'Yoningda oʻtirgan odamga rahmat ayt.',
+      'fam_wait': 'Shoshilmang. Tugatdingizmi?',
+      'fam_teach': 'Endi sen ustozsan. Harflarni birin-ketin koʻrsat, oilang oʻqisin. Tugatdingizmi?',
+      'fam_point': 'Katta odam harfning nomini aytadi, sen uni barmogʻing bilan koʻrsatasan. Keyin oʻrin almashing. Tugatdingizmi?',
+      'fam_palm': 'Yoningdagi odamning kaftiga barmogʻing bilan harf yoz, u qaysi harfligini topsin. Keyin oʻrin almashing. Tugatdingizmi?',
+      'fam_draw':
+          'Endi qogʻoz olib, bu harfni birga yozing: $letter. Tugatdingizmi?',
+      'fam_shapes':
+          'Qogʻoz oling, har biringiz bu harfning bir shaklini yozing: $letter. Tugatdingizmi?',
+      'fam_search':
+          'Kitobni oching va sahifadan bu harfni birga qidiring: $letter. Tugatdingizmi?',
+      'fam_show':
+          'Yoningdagi odamga bu harf qanday yozilishini oʻrgat: $letter. Keyin uni birga yozing. Tugatdingizmi?',
+      'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get familyStart => 'Let\'s start';
+  String get familyStop => 'Darsni tugatish';
 
   @override
-  String get familyNobody => 'Nobody now';
+  String get familyGrownUp => 'Kattalardan biri javob beradi';
 
   @override
-  String get familyTutor => 'AI tutor';
+  String get askTutor => 'Ustozdan soʻrash';
 
   @override
-  String familyChild(String who) {
-    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Student'});
+  String get askTutorNote =>
+      'Ota-onalar uchun: «Madaniya» alifbosi boʻyicha farzandingizni qanday oʻqitishni soʻrang. Javoblar kitobning oʻz soʻzlaridan olinadi, kerakli sahifani esa sunʼiy intellekt tanlaydi.';
+
+  @override
+  String get askTutorHint => 'Savolingizni yozing';
+
+  @override
+  String get actionSend => 'Yuborish';
+
+  @override
+  String get askTutorPrivacy =>
+      'Sunʼiy intellekt xizmatiga faqat savolingiz yuboriladi. Farzandingizning ismini yozmang.';
+
+  @override
+  String askTutorPage(String page) {
+    return 'Kitobdan, $page-sahifa';
+  }
+
+  @override
+  String get askTutorOutside =>
+      'Bu men oʻrgatadigan mavzudan tashqarida. Men faqat «Madaniya» alifbosining birinchi bobi boʻyicha javob beraman.';
+
+  @override
+  String get askTutorUnclear =>
+      'Tushunmadim. Boshqacha soʻrab koʻring yoki yuqoridagi savollardan birini tanlang.';
+
+  @override
+  String get askTutorAway =>
+      'Hozir ustoz bilan aloqa yoʻq. Yuqoridagi tayyor savollar internetsiz ishlaydi.';
+
+  @override
+  String get askTutorWaiting => 'Kitobdan qidiryapman…';
+
+  @override
+  String get askTutorOpen =>
+      'Farzandingizni oʻqitish haqida savollar, javoblari kitobdan';
+
+  @override
+  String sameLetterName(String letter) {
+    return 'Shakli yangi, nomi oʻsha: $letter';
+  }
+
+  @override
+  String get allLessonsOpen => 'Barcha darslarni ochish';
+
+  @override
+  String get allLessonsOpenNote =>
+      'Istalgan darsni yoki oilaviy darsni kutmasdan boshlash va yozishni oʻtkazib yuborish mumkin.';
+
+  @override
+  String babDone(String bab) {
+    return 'Tugatding: $bab!';
+  }
+
+  @override
+  String get farmTitle => 'Mening xurmozorim';
+
+  @override
+  String farmCount(String done, String total) {
+    return 'Ekilgan xurmo daraxtlari: $done / $total';
+  }
+
+  @override
+  String get farmEmpty =>
+      'Birinchi xurmo daraxtini ekish uchun bitta harfni tugat';
+
+  @override
+  String farmPalm(String name) {
+    return 'Xurmo daraxti: $name';
+  }
+
+  @override
+  String farmPlace(String name) {
+    return 'Xurmo daraxtining oʻrni: $name';
+  }
+
+  @override
+  String palmPlanted(String who, String name) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'ekding'});
+    return 'Xurmo daraxtini $_temp0: $name';
+  }
+
+  @override
+  String familyMember(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {
+      'mother': 'Onam',
+      'father': 'Otam',
+      'grandmother': 'Buvim',
+      'grandfather': 'Bobom',
+      'sibling': 'Aka-uka yoki opa-singlim',
+      'other': 'Boshqa katta odam',
+    });
     return '$_temp0';
   }
 
   @override
-  String get familyElder => 'Grown-up';
+  String get familyStart => 'Boshladik';
+
+  @override
+  String get familyNobody => 'Hozir hech kim yoʻq';
+
+  @override
+  String get familyTutor => 'SI ustoz';
+
+  @override
+  String familyChild(String who) {
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Oʻquvchi'});
+    return '$_temp0';
+  }
+
+  @override
+  String get familyElder => 'Katta odam';
 
   @override
   String familyTurnOf(String name) {
-    return '$name\'s turn';
+    return 'Navbat: $name';
   }
 
   @override
-  String get familyTogether => 'All together';
+  String get familyTogether => 'Hammamiz birga';
 
   @override
-  String get familyHear => 'Tap a letter to hear it';
+  String get familyHear => 'Eshitish uchun harfni bosing';
 
   @override
   String familyInvite(String name) {
-    return '$name: student, parent and tutor';
+    return '$name: oʻquvchi, ota-ona va ustoz';
   }
 
   @override
-  String get familyHeld => 'The family sat together';
+  String get familyHeld => 'Oila birga oʻtirdi';
 
   @override
-  String get familyStageLabel => 'Listen, find, draw, then the family session';
+  String get familyStageLabel => 'Tinglash, topish, yozish, keyin oilaviy dars';
 
   @override
-  String get gateWho => 'Who is learning today?';
+  String get gateWho => 'Bugun kim oʻqiydi?';
 
   @override
-  String get gateSomeoneElse => 'Someone else';
+  String get gateSomeoneElse => 'Boshqa bola';
 
   @override
   String familyCount(String done, String total) {
-    return 'Family sessions: $done of $total';
+    return 'Oilaviy darslar: $done / $total';
   }
 
   @override
-  String get welcomeOverline => 'For parents';
+  String get welcomeOverline => 'Ota-onalar uchun';
 
   @override
-  String get welcomeTitle => 'Welcome to Al-Madaniyyah';
+  String get welcomeTitle => 'Al-Madaniyyah ilovasiga xush kelibsiz';
 
   @override
   String get welcomeLearn =>
-      'Your child learns the letters from the Qaida: listen, find, draw, then a moment with the family.';
+      'Farzandingiz harflarni «Madaniya» alifbosidan oʻrganadi: tinglaydi, topadi, yozadi, keyin oilasi bilan birga oʻtiradi.';
 
   @override
   String get welcomeFollow =>
-      'You add your children, up to 4, and follow what each one has learned.';
+      'Farzandlaringizni qoʻshasiz (4 nafargacha) va har biri nimani oʻrganganini kuzatib borasiz.';
 
   @override
   String get welcomeGifts =>
-      'After every three letters we suggest a fruit for you to give, and a healthy habit to do together.';
+      'Har uch harfdan keyin farzandingizga beradigan bir meva va birga bajaradigan foydali odat taklif qilamiz.';
 
   @override
   String get welcomeKept =>
-      'Names and progress are kept on this phone and are not sent to us. Your phone\'s own backup may copy them.';
+      'Ismlar va natijalar shu telefonda saqlanadi va bizga yuborilmaydi. Telefoningizning zaxira nusxasi ularni koʻchirishi mumkin.';
 
   @override
   String get welcomeNoVoice =>
-      'The app does not record your child. No ads, no purchases, no tracking.';
+      'Ilova farzandingizning ovozini yozib olmaydi. Reklama ham, xarid ham, kuzatuv ham yoʻq.';
 
   @override
   String get welcomeWithdraw =>
-      'You can take your consent back in the parents\' area at any time.';
+      'Rozilikni ota-onalar boʻlimida istalgan vaqtda qaytarib olishingiz mumkin.';
 
   @override
-  String get welcomeAgree => 'I am the parent, and I agree';
+  String get welcomeAgree => 'Men ota-onasiman va roziman';
 
   @override
-  String get whoLearnsTitle => 'Who will learn?';
+  String get whoLearnsTitle => 'Kim oʻqiydi?';
 
   @override
   String get whoLearnsBody =>
-      'Add your children now, or let your child write a name at the gate.';
+      'Farzandlaringizni hozir qoʻshing yoki bola darvoza oldida ismini oʻzi yozsin.';
 
   @override
-  String get consentCardTitle => 'Parent\'s consent';
+  String get consentCardTitle => 'Ota-ona roziligi';
 
   @override
   String consentGivenOn(String date) {
-    return 'Given on $date';
+    return 'Berilgan sana: $date';
   }
 
   @override
   String get consentWithdrawQuestion =>
-      'Take your consent back? The app closes to your children until you agree again. Their progress stays on this phone; delete a child to remove it.';
+      'Rozilikni qaytarib olasizmi? Qayta rozi boʻlguningizcha ilova farzandlaringiz uchun yopiladi. Ularning natijalari shu telefonda qoladi; ularni oʻchirish uchun bolani roʻyxatdan oʻchiring.';
 
   @override
   String childProgressOf(String done, String total) {
-    return '$done of $total steps';
+    return '$done / $total qadam';
   }
 
   @override
-  String get childLetters => 'Steps finished';
+  String get childLetters => 'Tugatilgan qadamlar';
 
   @override
-  String get childStars => 'Stars';
+  String get childStars => 'Yulduzlar';
 
   @override
-  String get childDays => 'Days this week';
+  String get childDays => 'Shu haftadagi kunlar';
 
   @override
-  String get lessonsProgress => 'Lesson by lesson';
+  String get lessonsProgress => 'Darslar boʻyicha';
 
   @override
-  String get fruitTitle => 'Fruits';
+  String get fruitTitle => 'Mevalar';
 
   @override
   String fruitNext(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n more steps to the next fruit',
-      one: 'One more step to the next fruit',
+      other: 'Keyingi mevagacha $n qadam qoldi',
+      one: 'Keyingi mevagacha bir qadam qoldi',
     );
     return '$_temp0';
   }
 
   @override
   String fruitWaitingFor(String name) {
-    return 'A fruit for $name';
+    return 'Meva: $name';
   }
 
   @override
   String fruitEarnedBy(String who, String fruit) {
-    String _temp0 = intl.Intl.selectLogic(who, {'girl': 'She', 'other': 'He'});
-    return '$_temp0 finished three new steps. We suggest: $fruit.';
+    String _temp0 = intl.Intl.selectLogic(who, {'other': 'Farzandingiz'});
+    return '$_temp0 uchta yangi qadamni tugatdi. Taklifimiz: $fruit.';
   }
 
   @override
-  String get fruitAnother => 'Another fruit';
+  String get fruitAnother => 'Boshqa meva';
 
   @override
-  String get fruitGive => 'We gave it';
+  String get fruitGive => 'Berdik';
 
   @override
   String fruitGivenOn(String date) {
-    return 'Given on $date';
+    return 'Berilgan sana: $date';
   }
 
   @override
-  String get fruitWaits => 'Not given yet';
+  String get fruitWaits => 'Hali berilmagan';
 
   @override
   String get fruitCare =>
-      'Any fruit you have at home is fine. Choose one that suits your child, and cut it small for little ones.';
+      'Uydagi istalgan meva boʻladi. Farzandingizga toʻgʻri keladiganini tanlang, kichkintoylarga mayda toʻgʻrab bering.';
 
   @override
-  String get fruitSwitch => 'Suggest a fruit after every three letters';
+  String get fruitSwitch => 'Har uch harfdan keyin meva taklif qilish';
 
   @override
-  String get fruitSwitchNote => 'A suggestion for you. The app sells nothing.';
+  String get fruitSwitchNote =>
+      'Bu sizga taklif, xolos. Ilova hech narsa sotmaydi.';
 
   @override
   String fruitName(String f) {
     String _temp0 = intl.Intl.selectLogic(f, {
-      'dates': 'dates',
-      'banana': 'bananas',
-      'apple': 'apples',
-      'orange': 'oranges',
-      'grapes': 'grapes',
-      'pomegranate': 'pomegranate',
-      'figs': 'figs',
-      'watermelon': 'watermelon',
-      'other': 'fruit',
+      'dates': 'xurmo',
+      'banana': 'banan',
+      'apple': 'olma',
+      'orange': 'apelsin',
+      'grapes': 'uzum',
+      'pomegranate': 'anor',
+      'figs': 'anjir',
+      'watermelon': 'tarvuz',
+      'other': 'meva',
     });
     return '$_temp0';
   }
 
   @override
-  String get giftKidTitle => 'Three new ones done!';
+  String get giftKidTitle => 'Uchta yangi qadam tugadi!';
 
   @override
-  String get giftKidCall => 'Call your mother or father';
+  String get giftKidCall => 'Onangni yoki otangni chaqir';
 
   @override
-  String get giftTogether => 'We are together';
+  String get giftTogether => 'Biz birgamiz';
 
   @override
-  String get giftLater => 'Later';
+  String get giftLater => 'Keyinroq';
 
   @override
   String giftParentTitle(String name) {
-    return 'A fruit to celebrate $name';
+    return 'Quvonch uchun meva: $name';
   }
 
   @override
-  String get giftParentTitlePlain => 'A fruit to celebrate together';
+  String get giftParentTitlePlain => 'Birga quvonish uchun meva';
 
   @override
   String giftParentBody(String fruit) {
-    return 'We suggest buying $fruit to eat together.';
+    return 'Birga yeyish uchun sotib olishni tavsiya qilamiz: $fruit.';
   }
 
   @override
-  String get giftHabitTitle => 'A healthy habit to start together';
+  String get giftHabitTitle => 'Birga boshlaydigan foydali odat';
 
   @override
-  String get giftKeep => 'Remind us in the parents\' area';
+  String get giftKeep => 'Ota-onalar boʻlimida eslatish';
 
   @override
-  String get habitsTitle => 'My healthy habits';
+  String get habitsTitle => 'Mening foydali odatlarim';
 
   @override
-  String get habitsAsk => 'What did you do today?';
+  String get habitsAsk => 'Bugun nima qilding?';
 
   @override
-  String get habitsMore => 'A new habit comes with every fruit';
+  String get habitsMore => 'Har bir meva bilan yangi odat qoʻshiladi';
 
   @override
-  String get habitsWeek => 'Habits this week';
+  String get habitsWeek => 'Shu haftadagi odatlar';
 
   @override
   String habitDoneToday(String habit) {
-    return '$habit: done today';
+    return '$habit: bugun bajarildi';
   }
 
   @override
@@ -882,37 +920,37 @@ class L10nUz extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n days',
-      one: '1 day',
-      zero: 'Not yet',
+      other: '$n kun',
+      one: '1 kun',
+      zero: 'Hozircha yoʻq',
     );
     return '$_temp0';
   }
 
   @override
-  String get habitWashHands => 'I wash my hands before I eat';
+  String get habitWashHands => 'Ovqatdan oldin qoʻlimni yuvaman';
 
   @override
-  String get habitWater => 'I drink water';
+  String get habitWater => 'Suv ichaman';
 
   @override
-  String get habitTeeth => 'I brush my teeth';
+  String get habitTeeth => 'Tishimni yuvaman';
 
   @override
-  String get habitSleep => 'I go to sleep early';
+  String get habitSleep => 'Erta uxlayman';
 
   @override
-  String get habitFruit => 'I eat fruit every day';
+  String get habitFruit => 'Har kuni meva yeyman';
 
   @override
-  String get habitMove => 'I play and move';
+  String get habitMove => 'Oʻynayman va harakat qilaman';
 
   @override
-  String get habitRightHand => 'I say Bismillah and eat with my right hand';
+  String get habitRightHand => '«Bismilloh» deb, oʻng qoʻlim bilan yeyman';
 
   @override
-  String get habitChew => 'I chew my food well';
+  String get habitChew => 'Ovqatni yaxshilab chaynayman';
 
   @override
-  String get familySessions => 'Family sessions';
+  String get familySessions => 'Oilaviy darslar';
 }

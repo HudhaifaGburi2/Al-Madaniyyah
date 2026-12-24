@@ -245,7 +245,8 @@ class _Reply extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final md = MdTheme.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final language = Localizations.localeOf(context).languageCode;
+    final arabic = language == 'ar';
     final reply = this.reply;
     return Card(
       child: Padding(
@@ -254,7 +255,7 @@ class _Reply extends StatelessWidget {
           TutorAnswer() => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!arabic) ...[Text(reply.english, style: md.text.body), const SizedBox(height: MdSpace.s3)],
+              if (!arabic) ...[Text(reply.translation(language), style: md.text.body), const SizedBox(height: MdSpace.s3)],
               // The author's words, always in Arabic.
               if (arabic || reply.page != null)
                 Text(

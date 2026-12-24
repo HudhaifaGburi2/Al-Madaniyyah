@@ -244,6 +244,21 @@ def test_the_app_has_these_same_words(name):
     assert (APP_DIR / name).read_text("utf-8") == FILES[name](), "run: python -m tutor.export"
 
 
+def test_every_answer_is_in_every_language_with_the_same_arabic_examples():
+    """A translation may move the book's examples about, never drop or change one."""
+    from tutor.export import answer_in
+    from tutor.translations import ANSWERS_IN, LETTER_IN
+    assert set(ANSWERS_IN) == set(LETTER_IN) == {"ky", "kk", "uz", "fa"}
+    examples = lambda text: sorted(re.findall("«([^»]*)»", text))
+    for language in ANSWERS_IN:
+        for answer in ANSWERS.values():
+            ask, text = answer_in(language, answer.id)
+            assert ask.strip() and text.strip()
+            assert examples(text) == examples(answer.en), (language, answer.id)
+            assert "» «" not in text, (language, answer.id)  # shown swapped in a left-to-right line
+            assert text.count("\n") == answer.en.count("\n"), (language, answer.id)
+
+
 def test_the_questions_for_the_real_model_expect_answers_that_exist():
     from tutor.try_model import ASK
     assert set().union(*ASK.values()) <= {*ANSWERS, OUTSIDE, UNCLEAR}

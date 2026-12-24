@@ -12,6 +12,10 @@
 	<array>
 		<string>en</string>
 		<string>ar</string>
+		<string>fa</string>
+		<string>uz</string>
+		<string>kk</string>
+		<string>ky</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>

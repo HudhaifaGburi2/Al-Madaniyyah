@@ -123,6 +123,7 @@ const mdLocales = <MdLocale>[
   ),
   MdLocale(locale: Locale('az'), nativeName: 'Azərbaycanca', englishName: 'Azerbaijani', direction: _ltr, script: MdScript.latin),
   MdLocale(locale: Locale('kk'), nativeName: 'Қазақ тілі', englishName: 'Kazakh', direction: _ltr, script: MdScript.cyrillic),
+  MdLocale(locale: Locale('ky'), nativeName: 'Кыргызча', englishName: 'Kyrgyz', direction: _ltr, script: MdScript.cyrillic),
   MdLocale(
     locale: Locale('ckb'),
     nativeName: 'کوردیی ناوەندی',
@@ -159,9 +160,10 @@ MdLocale? _match(Locale l) {
   return null;
 }
 
-/// Languages whose text is complete and read by a native speaker (tracker D-11).
-/// The others stay listed in [mdLocales] and show English until they are reviewed.
-const mdReadyLanguages = {'ar', 'en'};
+/// Languages whose text is complete. Hg asked for the last four before a native speaker
+/// has read them (tracker D-27); that reading is still owed before a release (IN-08).
+/// The others stay listed in [mdLocales] and show English until they are translated.
+const mdReadyLanguages = {'ar', 'en', 'fa', 'uz', 'kk', 'ky'};
 
 bool mdIsReady(MdLocale m) => mdReadyLanguages.contains(m.tag);
 

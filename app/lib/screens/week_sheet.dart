@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/icons.dart';
 
+import '../design/locales.dart';
 import '../design/md_theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ class WeekStrip extends StatelessWidget {
           children: [
             Text(t.weekTitle, style: md.text.heading, textAlign: TextAlign.center),
             const SizedBox(height: MdSpace.s2),
-            Text(t.streakTitle(streak.count), style: md.text.body, textAlign: TextAlign.center),
+            Text(mdDigits(t.streakTitle(streak.count), md.locale), style: md.text.body, textAlign: TextAlign.center),
             const SizedBox(height: MdSpace.s5),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

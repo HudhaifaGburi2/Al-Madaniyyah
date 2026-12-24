@@ -1,6 +1,6 @@
 # Languages
 
-20 interface languages at launch, chosen from the main languages of Muslim-majority countries (the same list as the plan; Hg can adjust it). Lesson content is always Arabic. Adding a language later is data only: no code changes.
+21 interface languages, 20 of them chosen from the main languages of Muslim-majority countries (the same list as the plan; Hg can adjust it). Lesson content is always Arabic. Adding a language later is data only: no code changes.
 
 ## The launch set
 
@@ -26,8 +26,11 @@
 | 18 | Kurdish (Sorani) | کوردیی ناوەندی | `ckb` | RTL | Noto Naskh Arabic | ٠–٩ | fallback: Arabic |
 | 19 | Sindhi | سنڌي | `sd` | RTL | Noto Naskh Arabic | 0–9 | fallback: Urdu |
 | 20 | Russian | Русский | `ru` | LTR | Noto Sans | 0–9 | built in |
+| 21 | Kyrgyz (Cyrillic) | Кыргызча | `ky` | LTR | Noto Sans | 0–9 | built in |
 
-7 right-to-left, 13 left-to-right; 4 scripts (Arabic, Latin, Cyrillic, Bengali), all covered by 3 bundled UI fonts.
+Translated today: Arabic, English, Persian, Uzbek, Kazakh, Kyrgyz (`mdReadyLanguages` in `app/lib/design/locales.dart`). The last four still wait for a native speaker's reading. A phone in any other language gets English.
+
+7 right-to-left, 14 left-to-right; 4 scripts (Arabic, Latin, Cyrillic, Bengali), all covered by 3 bundled UI fonts.
 
 "Flutter system strings" are the few words Flutter's own widgets show (date pickers, "Back" for screen readers). Our own text always comes from our ARB files. Where Flutter has none, the kit borrows a close language, and also forces the right text direction, because Flutter on its own treats only ar, fa, he, ps and ur as RTL (so Sorani, Sindhi and Shahmukhi Punjabi would otherwise lay out left to right). This is checked by a test per locale in the kit.
 
@@ -46,9 +49,9 @@
 ## Adding a language later
 
 1. Add one `MdLocale` line in `lib/design/locales.dart` (own name, direction, script, digits, and a `materialFallback` if Flutter has no strings for it).
-2. Add `app_<locale>.arb` and run `flutter gen-l10n`.
+2. Add `app_<locale>.arb` and run `flutter gen-l10n`. Add the letters' `names` in `app/assets/content`, the parents' answers in `services/tutor/tutor/translations.py` (then `python -m tutor.export`), the code to `mdReadyLanguages`, and to `CFBundleLocalizations` in `Info.plist`.
 3. Add its voice prompts folder.
 4. If it needs a new script (e.g. Tamil, Thai, Devanagari, Ethiopic), add that Noto font to `pubspec.yaml` and `MdFonts.fallback`, and a type style for it here.
 5. Run the per-locale test, check the four key screens (map, level, feedback, parent) in it, and get the native review.
 
-Good next candidates: Amharic, Tamil, Hindi, Gujarati, Tajik, Kyrgyz, Turkmen, Albanian, Bosnian, Dari, Uyghur, Javanese, Sundanese, Fula, Wolof, Dhivehi, Spanish, German. Each script beyond the four above needs one more Noto font.
+Good next candidates: Amharic, Tamil, Hindi, Gujarati, Tajik, Turkmen, Albanian, Bosnian, Dari, Uyghur, Javanese, Sundanese, Fula, Wolof, Dhivehi, Spanish, German. Each script beyond the four above needs one more Noto font.

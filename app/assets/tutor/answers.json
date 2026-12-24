@@ -4,11 +4,19 @@
   "page": 14,
   "ask": {
    "ar": "كيف أعلّم طفلي الدرس الأول؟",
-   "en": "How do I teach lesson 1?"
+   "en": "How do I teach lesson 1?",
+   "ky": "Биринчи сабакты кантип үйрөтөм?",
+   "kk": "Бірінші сабақты қалай үйретемін?",
+   "uz": "Birinchi darsni qanday oʻrgataman?",
+   "fa": "درس اول را چگونه آموزش بدهم؟"
   },
   "text": {
    "ar": "يَقْرَأُ الطَّالِبُ اسْمَ الْحَرْفِ، كَمَا هُوَ مُبَيَّنٌ فِي التَّمْهِيدِ «ص ١١».\nمِثَالُ ذَلِكَ: حَرْفُ: «ا»: يَقْرَؤُهُ «أَلِف»، وَحَرْفُ: «ب»: يَقْرَؤُهُ «بَاء»، وَحَرْفُ: «ج»: يَقْرَؤُهُ «جِيم»، وَحَرْفُ: «ز»: يَقْرَؤُهُ «زَاي»، وَهَكَذَا.",
-   "en": "The student reads the letter's name, as shown on page 11. For example, «ا» is read «أَلِف», «ب» is read «بَاء», «ج» is read «جِيم», «ز» is read «زَاي», and so on."
+   "en": "The student reads the letter's name, as shown on page 11. For example, «ا» is read «أَلِف», «ب» is read «بَاء», «ج» is read «جِيم», «ز» is read «زَاي», and so on.",
+   "ky": "Окуучу тамганын атын 11-бетте көрсөтүлгөндөй окуйт. Мисалы, «ا» тамгасы «أَلِف» деп, «ب» тамгасы «بَاء» деп, «ج» тамгасы «جِيم» деп, «ز» тамгасы «زَاي» деп окулат, калгандары да ушундай.",
+   "kk": "Оқушы әріптің атын 11-бетте көрсетілгендей оқиды. Мысалы, «ا» әрпі «أَلِف» деп, «ب» әрпі «بَاء» деп, «ج» әрпі «جِيم» деп, «ز» әрпі «زَاي» деп оқылады, қалғандары да солай.",
+   "uz": "Oʻquvchi harfning nomini 11-sahifada koʻrsatilganidek oʻqiydi. Masalan, «ا» harfi «أَلِف» deb, «ب» harfi «بَاء» deb, «ج» harfi «جِيم» deb, «ز» harfi «زَاي» deb oʻqiladi, qolganlari ham shunday.",
+   "fa": "شاگرد نام حرف را همان‌گونه که در صفحهٔ ۱۱ آمده می‌خواند. برای نمونه «ا» را «أَلِف»، «ب» را «بَاء»، «ج» را «جِيم» و «ز» را «زَاي» می‌خواند، و بقیه هم همین‌طور."
   },
   "suggest": true
  },
@@ -17,11 +25,19 @@
   "page": 14,
   "ask": {
    "ar": "كيف أعلّم طفلي أشكال الحروف؟",
-   "en": "How do I teach the letters' shapes?"
+   "en": "How do I teach the letters' shapes?",
+   "ky": "Тамгалардын формаларын кантип үйрөтөм?",
+   "kk": "Әріптердің пішіндерін қалай үйретемін?",
+   "uz": "Harflarning shakllarini qanday oʻrgataman?",
+   "fa": "شکل‌های حرف‌ها را چگونه آموزش بدهم؟"
   },
   "text": {
    "ar": "يَقْرَأُ اسْمَ الْحَرْفِ بِاخْتِلَافِ شَكْلِهِ، كَمَا هُوَ مُبَيَّنٌ فِي التَّمْهِيدِ «ص ١١».\nمِثَالُ ذَلِكَ: حَرْفُ الْجِيمِ وَسَطَ الْكَلِمَةِ وَآخِرَهَا «ـجـ - ـج»: يَقْرَؤُهُ «جِيم»، وَهَكَذَا.",
-   "en": "The student reads the letter's name whatever its shape. For example, jim in the middle and at the end of a word, «ـجـ - ـج», is read «جِيم», and so on."
+   "en": "The student reads the letter's name whatever its shape. For example, jim in the middle and at the end of a word, «ـجـ - ـج», is read «جِيم», and so on.",
+   "ky": "Формасы кандай болбосун, окуучу тамганын атын окуйт. Мисалы, сөздүн ортосундагы жана аягындагы жим «ـجـ - ـج» дайыма «جِيم» деп окулат, калгандары да ушундай.",
+   "kk": "Пішіні қандай болса да, оқушы әріптің атын оқиды. Мысалы, сөздің ортасындағы және соңындағы жим «ـجـ - ـج» әрқашан «جِيم» деп оқылады, қалғандары да солай.",
+   "uz": "Shakli qanday boʻlishidan qatʼi nazar, oʻquvchi harfning nomini oʻqiydi. Masalan, soʻz oʻrtasidagi va oxiridagi jim «ـجـ - ـج» doim «جِيم» deb oʻqiladi, qolganlari ham shunday.",
+   "fa": "شاگرد نام حرف را با هر شکلی که دارد می‌خواند. برای نمونه حرف جیم در وسط و آخر کلمه، «ـجـ - ـج»، «جِيم» خوانده می‌شود، و بقیه هم همین‌طور."
   },
   "suggest": true
  },
@@ -30,11 +46,19 @@
   "page": 14,
   "ask": {
    "ar": "هل أقول لطفلي إن الحرف في أول الكلمة أو آخرها؟",
-   "en": "Should I say the letter is at the start or end of a word?"
+   "en": "Should I say the letter is at the start or end of a word?",
+   "ky": "Балама тамга сөздүн башында же аягында келет деп айтышым керекпи?",
+   "kk": "Балама әріп сөздің басында не соңында келеді деп айтуым керек пе?",
+   "uz": "Bolamga harf soʻzning boshida yoki oxirida keladi, deyishim kerakmi?",
+   "fa": "آیا به کودک بگویم حرف در اول یا آخر کلمه است؟"
   },
   "text": {
    "ar": "لَا يُقَالُ لِلطَّالِبِ فِي هَذَا الدَّرْسِ: إِنَّ هَذَا الْحَرْفَ يَكُونُ فِي أَوَّلِ الْكَلِمَةِ، أَوْ آخِرِهَا؛ وَإِنَّمَا يُكْتَفَى بِمَعْرِفَةِ قِرَاءَةِ اسْمِ الْحَرْفِ أَيّاً كَانَ مَوْضِعُهُ، وَعَلَى اخْتِلَافِ شَكْلِهِ.",
-   "en": "In this lesson the student is not told that a letter comes at the start or end of a word. It is enough to read the letter's name wherever it is and whatever its shape."
+   "en": "In this lesson the student is not told that a letter comes at the start or end of a word. It is enough to read the letter's name wherever it is and whatever its shape.",
+   "ky": "Бул сабакта окуучуга тамга сөздүн башында же аягында келет деп айтылбайт. Тамга кайда турбасын жана формасы кандай болбосун, анын атын окуй билүү жетиштүү.",
+   "kk": "Бұл сабақта оқушыға әріп сөздің басында не соңында келеді деп айтылмайды. Әріп қай жерде тұрса да және пішіні қандай болса да, оның атын оқи білу жеткілікті.",
+   "uz": "Bu darsda oʻquvchiga harf soʻzning boshida yoki oxirida keladi, deb aytilmaydi. Harf qayerda turmasin va shakli qanday boʻlmasin, uning nomini oʻqiy bilish kifoya.",
+   "fa": "در این درس به شاگرد گفته نمی‌شود که این حرف در اول یا آخر کلمه می‌آید. همین کافی است که نام حرف را، هر جا که باشد و با هر شکلی، بخواند."
   },
   "suggest": true
  },
@@ -43,11 +67,19 @@
   "page": 14,
   "ask": {
    "ar": "كيف يقرأ طفلي الهمزة؟",
-   "en": "How does my child read the hamza?"
+   "en": "How does my child read the hamza?",
+   "ky": "Балам хамзаны кантип окуйт?",
+   "kk": "Балам һамзаны қалай оқиды?",
+   "uz": "Bolam hamzani qanday oʻqiydi?",
+   "fa": "کودک من همزه را چگونه می‌خواند؟"
   },
   "text": {
    "ar": "الْهَمْزَةُ بِاخْتِلَافِ مَوَاضِعِهَا - سَوَاءً كَانَتْ عَلَى السَّطْرِ، أَوْ فَوْقَ الْأَلِفِ، أَوْ تَحْتَهُ، أَوْ فَوْقَ الْوَاوِ، أَوْ فَوْقَ الْيَاءِ «ء - أ - إ - ؤ - ئـ - ئ» -: يَقْرَؤُهَا فِي هَذَا الدَّرْسِ «هَمْزَة»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا: «ءَ».",
-   "en": "Wherever the hamza sits, on the line, above or below the alif, above the waw or above the ya, it is read «هَمْزَة» in this lesson. In the other lessons it is read by its sound: «ءَ»."
+   "en": "Wherever the hamza sits, on the line, above or below the alif, above the waw or above the ya, it is read «هَمْزَة» in this lesson. In the other lessons it is read by its sound: «ءَ».",
+   "ky": "Хамза кайда турбасын, сапта, алифтин үстүндө же астында, вавдын же йанын үстүндө болсо да, бул сабакта «هَمْزَة» деп окулат. Башка сабактарда өз тыбышы менен окулат: «ءَ».",
+   "kk": "Һамза қайда тұрса да, жолда, әлифтің үстінде не астында, уаудың не йәнің үстінде болса да, бұл сабақта «هَمْزَة» деп оқылады. Басқа сабақтарда өз дыбысымен оқылады: «ءَ».",
+   "uz": "Hamza qayerda turmasin, satrda, alifning ustida yoki ostida, vavning yoki yaning ustida boʻlsa ham, bu darsda «هَمْزَة» deb oʻqiladi. Boshqa darslarda oʻz tovushi bilan oʻqiladi: «ءَ».",
+   "fa": "همزه هر جا که باشد، روی خط، بالا یا پایین الف، روی واو یا روی یاء، در این درس «هَمْزَة» خوانده می‌شود. در درس‌های دیگر با صدایش خوانده می‌شود: «ءَ»."
   },
   "suggest": true
  },
@@ -56,11 +88,19 @@
   "page": 14,
   "ask": {
    "ar": "كيف يقرأ طفلي الهمزة الممدودة؟",
-   "en": "How does my child read the long hamza?"
+   "en": "How does my child read the long hamza?",
+   "ky": "Балам созулма хамзаны кантип окуйт?",
+   "kk": "Балам созылыңқы һамзаны қалай оқиды?",
+   "uz": "Bolam choʻziq hamzani qanday oʻqiydi?",
+   "fa": "کودک من همزهٔ ممدوده را چگونه می‌خواند؟"
   },
   "text": {
    "ar": "الْهَمْزَةُ الْمَمْدُودَةُ: تُكْتَبُ أَلِفاً عَلَيْهَا عَلَامَةُ الْمَدِّ «آ».\nيَقْرَأُ اسْمَهَا فِي هَذَا الدَّرْسِ «هَمْزَةٌ مَمْدُودَة»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا «آ».",
-   "en": "The long hamza is written as an alif with the madd sign: «آ». In this lesson its name is read, «هَمْزَةٌ مَمْدُودَة». In the other lessons it is read by its sound: «آ»."
+   "en": "The long hamza is written as an alif with the madd sign: «آ». In this lesson its name is read, «هَمْزَةٌ مَمْدُودَة». In the other lessons it is read by its sound: «آ».",
+   "ky": "Созулма хамза үстүндө мад белгиси бар алиф түрүндө жазылат: «آ». Бул сабакта анын аты окулат: «هَمْزَةٌ مَمْدُودَة». Башка сабактарда өз тыбышы менен окулат: «آ».",
+   "kk": "Созылыңқы һамза үстінде мәд белгісі бар әлиф түрінде жазылады: «آ». Бұл сабақта оның аты оқылады: «هَمْزَةٌ مَمْدُودَة». Басқа сабақтарда өз дыбысымен оқылады: «آ».",
+   "uz": "Choʻziq hamza ustida madd belgisi bor alif koʻrinishida yoziladi: «آ». Bu darsda uning nomi oʻqiladi: «هَمْزَةٌ مَمْدُودَة». Boshqa darslarda oʻz tovushi bilan oʻqiladi: «آ».",
+   "fa": "همزهٔ ممدوده به شکل الف با نشانهٔ مد نوشته می‌شود: «آ». در این درس نامش خوانده می‌شود: «هَمْزَةٌ مَمْدُودَة». در درس‌های دیگر با صدایش خوانده می‌شود: «آ»."
   },
   "suggest": true
  },
@@ -69,11 +109,19 @@
   "page": 14,
   "ask": {
    "ar": "متى تُكتب الهمزة الممدودة؟",
-   "en": "When is the long hamza written?"
+   "en": "When is the long hamza written?",
+   "ky": "Созулма хамза качан жазылат?",
+   "kk": "Созылыңқы һамза қашан жазылады?",
+   "uz": "Choʻziq hamza qachon yoziladi?",
+   "fa": "همزهٔ ممدوده چه وقت نوشته می‌شود؟"
   },
   "text": {
    "ar": "١- إِذَا كَانَ فِي أَوَّلِ الْكَلِمَةِ هَمْزَةٌ مَفْتُوحَةٌ وَبَعْدَهَا هَمْزَةٌ سَاكِنَةٌ، مِثْلَ: «أَأْسَى»: فَإِنَّهَا تُكْتَبُ «آسَى».\n٢- إِذَا كَانَ فِي أَوَّلِ الْكَلِمَةِ هَمْزَةٌ مَفْتُوحَةٌ وَبَعْدَهَا أَلِفُ مَدٍّ سَاكِنَةٌ، مِثْلَ: «أَاذَانٌ»: فَإِنَّهَا تُكْتَبُ «آذَانٌ»، أَوْ فِي وَسَطِ الْكَلِمَةِ، مِثْلَ: «رَأَاهُ»: فَإِنَّهَا تُكْتَبُ «رَآهُ»، وَمِثْلَ: «قُرْءَانٌ»: فَإِنَّهَا تُكْتَبُ «قُرْآنٌ».",
-   "en": "1. When a word starts with a hamza with fatha followed by a still hamza: «أَأْسَى» is written «آسَى».\n2. When a hamza with fatha is followed by a long alif, at the start of a word («أَاذَانٌ» is written «آذَانٌ») or in the middle («رَأَاهُ» is written «رَآهُ», «قُرْءَانٌ» is written «قُرْآنٌ»)."
+   "en": "1. When a word starts with a hamza with fatha followed by a still hamza: «أَأْسَى» is written «آسَى».\n2. When a hamza with fatha is followed by a long alif, at the start of a word («أَاذَانٌ» is written «آذَانٌ») or in the middle («رَأَاهُ» is written «رَآهُ», «قُرْءَانٌ» is written «قُرْآنٌ»).",
+   "ky": "1. Сөздүн башында фатхалуу хамза, андан кийин сукундуу хамза келсе: «أَأْسَى» сөзү «آسَى» деп жазылат.\n2. Фатхалуу хамзадан кийин созулма алиф келсе: сөздүн башында («أَاذَانٌ» сөзү «آذَانٌ» деп жазылат) же ортосунда («رَأَاهُ» сөзү «رَآهُ» деп, «قُرْءَانٌ» сөзү «قُرْآنٌ» деп жазылат).",
+   "kk": "1. Сөздің басында фатхалы һамза, одан кейін сүкінді һамза келсе: «أَأْسَى» сөзі «آسَى» деп жазылады.\n2. Фатхалы һамзадан кейін созылыңқы әлиф келсе: сөздің басында («أَاذَانٌ» сөзі «آذَانٌ» деп жазылады) немесе ортасында («رَأَاهُ» сөзі «رَآهُ» деп, «قُرْءَانٌ» сөзі «قُرْآنٌ» деп жазылады).",
+   "uz": "1. Soʻz boshida fathali hamza, undan keyin sukunli hamza kelsa: «أَأْسَى» soʻzi «آسَى» deb yoziladi.\n2. Fathali hamzadan keyin choʻziq alif kelsa: soʻz boshida («أَاذَانٌ» soʻzi «آذَانٌ» deb yoziladi) yoki oʻrtasida («رَأَاهُ» soʻzi «رَآهُ» deb, «قُرْءَانٌ» soʻzi «قُرْآنٌ» deb yoziladi).",
+   "fa": "۱. وقتی در اول کلمه همزهٔ مفتوح و پس از آن همزهٔ ساکن بیاید: «أَأْسَى» به شکل «آسَى» نوشته می‌شود.\n۲. وقتی پس از همزهٔ مفتوح الف مدی بیاید، در اول کلمه («أَاذَانٌ» به شکل «آذَانٌ») یا در وسط آن («رَأَاهُ» به شکل «رَآهُ» و «قُرْءَانٌ» به شکل «قُرْآنٌ»)."
   },
   "suggest": false
  },
@@ -82,11 +130,19 @@
   "page": 14,
   "ask": {
    "ar": "ما الألف المقصورة؟",
-   "en": "What is the short alif (alif maqsura)?"
+   "en": "What is the short alif (alif maqsura)?",
+   "ky": "Кыска алиф (алиф максура) деген эмне?",
+   "kk": "Қысқа әлиф (әлиф мақсура) деген не?",
+   "uz": "Qisqa alif (alif maqsura) nima?",
+   "fa": "الف مقصوره چیست؟"
   },
   "text": {
    "ar": "الْأَلِفُ الْمَقْصُورَةُ: تُكْتَبُ يَاءً فِي آخِرِ الْكَلِمَةِ بِغَيْرِ نُقْطَتَيْنِ «ى».\nيَقْرَأُ اسْمَهَا فِي هَذَا الدَّرْسِ «أَلِفٌ مَقْصُورَةٌ»، وَفِي بَقِيَّةِ الدُّرُوسِ يَقْرَؤُهَا بِصَوْتِهَا «ا».",
-   "en": "It is written as a ya without two dots at the end of a word: «ى». In this lesson its name is read, «أَلِفٌ مَقْصُورَةٌ». In the other lessons it is read by its sound: «ا»."
+   "en": "It is written as a ya without two dots at the end of a word: «ى». In this lesson its name is read, «أَلِفٌ مَقْصُورَةٌ». In the other lessons it is read by its sound: «ا».",
+   "ky": "Ал сөздүн аягында эки чекити жок йа түрүндө жазылат: «ى». Бул сабакта анын аты окулат: «أَلِفٌ مَقْصُورَةٌ». Башка сабактарда өз тыбышы менен окулат: «ا».",
+   "kk": "Ол сөздің соңында екі нүктесі жоқ йә түрінде жазылады: «ى». Бұл сабақта оның аты оқылады: «أَلِفٌ مَقْصُورَةٌ». Басқа сабақтарда өз дыбысымен оқылады: «ا».",
+   "uz": "U soʻz oxirida ikki nuqtasiz ya koʻrinishida yoziladi: «ى». Bu darsda uning nomi oʻqiladi: «أَلِفٌ مَقْصُورَةٌ». Boshqa darslarda oʻz tovushi bilan oʻqiladi: «ا».",
+   "fa": "در آخر کلمه به شکل یاء بدون دو نقطه نوشته می‌شود: «ى». در این درس نامش خوانده می‌شود: «أَلِفٌ مَقْصُورَةٌ». در درس‌های دیگر با صدایش خوانده می‌شود: «ا»."
   },
   "suggest": true
  },
@@ -95,11 +151,19 @@
   "page": 11,
   "ask": {
    "ar": "كم عدد الحروف؟",
-   "en": "How many letters are there?"
+   "en": "How many letters are there?",
+   "ky": "Канча тамга бар?",
+   "kk": "Неше әріп бар?",
+   "uz": "Nechta harf bor?",
+   "fa": "چند حرف داریم؟"
   },
   "text": {
    "ar": "عَدَدُ الْحُرُوفِ «٢٨» حَرْفاً، وَكُلُّ حَرْفٍ لَهُ رَسْمٌ وَاسْمٌ وَصَوْتٌ.",
-   "en": "There are 28 letters. Each has a written form, a name and a sound."
+   "en": "There are 28 letters. Each has a written form, a name and a sound.",
+   "ky": "28 тамга бар. Ар биринин жазылышы, аты жана тыбышы бар.",
+   "kk": "28 әріп бар. Әрқайсысының жазылуы, аты және дыбысы бар.",
+   "uz": "28 ta harf bor. Har birining yozilishi, nomi va tovushi bor.",
+   "fa": "۲۸ حرف داریم. هر حرف یک شکل نوشتاری، یک نام و یک صدا دارد."
   },
   "suggest": true
  },
@@ -108,11 +172,19 @@
   "page": 11,
   "ask": {
    "ar": "كيف يُنطق آخر اسم الحرف؟",
-   "en": "How is the end of a letter's name read?"
+   "en": "How is the end of a letter's name read?",
+   "ky": "Тамганын атынын аягы кандай окулат?",
+   "kk": "Әріп атының соңы қалай оқылады?",
+   "uz": "Harf nomining oxiri qanday oʻqiladi?",
+   "fa": "آخر نام حرف چگونه خوانده می‌شود؟"
   },
   "text": {
    "ar": "أَسْمَاءُ الْحُرُوفِ تُقْرَأُ بِسُكُونِ الْحَرْفِ الْأَخِيرِ، وَمَعَ الْوَصْلِ؛ بِالتَّنْوِينِ الْمَرْفُوعِ.",
-   "en": "Letters' names are read with a still last letter, and when joined to what follows, with tanween damm."
+   "en": "Letters' names are read with a still last letter, and when joined to what follows, with tanween damm.",
+   "ky": "Тамгалардын аттары акыркы тамгасы сукун менен окулат, ал эми кийинкиси менен улап окуганда дамма танвини менен окулат.",
+   "kk": "Әріптердің аттары соңғы әрпі сүкінмен оқылады, ал келесі сөзбен қосып оқығанда дамма тәнуинімен оқылады.",
+   "uz": "Harflarning nomlari oxirgi harfi sukun bilan oʻqiladi, keyingisiga ulab oʻqilganda esa damma tanvini bilan oʻqiladi.",
+   "fa": "نام حرف‌ها با ساکن بودن حرف آخر خوانده می‌شود، و هنگام وصل به بعد، با تنوین رفع."
   },
   "suggest": false
  },
@@ -121,11 +193,19 @@
   "page": 11,
   "ask": {
    "ar": "ما صوت الألف؟",
-   "en": "What sound does the alif make?"
+   "en": "What sound does the alif make?",
+   "ky": "Алифтин тыбышы кандай?",
+   "kk": "Әлифтің дыбысы қандай?",
+   "uz": "Alifning tovushi qanday?",
+   "fa": "صدای الف چیست؟"
   },
   "text": {
    "ar": "الْأَلِفُ حَرْفٌ لَيِّنٌ سَاكِنٌ، مَفْتُوحٌ مَا قَبْلَهُ؛ لِذَا لَا يَظْهَرُ صَوْتُهُ إِلَّا إِذَا قُرِئَ مَعَ حَرْفٍ قَبْلَهُ، مِثْلَ: «بَا - تَا»، وَصَوْتُهُ بِمِقْدَارِ حَرَكَتَيْنِ.",
-   "en": "The alif is a soft, still letter after a fatha, so its sound is only heard with a letter before it, as in «بَا - تَا». It lasts two counts."
+   "en": "The alif is a soft, still letter after a fatha, so its sound is only heard with a letter before it, as in «بَا - تَا». It lasts two counts.",
+   "ky": "Алиф жумшак, сукундуу тамга, анын алдындагы тамга фатхалуу болот. Ошондуктан анын тыбышы алдындагы тамга менен окулганда гана угулат, мисалы: «بَا - تَا». Анын узундугу эки харакат.",
+   "kk": "Әлиф жұмсақ, сүкінді әріп, оның алдындағы әріп фатхалы болады. Сондықтан оның дыбысы алдындағы әріппен бірге оқылғанда ғана естіледі, мысалы: «بَا - تَا». Оның ұзақтығы екі харакат.",
+   "uz": "Alif yumshoq, sukunli harf boʻlib, undan oldingi harf fathali boʻladi. Shuning uchun uning tovushi faqat oldidagi harf bilan oʻqilganda eshitiladi, masalan: «بَا - تَا». Uning choʻzilishi ikki harakat.",
+   "fa": "الف حرفی لین و ساکن است که پیش از آن فتحه می‌آید. برای همین صدایش فقط همراه حرف پیش از آن شنیده می‌شود، مانند «بَا - تَا». کشش آن دو حرکت است."
   },
   "suggest": false
  },
@@ -134,11 +214,19 @@
   "page": 11,
   "ask": {
    "ar": "كم يطول صوت الحرف؟",
-   "en": "How long is a letter's sound?"
+   "en": "How long is a letter's sound?",
+   "ky": "Тамганын тыбышы канчага созулат?",
+   "kk": "Әріптің дыбысы қанша созылады?",
+   "uz": "Harfning tovushi qancha choʻziladi?",
+   "fa": "صدای حرف چقدر کشیده می‌شود؟"
   },
   "text": {
    "ar": "صَوْتُ الْبَاءِ بِمِقْدَارِ حَرَكَةٍ وَاحِدَةٍ، وَكَذَا بَقِيَّةُ الْحُرُوفِ بَعْدَهُ.",
-   "en": "The sound of ba lasts one count, and so do the letters after it."
+   "en": "The sound of ba lasts one count, and so do the letters after it.",
+   "ky": "Банын тыбышы бир харакатка созулат, андан кийинки тамгалар да ошондой.",
+   "kk": "Бәнің дыбысы бір харакатқа созылады, одан кейінгі әріптер де солай.",
+   "uz": "Baning tovushi bir harakat choʻziladi, undan keyingi harflar ham shunday.",
+   "fa": "صدای باء به اندازهٔ یک حرکت است، و حرف‌های پس از آن هم همین‌طور."
   },
   "suggest": false
  },
@@ -147,11 +235,19 @@
   "page": 13,
   "ask": {
    "ar": "ماذا سيتقن طفلي في الباب الأول؟",
-   "en": "What will my child learn in the first chapter?"
+   "en": "What will my child learn in the first chapter?",
+   "ky": "Балам биринчи бөлүмдөн эмнени үйрөнөт?",
+   "kk": "Балам бірінші тарауда не үйренеді?",
+   "uz": "Bolam birinchi bobda nimani oʻrganadi?",
+   "fa": "کودک من در باب اول چه یاد می‌گیرد؟"
   },
   "text": {
    "ar": "بَعْدَ الِانْتِهَاءِ مِنْ هَذَا الْبَابِ يُصْبِحُ الطَّالِبُ قَادِراً - بِإِذْنِ اللَّهِ - عَلَى أَنْ:\n• يَتَعَرَّفَ عَلَى الْحُرُوفِ الْهِجَائِيَّةِ.\n• يَقْرَأَ الْحُرُوفَ الْهِجَائِيَّةَ قِرَاءَةً صَحِيحَةً.\n• يَتَعَرَّفَ عَلَى أَشْكَالِ الْحُرُوفِ الْهِجَائِيَّةِ.\n• يَقْرَأَ الْحُرُوفَ الْهِجَائِيَّةَ بِأَشْكَالِهَا الْمُخْتَلِفَةِ.\n• يَتَعَرَّفَ عَلَى الْهَمْزَةِ بِأَشْكَالِهَا وَيَقْرَأَهَا.\n• يَتَعَرَّفَ عَلَى الْهَمْزَةِ الْمَمْدُودَةِ وَيَقْرَأَهَا.\n• يَتَعَرَّفَ عَلَى الْأَلِفِ الْمَقْصُورَةِ وَيَقْرَأَهَا.",
-   "en": "After this chapter the student will, God willing, be able to:\n• know the letters\n• read them correctly\n• know their shapes\n• read them in their different shapes\n• know and read the hamza in its shapes\n• know and read the long hamza\n• know and read the short alif."
+   "en": "After this chapter the student will, God willing, be able to:\n• know the letters\n• read them correctly\n• know their shapes\n• read them in their different shapes\n• know and read the hamza in its shapes\n• know and read the long hamza\n• know and read the short alif.",
+   "ky": "Бул бөлүмдү бүткөндөн кийин окуучу, Аллахтын уруксаты менен:\n• тамгаларды тааныйт\n• аларды туура окуйт\n• алардын формаларын тааныйт\n• аларды ар кандай формаларында окуйт\n• хамзаны бардык формаларында таанып, окуйт\n• созулма хамзаны таанып, окуйт\n• кыска алифти таанып, окуйт.",
+   "kk": "Бұл тарауды аяқтағаннан кейін оқушы, Алланың рұқсатымен:\n• әріптерді таниды\n• оларды дұрыс оқиды\n• олардың пішіндерін таниды\n• оларды әртүрлі пішінінде оқиды\n• һамзаны барлық пішінінде танып, оқиды\n• созылыңқы һамзаны танып, оқиды\n• қысқа әлифті танып, оқиды.",
+   "uz": "Bu bobni tugatgach, oʻquvchi, Allohning izni bilan:\n• harflarni taniydi\n• ularni toʻgʻri oʻqiydi\n• ularning shakllarini taniydi\n• ularni turli shakllarida oʻqiydi\n• hamzani barcha shakllarida taniydi va oʻqiydi\n• choʻziq hamzani taniydi va oʻqiydi\n• qisqa alifni taniydi va oʻqiydi.",
+   "fa": "پس از پایان این باب، شاگرد به اذن خدا می‌تواند:\n• حرف‌ها را بشناسد\n• آن‌ها را درست بخواند\n• شکل‌های آن‌ها را بشناسد\n• آن‌ها را در شکل‌های گوناگون بخواند\n• همزه را با شکل‌هایش بشناسد و بخواند\n• همزهٔ ممدوده را بشناسد و بخواند\n• الف مقصوره را بشناسد و بخواند."
   },
   "suggest": true
  },
@@ -160,11 +256,19 @@
   "page": 10,
   "ask": {
    "ar": "ما أبواب القاعدة المدنية؟",
-   "en": "What are the book's chapters?"
+   "en": "What are the book's chapters?",
+   "ky": "Китептин бөлүмдөрү кайсылар?",
+   "kk": "Кітаптың тараулары қандай?",
+   "uz": "Kitobning boblari qaysilar?",
+   "fa": "باب‌های کتاب کدام‌اند؟"
   },
   "text": {
    "ar": "١- الْحُرُوفُ الْهِجَائِيَّةُ.\n٢- الْحُرُوفُ مَعَ الْحَرَكَاتِ وَالسُّكُونِ.\n٣- الْحُرُوفُ مَعَ التَّنْوِينِ.\n٤- الْحُرُوفُ مَعَ الشَّدَّةِ وَالْحَرَكَاتِ.\n٥- الْحُرُوفُ مَعَ الشَّدَّةِ وَالتَّنْوِينِ.\n٦- هَمْزَةُ الْقَطْعِ وَهَمْزَةُ الْوَصْلِ.\n٧- الْمَدُّ الطَّبِيعِيُّ.\n٨- الْأَلِفُ بَعْدَ وَاوِ الْجَمَاعَةِ.\n٩- التَّاءُ الْمَرْبُوطَةُ.\n١٠- اللَّامُ الْقَمَرِيَّةُ وَاللَّامُ الشَّمْسِيَّةُ.\n١١- قِرَاءَةُ الْكَلِمَاتِ.\n١٢- مُصْطَلَحَاتُ رَسْمِ الْمُصْحَفِ.\n١٣- الْأَرْقَامُ.",
-   "en": "1. The letters\n2. Letters with short vowels and sukun\n3. Letters with tanween\n4. Letters with shadda and short vowels\n5. Letters with shadda and tanween\n6. The cutting and joining hamza\n7. Natural madd\n8. The alif after the plural waw\n9. The tied ta\n10. The moon and sun lam\n11. Reading words\n12. The signs of the Mushaf's script\n13. Numbers"
+   "en": "1. The letters\n2. Letters with short vowels and sukun\n3. Letters with tanween\n4. Letters with shadda and short vowels\n5. Letters with shadda and tanween\n6. The cutting and joining hamza\n7. Natural madd\n8. The alif after the plural waw\n9. The tied ta\n10. The moon and sun lam\n11. Reading words\n12. The signs of the Mushaf's script\n13. Numbers",
+   "ky": "1. Тамгалар\n2. Харакаттуу жана сукундуу тамгалар\n3. Танвиндүү тамгалар\n4. Шаддалуу жана харакаттуу тамгалар\n5. Шаддалуу жана танвиндүү тамгалар\n6. Ажыратуучу жана улоочу хамза\n7. Табигый мад\n8. Көптүктү билдирген вавдан кийинки алиф\n9. Тегерек та\n10. Ай жана күн ламы\n11. Сөздөрдү окуу\n12. Мусхафтын жазуу белгилери\n13. Сандар",
+   "kk": "1. Әріптер\n2. Харакатты және сүкінді әріптер\n3. Тәнуинді әріптер\n4. Шәддалы және харакатты әріптер\n5. Шәддалы және тәнуинді әріптер\n6. Ажырататын және жалғайтын һамза\n7. Табиғи мәд\n8. Көптік уауынан кейінгі әлиф\n9. Дөңгелек тә\n10. Ай және күн ләмы\n11. Сөздерді оқу\n12. Мұсхафтың жазу белгілері\n13. Сандар",
+   "uz": "1. Harflar\n2. Harakatli va sukunli harflar\n3. Tanvinli harflar\n4. Shaddali va harakatli harflar\n5. Shaddali va tanvinli harflar\n6. Ajratuvchi va ulovchi hamza\n7. Tabiiy madd\n8. Koʻplik vavidan keyingi alif\n9. Dumaloq ta\n10. Oy va quyosh lomi\n11. Soʻzlarni oʻqish\n12. Mushaf yozuvi belgilari\n13. Raqamlar",
+   "fa": "۱. حرف‌های الفبا\n۲. حرف‌ها با حرکت‌ها و سکون\n۳. حرف‌ها با تنوین\n۴. حرف‌ها با تشدید و حرکت‌ها\n۵. حرف‌ها با تشدید و تنوین\n۶. همزهٔ قطع و همزهٔ وصل\n۷. مد طبیعی\n۸. الف پس از واو جماعت\n۹. تاء گرد (مربوطه)\n۱۰. لام قمری و لام شمسی\n۱۱. خواندن کلمه‌ها\n۱۲. نشانه‌های رسم مصحف\n۱۳. عددها"
   },
   "suggest": false
  },
@@ -173,11 +277,19 @@
   "page": 6,
   "ask": {
    "ar": "لماذا رُتبت الدروس هكذا؟",
-   "en": "Why are the lessons in this order?"
+   "en": "Why are the lessons in this order?",
+   "ky": "Сабактар эмне үчүн ушундай тартипте?",
+   "kk": "Сабақтар неге осындай ретпен берілген?",
+   "uz": "Darslar nega shu tartibda?",
+   "fa": "چرا ترتیب درس‌ها این‌گونه است؟"
   },
   "text": {
    "ar": "رَاعَيْتُ فِي تَرْتِيبِ الْكِتَابِ: التَّسَلْسُلَ الذِّهْنِيَّ، وَالتَّدَرُّجَ فِي التَّعْلِيمِ.\nرَبَطْتُ الدُّرُوسَ بَعْضَهَا بِبَعْضٍ؛ لِيَسْتَحْضِرَ الطَّالِبُ مَا سَبَقَ أَخْذُهُ.",
-   "en": "The author ordered the book in a logical sequence, step by step, and linked the lessons to each other so the student recalls what came before."
+   "en": "The author ordered the book in a logical sequence, step by step, and linked the lessons to each other so the student recalls what came before.",
+   "ky": "Автор китепти логикалык ырааттуулукта, кадам-кадам менен түзүп, окуучу мурда өткөнүн эстеп турушу үчүн сабактарды бири-бирине байлаган.",
+   "kk": "Автор кітапты логикалық ретпен, біртіндеп құрастырып, оқушы бұрын өткенін еске түсіріп отыруы үшін сабақтарды бір-бірімен байланыстырған.",
+   "uz": "Muallif kitobni mantiqiy ketma-ketlikda, bosqichma-bosqich tuzgan va oʻquvchi oldin oʻtganini eslab turishi uchun darslarni bir-biriga bogʻlagan.",
+   "fa": "نویسنده کتاب را با ترتیبی منطقی و گام‌به‌گام چیده و درس‌ها را به هم پیوند داده است تا شاگرد آنچه را پیش‌تر خوانده به یاد بیاورد."
   },
   "suggest": false
  },
@@ -186,11 +298,19 @@
   "page": 6,
   "ask": {
    "ar": "لماذا للهمزة والألف المقصورة دروس مستقلة؟",
-   "en": "Why do the hamza and short alif have their own lessons?"
+   "en": "Why do the hamza and short alif have their own lessons?",
+   "ky": "Эмне үчүн хамза менен кыска алифтин өзүнчө сабактары бар?",
+   "kk": "Неге һамза мен қысқа әлифтің жеке сабақтары бар?",
+   "uz": "Nega hamza va qisqa alifning alohida darslari bor?",
+   "fa": "چرا همزه و الف مقصوره درس جداگانه دارند؟"
   },
   "text": {
    "ar": "«الْهَمْزَةُ»؛ لِكَوْنِهَا دَائِرَةً بَيْنَ الْحَرْفِ وَالْحَرَكَةِ، وَلَا تَكُونُ إِلَّا بَعْدَ حُرُوفِ الْعِلَّةِ أَوْ مَعَهَا غَالِباً.\n«الْهَمْزَةُ الْمَمْدُودَةُ»؛ لِاجْتِمَاعِ هَمْزَتَيْنِ فِيهَا، أَوْ هَمْزَةٍ وَأَلِفٍ.\n«الْأَلِفُ الْمَقْصُورَةُ»؛ لِشَبَهِهَا بِالْيَاءِ فِي رَسْمِهَا.",
-   "en": "The hamza, because it stands between a letter and a vowel, and mostly comes after or with the weak letters. The long hamza, because it joins two hamzas, or a hamza and an alif. The short alif, because it is written like a ya."
+   "en": "The hamza, because it stands between a letter and a vowel, and mostly comes after or with the weak letters. The long hamza, because it joins two hamzas, or a hamza and an alif. The short alif, because it is written like a ya.",
+   "ky": "Хамза тамга менен харакаттын ортосунда турат жана көбүнчө илла тамгаларынан кийин же алар менен бирге келет. Созулма хамзада эки хамза же хамза менен алиф биригет. Кыска алиф йага окшош жазылат.",
+   "kk": "Һамза әріп пен харакаттың арасында тұрады және көбіне илла әріптерінен кейін не солармен бірге келеді. Созылыңқы һамзада екі һамза немесе һамза мен әлиф бірігеді. Қысқа әлиф йәге ұқсас жазылады.",
+   "uz": "Hamza harf bilan harakat oʻrtasida turadi va koʻpincha illat harflaridan keyin yoki ular bilan birga keladi. Choʻziq hamzada ikki hamza yoki hamza bilan alif birlashadi. Qisqa alif yaga oʻxshab yoziladi.",
+   "fa": "همزه، چون میان حرف و حرکت است و بیشتر پس از حروف عله یا همراه آن‌ها می‌آید. همزهٔ ممدوده، چون دو همزه یا یک همزه و یک الف در آن جمع شده است. الف مقصوره، چون در نوشتن شبیه یاء است."
   },
   "suggest": false
  },
@@ -199,11 +319,19 @@
   "page": 7,
   "ask": {
    "ar": "ما فائدة الاستماع إلى التسجيل؟",
-   "en": "Why listen to the recordings?"
+   "en": "Why listen to the recordings?",
+   "ky": "Жазууларды угуунун пайдасы эмне?",
+   "kk": "Жазбаларды тыңдаудың пайдасы не?",
+   "uz": "Yozuvlarni tinglashning foydasi nima?",
+   "fa": "گوش دادن به صداهای ضبط‌شده چه فایده‌ای دارد؟"
   },
   "text": {
    "ar": "جَعَلْتُ لِلْكِتَابِ تَطْبِيقاً إِلِكْتُرُونِيّاً، مَعَ تَسْجِيلٍ صَوْتِيٍّ لِحُرُوفِهِ وَكَلِمَاتِهِ؛ لِيُحَقِّقَ الطَّالِبُ بِذَلِكَ مَهَارَةَ السَّمَاعِ، وَيَقْرَأَ قِرَاءَةً صَحِيحَةً.",
-   "en": "The author made recordings of the book's letters and words so the student gains the skill of listening and reads correctly."
+   "en": "The author made recordings of the book's letters and words so the student gains the skill of listening and reads correctly.",
+   "ky": "Автор китептин тамгалары менен сөздөрүн үнгө жаздырган, ошондо окуучу угуу көндүмүнө ээ болуп, туура окуйт.",
+   "kk": "Автор кітаптың әріптері мен сөздерін дыбысқа жаздырған, сонда оқушы тыңдау дағдысын меңгеріп, дұрыс оқиды.",
+   "uz": "Muallif kitobning harflari va soʻzlarini ovozga yozdirgan, shunda oʻquvchi tinglash koʻnikmasini egallaydi va toʻgʻri oʻqiydi.",
+   "fa": "نویسنده حرف‌ها و کلمه‌های کتاب را ضبط کرده است تا شاگرد مهارت شنیدن را به دست بیاورد و درست بخواند."
   },
   "suggest": false
  },
@@ -212,11 +340,19 @@
   "page": 7,
   "ask": {
    "ar": "هل يتعلم طفلي الكتابة أيضًا؟",
-   "en": "Does my child learn to write too?"
+   "en": "Does my child learn to write too?",
+   "ky": "Балам жазганды да үйрөнөбү?",
+   "kk": "Балам жазуды да үйрене ме?",
+   "uz": "Bolam yozishni ham oʻrganadimi?",
+   "fa": "آیا کودک من نوشتن هم یاد می‌گیرد؟"
   },
   "text": {
    "ar": "وَضَعْتُ مَعَ هَذَا الْكِتَابِ كِتَاباً خَاصّاً بِالْكِتَابَةِ، سَمَّيْتُهُ: (الْقَاعِدَةُ الْمَدَنِيَّةُ - تَعْلِيمُ الْكِتَابَةِ لِلْمُبْتَدِئِينَ -)؛ لِيَجْمَعَ الطَّالِبُ بَيْنَ مَهَارَتَيِ الْقِرَاءَةِ وَالْكِتَابَةِ.",
-   "en": "The author wrote a separate book for writing, to go with this one, so the student gains both reading and writing."
+   "en": "The author wrote a separate book for writing, to go with this one, so the student gains both reading and writing.",
+   "ky": "Автор бул китепке кошумча жазуу үчүн өзүнчө китеп жазган, ошондо окуучу окууну да, жазууну да үйрөнөт.",
+   "kk": "Автор осы кітапқа қосымша жазуға арналған бөлек кітап жазған, сонда оқушы оқуды да, жазуды да үйренеді.",
+   "uz": "Muallif bu kitobga qoʻshimcha ravishda yozish uchun alohida kitob yozgan, shunda oʻquvchi oʻqishni ham, yozishni ham oʻrganadi.",
+   "fa": "نویسنده همراه این کتاب، کتاب جداگانه‌ای برای نوشتن آماده کرده است تا شاگرد هم خواندن و هم نوشتن را یاد بگیرد."
   },
   "suggest": false
  },
@@ -225,11 +361,19 @@
   "page": 7,
   "ask": {
    "ar": "من أين أمثلة الكتاب؟",
-   "en": "Where do the book's examples come from?"
+   "en": "Where do the book's examples come from?",
+   "ky": "Китептеги мисалдар кайдан алынган?",
+   "kk": "Кітаптағы мысалдар қайдан алынған?",
+   "uz": "Kitobdagi misollar qayerdan olingan?",
+   "fa": "مثال‌های کتاب از کجا آمده است؟"
   },
   "text": {
    "ar": "قَصَرْتُ الْأَمْثِلَةَ عَلَى كَلِمَاتِ الْقُرْآنِ الْكَرِيمِ وَالسُّنَّةِ النَّبَوِيَّةِ؛ لِكَوْنِهِمَا أَصْلَ اللُّغَةِ.\nرَاعَيْتُ فِي اخْتِيَارِ الْأَمْثِلَةِ: أَنْ تَكُونَ سَهْلَةَ الْقِرَاءَةِ وَالْفَهْمِ، وَاضِحَةَ الْمَعْنَى.",
-   "en": "Only from words of the Noble Quran and the Prophet's Sunnah, chosen to be easy to read and understand."
+   "en": "Only from words of the Noble Quran and the Prophet's Sunnah, chosen to be easy to read and understand.",
+   "ky": "Ыйык Курандын жана Пайгамбардын сүннөтүнүн сөздөрүнөн гана алынган, окууга жана түшүнүүгө жеңил болгондору тандалган.",
+   "kk": "Тек Құран Кәрім мен Пайғамбар сүннетінің сөздерінен алынған, оқуға және түсінуге оңайлары таңдалған.",
+   "uz": "Faqat Qurʼoni karim va Paygʻambar sunnatining soʻzlaridan olingan, oʻqish va tushunishga osonlari tanlangan.",
+   "fa": "فقط از کلمه‌های قرآن کریم و سنت پیامبر، و مثال‌هایی انتخاب شده که خواندن و فهمیدنشان آسان است."
   },
   "suggest": false
  },
@@ -238,11 +382,19 @@
   "page": 7,
   "ask": {
    "ar": "بأي حركة نبدأ؟",
-   "en": "Which short vowel comes first?"
+   "en": "Which short vowel comes first?",
+   "ky": "Кайсы харакаттан баштайбыз?",
+   "kk": "Қай харакаттан бастаймыз?",
+   "uz": "Qaysi harakatdan boshlaymiz?",
+   "fa": "با کدام حرکت شروع کنیم؟"
   },
   "text": {
    "ar": "بَدَأْتُ الدُّرُوسَ بِالْفَتْحَةِ، ثُمَّ الْكَسْرَةِ، فَالضَّمَّةِ - لِأَنَّ الْفَتْحَ أَخَفُّ الْحَرَكَاتِ وَيَلِيهِ الْكَسْرُ -، ثُمَّ أَتْبَعْتُهَا بِالسُّكُونِ.",
-   "en": "Fatha, then kasra, then damma, because fatha is the lightest and kasra comes next. Sukun follows them."
+   "en": "Fatha, then kasra, then damma, because fatha is the lightest and kasra comes next. Sukun follows them.",
+   "ky": "Фатха, андан кийин касра, андан кийин дамма, себеби фатха эң жеңили, андан кийин касра турат. Алардан кийин сукун келет.",
+   "kk": "Фатха, содан кейін кәсра, содан кейін дамма, өйткені фатха ең жеңілі, одан кейін кәсра тұрады. Олардан кейін сүкін келеді.",
+   "uz": "Fatha, keyin kasra, keyin damma, chunki fatha eng yengili, undan keyin kasra turadi. Ulardan keyin sukun keladi.",
+   "fa": "فتحه، سپس کسره، سپس ضمه؛ چون فتحه سبک‌ترین حرکت است و پس از آن کسره می‌آید. سکون پس از آن‌هاست."
   },
   "suggest": false
  },
@@ -251,11 +403,19 @@
   "page": 8,
   "ask": {
    "ar": "بمَ تتميز القاعدة المدنية؟",
-   "en": "What is special about this book?"
+   "en": "What is special about this book?",
+   "ky": "Бул китептин өзгөчөлүгү эмнеде?",
+   "kk": "Бұл кітаптың ерекшелігі неде?",
+   "uz": "Bu kitobning oʻziga xosligi nimada?",
+   "fa": "ویژگی این کتاب چیست؟"
   },
   "text": {
    "ar": "• شَامِلَةٌ لِقَوَاعِدِ الْقِرَاءَةِ.\n• الْيُسْرُ وَالسُّهُولَةُ فِي تَعَلُّمِ الْقِرَاءَةِ.\n• التَّدَرُّجُ فِي تَعَلُّمِ الْقِرَاءَةِ.\n• أَمْثِلَتُهَا مِنَ الْقُرْآنِ الْكَرِيمِ وَالسُّنَّةِ النَّبَوِيَّةِ.\n• سُهُولَةُ الْأَمْثِلَةِ وَوُضُوحُهَا.",
-   "en": "It covers the rules of reading, is easy to learn from, goes step by step, and takes its clear, easy examples from the Noble Quran and the Prophet's Sunnah."
+   "en": "It covers the rules of reading, is easy to learn from, goes step by step, and takes its clear, easy examples from the Noble Quran and the Prophet's Sunnah.",
+   "ky": "Ал окуу эрежелерин толук камтыйт, үйрөнүүгө жеңил, кадам-кадам менен жүрөт, түшүнүктүү жана жеңил мисалдары Ыйык Курандан жана Пайгамбардын сүннөтүнөн алынган.",
+   "kk": "Ол оқу ережелерін толық қамтиды, үйренуге оңай, біртіндеп жүреді, түсінікті әрі жеңіл мысалдары Құран Кәрім мен Пайғамбар сүннетінен алынған.",
+   "uz": "U oʻqish qoidalarini toʻliq qamrab oladi, oʻrganishga oson, bosqichma-bosqich boradi, tushunarli va oson misollari Qurʼoni karim va Paygʻambar sunnatidan olingan.",
+   "fa": "قاعده‌های خواندن را کامل در بر دارد، یادگیری‌اش آسان است، گام‌به‌گام پیش می‌رود و مثال‌های روشن و آسانش از قرآن کریم و سنت پیامبر است."
   },
   "suggest": false
  },
@@ -264,11 +424,19 @@
   "page": null,
   "ask": {
    "ar": "كم مرة يكرر طفلي الحرف؟",
-   "en": "How many times should my child repeat a letter?"
+   "en": "How many times should my child repeat a letter?",
+   "ky": "Балам тамганы канча жолу кайталашы керек?",
+   "kk": "Балам әріпті неше рет қайталауы керек?",
+   "uz": "Bolam harfni necha marta takrorlashi kerak?",
+   "fa": "کودک من یک حرف را چند بار تکرار کند؟"
   },
   "text": {
    "ar": "لم نجد في صفحات الكتاب التي عندنا عددًا محددًا للتكرار.",
-   "en": "We found no set number of repetitions in the pages of the book we have."
+   "en": "We found no set number of repetitions in the pages of the book we have.",
+   "ky": "Бизде бар китеп беттеринен кайталоонун белгилүү санын тапкан жокпуз.",
+   "kk": "Бізде бар кітап беттерінен қайталаудың нақты санын таппадық.",
+   "uz": "Bizda bor kitob sahifalarida takrorlashning aniq sonini topmadik.",
+   "fa": "در صفحه‌هایی از کتاب که در دست ماست، تعداد مشخصی برای تکرار پیدا نکردیم."
   },
   "suggest": false
  },
@@ -277,11 +445,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ب» وصوته؟",
-   "en": "What are the name and sound of «ب»?"
+   "en": "What are the name and sound of «ب»?",
+   "ky": "«ب» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ب» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ب» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ب» چیست؟"
   },
   "text": {
    "ar": "«ب»: اسْمُهُ «بَاء»، وَصَوْتُهُ «بَ».",
-   "en": "«ب»: its name is «بَاء» and its sound is «بَ»."
+   "en": "«ب»: its name is «بَاء» and its sound is «بَ».",
+   "ky": "«ب»: аты «بَاء», тыбышы «بَ».",
+   "kk": "«ب»: аты «بَاء», дыбысы «بَ».",
+   "uz": "«ب»: nomi «بَاء», tovushi «بَ».",
+   "fa": "«ب»: نامش «بَاء» و صدایش «بَ» است."
   },
   "suggest": false
  },
@@ -290,11 +466,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ت» وصوته؟",
-   "en": "What are the name and sound of «ت»?"
+   "en": "What are the name and sound of «ت»?",
+   "ky": "«ت» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ت» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ت» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ت» چیست؟"
   },
   "text": {
    "ar": "«ت»: اسْمُهُ «تَاء»، وَصَوْتُهُ «تَ».",
-   "en": "«ت»: its name is «تَاء» and its sound is «تَ»."
+   "en": "«ت»: its name is «تَاء» and its sound is «تَ».",
+   "ky": "«ت»: аты «تَاء», тыбышы «تَ».",
+   "kk": "«ت»: аты «تَاء», дыбысы «تَ».",
+   "uz": "«ت»: nomi «تَاء», tovushi «تَ».",
+   "fa": "«ت»: نامش «تَاء» و صدایش «تَ» است."
   },
   "suggest": false
  },
@@ -303,11 +487,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ث» وصوته؟",
-   "en": "What are the name and sound of «ث»?"
+   "en": "What are the name and sound of «ث»?",
+   "ky": "«ث» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ث» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ث» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ث» چیست؟"
   },
   "text": {
    "ar": "«ث»: اسْمُهُ «ثَاء»، وَصَوْتُهُ «ثَ».",
-   "en": "«ث»: its name is «ثَاء» and its sound is «ثَ»."
+   "en": "«ث»: its name is «ثَاء» and its sound is «ثَ».",
+   "ky": "«ث»: аты «ثَاء», тыбышы «ثَ».",
+   "kk": "«ث»: аты «ثَاء», дыбысы «ثَ».",
+   "uz": "«ث»: nomi «ثَاء», tovushi «ثَ».",
+   "fa": "«ث»: نامش «ثَاء» و صدایش «ثَ» است."
   },
   "suggest": false
  },
@@ -316,11 +508,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ج» وصوته؟",
-   "en": "What are the name and sound of «ج»?"
+   "en": "What are the name and sound of «ج»?",
+   "ky": "«ج» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ج» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ج» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ج» چیست؟"
   },
   "text": {
    "ar": "«ج»: اسْمُهُ «جِيم»، وَصَوْتُهُ «جَ».",
-   "en": "«ج»: its name is «جِيم» and its sound is «جَ»."
+   "en": "«ج»: its name is «جِيم» and its sound is «جَ».",
+   "ky": "«ج»: аты «جِيم», тыбышы «جَ».",
+   "kk": "«ج»: аты «جِيم», дыбысы «جَ».",
+   "uz": "«ج»: nomi «جِيم», tovushi «جَ».",
+   "fa": "«ج»: نامش «جِيم» و صدایش «جَ» است."
   },
   "suggest": false
  },
@@ -329,11 +529,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ح» وصوته؟",
-   "en": "What are the name and sound of «ح»?"
+   "en": "What are the name and sound of «ح»?",
+   "ky": "«ح» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ح» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ح» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ح» چیست؟"
   },
   "text": {
    "ar": "«ح»: اسْمُهُ «حَاء»، وَصَوْتُهُ «حَ».",
-   "en": "«ح»: its name is «حَاء» and its sound is «حَ»."
+   "en": "«ح»: its name is «حَاء» and its sound is «حَ».",
+   "ky": "«ح»: аты «حَاء», тыбышы «حَ».",
+   "kk": "«ح»: аты «حَاء», дыбысы «حَ».",
+   "uz": "«ح»: nomi «حَاء», tovushi «حَ».",
+   "fa": "«ح»: نامش «حَاء» و صدایش «حَ» است."
   },
   "suggest": false
  },
@@ -342,11 +550,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «خ» وصوته؟",
-   "en": "What are the name and sound of «خ»?"
+   "en": "What are the name and sound of «خ»?",
+   "ky": "«خ» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«خ» әрпінің аты мен дыбысы қандай?",
+   "uz": "«خ» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «خ» چیست؟"
   },
   "text": {
    "ar": "«خ»: اسْمُهُ «خَاء»، وَصَوْتُهُ «خَ».",
-   "en": "«خ»: its name is «خَاء» and its sound is «خَ»."
+   "en": "«خ»: its name is «خَاء» and its sound is «خَ».",
+   "ky": "«خ»: аты «خَاء», тыбышы «خَ».",
+   "kk": "«خ»: аты «خَاء», дыбысы «خَ».",
+   "uz": "«خ»: nomi «خَاء», tovushi «خَ».",
+   "fa": "«خ»: نامش «خَاء» و صدایش «خَ» است."
   },
   "suggest": false
  },
@@ -355,11 +571,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «د» وصوته؟",
-   "en": "What are the name and sound of «د»?"
+   "en": "What are the name and sound of «د»?",
+   "ky": "«د» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«د» әрпінің аты мен дыбысы қандай?",
+   "uz": "«د» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «د» چیست؟"
   },
   "text": {
    "ar": "«د»: اسْمُهُ «دَال»، وَصَوْتُهُ «دَ».",
-   "en": "«د»: its name is «دَال» and its sound is «دَ»."
+   "en": "«د»: its name is «دَال» and its sound is «دَ».",
+   "ky": "«د»: аты «دَال», тыбышы «دَ».",
+   "kk": "«د»: аты «دَال», дыбысы «دَ».",
+   "uz": "«د»: nomi «دَال», tovushi «دَ».",
+   "fa": "«د»: نامش «دَال» و صدایش «دَ» است."
   },
   "suggest": false
  },
@@ -368,11 +592,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ذ» وصوته؟",
-   "en": "What are the name and sound of «ذ»?"
+   "en": "What are the name and sound of «ذ»?",
+   "ky": "«ذ» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ذ» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ذ» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ذ» چیست؟"
   },
   "text": {
    "ar": "«ذ»: اسْمُهُ «ذَال»، وَصَوْتُهُ «ذَ».",
-   "en": "«ذ»: its name is «ذَال» and its sound is «ذَ»."
+   "en": "«ذ»: its name is «ذَال» and its sound is «ذَ».",
+   "ky": "«ذ»: аты «ذَال», тыбышы «ذَ».",
+   "kk": "«ذ»: аты «ذَال», дыбысы «ذَ».",
+   "uz": "«ذ»: nomi «ذَال», tovushi «ذَ».",
+   "fa": "«ذ»: نامش «ذَال» و صدایش «ذَ» است."
   },
   "suggest": false
  },
@@ -381,11 +613,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ر» وصوته؟",
-   "en": "What are the name and sound of «ر»?"
+   "en": "What are the name and sound of «ر»?",
+   "ky": "«ر» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ر» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ر» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ر» چیست؟"
   },
   "text": {
    "ar": "«ر»: اسْمُهُ «رَاء»، وَصَوْتُهُ «رَ».",
-   "en": "«ر»: its name is «رَاء» and its sound is «رَ»."
+   "en": "«ر»: its name is «رَاء» and its sound is «رَ».",
+   "ky": "«ر»: аты «رَاء», тыбышы «رَ».",
+   "kk": "«ر»: аты «رَاء», дыбысы «رَ».",
+   "uz": "«ر»: nomi «رَاء», tovushi «رَ».",
+   "fa": "«ر»: نامش «رَاء» و صدایش «رَ» است."
   },
   "suggest": false
  },
@@ -394,11 +634,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ز» وصوته؟",
-   "en": "What are the name and sound of «ز»?"
+   "en": "What are the name and sound of «ز»?",
+   "ky": "«ز» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ز» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ز» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ز» چیست؟"
   },
   "text": {
    "ar": "«ز»: اسْمُهُ «زَاي»، وَصَوْتُهُ «زَ».",
-   "en": "«ز»: its name is «زَاي» and its sound is «زَ»."
+   "en": "«ز»: its name is «زَاي» and its sound is «زَ».",
+   "ky": "«ز»: аты «زَاي», тыбышы «زَ».",
+   "kk": "«ز»: аты «زَاي», дыбысы «زَ».",
+   "uz": "«ز»: nomi «زَاي», tovushi «زَ».",
+   "fa": "«ز»: نامش «زَاي» و صدایش «زَ» است."
   },
   "suggest": false
  },
@@ -407,11 +655,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «س» وصوته؟",
-   "en": "What are the name and sound of «س»?"
+   "en": "What are the name and sound of «س»?",
+   "ky": "«س» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«س» әрпінің аты мен дыбысы қандай?",
+   "uz": "«س» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «س» چیست؟"
   },
   "text": {
    "ar": "«س»: اسْمُهُ «سِين»، وَصَوْتُهُ «سَ».",
-   "en": "«س»: its name is «سِين» and its sound is «سَ»."
+   "en": "«س»: its name is «سِين» and its sound is «سَ».",
+   "ky": "«س»: аты «سِين», тыбышы «سَ».",
+   "kk": "«س»: аты «سِين», дыбысы «سَ».",
+   "uz": "«س»: nomi «سِين», tovushi «سَ».",
+   "fa": "«س»: نامش «سِين» و صدایش «سَ» است."
   },
   "suggest": false
  },
@@ -420,11 +676,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ش» وصوته؟",
-   "en": "What are the name and sound of «ش»?"
+   "en": "What are the name and sound of «ش»?",
+   "ky": "«ش» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ش» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ش» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ش» چیست؟"
   },
   "text": {
    "ar": "«ش»: اسْمُهُ «شِين»، وَصَوْتُهُ «شَ».",
-   "en": "«ش»: its name is «شِين» and its sound is «شَ»."
+   "en": "«ش»: its name is «شِين» and its sound is «شَ».",
+   "ky": "«ش»: аты «شِين», тыбышы «شَ».",
+   "kk": "«ش»: аты «شِين», дыбысы «شَ».",
+   "uz": "«ش»: nomi «شِين», tovushi «شَ».",
+   "fa": "«ش»: نامش «شِين» و صدایش «شَ» است."
   },
   "suggest": false
  },
@@ -433,11 +697,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ص» وصوته؟",
-   "en": "What are the name and sound of «ص»?"
+   "en": "What are the name and sound of «ص»?",
+   "ky": "«ص» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ص» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ص» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ص» چیست؟"
   },
   "text": {
    "ar": "«ص»: اسْمُهُ «صَاد»، وَصَوْتُهُ «صَ».",
-   "en": "«ص»: its name is «صَاد» and its sound is «صَ»."
+   "en": "«ص»: its name is «صَاد» and its sound is «صَ».",
+   "ky": "«ص»: аты «صَاد», тыбышы «صَ».",
+   "kk": "«ص»: аты «صَاد», дыбысы «صَ».",
+   "uz": "«ص»: nomi «صَاد», tovushi «صَ».",
+   "fa": "«ص»: نامش «صَاد» و صدایش «صَ» است."
   },
   "suggest": false
  },
@@ -446,11 +718,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ض» وصوته؟",
-   "en": "What are the name and sound of «ض»?"
+   "en": "What are the name and sound of «ض»?",
+   "ky": "«ض» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ض» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ض» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ض» چیست؟"
   },
   "text": {
    "ar": "«ض»: اسْمُهُ «ضَاد»، وَصَوْتُهُ «ضَ».",
-   "en": "«ض»: its name is «ضَاد» and its sound is «ضَ»."
+   "en": "«ض»: its name is «ضَاد» and its sound is «ضَ».",
+   "ky": "«ض»: аты «ضَاد», тыбышы «ضَ».",
+   "kk": "«ض»: аты «ضَاد», дыбысы «ضَ».",
+   "uz": "«ض»: nomi «ضَاد», tovushi «ضَ».",
+   "fa": "«ض»: نامش «ضَاد» و صدایش «ضَ» است."
   },
   "suggest": false
  },
@@ -459,11 +739,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ط» وصوته؟",
-   "en": "What are the name and sound of «ط»?"
+   "en": "What are the name and sound of «ط»?",
+   "ky": "«ط» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ط» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ط» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ط» چیست؟"
   },
   "text": {
    "ar": "«ط»: اسْمُهُ «طَاء»، وَصَوْتُهُ «طَ».",
-   "en": "«ط»: its name is «طَاء» and its sound is «طَ»."
+   "en": "«ط»: its name is «طَاء» and its sound is «طَ».",
+   "ky": "«ط»: аты «طَاء», тыбышы «طَ».",
+   "kk": "«ط»: аты «طَاء», дыбысы «طَ».",
+   "uz": "«ط»: nomi «طَاء», tovushi «طَ».",
+   "fa": "«ط»: نامش «طَاء» و صدایش «طَ» است."
   },
   "suggest": false
  },
@@ -472,11 +760,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ظ» وصوته؟",
-   "en": "What are the name and sound of «ظ»?"
+   "en": "What are the name and sound of «ظ»?",
+   "ky": "«ظ» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ظ» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ظ» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ظ» چیست؟"
   },
   "text": {
    "ar": "«ظ»: اسْمُهُ «ظَاء»، وَصَوْتُهُ «ظَ».",
-   "en": "«ظ»: its name is «ظَاء» and its sound is «ظَ»."
+   "en": "«ظ»: its name is «ظَاء» and its sound is «ظَ».",
+   "ky": "«ظ»: аты «ظَاء», тыбышы «ظَ».",
+   "kk": "«ظ»: аты «ظَاء», дыбысы «ظَ».",
+   "uz": "«ظ»: nomi «ظَاء», tovushi «ظَ».",
+   "fa": "«ظ»: نامش «ظَاء» و صدایش «ظَ» است."
   },
   "suggest": false
  },
@@ -485,11 +781,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ع» وصوته؟",
-   "en": "What are the name and sound of «ع»?"
+   "en": "What are the name and sound of «ع»?",
+   "ky": "«ع» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ع» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ع» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ع» چیست؟"
   },
   "text": {
    "ar": "«ع»: اسْمُهُ «عَيْن»، وَصَوْتُهُ «عَ».",
-   "en": "«ع»: its name is «عَيْن» and its sound is «عَ»."
+   "en": "«ع»: its name is «عَيْن» and its sound is «عَ».",
+   "ky": "«ع»: аты «عَيْن», тыбышы «عَ».",
+   "kk": "«ع»: аты «عَيْن», дыбысы «عَ».",
+   "uz": "«ع»: nomi «عَيْن», tovushi «عَ».",
+   "fa": "«ع»: نامش «عَيْن» و صدایش «عَ» است."
   },
   "suggest": false
  },
@@ -498,11 +802,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «غ» وصوته؟",
-   "en": "What are the name and sound of «غ»?"
+   "en": "What are the name and sound of «غ»?",
+   "ky": "«غ» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«غ» әрпінің аты мен дыбысы қандай?",
+   "uz": "«غ» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «غ» چیست؟"
   },
   "text": {
    "ar": "«غ»: اسْمُهُ «غَيْن»، وَصَوْتُهُ «غَ».",
-   "en": "«غ»: its name is «غَيْن» and its sound is «غَ»."
+   "en": "«غ»: its name is «غَيْن» and its sound is «غَ».",
+   "ky": "«غ»: аты «غَيْن», тыбышы «غَ».",
+   "kk": "«غ»: аты «غَيْن», дыбысы «غَ».",
+   "uz": "«غ»: nomi «غَيْن», tovushi «غَ».",
+   "fa": "«غ»: نامش «غَيْن» و صدایش «غَ» است."
   },
   "suggest": false
  },
@@ -511,11 +823,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ف» وصوته؟",
-   "en": "What are the name and sound of «ف»?"
+   "en": "What are the name and sound of «ف»?",
+   "ky": "«ف» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ف» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ف» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ف» چیست؟"
   },
   "text": {
    "ar": "«ف»: اسْمُهُ «فَاء»، وَصَوْتُهُ «فَ».",
-   "en": "«ف»: its name is «فَاء» and its sound is «فَ»."
+   "en": "«ف»: its name is «فَاء» and its sound is «فَ».",
+   "ky": "«ف»: аты «فَاء», тыбышы «فَ».",
+   "kk": "«ف»: аты «فَاء», дыбысы «فَ».",
+   "uz": "«ف»: nomi «فَاء», tovushi «فَ».",
+   "fa": "«ف»: نامش «فَاء» و صدایش «فَ» است."
   },
   "suggest": false
  },
@@ -524,11 +844,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ق» وصوته؟",
-   "en": "What are the name and sound of «ق»?"
+   "en": "What are the name and sound of «ق»?",
+   "ky": "«ق» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ق» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ق» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ق» چیست؟"
   },
   "text": {
    "ar": "«ق»: اسْمُهُ «قَاف»، وَصَوْتُهُ «قَ».",
-   "en": "«ق»: its name is «قَاف» and its sound is «قَ»."
+   "en": "«ق»: its name is «قَاف» and its sound is «قَ».",
+   "ky": "«ق»: аты «قَاف», тыбышы «قَ».",
+   "kk": "«ق»: аты «قَاف», дыбысы «قَ».",
+   "uz": "«ق»: nomi «قَاف», tovushi «قَ».",
+   "fa": "«ق»: نامش «قَاف» و صدایش «قَ» است."
   },
   "suggest": false
  },
@@ -537,11 +865,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ك» وصوته؟",
-   "en": "What are the name and sound of «ك»?"
+   "en": "What are the name and sound of «ك»?",
+   "ky": "«ك» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ك» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ك» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ك» چیست؟"
   },
   "text": {
    "ar": "«ك»: اسْمُهُ «كَاف»، وَصَوْتُهُ «كَ».",
-   "en": "«ك»: its name is «كَاف» and its sound is «كَ»."
+   "en": "«ك»: its name is «كَاف» and its sound is «كَ».",
+   "ky": "«ك»: аты «كَاف», тыбышы «كَ».",
+   "kk": "«ك»: аты «كَاف», дыбысы «كَ».",
+   "uz": "«ك»: nomi «كَاف», tovushi «كَ».",
+   "fa": "«ك»: نامش «كَاف» و صدایش «كَ» است."
   },
   "suggest": false
  },
@@ -550,11 +886,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ل» وصوته؟",
-   "en": "What are the name and sound of «ل»?"
+   "en": "What are the name and sound of «ل»?",
+   "ky": "«ل» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ل» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ل» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ل» چیست؟"
   },
   "text": {
    "ar": "«ل»: اسْمُهُ «لَام»، وَصَوْتُهُ «لَ».",
-   "en": "«ل»: its name is «لَام» and its sound is «لَ»."
+   "en": "«ل»: its name is «لَام» and its sound is «لَ».",
+   "ky": "«ل»: аты «لَام», тыбышы «لَ».",
+   "kk": "«ل»: аты «لَام», дыбысы «لَ».",
+   "uz": "«ل»: nomi «لَام», tovushi «لَ».",
+   "fa": "«ل»: نامش «لَام» و صدایش «لَ» است."
   },
   "suggest": false
  },
@@ -563,11 +907,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «م» وصوته؟",
-   "en": "What are the name and sound of «م»?"
+   "en": "What are the name and sound of «م»?",
+   "ky": "«م» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«م» әрпінің аты мен дыбысы қандай?",
+   "uz": "«م» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «م» چیست؟"
   },
   "text": {
    "ar": "«م»: اسْمُهُ «مِيم»، وَصَوْتُهُ «مَ».",
-   "en": "«م»: its name is «مِيم» and its sound is «مَ»."
+   "en": "«م»: its name is «مِيم» and its sound is «مَ».",
+   "ky": "«م»: аты «مِيم», тыбышы «مَ».",
+   "kk": "«م»: аты «مِيم», дыбысы «مَ».",
+   "uz": "«م»: nomi «مِيم», tovushi «مَ».",
+   "fa": "«م»: نامش «مِيم» و صدایش «مَ» است."
   },
   "suggest": false
  },
@@ -576,11 +928,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ن» وصوته؟",
-   "en": "What are the name and sound of «ن»?"
+   "en": "What are the name and sound of «ن»?",
+   "ky": "«ن» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ن» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ن» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ن» چیست؟"
   },
   "text": {
    "ar": "«ن»: اسْمُهُ «نُون»، وَصَوْتُهُ «نَ».",
-   "en": "«ن»: its name is «نُون» and its sound is «نَ»."
+   "en": "«ن»: its name is «نُون» and its sound is «نَ».",
+   "ky": "«ن»: аты «نُون», тыбышы «نَ».",
+   "kk": "«ن»: аты «نُون», дыбысы «نَ».",
+   "uz": "«ن»: nomi «نُون», tovushi «نَ».",
+   "fa": "«ن»: نامش «نُون» و صدایش «نَ» است."
   },
   "suggest": false
  },
@@ -589,11 +949,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ه» وصوته؟",
-   "en": "What are the name and sound of «ه»?"
+   "en": "What are the name and sound of «ه»?",
+   "ky": "«ه» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ه» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ه» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ه» چیست؟"
   },
   "text": {
    "ar": "«ه»: اسْمُهُ «هَاء»، وَصَوْتُهُ «هَ».",
-   "en": "«ه»: its name is «هَاء» and its sound is «هَ»."
+   "en": "«ه»: its name is «هَاء» and its sound is «هَ».",
+   "ky": "«ه»: аты «هَاء», тыбышы «هَ».",
+   "kk": "«ه»: аты «هَاء», дыбысы «هَ».",
+   "uz": "«ه»: nomi «هَاء», tovushi «هَ».",
+   "fa": "«ه»: نامش «هَاء» و صدایش «هَ» است."
   },
   "suggest": false
  },
@@ -602,11 +970,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «و» وصوته؟",
-   "en": "What are the name and sound of «و»?"
+   "en": "What are the name and sound of «و»?",
+   "ky": "«و» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«و» әрпінің аты мен дыбысы қандай?",
+   "uz": "«و» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «و» چیست؟"
   },
   "text": {
    "ar": "«و»: اسْمُهُ «وَاو»، وَصَوْتُهُ «وَ».",
-   "en": "«و»: its name is «وَاو» and its sound is «وَ»."
+   "en": "«و»: its name is «وَاو» and its sound is «وَ».",
+   "ky": "«و»: аты «وَاو», тыбышы «وَ».",
+   "kk": "«و»: аты «وَاو», дыбысы «وَ».",
+   "uz": "«و»: nomi «وَاو», tovushi «وَ».",
+   "fa": "«و»: نامش «وَاو» و صدایش «وَ» است."
   },
   "suggest": false
  },
@@ -615,11 +991,19 @@
   "page": 11,
   "ask": {
    "ar": "ما اسم حرف «ي» وصوته؟",
-   "en": "What are the name and sound of «ي»?"
+   "en": "What are the name and sound of «ي»?",
+   "ky": "«ي» тамгасынын аты жана тыбышы кандай?",
+   "kk": "«ي» әрпінің аты мен дыбысы қандай?",
+   "uz": "«ي» harfining nomi va tovushi qanday?",
+   "fa": "نام و صدای حرف «ي» چیست؟"
   },
   "text": {
    "ar": "«ي»: اسْمُهُ «يَاء»، وَصَوْتُهُ «يَ».",
-   "en": "«ي»: its name is «يَاء» and its sound is «يَ»."
+   "en": "«ي»: its name is «يَاء» and its sound is «يَ».",
+   "ky": "«ي»: аты «يَاء», тыбышы «يَ».",
+   "kk": "«ي»: аты «يَاء», дыбысы «يَ».",
+   "uz": "«ي»: nomi «يَاء», tovushi «يَ».",
+   "fa": "«ي»: نامش «يَاء» و صدایش «يَ» است."
   },
   "suggest": false
  }
