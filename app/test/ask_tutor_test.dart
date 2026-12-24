@@ -127,4 +127,25 @@ void main() {
     expect(askTutorServer('x', url: ''), throwsA(isA<TutorAway>()));
     expect(askTutorServer('x', url: 'http://tutor.example'), throwsA(isA<TutorAway>()));
   });
+
+  test('a test build may use plain http, any other never does', () async {
+    // The test binding blocks the network; this one server is on this computer.
+    await HttpOverrides.runZoned(() async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final paths = <String>[];
+      server.listen((r) {
+        paths.add(r.uri.path);
+        r.response
+          ..write('{"answer": "letters"}')
+          ..close();
+      });
+      final url = 'http://127.0.0.1:${server.port}';
+      expect(await askTutorServer('x', url: url, plainHttp: true), 'letters');
+      await expectLater(askTutorServer('x', url: url), throwsA(isA<TutorAway>()));
+      expect(paths, ['/v1/parent/ask']);
+    }, createHttpClient: (c) => _RealHttp().createHttpClient(c));
+  });
 }
+
+class _RealHttp extends HttpOverrides {}

@@ -34,7 +34,8 @@ No child's voice, text or name goes to it.
 
 Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, only the
 ready questions are offered. For testing only, `--dart-define=TUTOR_TEST=true` adds a field
-on that screen for typing the server's address; never set it for a release. To see how a real model does on 38 marked questions:
+on that screen for typing the server's address; never set it for a release. Only such a build accepts an `http://`
+address, for a server with no domain yet. To see how a real model does on 38 marked questions:
 
 ```sh
 OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
