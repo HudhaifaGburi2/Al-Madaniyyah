@@ -33,6 +33,7 @@ Future<void> main() async {
     tutorLines: tutorLines,
     backend: phoneAudio(),
     settings: progress.settingsListenable,
+    girl: () => progress.active.girl == true,
     languageCode: () => mdAppLocale(
       chosenTag: progress.settings.localeTag,
       phoneLocales: WidgetsBinding.instance.platformDispatcher.locales,

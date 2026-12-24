@@ -13,15 +13,20 @@ void main() {
     expect(lines.say('draw', letter: 'alif', name: 'محمد').text, 'ارْسُمْ حَرْفَ الْأَلِفِ، يَا محمد.');
     expect(lines.say('draw', letter: 'alif', name: 'سارة', girl: true).text, 'ارْسُمِي حَرْفَ الْأَلِفِ، يَا سارة.');
     expect(lines.say('praise', name: 'مُحَمَّد').clips, [
-      'assets/audio/tutor/praise.m.1.mp3',
-      'assets/audio/tutor/names/muhammad.mp3',
-      'assets/audio/tutor/praise.m.2.mp3',
+      'assets/audio/tutor/m/praise.1.mp3',
+      'assets/audio/tutor/m/names/muhammad.mp3',
+      'assets/audio/tutor/m/praise.2.mp3',
     ]);
+    expect(lines.say('praise', name: 'سارة', girl: true).clips, [
+      'assets/audio/tutor/f/praise.1.mp3',
+      'assets/audio/tutor/f/names/sara.mp3',
+      'assets/audio/tutor/f/praise.2.mp3',
+    ], reason: "a woman's voice for a girl, a man's for a boy");
   });
 
   test('a name is found however it is typed, and a rare one is only shown', () {
     for (final typed in ['محمد', 'Mohammed', 'مُحَمَّد']) {
-      expect(lines.say('praise', name: typed).clips[1], 'assets/audio/tutor/names/muhammad.mp3');
+      expect(lines.say('praise', name: typed).clips[1], 'assets/audio/tutor/m/names/muhammad.mp3');
     }
     expect(lines.say('praise', name: 'عبد الله').clips[1], contains('/abdullah.mp3'));
     final rare = lines.say('praise', name: 'قطربل');
