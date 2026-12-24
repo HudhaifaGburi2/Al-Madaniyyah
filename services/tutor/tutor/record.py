@@ -1,7 +1,9 @@
-"""Makes the tutor's voice files once, before release, with Eleven v4 through OpenRouter.
+"""Makes the tutor's voice files once, before release, with Eleven v4: from ElevenLabs
+when ELEVENLABS_API_KEY is set, or else through OpenRouter.
 
-    python -m tutor.record --samples          one short clip in each voice
-    python -m tutor.record --voice sarah      every clip, then voice.zip
+    python -m tutor.record --samples              one short clip in each voice
+    python -m tutor.record --samples VOICE_ID     the same with any ElevenLabs voice
+    python -m tutor.record --voice talia          every clip, then voice.zip
 
 The app then plays files: no key in the app, no wait, no internet, and no child's name
 sent anywhere. A teacher listens to every file before it ships (G-17). Files already in
@@ -31,12 +33,15 @@ from .lines import FORMS, LINES, Line
 from .names import NAMES
 from .prompts import PROMPTS
 
-MODEL = "elevenlabs/eleven-v4"
-URL = "https://openrouter.ai/api/v1/audio/speech"
-VOICES = ("sarah", "matilda", "george")
+OPENROUTER = "https://openrouter.ai/api/v1/audio/speech"
+OPENROUTER_VOICES = ("sarah", "matilda", "george")
+ELEVENLABS = "https://api.elevenlabs.io/v1/text-to-speech/"
+# ElevenLabs' own replacements for those three, which stop working on 31 December 2026.
+ELEVENLABS_VOICES = {"talia": "OZ0L6eISlOejga3XjDFt", "maisie": "QtY3JBOUKEB5xzrRfOKc", "eldrin": "6WwXjDDEMyNmFG95zycZ"}
+_VOICE_ID = re.compile(r"[A-Za-z0-9]{20}")
 OUT = Path("/tmp/voice")
 # What the service lets anyone download: it holds nothing private and costs nothing.
-DOWNLOADS = {f"sample-{v}.mp3": "audio/mpeg" for v in VOICES} | {"voice.zip": "application/zip"}
+DOWNLOAD = re.compile(r"sample-[A-Za-z0-9]{1,20}\.mp3|voice\.zip")
 _MARK = "\u0000"
 
 
@@ -92,11 +97,21 @@ def script() -> dict[str, str]:
     return out | {f"names/{file}.mp3": f"يَا {name}!" for file, name in NAMES.items()}
 
 
+def _ask(client: httpx.Client, words: str, voice: str) -> httpx.Response:
+    language = "ar" if re.search("[ء-ي]", words) else "en"
+    if key := os.environ.get("ELEVENLABS_API_KEY"):
+        return client.post(ELEVENLABS + ELEVENLABS_VOICES.get(voice, voice), headers={"xi-api-key": key},
+                           params={"output_format": "mp3_44100_128"},
+                           json={"text": words, "model_id": "eleven_v4", "language_code": language})
+    return client.post(OPENROUTER, headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"}, json={
+        "model": "elevenlabs/eleven-v4", "input": words, "voice": voice, "response_format": "mp3",
+        "provider": {"options": {"elevenlabs": {"language_code": language}}}})
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="tutor.record")
-    p.add_argument("--voice", choices=VOICES, help="record everything in this voice, then zip it")
-    p.add_argument("--samples", action="store_true", help="one short clip in each voice, to choose from")
-    p.add_argument("--model", default=MODEL)
+    p.add_argument("--voice", help="record everything in this voice, then zip it")
+    p.add_argument("--samples", nargs="*", metavar="VOICE", help="one short clip in each voice, to choose from")
     p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--dry-run", action="store_true", help="only write script.tsv, for the teacher or a human reader")
     a = p.parse_args(argv)
@@ -107,15 +122,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(clips_)} files, {sum(map(len, clips_.values()))} characters, "
               f"{sum(map(len, set(clips_.values())))} to pay for")
         return 0
-    if a.samples == bool(a.voice):
+    if (a.samples is None) == (a.voice is None):
         p.error("choose --samples or --voice")
-    key = os.environ.get("OPENROUTER_API_KEY", "")
-    if not key:
-        print("needs OPENROUTER_API_KEY", file=sys.stderr)
+    direct = bool(os.environ.get("ELEVENLABS_API_KEY"))
+    if not direct and not os.environ.get("OPENROUTER_API_KEY"):
+        print("needs ELEVENLABS_API_KEY or OPENROUTER_API_KEY", file=sys.stderr)
         return 2
-    if a.samples:
+    known = tuple(ELEVENLABS_VOICES) if direct else OPENROUTER_VOICES
+    wanted = [a.voice] if a.samples is None else a.samples or list(known)
+    for v in wanted:
+        if v not in known and not (direct and _VOICE_ID.fullmatch(v)):
+            p.error(f"unknown voice {v}: choose {', '.join(known)}" + (" or a voice ID" if direct else ""))
+    print("Recording with", "ElevenLabs" if direct else "OpenRouter", flush=True)
+    if a.samples is not None:
         sample = " ".join((clips_["praise.m.1.mp3"], clips_["names/muhammad.mp3"], clips_["praise.m.2.mp3"]))
-        todo = [(a.out / f"sample-{v}.mp3", sample, v) for v in VOICES]
+        todo = [(a.out / f"sample-{v}.mp3", sample, v) for v in wanted]
     else:
         # The same words are paid for once and copied to every file that needs them.
         first: dict[str, str] = {}
@@ -127,11 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     def one(client: httpx.Client, path: Path, words: str, voice: str) -> None:
         if failures or path.exists():
             return
-        for wait in (2, 8, 0):
+        for wait in (2, 8, 20, 0):
             try:
-                r = client.post(URL, headers={"Authorization": f"Bearer {key}"}, json={
-                    "model": a.model, "input": words, "voice": voice, "response_format": "mp3",
-                    "provider": {"options": {"elevenlabs": {"language_code": "ar" if re.search("[ء-ي]", words) else "en"}}}})
+                r = _ask(client, words, voice)
             except httpx.HTTPError as e:
                 problem = type(e).__name__
             else:
@@ -147,14 +166,14 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(wait)
         failures.append(f"{path.name}: {problem}")
 
-    with httpx.Client(timeout=90) as client, ThreadPoolExecutor(4) as pool:
+    with httpx.Client(timeout=90) as client, ThreadPoolExecutor(2 if direct else 4) as pool:
         for n, _ in enumerate(pool.map(lambda t: one(client, *t), todo), 1):
             if n % 25 == 0:
                 print(f"{n} of {len(todo)}", flush=True)
     if failures:
         print(failures[0], "Stopped. Run it again to go on from here.", sep="\n", file=sys.stderr)
         return 1
-    if a.samples:
+    if a.samples is not None:
         print("Ready:", *(f"/voice/{path.name}" for path, *_ in todo))
         return 0
     part = a.out / "voice.part"

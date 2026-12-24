@@ -20,7 +20,7 @@ from starlette.routing import Route
 from . import config as cfg_mod
 from .curriculum import BY_ID, LETTERS
 from .lines import FORMS, all_sentences, clean_name, plain, render
-from .record import DOWNLOADS, OUT
+from .record import DOWNLOAD, OUT
 from .replies import Said, in_family
 from .understand import Model, ModelDown, OpenRouter, answer_for, meaning_of
 
@@ -125,9 +125,9 @@ def create_app(config: cfg_mod.Config | None = None, model: Model | None = None,
         """The clips tutor.record made on this server, to put in the app. Making them
         takes a shell on the server; this only hands over the finished files."""
         name = request.path_params["name"]
-        if name not in DOWNLOADS or not (OUT / name).is_file():
+        if not DOWNLOAD.fullmatch(name) or not (OUT / name).is_file():
             raise Bad(404, "not_found")
-        return FileResponse(OUT / name, media_type=DOWNLOADS[name], headers=NO_STORE)
+        return FileResponse(OUT / name, media_type="application/zip" if name.endswith(".zip") else "audio/mpeg", headers=NO_STORE)
 
     async def live(request: Request) -> Response:
         """Opens a live family session, for adult testers only (README, "Live voice")."""

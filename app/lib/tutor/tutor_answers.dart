@@ -76,13 +76,16 @@ String tutorAddress(String typed) {
   return t.isEmpty || t.contains('://') ? t : 'https://$t';
 }
 
-Future<String> askTestTutorServer(String question) => askTutorServer(question, url: tutorAddress(testTutorUrl));
+Future<String> askTestTutorServer(String question) =>
+    askTutorServer(question, url: tutorAddress(testTutorUrl), plainHttp: true);
 
 /// Sends the question's text and nothing else.
-Future<String> askTutorServer(String question, {String url = tutorUrl}) async {
+Future<String> askTutorServer(String question, {String url = tutorUrl, bool plainHttp = false}) async {
   final base = Uri.tryParse(url);
-  // A phone allows no plain http; the check is here so a wrong setting shows as "away".
-  if (base == null || base.scheme != 'https') throw const TutorAway();
+  // A released app sends the question over https only. A test build may use http, for a
+  // server that has no domain yet.
+  final allowed = base?.scheme == 'https' || (plainHttp && base?.scheme == 'http');
+  if (base == null || !allowed) throw const TutorAway();
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
   try {
     return await () async {

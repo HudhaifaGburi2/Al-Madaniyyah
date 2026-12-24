@@ -34,7 +34,8 @@ No child's voice, text or name goes to it.
 
 Build the app with `--dart-define=TUTOR_URL=https://<host>`. Without it, only the
 ready questions are offered. For testing only, `--dart-define=TUTOR_TEST=true` adds a field
-on that screen for typing the server's address; never set it for a release. To see how a real model does on 38 marked questions:
+on that screen for typing the server's address; never set it for a release. Only such a build accepts an `http://`
+address, for a server with no domain yet. To see how a real model does on 38 marked questions:
 
 ```sh
 OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
@@ -73,7 +74,11 @@ spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`,
 except its `prompts/` folder: those are the app's own short prompts in Arabic and English,
 which become `.m4a` files in `app/assets/audio/prompts/`.
 
-One OpenRouter key covers the voice (`elevenlabs/eleven-v4`) and the tutor. The clips are
+With `ELEVENLABS_API_KEY` set, the clips come straight from ElevenLabs and use its credits;
+the key needs only "Text to Speech". Its voices are `talia`, `maisie` and `eldrin`
+(replacing `sarah`, `matilda` and `george`, which ElevenLabs ends on 31 December 2026), or
+any voice ID from its library: `--samples VOICE_ID`, then `--voice VOICE_ID`. Without that
+key, `OPENROUTER_API_KEY` pays for the voice too. The clips are
 made once, before release, so the app holds no key and works offline. Each of the 179
 common names in `tutor/names.py` becomes a clip ("يا محمد"). The child's own name is never
 sent: the app looks it up on the phone, however it is spelled, and a name that is not on
@@ -94,7 +99,8 @@ or a chat. Set a spending limit on each key at the provider.
 | Variable | For |
 |---|---|
 | `OPENROUTER_API_KEY`, `TUTOR_MODEL` | Understanding what was said. Default model `anthropic/claude-haiku-5.5` |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`, `TUTOR_AGENT_SECRET`, `TUTOR_TESTER_CODE` | Live voice. Off unless all are set |
+| `ELEVENLABS_API_KEY` | Optional: recording the voice straight from ElevenLabs |
+| `ELEVENLABS_API_KEY` with `ELEVENLABS_AGENT_ID`, `TUTOR_AGENT_SECRET`, `TUTOR_TESTER_CODE` | Live voice. Off unless all are set |
 | `TUTOR_DAILY_CALLS` | Paid calls per day and per running copy (2000) |
 
 OpenRouter is asked to use only providers that keep nothing (`zdr`) and collect nothing,

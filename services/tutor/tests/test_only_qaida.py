@@ -283,6 +283,29 @@ def test_recording_goes_through_openrouter(monkeypatch, tmp_path):
         assert web.get(f"/voice/{other}").status_code == 404
 
 
+def test_recording_with_an_elevenlabs_key_goes_straight_there(monkeypatch, tmp_path):
+    from tutor import record
+    seen = []
+
+    def answer(request):
+        seen.append(request)
+        return httpx.Response(200, headers={"content-type": "audio/mpeg"}, content=b"mp3")
+
+    real = httpx.Client
+    monkeypatch.setattr(record.httpx, "Client", lambda **k: real(transport=httpx.MockTransport(answer)))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k-chat")
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "k-voice")
+    mine = "AbCdEfGhIjKlMnOpQrSt"
+    assert record.main(["--out", str(tmp_path), "--samples"]) == 0 and len(seen) == 3
+    assert record.main(["--out", str(tmp_path), "--samples", mine]) == 0 and len(seen) == 4
+    assert {r.url.host for r in seen} == {"api.elevenlabs.io"} and seen[-1].url.path.endswith(mine)
+    assert all(r.headers["xi-api-key"] == "k-voice" and "authorization" not in r.headers for r in seen)
+    assert json.loads(seen[0].content)["model_id"] == "eleven_v4"
+    for bad in ("sarah", "../x"):
+        with pytest.raises(SystemExit):
+            record.main(["--out", str(tmp_path), "--voice", bad])
+
+
 def test_recording_stops_at_the_first_refusal(monkeypatch, tmp_path):
     from tutor import record
     seen = []
