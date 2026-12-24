@@ -561,6 +561,12 @@ class L10nAr extends L10n {
   String get familyAgain => 'أعد الكلام';
 
   @override
+  String familySays(String line, String letter) {
+    String _temp0 = intl.Intl.selectLogic(line, {'other': ''});
+    return '$_temp0';
+  }
+
+  @override
   String get familyStop => 'إنهاء الجلسة';
 
   @override

@@ -15,6 +15,12 @@ void main() {
     expect(File('android/app/src/main/res/values-ar/strings.xml').readAsStringSync(), contains('<string name="app_name">${_arb('ar')}</string>'));
   });
 
+  test('Android has a folder for every ready language, so a phone with several opens in its first', () {
+    for (final lang in mdReadyLanguages.difference({'en'})) {
+      expect(File('android/app/src/main/res/values-$lang/strings.xml').readAsStringSync(), contains('<string name="app_name">${_arb(lang)}</string>'));
+    }
+  });
+
   test('the iPhone is told the app speaks every ready language, and shows the English title', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     final langs = RegExp(r'<key>CFBundleLocalizations</key>\s*<array>(.*?)</array>', dotAll: true).firstMatch(plist);

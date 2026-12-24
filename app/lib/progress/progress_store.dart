@@ -98,6 +98,8 @@ class AppSettings {
 
   /// The chosen reciter; null is the default voice (tracker D-10).
   final String? voice;
+  /// Saved by versions that asked for the language first. No longer read: the app opens
+  /// in the phone's language (tracker D-28).
   final bool firstRunDone;
 
   /// A grown-up opened every lesson, so none waits for the one before it.

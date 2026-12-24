@@ -221,7 +221,9 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   /// The tutor, with its words beside it.
   Widget _tutorSays(BuildContext context) {
+    final t = L10n.of(context);
     final md = MdTheme.of(context);
+    final locale = Localizations.localeOf(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -233,7 +235,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
               child: Icon(MdIcons.leaf, color: md.colors.onBrand),
             ),
             const SizedBox(height: MdSpace.s1),
-            Text(L10n.of(context).familyTutor, style: md.text.caption),
+            Text(t.familyTutor, style: md.text.caption),
           ],
         ),
         const SizedBox(width: MdSpace.s3),
@@ -243,11 +245,24 @@ class _FamilyScreenState extends State<FamilyScreen> {
             decoration: BoxDecoration(color: md.colors.brandSoft, borderRadius: MdRadius.rLg),
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                _session.current.map((turn) => _speech(turn).text).join('\n'),
-                // The tutor speaks Arabic in every interface language.
-                textDirection: TextDirection.rtl,
-                style: md.text.heading.copyWith(fontFamily: MdFonts.cairo, height: 1.8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _session.current.map((turn) => _speech(turn).text).join('\n'),
+                    // The tutor speaks Arabic in every interface language.
+                    textDirection: TextDirection.rtl,
+                    style: md.text.heading.copyWith(fontFamily: MdFonts.cairo, height: 1.8),
+                  ),
+                  // What it means, for a family that does not read Arabic.
+                  if (locale.languageCode != 'ar') ...[
+                    const SizedBox(height: MdSpace.s2),
+                    Text(
+                      _session.current.map((turn) => t.familySays(turn.line, widget.items.first.nameFor(locale))).join('\n'),
+                      style: md.text.body,
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

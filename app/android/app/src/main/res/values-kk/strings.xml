@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Its own folder, even with the same name: Android puts the languages an app has a
+     folder for ahead of the phone's others, so without it the app opens in the wrong one. -->
+<resources>
+    <string name="app_name">Al-Madaniyyah</string>
+</resources>

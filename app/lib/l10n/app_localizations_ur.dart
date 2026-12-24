@@ -541,6 +541,39 @@ class L10nUr extends L10n {
   String get familyAgain => 'Say it again';
 
   @override
+  String familySays(String line, String letter) {
+    String _temp0 = intl.Intl.selectLogic(line, {
+      'fam_hello': 'Peace be upon you. I am an AI tutor for the Qaida Madaniyyah. Is a grown-up from your family with you?',
+      'fam_next': 'Is a grown-up from your family with you now?',
+      'fam_call': 'Call a grown-up from your family. Are they here?',
+      'fam_later': 'That\'s all right. We will meet when someone from your family is with you.',
+      'fam_welcome': 'Welcome, everyone.',
+      'fam_grown':
+          'The grown-up\'s turn. Read the letter\'s name, $letter, then say it again together. Was it read correctly?',
+      'fam_child':
+          'Now it is your turn. Read the letter\'s name, $letter, while your family listens. Was it read correctly?',
+      'fam_again':
+          'That\'s all right. Listen to the letter $letter, then say it together. Is it read correctly now?',
+      'fam_well_done': 'May Allah bless you all.',
+      'fam_thank': 'Thank the person who sat with you.',
+      'fam_wait': 'Take your time. Have you finished?',
+      'fam_teach': 'Now you are the teacher. Point to one letter after another, and your family reads it. Have you finished?',
+      'fam_point': 'The grown-up says a letter\'s name, and you put your finger on it. Then swap turns. Have you finished?',
+      'fam_palm': 'Draw a letter with your finger on your partner\'s palm, and let them guess it. Then swap turns. Have you finished?',
+      'fam_draw':
+          'Now take a sheet of paper and draw the letter $letter together. Have you finished?',
+      'fam_shapes':
+          'Take a sheet of paper, and each of you draws one shape of the letter $letter. Have you finished?',
+      'fam_search':
+          'Open the book and look on the page together for the letter $letter. Have you finished?',
+      'fam_show':
+          'Teach the person with you how to draw the letter $letter, then draw it together. Have you finished?',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get familyStop => 'End the session';
 
   @override

@@ -90,12 +90,12 @@ _BOOK = (
 )
 
 # Page 11's table: each letter's name and sound.
-_SOUND = {x.id: x.glyph + "َ" for x in LETTERS if x.lesson == 1 and x.id != "alif"}
+SOUND = {x.id: x.glyph + "َ" for x in LETTERS if x.lesson == 1 and x.id != "alif"}
 _LETTERS = tuple(
     Answer(f"letter_{x.id}", 11, f"ما اسم حرف «{x.glyph}» وصوته؟", f"What are the name and sound of «{x.glyph}»?",
-           f"«{x.glyph}»: اسْمُهُ «{x.name.removesuffix('ْ')}»، وَصَوْتُهُ «{_SOUND[x.id]}».",
-           f"«{x.glyph}»: its name is «{x.name.removesuffix('ْ')}» and its sound is «{_SOUND[x.id]}».")
-    for x in LETTERS if x.id in _SOUND
+           f"«{x.glyph}»: اسْمُهُ «{x.name.removesuffix('ْ')}»، وَصَوْتُهُ «{SOUND[x.id]}».",
+           f"«{x.glyph}»: its name is «{x.name.removesuffix('ْ')}» and its sound is «{SOUND[x.id]}».")
+    for x in LETTERS if x.id in SOUND
 )
 
 ANSWERS: dict[str, Answer] = {x.id: x for x in _BOOK + _LETTERS}

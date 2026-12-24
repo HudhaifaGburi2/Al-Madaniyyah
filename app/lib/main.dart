@@ -16,7 +16,6 @@ import 'design/md_theme.dart';
 import 'design/tokens.dart';
 import 'l10n/app_localizations.dart';
 import 'progress/progress_store.dart';
-import 'screens/first_run_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/opening_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -150,9 +149,7 @@ class _MadaniyyahAppState extends State<MadaniyyahApp> with WidgetsBindingObserv
             builder: (context) => AnimatedSwitcher(
               duration: MdMotion.of(context, MdMotion.celebrate),
               layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
-              child: !settings.firstRunDone
-                  ? FirstRunScreen(progress: _progress, current: meta, audio: widget.audio)
-                  : WelcomeScreen.enabled && settings.consentDay == null
+              child: WelcomeScreen.enabled && settings.consentDay == null
                   ? WelcomeScreen(progress: _progress, audio: widget.audio)
                   : !_inside
                   ? OpeningScreen(progress: _progress, audio: widget.audio, onEnter: () => setState(() => _inside = true))

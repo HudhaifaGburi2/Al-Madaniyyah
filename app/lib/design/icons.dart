@@ -15,6 +15,7 @@ abstract final class MdIcons {
   static const close = IconData(0xf24a, fontFamily: 'Ionicons');
   static const cloudOffline = IconData(0xf25a, fontFamily: 'Ionicons');
   static const swap = IconData(0xf5b0, fontFamily: 'Ionicons');
+  static const language = IconData(0xf3a9, fontFamily: 'Ionicons');
   static const leaf = IconData(0xf3b2, fontFamily: 'Ionicons');
   static const pencil = IconData(0xf49c, fontFamily: 'Ionicons');
   static const flag = IconData(0xf310, fontFamily: 'Ionicons');

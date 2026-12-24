@@ -259,7 +259,7 @@ class _Missed extends StatelessWidget {
         ParentHeading(t.progressTitle),
         ParentProgress(
           summary:
-              '${t.progressSummary(mdDigits(child.levels.length, md.locale), mdDigits(stars, md.locale))}\n${t.streakTitle(streak.count)}',
+              '${t.progressSummary(mdDigits(child.levels.length, md.locale), mdDigits(stars, md.locale))}\n${mdDigits(t.streakTitle(streak.count), md.locale)}',
           items: [
             for (final (key, found) in missed)
               ProgressRow(

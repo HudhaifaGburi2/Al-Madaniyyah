@@ -137,6 +137,7 @@
   "familyYes": "نعم",
   "familyNo": "لا",
   "familyAgain": "أعد الكلام",
+  "familySays": "{line, select, other{}}",
   "familyStop": "إنهاء الجلسة",
   "familyGrownUp": "يجيب عن الأسئلة أحد الكبار",
   "askTutor": "اسأل المعلّم",

@@ -8,11 +8,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .answers import ANSWERS
+from .answers import ANSWERS, SOUND
 from .curriculum import LETTERS
 from .lines import FORMS, LINES, render
 from .names import SPELLINGS
 from .record import clips
+from .translations import ANSWERS_IN, LETTER_IN
 
 APP_DIR = Path(__file__).resolve().parents[3] / "app" / "assets" / "tutor"
 
@@ -32,11 +33,29 @@ def lines_json() -> str:
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 
 
+_BY_ID = {f"letter_{x.id}": x for x in LETTERS}
+
+
+def answer_in(language: str, answer_id: str) -> tuple[str, str]:
+    """An answer's question and text in one of the other languages."""
+    if (x := _BY_ID.get(answer_id)) is None:
+        return ANSWERS_IN[language][answer_id]
+    words = {"glyph": x.glyph, "name": x.name.removesuffix("ْ"), "sound": SOUND[x.id]}
+    ask, text = LETTER_IN[language]
+    return ask.format(**words), text.format(**words)
+
+
 def answers_json() -> str:
-    return json.dumps([
-        {"id": x.id, "page": x.page, "ask": {"ar": x.about_ar, "en": x.about_en},
-         "text": {"ar": x.ar, "en": x.en}, "suggest": x.suggest}
-        for x in ANSWERS.values()], ensure_ascii=False, indent=1) + "\n"
+    out = []
+    for x in ANSWERS.values():
+        more = {language: answer_in(language, x.id) for language in ANSWERS_IN}
+        out.append({
+            "id": x.id, "page": x.page,
+            "ask": {"ar": x.about_ar, "en": x.about_en} | {k: v[0] for k, v in more.items()},
+            "text": {"ar": x.ar, "en": x.en} | {k: v[1] for k, v in more.items()},
+            "suggest": x.suggest,
+        })
+    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 
 
 def names_json() -> str:
