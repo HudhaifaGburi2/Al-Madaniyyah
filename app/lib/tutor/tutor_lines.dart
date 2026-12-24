@@ -21,6 +21,10 @@ class TutorLines {
   static const asset = 'assets/tutor/lines.json';
   static const clipFolder = 'assets/audio/tutor/';
 
+  /// One of the app's own prompts in the tutor's voice: a man's for a boy, a woman's for a girl.
+  static String promptPath(String language, String key, {required bool girl}) =>
+      '$clipFolder${girl ? 'f' : 'm'}/prompts/$language/$key.mp3';
+
   static const namesAsset = 'assets/tutor/names.json';
 
   static Future<TutorLines> load([AssetBundle? bundle]) async {

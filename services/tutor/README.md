@@ -48,7 +48,7 @@ OPENROUTER_API_KEY=... python -m tutor.try_model [model ...]
 - **The family session with buttons:** `app/lib/tutor/family_session.dart`. No
   microphone, no internet.
 - **The recording script:** `python -m tutor.record --out voice --dry-run` writes
-  `script.tsv`: 719 files, about 37,000 characters. A person can read it aloud, or
+  `script.tsv`: 1,168 files, about 58,000 characters. A person can read it aloud, or
   Eleven v4 can (below).
 
 ```sh
@@ -64,29 +64,34 @@ In a shell on the tutor's own server (Coolify: the application's Terminal), wher
 already is:
 
 ```sh
-python -m tutor.record --samples        # three voices; listen at /voice/sample-<voice>.mp3
-python -m tutor.record --voice sarah    # every clip, then /voice/voice.zip
+python -m tutor.record --samples                      # six voices; listen at /voice/sample-<voice>.mp3
+python -m tutor.record --boy ashraf --girl habibah    # every clip, then /voice/voice.zip
 ```
 
-A second run goes on where the first stopped. Files are in `/tmp/voice` and are gone after
-the next deployment. The `/voice/` addresses only hand over finished files, so nobody can
-spend credit through them. Unzip `voice.zip` into `app/assets/audio/tutor/`,
-except its `prompts/` folder: those are the app's own short prompts in Arabic and English,
-which become `.m4a` files in `app/assets/audio/prompts/`.
+Hg (24 December 2026): a man's voice for a boy, a woman's for a girl. The app picks by
+what the family said at the gate, and uses the man's when they did not say. Each voice
+has a whole set, with every name in both, because some names are given to boys and girls.
+
+A second run goes on where the first stopped, and changing one of the two voices pays only
+for that one. Files are in `/tmp/voice` and are gone after the next deployment. The
+`/voice/` addresses only hand over finished files, so nobody can spend credit through
+them. Unzip `voice.zip` into `app/assets/audio/tutor/`, as it is.
 
 With `ELEVENLABS_API_KEY` set, the clips come straight from ElevenLabs and use its credits;
-the key needs only "Text to Speech". Its voices are `talia`, `maisie` and `eldrin`
-(replacing `sarah`, `matilda` and `george`, which ElevenLabs ends on 31 December 2026), or
-any voice ID from its library: `--samples VOICE_ID`, then `--voice VOICE_ID`. Without that
-key, `OPENROUTER_API_KEY` pays for the voice too. The clips are
-made once, before release, so the app holds no key and works offline. Each of the 179
-common names in `tutor/names.py` becomes a clip ("يا محمد"). The child's own name is never
-sent: the app looks it up on the phone, however it is spelled, and a name that is not on
-the list is shown but not spoken.
+the key needs only "Text to Speech". The voices are Modern Standard Arabic ones from its
+library, `anas`, `ashraf` and `yahya` for men, `asmaa`, `habibah` and `sana` for women
+(chosen from their descriptions, not by listening), or any voice ID from that library. ElevenLabs gives library
+voices to paid plans only. Without that key, `OPENROUTER_API_KEY` pays, and the
+voices are `george`, `sarah` and `matilda`, which ElevenLabs ends on 31 December 2026.
 
-At OpenRouter's price of $0.08 per 1,000 characters (read 23 December 2026) one full run is
-about $3. No clip has been made yet, and it is not known how well v4 follows Arabic
-vowel marks, so the teacher's check matters.
+The clips are made once, before release, so the app holds no key and works offline. Each
+of the 179 common names in `tutor/names.py` becomes a clip ("يا محمد"). The child's own
+name is never sent: the app looks it up on the phone, however it is spelled, and a name
+that is not on the list is shown but not spoken.
+
+One full run is about 58,000 characters: about $4.70 at $0.08 per 1,000 characters
+(OpenRouter, read 23 December 2026). It is not known how well v4 follows Arabic vowel
+marks, so the teacher's check matters.
 
 Before using ElevenLabs' voice in a children's app, ask them in writing. Their policy has
 a "Protection of Minors" section whose text we could not read.

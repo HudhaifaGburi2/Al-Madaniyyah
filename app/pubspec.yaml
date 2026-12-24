@@ -85,10 +85,17 @@ flutter:
     # Spoken prompts, one recording per line and language (docs/prompt-recording-script.md).
     - assets/audio/prompts/ar/
     - assets/audio/prompts/en/
-    # The AI tutor's lines and their recordings (services/tutor).
+    # The AI tutor's lines and their recordings (services/tutor): a man's voice for a
+    # boy in m/, a woman's for a girl in f/, each with the app's prompts too.
     - assets/tutor/
-    - assets/audio/tutor/
-    - assets/audio/tutor/names/
+    - assets/audio/tutor/m/
+    - assets/audio/tutor/m/names/
+    - assets/audio/tutor/m/prompts/ar/
+    - assets/audio/tutor/m/prompts/en/
+    - assets/audio/tutor/f/
+    - assets/audio/tutor/f/names/
+    - assets/audio/tutor/f/prompts/ar/
+    - assets/audio/tutor/f/prompts/en/
 
   # المدنية fonts, bundled so lessons work offline (no runtime font download).
   # Licences: assets/fonts/licenses. Lesson text asks for UthmanicHafs first

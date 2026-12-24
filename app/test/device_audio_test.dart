@@ -46,7 +46,8 @@ void main() {
   late FakeBackend backend;
   late ValueNotifier<AppSettings> settings;
   var language = 'ar';
-  DeviceLessonAudio audio() => DeviceLessonAudio(backend: backend, settings: settings, languageCode: () => language);
+  var girl = false;
+  DeviceLessonAudio audio() => DeviceLessonAudio(backend: backend, settings: settings, languageCode: () => language, girl: () => girl);
 
   setUp(() {
     backend = FakeBackend({
@@ -56,6 +57,7 @@ void main() {
     });
     settings = ValueNotifier(const AppSettings());
     language = 'ar';
+    girl = false;
   });
 
   test('the reciter plays the chosen voice, or the first one when none is chosen', () async {
@@ -131,6 +133,14 @@ void main() {
       'assets/audio/prompts/en/stepFindIt.m4a',
       'assets/audio/prompts/en/stepFindIt.m4a',
     ], reason: 'no English file for levelDone either: silence');
+  });
+
+  test('a prompt is in the voice for this child: a man\'s for a boy, a woman\'s for a girl', () async {
+    backend.assets.addAll([for (final who in ['m', 'f']) 'assets/audio/tutor/$who/prompts/ar/stepListen.mp3']);
+    await audio().playPrompt('stepListen');
+    girl = true;
+    await audio().playPrompt('stepListen');
+    expect(backend.played, ['assets/audio/tutor/m/prompts/ar/stepListen.mp3', 'assets/audio/tutor/f/prompts/ar/stepListen.mp3']);
   });
 
   test('stop stops the player', () async {
