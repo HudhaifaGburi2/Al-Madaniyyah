@@ -11,12 +11,15 @@ class HillShape {
   final int gates;
   final double rowHeight;
 
-  /// The sky above the last gate.
+  /// The sky and the open land above the last gate.
   final double topHeight;
 
   /// From the top of a row down to its gate's foot.
   final double gateFoot;
   final double width;
+
+  /// Where the sky meets the open land behind the hill.
+  double get horizon => topHeight * .34;
 
   double get height => topHeight + gates * rowHeight;
 
@@ -44,7 +47,11 @@ class HillPainter extends CustomPainter {
     canvas
       ..clipRect(Offset.zero & size, doAntiAlias: false) // no hairline between rows
       ..translate(0, -top)
-      ..drawRect(Rect.fromLTWH(0, top, w, size.height), Paint()..color = MdGrove.sky);
+      ..drawRect(Rect.fromLTWH(0, top, w, size.height), Paint()..color = MdGrove.sky)
+      // The open land behind the hill, under two far hills.
+      ..drawOval(Rect.fromLTRB(-w * .25, shape.horizon - 26, w * .6, shape.horizon + 40), Paint()..color = MdGrove.farHill)
+      ..drawOval(Rect.fromLTRB(w * .4, shape.horizon - 18, w * 1.3, shape.horizon + 40), Paint()..color = MdGrove.farHill)
+      ..drawRect(Rect.fromLTRB(0, shape.horizon, w, shape.height), Paint()..color = MdGrove.nearHill);
     // One terrace for each gate, far (high) to near (low).
     for (var g = shape.gates - 1; g >= 0; g--) {
       final up = shape._up(g);

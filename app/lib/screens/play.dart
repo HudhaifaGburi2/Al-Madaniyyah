@@ -49,16 +49,18 @@ class Play {
     return row == null || progress.active.reviews.contains(row.first.id) ? null : row;
   }
 
-  /// The session to offer on the hill: a finished letter's that the family missed, or else
-  /// that of the letter the child is learning. A family can sit together at any time.
-  (Section, LevelPlan)? get familyNow {
+  /// The session to show on the hill: that of a drawn letter the family has not sat over
+  /// yet, or else, still locked, that of the letter the child is learning (Hg, 2026-12-23:
+  /// no family session before the letter is drawn).
+  ({Section section, LevelPlan level, bool open})? get familyNow {
     for (final s in content.sections.where(hasFamily)) {
       for (final l in content.levelsFor(s.id)) {
-        if (progress.isDone(l.id) && !familyMet(l)) return (s, l);
+        if (progress.isDone(l.id) && !familyMet(l)) return (section: s, level: l, open: true);
       }
     }
     final now = current;
-    return now != null && hasFamily(now.$1) ? now : null;
+    if (now == null || !hasFamily(now.$1)) return null;
+    return (section: now.$1, level: now.$2, open: progress.settings.allOpen);
   }
 
   /// Family sessions held in a lesson, and all it has.

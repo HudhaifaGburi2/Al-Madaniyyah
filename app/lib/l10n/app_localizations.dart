@@ -1157,12 +1157,6 @@ abstract class L10n {
   /// **'The family sat together'**
   String get familyHeld;
 
-  /// No description provided for @familyStageLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Listen, find, draw, then the family session'**
-  String get familyStageLabel;
-
   /// No description provided for @gateWho.
   ///
   /// In en, this message translates to:
@@ -1510,6 +1504,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Family sessions'**
   String get familySessions;
+
+  /// No description provided for @familyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the letter first, then the family session opens'**
+  String get familyLocked;
+
+  /// No description provided for @familyAfterDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens after drawing {name}'**
+  String familyAfterDrawing(String name);
+
+  /// No description provided for @letterStage.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage, select, listen{Listen} find{Find it} draw{Draw} other{Family session}}'**
+  String letterStage(String stage);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
